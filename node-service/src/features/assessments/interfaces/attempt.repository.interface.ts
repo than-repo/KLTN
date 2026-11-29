@@ -496,12 +496,14 @@ export type QuestionDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
 export interface AttemptQuestionCandidate {
   id: string;
   difficulty: QuestionDifficulty;
+  points: number;
 }
 
 export interface CreateAttemptWithQuestionsInput {
   attemptNumber: number;
   /** Selected question IDs in presentation order. */
   questionIds: readonly string[];
+  maxScore: number | null;
 }
 export interface CreateOrResumeSessionResult {
   kind: 'CREATED' | 'RESUMED' | 'EXPIRED';

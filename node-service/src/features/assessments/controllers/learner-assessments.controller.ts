@@ -164,7 +164,7 @@ export class LearnerAssessmentsController {
    * Must not expose correct answers.
    */
   @Get(':assessmentId/attempts/:attemptId')
-  @Throttle({ default: { ttl: 60_000, limit: 60_000 } })
+  @Throttle({ default: { ttl: 60_000, limit: 60 } })
   @ApiOperation({ summary: 'Get active learner assessment attempt' })
   @ApiConflictResponse({
     description:

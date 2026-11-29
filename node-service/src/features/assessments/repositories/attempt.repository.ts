@@ -373,6 +373,7 @@ export class AttemptRepository implements IAttemptRepository {
         },
         select: {
           id: true,
+          points: true,
           skills: {
             where: activeSkillWhere,
             select: { difficulty: true },
@@ -380,7 +381,7 @@ export class AttemptRepository implements IAttemptRepository {
         },
       });
 
-      return questions.map(({ id, skills }) => {
+      return questions.map(({ id, points, skills }) => {
         const difficulties = new Set(
           skills.map(({ difficulty }) => difficulty),
         );
@@ -392,7 +393,7 @@ export class AttemptRepository implements IAttemptRepository {
               ? 'MEDIUM'
               : 'EASY';
 
-        return { id, difficulty };
+        return { id, difficulty, points };
       });
     };
 
@@ -444,7 +445,7 @@ export class AttemptRepository implements IAttemptRepository {
       findAllQuestions: () => findQuestionCandidates(false),
 
       createAttempt: async (
-        { attemptNumber, questionIds },
+        { attemptNumber, questionIds, maxScore },
         assertCanInsert,
       ) => {
         if (questionIds.length > 0) {
@@ -472,11 +473,30 @@ export class AttemptRepository implements IAttemptRepository {
                 position,
               })),
             },
+            maxScore,
           },
         });
       },
     };
   }
+
+  private questionSelect = {
+    id: true,
+    questionText: true,
+    type: true,
+    points: true,
+    order: true,
+    isActive: true,
+    deletedAt: true,
+    answers: {
+      take: 1,
+      select: {
+        correctOptionAnswer: true,
+        correctTextAnswer: true,
+        wrongAnswers: true,
+      },
+    },
+  } satisfies Prisma.AssessmentQuestionSelect;
 
   async findActiveAttemptDetail(
     courseId: string,
@@ -527,33 +547,13 @@ export class AttemptRepository implements IAttemptRepository {
 
             isActive: true,
             deletedAt: true,
-
-            questions: {
-              orderBy: {
-                order: 'asc',
-              },
-              select: {
-                id: true,
-                questionText: true,
-                type: true,
-                explanation: true,
-
-                points: true,
-                order: true,
-
-                isActive: true,
-                deletedAt: true,
-
-                answers: {
-                  take: 1,
-                  select: {
-                    correctOptionAnswer: true,
-                    correctTextAnswer: true,
-                    wrongAnswers: true,
-                  },
-                },
-              },
-            },
+          },
+        },
+        questions: {
+          orderBy: { position: 'asc' },
+          select: {
+            position: true,
+            question: { select: this.questionSelect },
           },
         },
 
@@ -607,18 +607,14 @@ export class AttemptRepository implements IAttemptRepository {
         deletedAt: attempt.assessment.deletedAt,
       },
 
-      questions: attempt.assessment.questions.map((question) => ({
+      questions: attempt.questions.map(({ position, question }) => ({
         id: question.id,
         questionText: question.questionText,
         type: question.type,
-        explanation: question.explanation,
-
         points: question.points,
-        order: question.order,
-
+        order: position,
         isActive: question.isActive,
         deletedAt: question.deletedAt,
-
         answer: question.answers[0] ?? null,
       })),
 

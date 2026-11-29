@@ -6,6 +6,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -369,6 +370,7 @@ export class LearnerAssessmentsService {
               }
 
               let questionIds: readonly string[] = [];
+              let maxScore: number | null = null;
 
               if (assessment.type === AssessmentType.QUIZ) {
                 const candidates =
@@ -380,10 +382,17 @@ export class LearnerAssessmentsService {
                   assessment,
                   candidates,
                 );
+                const selectedIds = new Set(questionIds);
+
+                maxScore = candidates.reduce(
+                  (sum, question) =>
+                    selectedIds.has(question.id) ? sum + question.points : sum,
+                  0,
+                );
               }
 
               const attempt = await session.createAttempt(
-                { attemptNumber, questionIds },
+                { attemptNumber, questionIds, maxScore },
                 () => assertInsideAvailabilityWindow(new Date()),
               );
 
@@ -638,22 +647,41 @@ export class LearnerAssessmentsService {
     }
     const remainingSeconds = getRemainingSeconds(timing);
 
-    const questions =
-      assessment.type === AssessmentType.QUIZ
-        ? this.buildSafeActiveQuestions(attempt.questions)
-        : [];
+    const isQuiz = assessment.type === AssessmentType.QUIZ;
+    const questions = isQuiz
+      ? this.buildSafeActiveQuestions(attempt.questions)
+      : [];
 
-    const savedAnswers =
-      assessment.type === AssessmentType.QUIZ
-        ? this.buildSavedAnswers(attempt.savedAnswers)
-        : [];
+    if (
+      isQuiz &&
+      (questions.length === 0 || questions.length !== attempt.questions.length)
+    ) {
+      throw new InternalServerErrorException(
+        'The assigned quiz questions are unavailable.',
+      );
+    }
+
+    const assignedIds = new Set(questions.map(({ questionId }) => questionId));
+
+    const savedAnswers = isQuiz
+      ? this.buildSavedAnswers(
+          attempt.savedAnswers.filter(({ questionId }) =>
+            assignedIds.has(questionId),
+          ),
+        )
+      : [];
+
+    const totalPoints = isQuiz
+      ? (attempt.maxScore ??
+        questions.reduce((sum, question) => sum + question.points, 0))
+      : assessment.totalPoints;
 
     const projectRequirement =
       assessment.type === AssessmentType.PROJECT
         ? this.buildProjectRequirement({
             assessmentTitle: assessment.title,
             assessmentDescription: assessment.description,
-            totalPoints: assessment.totalPoints,
+            totalPoints,
             questions: attempt.questions,
           })
         : null;
