@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import type {
   LearningLessonDetail,
   LearningLessonSummary,
-  LearningSkill,
 } from "../types/learning-course";
 
 type LessonHeaderProps = {
@@ -15,12 +14,6 @@ type LessonHeaderProps = {
   previousLesson: LearningLessonSummary | null;
   sectionNumber?: number;
   sectionTitle: string;
-};
-
-const difficultyColors: Record<LearningSkill["difficulty"], string> = {
-  EASY: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  MEDIUM: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  HARD: "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400",
 };
 
 export function LessonHeader({
@@ -67,8 +60,13 @@ export function LessonHeader({
           {skills.map((skill) => (
             <Badge
               key={skill.id}
-              variant="action"
-              className={difficultyColors[skill.difficulty]}
+              variant={
+                skill.difficulty === "EASY"
+                  ? "success"
+                  : skill.difficulty === "MEDIUM"
+                  ? "warning"
+                  : "danger"
+              }
               title={skill.description ?? undefined}
             >
               {skill.canonicalName}

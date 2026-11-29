@@ -1,6 +1,12 @@
 import type { HTMLAttributes } from "react";
 
-type BadgeVariant = "neutral" | "action" | "dark" | "danger";
+type BadgeVariant =
+  | "neutral"
+  | "action"
+  | "dark"
+  | "danger"
+  | "success"
+  | "warning";
 
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
   variant?: BadgeVariant;
@@ -11,6 +17,8 @@ const variantClasses: Record<BadgeVariant, string> = {
   action: "border border-primary/20 bg-primary/10 text-primary",
   dark: "border border-white/10 bg-white/10 text-white",
   danger: "border border-danger/20 bg-danger/10 text-danger",
+  success: "border border-success/30 bg-success/10 text-success",
+  warning: "border border-warning/30 bg-warning/10 text-warning",
 };
 
 export function Badge({

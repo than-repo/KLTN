@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, X, Check } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
 import {
@@ -25,8 +25,8 @@ type AssignSkillToLessonDialogProps = {
   lessonTitle: string;
   assignedSkills: Skill[];
   onClose: () => void;
-  onAssign: (skill: Skill) => void;
-  onRemove: (skill: Skill) => void;
+  onAssign: (skill: Skill) => Promise<void>;
+  onRemove: (skill: Skill) => Promise<void>;
   onCreate?: (skill: Skill) => void;
   /** Optional: all course skills to avoid stale data. If not provided, will fetch internally. */
   allCourseSkills?: Skill[];
@@ -42,12 +42,6 @@ const difficultyOptions: { value: Skill["difficulty"]; label: string }[] = [
   { value: "MEDIUM", label: "Medium" },
   { value: "HARD", label: "Hard" },
 ];
-
-const difficultyColors: Record<Skill["difficulty"], string> = {
-  EASY: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600",
-  MEDIUM: "border-amber-500/30 bg-amber-500/10 text-amber-600",
-  HARD: "border-rose-500/30 bg-rose-500/10 text-rose-600",
-};
 
 type SkillCreateForm = {
   canonicalName: string;
@@ -79,6 +73,7 @@ export function AssignSkillToLessonDialog({
   onClose,
   onAssign,
   onRemove,
+  onCreate,
   allCourseSkills: allCourseSkillsProp,
   onRefreshCourseSkills,
 }: AssignSkillToLessonDialogProps) {
@@ -91,6 +86,8 @@ export function AssignSkillToLessonDialog({
   const [suggestionsError, setSuggestionsError] = useState("");
   const [createLoading, setCreateLoading] = useState(false);
   const [createError, setCreateError] = useState("");
+  const [skillActionError, setSkillActionError] = useState("");
+  const [updatingSkillId, setUpdatingSkillId] = useState<string | null>(null);
   const [createForm, setCreateForm] = useState<SkillCreateForm>({
     canonicalName: "",
     description: "",
@@ -198,20 +195,41 @@ export function AssignSkillToLessonDialog({
   }, [searchQuery, courseId, accessToken, status]);
 
   const handleAssign = useCallback(
-    (skill: Skill) => {
-      if (assignedSkillIds.has(skill.id)) return;
-      onAssign(skill);
-      setSearchQuery("");
-      inputRef.current?.focus();
+    async (skill: Skill) => {
+      if (assignedSkillIds.has(skill.id) || updatingSkillId) return;
+      setUpdatingSkillId(skill.id);
+      setSkillActionError("");
+      try {
+        await onAssign(skill);
+        setSearchQuery("");
+        inputRef.current?.focus();
+      } catch (error) {
+        setSkillActionError(
+          error instanceof Error ? error.message : "Failed to assign skill.",
+        );
+      } finally {
+        setUpdatingSkillId(null);
+      }
     },
-    [assignedSkillIds, onAssign],
+    [assignedSkillIds, onAssign, updatingSkillId],
   );
 
   const handleRemove = useCallback(
-    (skill: Skill) => {
-      onRemove(skill);
+    async (skill: Skill) => {
+      if (updatingSkillId) return;
+      setUpdatingSkillId(skill.id);
+      setSkillActionError("");
+      try {
+        await onRemove(skill);
+      } catch (error) {
+        setSkillActionError(
+          error instanceof Error ? error.message : "Failed to remove skill.",
+        );
+      } finally {
+        setUpdatingSkillId(null);
+      }
     },
-    [onRemove],
+    [onRemove, updatingSkillId],
   );
 
   const handleCreateAndAssign = useCallback(async () => {
@@ -244,19 +262,35 @@ export function AssignSkillToLessonDialog({
         accessToken,
       );
 
+      onCreate?.(skill);
+      if (!allCourseSkillsProp) {
+        setAllCourseSkills((current) =>
+          current.some((existing) => existing.id === skill.id)
+            ? current
+            : [...current, skill],
+        );
+      }
+      await onAssign(skill);
       setCreateForm({ canonicalName: "", description: "", difficulty: "MEDIUM", aliases: "" });
-      onAssign(skill);
       setTab("assigned");
     } catch (error) {
       setCreateError(
         error instanceof Error
           ? error.message
-          : "Failed to create skill.",
+          : "Failed to create or assign skill.",
       );
     } finally {
       setCreateLoading(false);
     }
-  }, [accessToken, status, courseId, createForm, onAssign]);
+  }, [
+    accessToken,
+    status,
+    courseId,
+    createForm,
+    onAssign,
+    onCreate,
+    allCourseSkillsProp,
+  ]);
 
   const isCreateValid =
     createForm.canonicalName.trim().length >= MIN_CANONICAL_NAME_LENGTH;
@@ -309,11 +343,17 @@ export function AssignSkillToLessonDialog({
           </div>
 
           {/* Tab Panels */}
+          {skillActionError ? (
+            <div className="rounded-md border border-danger/20 bg-danger/5 px-3 py-2 text-sm text-danger" role="alert">
+              {skillActionError}
+            </div>
+          ) : null}
+
           {tab === "assigned" && (
             <AssignedSkillsTab
               assignedSkills={assignedSkills}
-              difficultyColors={difficultyColors}
               onRemove={handleRemove}
+              updatingSkillId={updatingSkillId}
             />
           )}
 
@@ -328,8 +368,9 @@ export function AssignSkillToLessonDialog({
               skillsLoading={skillsLoading}
               assignedSkillIds={assignedSkillIds}
               onAssign={handleAssign}
+              onRemove={handleRemove}
+              updatingSkillId={updatingSkillId}
               inputRef={inputRef}
-              difficultyColors={difficultyColors}
             />
           )}
 
@@ -357,14 +398,14 @@ export function AssignSkillToLessonDialog({
  */
 type AssignedSkillsTabProps = {
   assignedSkills: Skill[];
-  difficultyColors: Record<Skill["difficulty"], string>;
-  onRemove: (skill: Skill) => void;
+  onRemove: (skill: Skill) => Promise<void>;
+  updatingSkillId: string | null;
 };
 
 function AssignedSkillsTab({
   assignedSkills,
-  difficultyColors,
   onRemove,
+  updatingSkillId,
 }: AssignedSkillsTabProps) {
   if (assignedSkills.length === 0) {
     return (
@@ -372,7 +413,7 @@ function AssignedSkillsTab({
         <X className="mx-auto size-12 text-muted-foreground/50" />
         <p className="mt-3 text-lg font-semibold text-foreground">No skills assigned</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          No skills assigned to this lesson yet. Switch to the "Browse Skills" or "Create New Skill" tab to add skills.
+          No skills assigned to this lesson yet. Switch to the &quot;Browse Skills&quot; or &quot;Create New Skill&quot; tab to add skills.
         </p>
       </div>
     );
@@ -391,7 +432,15 @@ function AssignedSkillsTab({
                 <p className="font-semibold truncate max-w-[280px]">
                   {skill.canonicalName}
                 </p>
-                <Badge variant="action" className={difficultyColors[skill.difficulty]}>
+                <Badge
+                  variant={
+                    skill.difficulty === "EASY"
+                      ? "success"
+                      : skill.difficulty === "MEDIUM"
+                      ? "warning"
+                      : "danger"
+                  }
+                >
                   {skill.difficulty}
                 </Badge>
               </div>
@@ -404,12 +453,13 @@ function AssignedSkillsTab({
             <div className="flex-shrink-0">
               <button
                 className="inline-flex items-center gap-1.5 min-h-9 rounded-md border border-danger/40 bg-card text-danger px-3 text-sm font-semibold transition-colors hover:bg-danger/10"
-                onClick={() => onRemove(skill)}
+                disabled={updatingSkillId !== null}
+                onClick={() => void onRemove(skill)}
                 type="button"
                 aria-label={`Remove ${skill.canonicalName}`}
               >
                 <X className="size-4" />
-                <span>Remove</span>
+                <span>{updatingSkillId === skill.id ? "Removing..." : "Remove"}</span>
               </button>
             </div>
           </div>
@@ -431,9 +481,10 @@ type BrowseSkillsTabProps = {
   suggestionsError: string;
   skillsLoading: boolean;
   assignedSkillIds: Set<string>;
-  onAssign: (skill: Skill) => void;
+  onAssign: (skill: Skill) => Promise<void>;
+  onRemove: (skill: Skill) => Promise<void>;
+  updatingSkillId: string | null;
   inputRef: React.RefObject<HTMLInputElement | null>;
-  difficultyColors: Record<Skill["difficulty"], string>;
 };
 
 function BrowseSkillsTab({
@@ -446,8 +497,9 @@ function BrowseSkillsTab({
   skillsLoading,
   assignedSkillIds,
   onAssign,
+  onRemove,
+  updatingSkillId,
   inputRef,
-  difficultyColors,
 }: BrowseSkillsTabProps) {
   // Combine available skills and suggestions, deduplicate by ID
   const combinedSkills = useMemo(() => {
@@ -507,7 +559,7 @@ function BrowseSkillsTab({
         <div className="rounded-md border border-border bg-card p-6 text-center">
           <Search className="mx-auto size-12 text-muted-foreground/50" />
           <p className="mt-3 text-sm text-muted-foreground">
-            No skills found matching "{searchQuery}".
+            No skills found matching &quot;{searchQuery}&quot;.
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             Try another search or create a new skill.
@@ -519,7 +571,7 @@ function BrowseSkillsTab({
         <div className="rounded-md border border-border bg-surface-pearl p-8 text-center">
           <Search className="mx-auto size-12 text-muted-foreground/50" />
           <p className="mt-3 text-sm text-muted-foreground">
-            No skills available. Create your first skill in the "Create New Skill" tab.
+            No skills available. Create your first skill in the &quot;Create New Skill&quot; tab.
           </p>
         </div>
       ) : null}
@@ -546,7 +598,15 @@ function BrowseSkillsTab({
                       <p className="font-semibold truncate max-w-[280px]">
                         {skill.canonicalName}
                       </p>
-                      <Badge variant="action" className={difficultyColors[skill.difficulty]}>
+                      <Badge
+                        variant={
+                          skill.difficulty === "EASY"
+                            ? "success"
+                            : skill.difficulty === "MEDIUM"
+                            ? "warning"
+                            : "danger"
+                        }
+                      >
                         {skill.difficulty}
                       </Badge>
                       {isSuggestion && (
@@ -579,22 +639,24 @@ function BrowseSkillsTab({
                     {alreadyAssigned ? (
                       <button
                         className="inline-flex items-center gap-1.5 min-h-9 rounded-md border border-danger/40 bg-card text-danger px-3 text-sm font-semibold transition-colors hover:bg-danger/10"
-                        onClick={() => onAssign(skill)}
+                        disabled={updatingSkillId !== null}
+                        onClick={() => void onRemove(skill)}
                         type="button"
                         aria-label={`Remove ${skill.canonicalName}`}
                       >
                         <X className="size-4" />
-                        <span>Remove</span>
+                        <span>{updatingSkillId === skill.id ? "Removing..." : "Remove"}</span>
                       </button>
                     ) : (
                       <button
                         className="inline-flex items-center gap-1.5 min-h-9 rounded-md border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-                        onClick={() => onAssign(skill)}
+                        disabled={updatingSkillId !== null}
+                        onClick={() => void onAssign(skill)}
                         type="button"
                         aria-label={`Add ${skill.canonicalName}`}
                       >
                         <Plus className="size-4" />
-                        <span>Add</span>
+                        <span>{updatingSkillId === skill.id ? "Adding..." : "Add"}</span>
                       </button>
                     )}
                   </div>
@@ -617,7 +679,7 @@ type CreateSkillTabProps = {
   createError: string;
   createLoading: boolean;
   difficultyOptions: { value: Skill["difficulty"]; label: string }[];
-  onCreateAndAssign: () => void;
+  onCreateAndAssign: () => Promise<void>;
   isValid: boolean;
 };
 
@@ -636,17 +698,20 @@ function CreateSkillTab({
     "min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20";
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 sm:grid-cols-2">
       {createError ? (
-        <div className="rounded-md border border-danger/20 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <div className="rounded-md border border-danger/20 bg-danger/5 px-3 py-2 text-sm text-danger sm:col-span-2">
           {createError}
         </div>
       ) : null}
 
-      <div>
-        <label className="block text-xs font-semibold mb-1">Skill name</label>
+      <div className="sm:col-span-2">
+        <label className="mb-1 block text-sm font-semibold" htmlFor="assign-skill-name">
+          Skill name
+        </label>
         <input
           className={fieldClasses}
+          id="assign-skill-name"
           maxLength={50}
           minLength={3}
           placeholder="e.g. JavaScript fundamentals"
@@ -661,10 +726,13 @@ function CreateSkillTab({
         </p>
       </div>
 
-      <div>
-        <label className="block text-xs font-semibold mb-1">Description (optional)</label>
+      <div className="sm:col-span-2">
+        <label className="mb-1 block text-sm font-semibold" htmlFor="assign-skill-description">
+          Description (optional)
+        </label>
         <textarea
           className={`${fieldClasses} min-h-[80px]`}
+          id="assign-skill-description"
           maxLength={700}
           placeholder="What does this skill cover?"
           rows={2}
@@ -676,9 +744,12 @@ function CreateSkillTab({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold mb-1">Difficulty</label>
+        <label className="mb-1 block text-sm font-semibold" htmlFor="assign-skill-difficulty">
+          Difficulty
+        </label>
         <select
           className={fieldClasses}
+          id="assign-skill-difficulty"
           value={difficulty}
           onChange={(event) =>
             setCreateForm({ difficulty: event.target.value as Skill["difficulty"] })
@@ -693,9 +764,12 @@ function CreateSkillTab({
       </div>
 
       <div>
-        <label className="block text-xs font-semibold mb-1">Aliases (optional)</label>
+        <label className="mb-1 block text-sm font-semibold" htmlFor="assign-skill-aliases">
+          Aliases (optional)
+        </label>
         <input
           className={fieldClasses}
+          id="assign-skill-aliases"
           placeholder="js, react, frontend"
           value={aliases}
           onChange={(event) => setCreateForm({ aliases: event.target.value })}
@@ -706,7 +780,7 @@ function CreateSkillTab({
       </div>
 
       <button
-        className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:bg-primary-focus"
+        className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:bg-primary-focus sm:col-span-2"
         disabled={!isValid || createLoading}
         onClick={onCreateAndAssign}
         type="button"

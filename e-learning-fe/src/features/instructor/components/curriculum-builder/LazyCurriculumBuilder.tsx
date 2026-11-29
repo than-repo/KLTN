@@ -247,13 +247,12 @@ export function LazyCurriculumBuilder() {
     }
   }
 
-  async function loadSectionLessons(sectionId: string) {
+  async function loadSectionLessons(sectionId: string, force = false) {
     if (!accessToken) return;
     if (sectionLessonsLoading[sectionId]) return;
 
-    // Check if lessons already loaded
     const section = sections.find((s) => s.id === sectionId);
-    if (section?.lessons) return;
+    if (!force && section?.lessons) return;
 
     setSectionLessonsLoading((prev) => ({ ...prev, [sectionId]: true }));
     setSectionLessonsError((prev) => ({ ...prev, [sectionId]: "" }));
@@ -343,17 +342,22 @@ export function LazyCurriculumBuilder() {
       setError("");
       setSuccessMessage("");
 
-      await createInstructorCourseSection(
+      const createdSection = await createInstructorCourseSection(
         courseId,
         { description: sectionDescription.trim() || undefined, title: sectionTitle.trim() },
         accessToken,
       );
 
+      setSections((prev) =>
+        [...prev, { ...createdSection, lessons: [] }].sort(
+          (a, b) => a.sectionIndex - b.sectionIndex,
+        ),
+      );
+      setCollapsedSections((prev) => ({ ...prev, [createdSection.id]: false }));
       setSectionTitle("");
       setSectionDescription("");
       setSectionModalOpen(false);
       showSuccess("Section created successfully.");
-      await loadSections(true);
     } catch (createError) {
       showError(getErrorMessage(createError, "Failed to create section."));
     } finally {
@@ -441,9 +445,21 @@ export function LazyCurriculumBuilder() {
     setSections(copied);
 
     try {
-      await reorderInstructorCourseSections(courseId, copied.map((s) => s.id), accessToken);
+      const reorderedSections = await reorderInstructorCourseSections(
+        courseId,
+        copied.map((s) => s.id),
+        accessToken,
+      );
+      setSections((currentSections) => {
+        const sectionsById = new Map(
+          currentSections.map((section) => [section.id, section]),
+        );
+        return reorderedSections.map((section) => ({
+          ...section,
+          lessons: sectionsById.get(section.id)?.lessons,
+        }));
+      });
       showSuccess("Sections reordered successfully.");
-      // Keep optimistic update - no need to refetch
     } catch (reorderError) {
       showError(getErrorMessage(reorderError, "Failed to reorder sections."));
       // Rollback on failure
@@ -589,6 +605,22 @@ export function LazyCurriculumBuilder() {
         accessToken,
       );
 
+      setSections((prev) =>
+        prev.map((section) =>
+          section.id !== lessonFormSectionId
+            ? section
+            : {
+                ...section,
+                lessons: [
+                  ...(section.lessons ?? []).filter(
+                    (lesson) => lesson.id !== createdLesson.id,
+                  ),
+                  createdLesson,
+                ].sort((a, b) => a.lessonIndex - b.lessonIndex),
+              },
+        ),
+      );
+
       const savedMedia: LessonFileMedia[] = [];
 
       if (lessonDraftForm.file && lessonDraftForm.fileMediaType) {
@@ -626,8 +658,7 @@ export function LazyCurriculumBuilder() {
           ? "Lesson created and media attached successfully."
           : "Lesson created successfully.",
       );
-      // Reload lessons for this section
-      await loadSectionLessons(lessonFormSectionId);
+      await loadSectionLessons(lessonFormSectionId, true);
     } catch (createError) {
       showError(getErrorMessage(createError, "Failed to create lesson."));
     } finally {
@@ -696,26 +727,16 @@ export function LazyCurriculumBuilder() {
 
       await attachInstructorSkillToLesson(courseId, sectionId, lesson.id, skill.id, accessToken);
 
-      // Optimistically update
-      setSections((prevSections) =>
-        prevSections.map((section) => {
-          if (section.id !== sectionId) return section;
-          return {
-            ...section,
-            lessons: section.lessons?.map((l) => {
-              if (l.id !== lesson.id) return l;
-              const existingSkills = l.skills ?? [];
-              if (existingSkills.some((s) => s.id === skill.id)) return l;
-              return { ...l, skills: [...existingSkills, skill] };
-            }),
-          };
-        }),
+      updateLessonSkills(sectionId, lesson.id, (skills) =>
+        skills.some((assigned) => assigned.id === skill.id)
+          ? skills
+          : [...skills, skill],
       );
 
       showSuccess(`Skill "${skill.canonicalName}" assigned to lesson.`);
-      await Promise.all([loadSectionLessons(sectionId), loadAllCourseSkills()]);
     } catch (assignError) {
       showError(getErrorMessage(assignError, "Failed to assign skill to lesson."));
+      throw assignError;
     }
   }
 
@@ -728,24 +749,41 @@ export function LazyCurriculumBuilder() {
 
       await detachInstructorSkillFromLesson(courseId, sectionId, lesson.id, skill.id, accessToken);
 
-      setSections((prevSections) =>
-        prevSections.map((section) => {
-          if (section.id !== sectionId) return section;
-          return {
-            ...section,
-            lessons: section.lessons?.map((l) => {
-              if (l.id !== lesson.id) return l;
-              return { ...l, skills: (l.skills ?? []).filter((s) => s.id !== skill.id) };
-            }),
-          };
-        }),
+      updateLessonSkills(sectionId, lesson.id, (skills) =>
+        skills.filter((assigned) => assigned.id !== skill.id),
       );
 
       showSuccess(`Skill "${skill.canonicalName}" removed from lesson.`);
-      await Promise.all([loadSectionLessons(sectionId), loadAllCourseSkills()]);
     } catch (detachError) {
       showError(getErrorMessage(detachError, "Failed to remove skill from lesson."));
+      throw detachError;
     }
+  }
+
+  function updateLessonSkills(
+    sectionId: string,
+    lessonId: string,
+    update: (skills: Skill[]) => Skill[],
+  ) {
+    setSections((prevSections) =>
+      prevSections.map((section) =>
+        section.id !== sectionId
+          ? section
+          : {
+              ...section,
+              lessons: section.lessons?.map((currentLesson) =>
+                currentLesson.id === lessonId
+                  ? { ...currentLesson, skills: update(currentLesson.skills ?? []) }
+                  : currentLesson,
+              ),
+            },
+      ),
+    );
+    setSkillDialogLesson((currentLesson) =>
+      currentLesson?.id === lessonId
+        ? { ...currentLesson, skills: update(currentLesson.skills ?? []) }
+        : currentLesson,
+    );
   }
 
   async function confirmDeleteLesson() {
@@ -809,9 +847,20 @@ export function LazyCurriculumBuilder() {
     );
 
     try {
-      await reorderInstructorCourseLessons(courseId, sectionId, copied.map((lesson) => lesson.id), accessToken);
+      const reorderedLessons = await reorderInstructorCourseLessons(
+        courseId,
+        sectionId,
+        copied.map((lesson) => lesson.id),
+        accessToken,
+      );
+      setSections((currentSections) =>
+        currentSections.map((currentSection) =>
+          currentSection.id === sectionId
+            ? { ...currentSection, lessons: reorderedLessons }
+            : currentSection,
+        ),
+      );
       showSuccess("Lessons reordered successfully.");
-      // Keep optimistic update - no need to refetch
     } catch (reorderError) {
       showError(getErrorMessage(reorderError, "Failed to reorder lessons."));
       // Rollback on failure
@@ -1395,6 +1444,13 @@ export function LazyCurriculumBuilder() {
           }
           onRemove={(skill) =>
             handleDetachSkillFromLesson(skillDialogLesson.sectionId, skillDialogLesson, skill)
+          }
+          onCreate={(skill) =>
+            setAllCourseSkills((current) =>
+              current.some((existing) => existing.id === skill.id)
+                ? current
+                : [...current, skill],
+            )
           }
           allCourseSkills={allCourseSkills}
         />

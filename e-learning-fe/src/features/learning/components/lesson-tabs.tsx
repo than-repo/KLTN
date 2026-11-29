@@ -3,18 +3,12 @@
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import type { LearningFile, LearningLessonDetail, LearningSkill } from "../types/learning-course";
+import type { LearningFile, LearningLessonDetail } from "../types/learning-course";
 import {
   mediaTypeClasses,
   mediaTypeLabels,
   mediaTypeMarks,
 } from "../utils/learning-course";
-
-const difficultyColors: Record<LearningSkill["difficulty"], string> = {
-  EASY: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  MEDIUM: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  HARD: "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400",
-};
 
 type LearningTab = "overview" | "resources";
 
@@ -115,8 +109,13 @@ function LessonOverview({ lesson }: { lesson: LearningLessonDetail }) {
             {skills.map((skill) => (
               <Badge
                 key={skill.id}
-                variant="action"
-                className={difficultyColors[skill.difficulty]}
+                variant={
+                  skill.difficulty === "EASY"
+                    ? "success"
+                    : skill.difficulty === "MEDIUM"
+                    ? "warning"
+                    : "danger"
+                }
                 title={skill.description ?? undefined}
               >
                 {skill.canonicalName}

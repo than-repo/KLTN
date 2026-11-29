@@ -1465,15 +1465,15 @@ export function CurriculumBuilder() {
                                           className="inline-flex items-center gap-1"
                                         >
                                           <Badge
-                                            variant="action"
-                                            title={skill.canonicalName}
-                                            className={
+                                            variant={
                                               skill.difficulty === "EASY"
-                                                ? "bg-emerald-50 text-emerald-700 border-emerald-200 gap-1"
+                                                ? "success"
                                                 : skill.difficulty === "MEDIUM"
-                                                ? "bg-amber-50 text-amber-700 border-amber-200 gap-1"
-                                                : "bg-rose-50 text-rose-700 border-rose-200 gap-1"
+                                                ? "warning"
+                                                : "danger"
                                             }
+                                            title={skill.canonicalName}
+                                            className="gap-1"
                                           >
                                             {skill.canonicalName}
                                             <button

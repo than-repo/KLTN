@@ -25,12 +25,6 @@ const difficultyOptions: { value: Difficulty; label: string }[] = [
   { value: "HARD", label: "Hard" },
 ];
 
-const difficultyColors: Record<Difficulty, string> = {
-  EASY: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600",
-  MEDIUM: "border-amber-500/30 bg-amber-500/10 text-amber-600",
-  HARD: "border-rose-500/30 bg-rose-500/10 text-rose-600",
-};
-
 type SkillCreateForm = {
   canonicalName: string;
   description: string;
@@ -345,8 +339,13 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-semibold">{skill.canonicalName}</p>
                     <Badge
-                      variant="action"
-                      className={difficultyColors[skill.difficulty]}
+                      variant={
+                        skill.difficulty === "EASY"
+                          ? "success"
+                          : skill.difficulty === "MEDIUM"
+                          ? "warning"
+                          : "danger"
+                      }
                     >
                       {skill.difficulty}
                     </Badge>

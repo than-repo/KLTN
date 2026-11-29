@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -125,6 +125,7 @@ export function AssessmentQuestionsManager({
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  const [skillSearchQuery, setSkillSearchQuery] = useState("");
 
   // Skill creation modal state
   const [isSkillModalOpen, setIsSkillModalOpen] = useState(false);
@@ -231,26 +232,33 @@ export function AssessmentQuestionsManager({
     setForm((prevForm) => ({ ...prevForm, ...patch }));
   }
 
-  function handleSkillSelectChange(event: ChangeEvent<HTMLSelectElement>) {
-    const selectedOptions = Array.from(event.target.selectedOptions).map(
-      (option) => option.value,
-    );
-    updateForm({ skillIds: selectedOptions });
+  function handleToggleSkill(skillId: string) {
+    setForm((prevForm) => ({
+      ...prevForm,
+      skillIds: prevForm.skillIds.includes(skillId)
+        ? prevForm.skillIds.filter((id) => id !== skillId)
+        : [...prevForm.skillIds, skillId],
+    }));
   }
 
   function handleRemoveSkill(skillId: string) {
-    updateForm({ skillIds: form.skillIds.filter((id) => id !== skillId) });
+    setForm((prevForm) => ({
+      ...prevForm,
+      skillIds: prevForm.skillIds.filter((id) => id !== skillId),
+    }));
   }
 
   function closeQuestionModal() {
     setIsQuestionModalOpen(false);
     setEditingQuestionId(null);
     setForm(emptyForm);
+    setSkillSearchQuery("");
   }
 
   function openCreateQuestion() {
     setEditingQuestionId(null);
     setForm(emptyForm);
+    setSkillSearchQuery("");
     setIsQuestionModalOpen(true);
   }
 
@@ -315,6 +323,7 @@ export function AssessmentQuestionsManager({
 
       setEditingQuestionId(question.id);
       setForm(nextForm);
+      setSkillSearchQuery("");
       setIsQuestionModalOpen(true);
     } catch (loadError) {
       showError(getErrorMessage(loadError, "Could not load the answer."));
@@ -324,6 +333,10 @@ export function AssessmentQuestionsManager({
   function validateForm(): string | null {
     if (!form.questionText.trim()) {
       return "Question text is required.";
+    }
+
+    if (!editingQuestionId && form.skillIds.length === 0) {
+      return "Select at least one skill for the new question.";
     }
 
     if (form.type === "MULTIPLE_CHOICE") {
@@ -682,17 +695,17 @@ export function AssessmentQuestionsManager({
                       {assignedSkills.length > 0 ? (
                         <div className="flex flex-wrap gap-1.5">
                           {assignedSkills.map((skill) => {
-                            const difficultyColor =
-                              skill.difficulty === "EASY"
-                                ? "action"
-                                : skill.difficulty === "MEDIUM"
-                                ? "neutral"
-                                : "danger";
                             return (
                               <Badge
                                 key={skill.id}
-                                variant={difficultyColor}
-                                className="text-xs gap-1"
+                                variant={
+                                  skill.difficulty === "EASY"
+                                    ? "success"
+                                    : skill.difficulty === "MEDIUM"
+                                    ? "warning"
+                                    : "danger"
+                                }
+                                className="gap-1 text-xs"
                               >
                                 {skill.canonicalName}
                               </Badge>
@@ -816,7 +829,10 @@ export function AssessmentQuestionsManager({
           <div>
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium" htmlFor="question-skills">
-                Skills (optional)
+                Skills
+                {!editingQuestionId ? (
+                  <span className="text-danger"> *</span>
+                ) : null}
               </label>
               <button
                 type="button"
@@ -827,22 +843,59 @@ export function AssessmentQuestionsManager({
                 New skill
               </button>
             </div>
-            <select
+            <input
+              aria-label="Search skills"
               className={fieldClasses}
               id="question-skills"
-              multiple
-              onChange={handleSkillSelectChange}
-              value={form.skillIds}
-            >
-              {skills.map((skill) => (
-                <option key={skill.id} value={skill.id}>
-                  {skill.canonicalName}
-                  {skill.difficulty && ` (${skill.difficulty})`}
-                </option>
-              ))}
-            </select>
+              onChange={(event) => setSkillSearchQuery(event.target.value)}
+              placeholder="Search by skill name"
+              value={skillSearchQuery}
+            />
+            <div className="mt-2 max-h-40 overflow-y-auto rounded-md border border-border">
+              {skills
+                .filter((skill) =>
+                  skill.canonicalName
+                    .toLowerCase()
+                    .includes(skillSearchQuery.trim().toLowerCase()),
+                )
+                .map((skill) => (
+                  <label
+                    className="flex cursor-pointer items-center gap-3 border-b border-border/60 px-3 py-2 last:border-b-0 hover:bg-muted/50"
+                    key={skill.id}
+                  >
+                    <input
+                      checked={form.skillIds.includes(skill.id)}
+                      onChange={() => handleToggleSkill(skill.id)}
+                      type="checkbox"
+                    />
+                    <span className="min-w-0 flex-1 truncate">
+                      {skill.canonicalName}
+                    </span>
+                    <Badge
+                      variant={
+                        skill.difficulty === "EASY"
+                          ? "success"
+                          : skill.difficulty === "MEDIUM"
+                          ? "warning"
+                          : "danger"
+                      }
+                    >
+                      {skill.difficulty}
+                    </Badge>
+                  </label>
+                ))}
+              {skills.filter((skill) =>
+                skill.canonicalName
+                  .toLowerCase()
+                  .includes(skillSearchQuery.trim().toLowerCase()),
+              ).length === 0 ? (
+                <p className="px-3 py-4 text-sm text-muted-foreground">
+                  {loadingSkills ? "Loading skills..." : "No matching skills."}
+                </p>
+              ) : null}
+            </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Hold Ctrl/Cmd to select multiple skills.
+              Select at least one skill. Use the search field to find skills.
             </p>
 
             {/* Selected skills as badges with remove option */}
@@ -851,18 +904,20 @@ export function AssessmentQuestionsManager({
                 {form.skillIds.map((skillId) => {
                   const skill = skills.find((s) => s.id === skillId);
                   if (!skill) return null;
-                  const difficultyColor =
-                    skill.difficulty === "EASY"
-                      ? "action"
-                      : skill.difficulty === "MEDIUM"
-                      ? "neutral"
-                      : "danger";
                   return (
                     <span
                       key={skillId}
                       className="inline-flex items-center gap-1"
                     >
-                      <Badge variant={difficultyColor}>
+                      <Badge
+                        variant={
+                          skill.difficulty === "EASY"
+                            ? "success"
+                            : skill.difficulty === "MEDIUM"
+                            ? "warning"
+                            : "danger"
+                        }
+                      >
                         {skill.canonicalName}
                       </Badge>
                       <button

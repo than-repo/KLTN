@@ -82,7 +82,7 @@ export function attachInstructorSkillToLesson(
   skillId: string,
   accessToken: string,
 ) {
-  return apiRequest<Skill>(
+  return apiRequest<void>(
     `/skill/course/${courseId}/sections/${sectionId}/lessons/${lessonId}/skills/${skillId}/skill-attachment`,
     { accessToken, method: "POST" },
   );

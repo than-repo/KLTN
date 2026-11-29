@@ -931,82 +931,82 @@ function LessonItem({
         </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-medium uppercase text-ink-muted">
-                Lesson {sectionIndex + 1}.{lessonIndex + 1}
-              </p>
-              <p className="mt-1 line-clamp-1 font-semibold">{lesson.title}</p>
-              {lesson.description ? (
-                <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                  {lesson.description}
+          <div className="grid gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium uppercase text-ink-muted">
+                  Lesson {sectionIndex + 1}.{lessonIndex + 1}
                 </p>
-              ) : null}
-              <div className="mt-2 flex flex-wrap gap-2">
-                <span
-                  className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold ${
-                    lesson.isActive
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-neutral-50 text-neutral-700 border-neutral-200"
-                  }`}
-                >
-                  {lesson.isActive ? "Active" : "Disabled"}
-                </span>
-                <span className="inline-flex items-center rounded-md border border-border bg-surface-pearl px-2 py-1 text-xs font-semibold">
-                  {lessonFiles.length} media
-                </span>
-                {(lesson.skills ?? []).map((skill) => (
-                  <div key={skill.id} className="inline-flex items-center gap-1">
-                    <Badge
-                      variant="action"
-                      title={skill.canonicalName}
-                      className={
-                        skill.difficulty === "EASY"
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 gap-1"
-                          : skill.difficulty === "MEDIUM"
-                          ? "bg-amber-50 text-amber-700 border-amber-200 gap-1"
-                          : "bg-rose-50 text-rose-700 border-rose-200 gap-1"
-                      }
-                    >
-                      {skill.canonicalName}
-                    </Badge>
-                  </div>
-                ))}
+                <p className="mt-1 line-clamp-1 font-semibold">{lesson.title}</p>
+                {lesson.description ? (
+                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                    {lesson.description}
+                  </p>
+                ) : null}
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <MiniButton
+                  disabled={!canEditCourse || lessonIndex === 0}
+                  label="Up"
+                  onClick={() => onMoveLesson(sectionId, lesson.id, "up")}
+                />
+                <MiniButton
+                  disabled={!canEditCourse || lessonIndex === sectionLessonsCount - 1}
+                  label="Down"
+                  onClick={() => onMoveLesson(sectionId, lesson.id, "down")}
+                />
+                <MiniButton
+                  disabled={!canEditCourse}
+                  label="Edit"
+                  onClick={() => setEditingLessonId(lesson.id)}
+                />
+                <MiniButton
+                  disabled={!canEditCourse}
+                  label="Assign skill"
+                  onClick={() => setSkillDialogLesson({ ...lesson, sectionId })}
+                />
+                <MiniButton
+                  disabled={!canEditCourse}
+                  label={lesson.isActive ? "Disable" : "Enable"}
+                  onClick={() => onToggleLesson(sectionId, lesson)}
+                />
+                <MiniButton
+                  danger
+                  disabled={!canEditCourse}
+                  label="Delete"
+                  onClick={() => onDeleteLesson(lesson, sectionId)}
+                />
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <MiniButton
-                disabled={!canEditCourse || lessonIndex === 0}
-                label="Up"
-                onClick={() => onMoveLesson(sectionId, lesson.id, "up")}
-              />
-              <MiniButton
-                disabled={!canEditCourse || lessonIndex === sectionLessonsCount - 1}
-                label="Down"
-                onClick={() => onMoveLesson(sectionId, lesson.id, "down")}
-              />
-              <MiniButton
-                disabled={!canEditCourse}
-                label="Edit"
-                onClick={() => setEditingLessonId(lesson.id)}
-              />
-              <MiniButton
-                disabled={!canEditCourse}
-                label="Assign skill"
-                onClick={() => setSkillDialogLesson({ ...lesson, sectionId })}
-              />
-              <MiniButton
-                disabled={!canEditCourse}
-                label={lesson.isActive ? "Disable" : "Enable"}
-                onClick={() => onToggleLesson(sectionId, lesson)}
-              />
-              <MiniButton
-                danger
-                disabled={!canEditCourse}
-                label="Delete"
-                onClick={() => onDeleteLesson(lesson, sectionId)}
-              />
+              <span
+                className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold ${
+                  lesson.isActive
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-neutral-50 text-neutral-700 border-neutral-200"
+                }`}
+              >
+                {lesson.isActive ? "Active" : "Disabled"}
+              </span>
+              <span className="inline-flex items-center rounded-md border border-border bg-surface-pearl px-2 py-1 text-xs font-semibold">
+                {lessonFiles.length} media
+              </span>
+              {(lesson.skills ?? []).map((skill) => (
+                <Badge
+                  key={skill.id}
+                  variant={
+                    skill.difficulty === "EASY"
+                      ? "success"
+                      : skill.difficulty === "MEDIUM"
+                      ? "warning"
+                      : "danger"
+                  }
+                  title={skill.canonicalName}
+                >
+                  {skill.canonicalName}
+                </Badge>
+              ))}
             </div>
           </div>
 

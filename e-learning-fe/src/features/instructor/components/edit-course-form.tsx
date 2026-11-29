@@ -92,6 +92,9 @@ export function EditCourseForm() {
     text: string;
     variant: "error" | "success";
   } | null>(null);
+  const [validationModalMessage, setValidationModalMessage] = useState<
+    string | null
+  >(null);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
@@ -164,11 +167,47 @@ export function EditCourseForm() {
     setMessage({ text, variant });
   }
 
+  function showValidationError(text: string) {
+    setValidationModalMessage(text);
+  }
+
   function splitLines(value: string) {
     return value
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
+  }
+
+  function getCourseSettingsValidationError() {
+    if (title.trim().length < 3) {
+      return "Course title must be at least 3 characters.";
+    }
+
+    if (shortDescription.trim().length < 10) {
+      return "Short description must be at least 10 characters.";
+    }
+
+    if (!categoryId) {
+      return "Please choose a category.";
+    }
+
+    if (!selectedCategory?.isLeaf) {
+      return "Please choose a child category, not a parent group.";
+    }
+
+    if (!language) {
+      return "Please choose a language.";
+    }
+
+    if (!course?.thumbnailUrl?.trim()) {
+      return "Please upload a course cover image before saving course settings.";
+    }
+
+    if (priceNumber !== undefined && priceNumber < 0) {
+      return "Price must be greater than or equal to 0.";
+    }
+
+    return null;
   }
 
   function handlePriceChange(value: string) {
@@ -179,7 +218,7 @@ export function EditCourseForm() {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      showMessage("Please choose an image file.", "error");
+      showValidationError("Please choose an image file.");
       return;
     }
 
@@ -266,21 +305,9 @@ export function EditCourseForm() {
       return;
     }
 
-    if (!categoryId) {
-      showMessage("Please choose a category.", "error");
-      return;
-    }
-
-    if (!selectedCategory?.isLeaf) {
-      showMessage(
-        "Please choose a child category, not a parent group.",
-        "error",
-      );
-      return;
-    }
-
-    if (!language) {
-      showMessage("Please choose a language.", "error");
+    const validationError = getCourseSettingsValidationError();
+    if (validationError) {
+      showValidationError(validationError);
       return;
     }
 
@@ -319,6 +346,13 @@ export function EditCourseForm() {
   async function confirmSubmitForReview() {
     if (!course || !accessToken) return;
 
+    const validationError = getCourseSettingsValidationError();
+    if (validationError) {
+      setConfirmSubmitOpen(false);
+      showValidationError(validationError);
+      return;
+    }
+
     try {
       setIsSubmittingReview(true);
 
@@ -335,6 +369,16 @@ export function EditCourseForm() {
     } finally {
       setIsSubmittingReview(false);
     }
+  }
+
+  function requestSubmitForReview() {
+    const validationError = getCourseSettingsValidationError();
+    if (validationError) {
+      showValidationError(validationError);
+      return;
+    }
+
+    setConfirmSubmitOpen(true);
   }
 
   async function confirmDeleteCourse() {
@@ -435,7 +479,7 @@ export function EditCourseForm() {
           </p>
         ) : null}
 
-        <form className="mt-6 grid gap-5" onSubmit={handleSave}>
+        <form className="mt-6 grid gap-5" noValidate onSubmit={handleSave}>
           <div>
             <label className="text-sm font-medium" htmlFor="edit-title">
               Course title
@@ -636,7 +680,9 @@ export function EditCourseForm() {
       </div>
       <aside className="grid content-start gap-5">
         <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-          <h3 className="font-semibold">Course thumbnail</h3>
+          <h3 className="font-semibold">
+            Course thumbnail <span className="text-danger">*</span>
+          </h3>
           <div className="mt-3 overflow-hidden rounded-md border border-border bg-muted">
             {course.thumbnailUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -669,7 +715,8 @@ export function EditCourseForm() {
             type="file"
           />
           <p className="mt-2 text-xs text-muted-foreground">
-            16:9 images work best. Uploads go straight to the course card.
+            Required before saving. 16:9 images work best; upload to apply it to
+            the course card.
           </p>
         </div>
 
@@ -718,7 +765,7 @@ export function EditCourseForm() {
             <button
               className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
               disabled={isSubmittingReview}
-              onClick={() => setConfirmSubmitOpen(true)}
+              onClick={requestSubmitForReview}
               type="button"
             >
               {isSubmittingReview ? "Submitting..." : "Submit for Review"}
@@ -771,6 +818,22 @@ export function EditCourseForm() {
             </div>
           </div>
         ) : null}
+      </InstructorModal>
+      <InstructorModal
+        onClose={() => setValidationModalMessage(null)}
+        open={validationModalMessage !== null}
+        title="Please complete the required information"
+      >
+        <p className="whitespace-pre-wrap text-danger">{validationModalMessage}</p>
+        <div className="mt-5 flex justify-end">
+          <button
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground"
+            onClick={() => setValidationModalMessage(null)}
+            type="button"
+          >
+            OK
+          </button>
+        </div>
       </InstructorModal>
       <InstructorModal
         onClose={() => setConfirmSubmitOpen(false)}
