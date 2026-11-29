@@ -55,7 +55,7 @@ export class ActiveAttemptSavedAnswerDto {
 /**
  * Used when assessment type is PROJECT.
  *
- * Your current schema does not have a separate ProjectRequirement table,
+ * Current schema does not have a separate ProjectRequirement table,
  * so this can be built from Assessment.description and/or PROJECT question text.
  */
 export class ActiveProjectRequirementDto {

@@ -308,7 +308,7 @@ export class AttemptRepository implements IAttemptRepository {
   async withCreateOrResumeSession<T>(
     scope: { courseId: string; assessmentId: string; learnerId: string },
     work: (session: CreateOrResumeSession) => Promise<T>,
-  ): Promise<T> {
+  ): Promise<T | null> {
     const { courseId, learnerId } = scope;
     return this.prisma.$transaction(
       async (tx) => {
