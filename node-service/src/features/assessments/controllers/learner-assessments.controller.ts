@@ -94,14 +94,13 @@ export class LearnerAssessmentsController {
    * FE uses this to decide:
    * - Start assessment
    * - Continue assessment
-   * - View result
-   * - Locked / not available
+   * - Not available
    */
   @Get(':assessmentId')
   @Throttle({ default: { ttl: 60_000, limit: 300 } })
   @ApiOperation({
     summary: 'Get learner assessment entry page',
-    description: `Loads the assessment entry page. Returns the learner’s current state, remaining attempts, and primary action such as Start, Continue, or View result.`,
+    description: `Loads the assessment entry page. Returns the learner’s current state.`,
   })
   @ApiParam({ name: 'courseId', type: String })
   @ApiParam({ name: 'assessmentId', type: String })

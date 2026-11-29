@@ -6,6 +6,7 @@ import { IsNotEmpty, IsString, IsUUID } from 'class-validator';
 export enum CreateAttemptAction {
   CREATED = 'CREATED',
   RESUMED = 'RESUMED',
+  FINALIZED = 'FINALIZED',
 }
 
 export class CreateAttemptParamsDto {

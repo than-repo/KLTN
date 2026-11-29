@@ -55,6 +55,7 @@ export const ModelName = {
   AssessmentQuestion: 'AssessmentQuestion',
   AssessmentAnswer: 'AssessmentAnswer',
   AssessmentAttempt: 'AssessmentAttempt',
+  AssessmentAttemptQuestion: 'AssessmentAttemptQuestion',
   AssessmentAttemptAnswer: 'AssessmentAttemptAnswer',
   ProjectSubmission: 'ProjectSubmission',
   User: 'User',
@@ -166,6 +167,15 @@ export const AssessmentAttemptScalarFieldEnum = {
 } as const
 
 export type AssessmentAttemptScalarFieldEnum = (typeof AssessmentAttemptScalarFieldEnum)[keyof typeof AssessmentAttemptScalarFieldEnum]
+
+
+export const AssessmentAttemptQuestionScalarFieldEnum = {
+  attemptId: 'attemptId',
+  questionId: 'questionId',
+  position: 'position'
+} as const
+
+export type AssessmentAttemptQuestionScalarFieldEnum = (typeof AssessmentAttemptQuestionScalarFieldEnum)[keyof typeof AssessmentAttemptQuestionScalarFieldEnum]
 
 
 export const AssessmentAttemptAnswerScalarFieldEnum = {
@@ -568,6 +578,14 @@ export const AssessmentAttemptOrderByRelevanceFieldEnum = {
 } as const
 
 export type AssessmentAttemptOrderByRelevanceFieldEnum = (typeof AssessmentAttemptOrderByRelevanceFieldEnum)[keyof typeof AssessmentAttemptOrderByRelevanceFieldEnum]
+
+
+export const AssessmentAttemptQuestionOrderByRelevanceFieldEnum = {
+  attemptId: 'attemptId',
+  questionId: 'questionId'
+} as const
+
+export type AssessmentAttemptQuestionOrderByRelevanceFieldEnum = (typeof AssessmentAttemptQuestionOrderByRelevanceFieldEnum)[keyof typeof AssessmentAttemptQuestionOrderByRelevanceFieldEnum]
 
 
 export const AssessmentAttemptAnswerOrderByRelevanceFieldEnum = {

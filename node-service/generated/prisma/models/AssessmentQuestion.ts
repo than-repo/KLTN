@@ -272,6 +272,7 @@ export type AssessmentQuestionWhereInput = {
   answers?: Prisma.AssessmentAnswerListRelationFilter
   attemptAnswers?: Prisma.AssessmentAttemptAnswerListRelationFilter
   skills?: Prisma.SkillListRelationFilter
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionListRelationFilter
 }
 
 export type AssessmentQuestionOrderByWithRelationInput = {
@@ -290,6 +291,7 @@ export type AssessmentQuestionOrderByWithRelationInput = {
   answers?: Prisma.AssessmentAnswerOrderByRelationAggregateInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerOrderByRelationAggregateInput
   skills?: Prisma.SkillOrderByRelationAggregateInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionOrderByRelationAggregateInput
   _relevance?: Prisma.AssessmentQuestionOrderByRelevanceInput
 }
 
@@ -312,6 +314,7 @@ export type AssessmentQuestionWhereUniqueInput = Prisma.AtLeast<{
   answers?: Prisma.AssessmentAnswerListRelationFilter
   attemptAnswers?: Prisma.AssessmentAttemptAnswerListRelationFilter
   skills?: Prisma.SkillListRelationFilter
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionListRelationFilter
 }, "id">
 
 export type AssessmentQuestionOrderByWithAggregationInput = {
@@ -365,6 +368,7 @@ export type AssessmentQuestionCreateInput = {
   answers?: Prisma.AssessmentAnswerCreateNestedManyWithoutQuestionInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerCreateNestedManyWithoutQuestionInput
   skills?: Prisma.SkillCreateNestedManyWithoutAssessmentQuestionsInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionUncheckedCreateInput = {
@@ -382,6 +386,7 @@ export type AssessmentQuestionUncheckedCreateInput = {
   answers?: Prisma.AssessmentAnswerUncheckedCreateNestedManyWithoutQuestionInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedCreateNestedManyWithoutQuestionInput
   skills?: Prisma.SkillUncheckedCreateNestedManyWithoutAssessmentQuestionsInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionUpdateInput = {
@@ -399,6 +404,7 @@ export type AssessmentQuestionUpdateInput = {
   answers?: Prisma.AssessmentAnswerUpdateManyWithoutQuestionNestedInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUpdateManyWithoutQuestionNestedInput
   skills?: Prisma.SkillUpdateManyWithoutAssessmentQuestionsNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUpdateManyWithoutQuestionNestedInput
 }
 
 export type AssessmentQuestionUncheckedUpdateInput = {
@@ -416,6 +422,7 @@ export type AssessmentQuestionUncheckedUpdateInput = {
   answers?: Prisma.AssessmentAnswerUncheckedUpdateManyWithoutQuestionNestedInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedUpdateManyWithoutQuestionNestedInput
   skills?: Prisma.SkillUncheckedUpdateManyWithoutAssessmentQuestionsNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedUpdateManyWithoutQuestionNestedInput
 }
 
 export type AssessmentQuestionCreateManyInput = {
@@ -592,6 +599,20 @@ export type AssessmentQuestionUpdateOneRequiredWithoutAnswersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AssessmentQuestionUpdateToOneWithWhereWithoutAnswersInput, Prisma.AssessmentQuestionUpdateWithoutAnswersInput>, Prisma.AssessmentQuestionUncheckedUpdateWithoutAnswersInput>
 }
 
+export type AssessmentQuestionCreateNestedOneWithoutAttemptQuestionsInput = {
+  create?: Prisma.XOR<Prisma.AssessmentQuestionCreateWithoutAttemptQuestionsInput, Prisma.AssessmentQuestionUncheckedCreateWithoutAttemptQuestionsInput>
+  connectOrCreate?: Prisma.AssessmentQuestionCreateOrConnectWithoutAttemptQuestionsInput
+  connect?: Prisma.AssessmentQuestionWhereUniqueInput
+}
+
+export type AssessmentQuestionUpdateOneRequiredWithoutAttemptQuestionsNestedInput = {
+  create?: Prisma.XOR<Prisma.AssessmentQuestionCreateWithoutAttemptQuestionsInput, Prisma.AssessmentQuestionUncheckedCreateWithoutAttemptQuestionsInput>
+  connectOrCreate?: Prisma.AssessmentQuestionCreateOrConnectWithoutAttemptQuestionsInput
+  upsert?: Prisma.AssessmentQuestionUpsertWithoutAttemptQuestionsInput
+  connect?: Prisma.AssessmentQuestionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AssessmentQuestionUpdateToOneWithWhereWithoutAttemptQuestionsInput, Prisma.AssessmentQuestionUpdateWithoutAttemptQuestionsInput>, Prisma.AssessmentQuestionUncheckedUpdateWithoutAttemptQuestionsInput>
+}
+
 export type AssessmentQuestionCreateNestedOneWithoutAttemptAnswersInput = {
   create?: Prisma.XOR<Prisma.AssessmentQuestionCreateWithoutAttemptAnswersInput, Prisma.AssessmentQuestionUncheckedCreateWithoutAttemptAnswersInput>
   connectOrCreate?: Prisma.AssessmentQuestionCreateOrConnectWithoutAttemptAnswersInput
@@ -658,6 +679,7 @@ export type AssessmentQuestionCreateWithoutAssessmentInput = {
   answers?: Prisma.AssessmentAnswerCreateNestedManyWithoutQuestionInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerCreateNestedManyWithoutQuestionInput
   skills?: Prisma.SkillCreateNestedManyWithoutAssessmentQuestionsInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionUncheckedCreateWithoutAssessmentInput = {
@@ -674,6 +696,7 @@ export type AssessmentQuestionUncheckedCreateWithoutAssessmentInput = {
   answers?: Prisma.AssessmentAnswerUncheckedCreateNestedManyWithoutQuestionInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedCreateNestedManyWithoutQuestionInput
   skills?: Prisma.SkillUncheckedCreateNestedManyWithoutAssessmentQuestionsInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionCreateOrConnectWithoutAssessmentInput = {
@@ -733,6 +756,7 @@ export type AssessmentQuestionCreateWithoutAnswersInput = {
   assessment: Prisma.AssessmentCreateNestedOneWithoutQuestionsInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerCreateNestedManyWithoutQuestionInput
   skills?: Prisma.SkillCreateNestedManyWithoutAssessmentQuestionsInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionUncheckedCreateWithoutAnswersInput = {
@@ -749,6 +773,7 @@ export type AssessmentQuestionUncheckedCreateWithoutAnswersInput = {
   deletedAt?: Date | string | null
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedCreateNestedManyWithoutQuestionInput
   skills?: Prisma.SkillUncheckedCreateNestedManyWithoutAssessmentQuestionsInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionCreateOrConnectWithoutAnswersInput = {
@@ -781,6 +806,7 @@ export type AssessmentQuestionUpdateWithoutAnswersInput = {
   assessment?: Prisma.AssessmentUpdateOneRequiredWithoutQuestionsNestedInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUpdateManyWithoutQuestionNestedInput
   skills?: Prisma.SkillUpdateManyWithoutAssessmentQuestionsNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUpdateManyWithoutQuestionNestedInput
 }
 
 export type AssessmentQuestionUncheckedUpdateWithoutAnswersInput = {
@@ -795,6 +821,91 @@ export type AssessmentQuestionUncheckedUpdateWithoutAnswersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedUpdateManyWithoutQuestionNestedInput
+  skills?: Prisma.SkillUncheckedUpdateManyWithoutAssessmentQuestionsNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedUpdateManyWithoutQuestionNestedInput
+}
+
+export type AssessmentQuestionCreateWithoutAttemptQuestionsInput = {
+  id?: string
+  questionText: string
+  type: $Enums.AssessmentQuestionType
+  explanation?: string | null
+  points?: number
+  order?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  assessment: Prisma.AssessmentCreateNestedOneWithoutQuestionsInput
+  answers?: Prisma.AssessmentAnswerCreateNestedManyWithoutQuestionInput
+  attemptAnswers?: Prisma.AssessmentAttemptAnswerCreateNestedManyWithoutQuestionInput
+  skills?: Prisma.SkillCreateNestedManyWithoutAssessmentQuestionsInput
+}
+
+export type AssessmentQuestionUncheckedCreateWithoutAttemptQuestionsInput = {
+  id?: string
+  assessmentId: string
+  questionText: string
+  type: $Enums.AssessmentQuestionType
+  explanation?: string | null
+  points?: number
+  order?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  answers?: Prisma.AssessmentAnswerUncheckedCreateNestedManyWithoutQuestionInput
+  attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedCreateNestedManyWithoutQuestionInput
+  skills?: Prisma.SkillUncheckedCreateNestedManyWithoutAssessmentQuestionsInput
+}
+
+export type AssessmentQuestionCreateOrConnectWithoutAttemptQuestionsInput = {
+  where: Prisma.AssessmentQuestionWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssessmentQuestionCreateWithoutAttemptQuestionsInput, Prisma.AssessmentQuestionUncheckedCreateWithoutAttemptQuestionsInput>
+}
+
+export type AssessmentQuestionUpsertWithoutAttemptQuestionsInput = {
+  update: Prisma.XOR<Prisma.AssessmentQuestionUpdateWithoutAttemptQuestionsInput, Prisma.AssessmentQuestionUncheckedUpdateWithoutAttemptQuestionsInput>
+  create: Prisma.XOR<Prisma.AssessmentQuestionCreateWithoutAttemptQuestionsInput, Prisma.AssessmentQuestionUncheckedCreateWithoutAttemptQuestionsInput>
+  where?: Prisma.AssessmentQuestionWhereInput
+}
+
+export type AssessmentQuestionUpdateToOneWithWhereWithoutAttemptQuestionsInput = {
+  where?: Prisma.AssessmentQuestionWhereInput
+  data: Prisma.XOR<Prisma.AssessmentQuestionUpdateWithoutAttemptQuestionsInput, Prisma.AssessmentQuestionUncheckedUpdateWithoutAttemptQuestionsInput>
+}
+
+export type AssessmentQuestionUpdateWithoutAttemptQuestionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  questionText?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumAssessmentQuestionTypeFieldUpdateOperationsInput | $Enums.AssessmentQuestionType
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  points?: Prisma.IntFieldUpdateOperationsInput | number
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  assessment?: Prisma.AssessmentUpdateOneRequiredWithoutQuestionsNestedInput
+  answers?: Prisma.AssessmentAnswerUpdateManyWithoutQuestionNestedInput
+  attemptAnswers?: Prisma.AssessmentAttemptAnswerUpdateManyWithoutQuestionNestedInput
+  skills?: Prisma.SkillUpdateManyWithoutAssessmentQuestionsNestedInput
+}
+
+export type AssessmentQuestionUncheckedUpdateWithoutAttemptQuestionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  questionText?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumAssessmentQuestionTypeFieldUpdateOperationsInput | $Enums.AssessmentQuestionType
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  points?: Prisma.IntFieldUpdateOperationsInput | number
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  answers?: Prisma.AssessmentAnswerUncheckedUpdateManyWithoutQuestionNestedInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedUpdateManyWithoutQuestionNestedInput
   skills?: Prisma.SkillUncheckedUpdateManyWithoutAssessmentQuestionsNestedInput
 }
@@ -813,6 +924,7 @@ export type AssessmentQuestionCreateWithoutAttemptAnswersInput = {
   assessment: Prisma.AssessmentCreateNestedOneWithoutQuestionsInput
   answers?: Prisma.AssessmentAnswerCreateNestedManyWithoutQuestionInput
   skills?: Prisma.SkillCreateNestedManyWithoutAssessmentQuestionsInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionUncheckedCreateWithoutAttemptAnswersInput = {
@@ -829,6 +941,7 @@ export type AssessmentQuestionUncheckedCreateWithoutAttemptAnswersInput = {
   deletedAt?: Date | string | null
   answers?: Prisma.AssessmentAnswerUncheckedCreateNestedManyWithoutQuestionInput
   skills?: Prisma.SkillUncheckedCreateNestedManyWithoutAssessmentQuestionsInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionCreateOrConnectWithoutAttemptAnswersInput = {
@@ -861,6 +974,7 @@ export type AssessmentQuestionUpdateWithoutAttemptAnswersInput = {
   assessment?: Prisma.AssessmentUpdateOneRequiredWithoutQuestionsNestedInput
   answers?: Prisma.AssessmentAnswerUpdateManyWithoutQuestionNestedInput
   skills?: Prisma.SkillUpdateManyWithoutAssessmentQuestionsNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUpdateManyWithoutQuestionNestedInput
 }
 
 export type AssessmentQuestionUncheckedUpdateWithoutAttemptAnswersInput = {
@@ -877,6 +991,7 @@ export type AssessmentQuestionUncheckedUpdateWithoutAttemptAnswersInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   answers?: Prisma.AssessmentAnswerUncheckedUpdateManyWithoutQuestionNestedInput
   skills?: Prisma.SkillUncheckedUpdateManyWithoutAssessmentQuestionsNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedUpdateManyWithoutQuestionNestedInput
 }
 
 export type AssessmentQuestionCreateWithoutSkillsInput = {
@@ -893,6 +1008,7 @@ export type AssessmentQuestionCreateWithoutSkillsInput = {
   assessment: Prisma.AssessmentCreateNestedOneWithoutQuestionsInput
   answers?: Prisma.AssessmentAnswerCreateNestedManyWithoutQuestionInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerCreateNestedManyWithoutQuestionInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionUncheckedCreateWithoutSkillsInput = {
@@ -909,6 +1025,7 @@ export type AssessmentQuestionUncheckedCreateWithoutSkillsInput = {
   deletedAt?: Date | string | null
   answers?: Prisma.AssessmentAnswerUncheckedCreateNestedManyWithoutQuestionInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedCreateNestedManyWithoutQuestionInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedCreateNestedManyWithoutQuestionInput
 }
 
 export type AssessmentQuestionCreateOrConnectWithoutSkillsInput = {
@@ -959,6 +1076,7 @@ export type AssessmentQuestionUpdateWithoutAssessmentInput = {
   answers?: Prisma.AssessmentAnswerUpdateManyWithoutQuestionNestedInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUpdateManyWithoutQuestionNestedInput
   skills?: Prisma.SkillUpdateManyWithoutAssessmentQuestionsNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUpdateManyWithoutQuestionNestedInput
 }
 
 export type AssessmentQuestionUncheckedUpdateWithoutAssessmentInput = {
@@ -975,6 +1093,7 @@ export type AssessmentQuestionUncheckedUpdateWithoutAssessmentInput = {
   answers?: Prisma.AssessmentAnswerUncheckedUpdateManyWithoutQuestionNestedInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedUpdateManyWithoutQuestionNestedInput
   skills?: Prisma.SkillUncheckedUpdateManyWithoutAssessmentQuestionsNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedUpdateManyWithoutQuestionNestedInput
 }
 
 export type AssessmentQuestionUncheckedUpdateManyWithoutAssessmentInput = {
@@ -1004,6 +1123,7 @@ export type AssessmentQuestionUpdateWithoutSkillsInput = {
   assessment?: Prisma.AssessmentUpdateOneRequiredWithoutQuestionsNestedInput
   answers?: Prisma.AssessmentAnswerUpdateManyWithoutQuestionNestedInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUpdateManyWithoutQuestionNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUpdateManyWithoutQuestionNestedInput
 }
 
 export type AssessmentQuestionUncheckedUpdateWithoutSkillsInput = {
@@ -1020,6 +1140,7 @@ export type AssessmentQuestionUncheckedUpdateWithoutSkillsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   answers?: Prisma.AssessmentAnswerUncheckedUpdateManyWithoutQuestionNestedInput
   attemptAnswers?: Prisma.AssessmentAttemptAnswerUncheckedUpdateManyWithoutQuestionNestedInput
+  attemptQuestions?: Prisma.AssessmentAttemptQuestionUncheckedUpdateManyWithoutQuestionNestedInput
 }
 
 export type AssessmentQuestionUncheckedUpdateManyWithoutSkillsInput = {
@@ -1045,12 +1166,14 @@ export type AssessmentQuestionCountOutputType = {
   answers: number
   attemptAnswers: number
   skills: number
+  attemptQuestions: number
 }
 
 export type AssessmentQuestionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   answers?: boolean | AssessmentQuestionCountOutputTypeCountAnswersArgs
   attemptAnswers?: boolean | AssessmentQuestionCountOutputTypeCountAttemptAnswersArgs
   skills?: boolean | AssessmentQuestionCountOutputTypeCountSkillsArgs
+  attemptQuestions?: boolean | AssessmentQuestionCountOutputTypeCountAttemptQuestionsArgs
 }
 
 /**
@@ -1084,6 +1207,13 @@ export type AssessmentQuestionCountOutputTypeCountSkillsArgs<ExtArgs extends run
   where?: Prisma.SkillWhereInput
 }
 
+/**
+ * AssessmentQuestionCountOutputType without action
+ */
+export type AssessmentQuestionCountOutputTypeCountAttemptQuestionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssessmentAttemptQuestionWhereInput
+}
+
 
 export type AssessmentQuestionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1101,6 +1231,7 @@ export type AssessmentQuestionSelect<ExtArgs extends runtime.Types.Extensions.In
   answers?: boolean | Prisma.AssessmentQuestion$answersArgs<ExtArgs>
   attemptAnswers?: boolean | Prisma.AssessmentQuestion$attemptAnswersArgs<ExtArgs>
   skills?: boolean | Prisma.AssessmentQuestion$skillsArgs<ExtArgs>
+  attemptQuestions?: boolean | Prisma.AssessmentQuestion$attemptQuestionsArgs<ExtArgs>
   _count?: boolean | Prisma.AssessmentQuestionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["assessmentQuestion"]>
 
@@ -1126,6 +1257,7 @@ export type AssessmentQuestionInclude<ExtArgs extends runtime.Types.Extensions.I
   answers?: boolean | Prisma.AssessmentQuestion$answersArgs<ExtArgs>
   attemptAnswers?: boolean | Prisma.AssessmentQuestion$attemptAnswersArgs<ExtArgs>
   skills?: boolean | Prisma.AssessmentQuestion$skillsArgs<ExtArgs>
+  attemptQuestions?: boolean | Prisma.AssessmentQuestion$attemptQuestionsArgs<ExtArgs>
   _count?: boolean | Prisma.AssessmentQuestionCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1136,6 +1268,7 @@ export type $AssessmentQuestionPayload<ExtArgs extends runtime.Types.Extensions.
     answers: Prisma.$AssessmentAnswerPayload<ExtArgs>[]
     attemptAnswers: Prisma.$AssessmentAttemptAnswerPayload<ExtArgs>[]
     skills: Prisma.$SkillPayload<ExtArgs>[]
+    attemptQuestions: Prisma.$AssessmentAttemptQuestionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1493,6 +1626,7 @@ export interface Prisma__AssessmentQuestionClient<T, Null = never, ExtArgs exten
   answers<T extends Prisma.AssessmentQuestion$answersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentQuestion$answersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentAnswerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attemptAnswers<T extends Prisma.AssessmentQuestion$attemptAnswersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentQuestion$attemptAnswersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentAttemptAnswerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   skills<T extends Prisma.AssessmentQuestion$skillsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentQuestion$skillsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  attemptQuestions<T extends Prisma.AssessmentQuestion$attemptQuestionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentQuestion$attemptQuestionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentAttemptQuestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1950,6 +2084,30 @@ export type AssessmentQuestion$skillsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.SkillScalarFieldEnum | Prisma.SkillScalarFieldEnum[]
+}
+
+/**
+ * AssessmentQuestion.attemptQuestions
+ */
+export type AssessmentQuestion$attemptQuestionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssessmentAttemptQuestion
+   */
+  select?: Prisma.AssessmentAttemptQuestionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssessmentAttemptQuestion
+   */
+  omit?: Prisma.AssessmentAttemptQuestionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssessmentAttemptQuestionInclude<ExtArgs> | null
+  where?: Prisma.AssessmentAttemptQuestionWhereInput
+  orderBy?: Prisma.AssessmentAttemptQuestionOrderByWithRelationInput | Prisma.AssessmentAttemptQuestionOrderByWithRelationInput[]
+  cursor?: Prisma.AssessmentAttemptQuestionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssessmentAttemptQuestionScalarFieldEnum | Prisma.AssessmentAttemptQuestionScalarFieldEnum[]
 }
 
 /**

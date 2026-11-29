@@ -1,15 +1,15 @@
 // src/features/assessments/dtos/attempts/learner-assessment.dto.ts
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+//current situation
 export enum LearnerAssessmentState {
   FINALIZING = 'FINALIZING',
   CAN_START = 'CAN_START',
   CAN_CONTINUE = 'CAN_CONTINUE',
-  COMPLETED = 'COMPLETED',
+
   MAX_ATTEMPTS_REACHED = 'MAX_ATTEMPTS_REACHED',
   NOT_AVAILABLE = 'NOT_AVAILABLE',
-  LOCKED = 'LOCKED',
 }
 
 export enum LearnerAssessmentAction {
@@ -17,6 +17,21 @@ export enum LearnerAssessmentAction {
   CONTINUE = 'CONTINUE',
   VIEW_RESULT = 'VIEW_RESULT',
   NONE = 'NONE',
+}
+
+export class LearnerAssessmentAvailableActionDto {
+  @ApiProperty({
+    enum: [LearnerAssessmentAction.START, LearnerAssessmentAction.CONTINUE],
+  })
+  readonly action!:
+    LearnerAssessmentAction.START | LearnerAssessmentAction.CONTINUE;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    description: 'Required for CONTINUE and VIEW_RESULT. Omitted for START.',
+  })
+  readonly attemptId?: string;
 }
 
 export class LearnerLatestAttemptDto {
@@ -36,7 +51,6 @@ export class LearnerLatestAttemptDto {
    * Calculated by the backend; null when neither is configured.
    */
   readonly expiresAt?: Date | null;
-  readonly remainingSeconds?: number | null;
 }
 
 export class LearnerAssessmentDto {
@@ -68,24 +82,7 @@ export class LearnerAssessmentDto {
   readonly state!: LearnerAssessmentState;
 
   /**
-   * Main button/action for FE.
-   */
-  readonly primaryAction!: LearnerAssessmentAction;
-
-  /**
    * Latest attempt, if learner has any attempt.
-   * If state = CAN_CONTINUE, this should be the active IN_PROGRESS attempt.
    */
   readonly latestAttempt?: LearnerLatestAttemptDto | null;
-
-  /**
-   * Backend time. FE should use this for countdown synchronization.
-   */
-  readonly serverNow!: Date;
-
-  /**
-   * Safe human-readable reason for blocked states.
-   * Example: "Assessment is not available yet."
-   */
-  readonly message?: string | null;
 }

@@ -38,6 +38,11 @@ export type AssessmentAnswer = Prisma.AssessmentAnswerModel
  */
 export type AssessmentAttempt = Prisma.AssessmentAttemptModel
 /**
+ * Model AssessmentAttemptQuestion
+ * 
+ */
+export type AssessmentAttemptQuestion = Prisma.AssessmentAttemptQuestionModel
+/**
  * Model AssessmentAttemptAnswer
  * 
  */

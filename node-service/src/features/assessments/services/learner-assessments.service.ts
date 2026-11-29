@@ -1,3 +1,5 @@
+//src\features\assessments\services\learner-assessments.service.ts
+
 import {
   BadRequestException,
   ConflictException,
@@ -5,6 +7,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import {
   AssessmentAttemptStatus,
@@ -14,12 +17,16 @@ import {
 } from 'generated/prisma/enums';
 
 import type {
+  AttemptQuestionCandidate,
   AttemptWriteContext,
+  CreateAttemptWithQuestionsInput,
+  CreateOrResumeSessionResult,
   IAttemptRepository,
 } from '../interfaces/attempt.repository.interface';
 import { ATTEMPT_REPOSITORY } from '../repositories/attempt.repository.token';
 
 import {
+  LearnerAssessmentAvailableActionDto,
   LearnerAssessmentDto,
   LearnerAssessmentState,
   LearnerLatestAttemptDto,
@@ -66,6 +73,7 @@ import {
   getRemainingSeconds,
   isAttemptExpired,
 } from '../utils/attempt-timing';
+import { Prisma } from 'generated/prisma/client';
 
 interface GetLearnerAssessmentInput {
   courseId: string;
@@ -150,6 +158,11 @@ export class LearnerAssessmentsService {
     if (!assessment || assessment.deletedAt || !assessment.isActive) {
       throw new NotFoundException('Assessment not found.');
     }
+    const isPublished = assessment.status === AssessmentStatus.PUBLISHED;
+
+    if (!isPublished) {
+      throw new ForbiddenException('Access denied');
+    }
 
     const attempts = await this.iAttemptRepository.findLearnerAttempts(
       assessmentId,
@@ -164,33 +177,9 @@ export class LearnerAssessmentsService {
     const latestAttempt = sortedAttempts[0] ?? null;
 
     const activeAttempt =
-      sortedAttempts.find(
-        (attempt) => attempt.status === AssessmentAttemptStatus.IN_PROGRESS,
-      ) ?? null;
-
-    const attemptsUsed = attempts.length;
-
-    const attemptsRemaining = this.computeAttemptsRemaining(
-      assessment.maxAttempts,
-      attemptsUsed,
-    );
-
-    const isPublished = assessment.status === AssessmentStatus.PUBLISHED;
-
-    const isInsideAvailabilityWindow = this.isInsideAvailabilityWindow(
-      now,
-      assessment.availableFrom,
-      assessment.availableUntil,
-    );
-
-    const activeAttemptRemainingSeconds = activeAttempt
-      ? getRemainingSeconds({
-          now,
-          startedAt: activeAttempt.startedAt,
-          timeLimitMinutes: assessment.timeLimitMinutes,
-          availableUntil: assessment.availableUntil,
-        })
-      : null;
+      latestAttempt?.status == AssessmentAttemptStatus.IN_PROGRESS
+        ? latestAttempt
+        : null;
 
     const activeAttemptExpired =
       activeAttempt !== null &&
@@ -201,14 +190,31 @@ export class LearnerAssessmentsService {
         availableUntil: assessment.availableUntil,
       });
 
-    const { state, primaryAction, message } = this.computeEntryState({
-      isPublished,
-      isInsideAvailabilityWindow,
-      attemptsRemaining,
-      latestAttempt,
-      activeAttempt,
-      activeAttemptExpired,
-    });
+    const attemptsUsed = attempts.length;
+    const attemptsRemaining = this.computeAttemptsRemaining(
+      assessment.maxAttempts,
+      attemptsUsed,
+    );
+
+    const isInsideAvailabilityWindow = this.isInsideAvailabilityWindow(
+      now,
+      assessment.availableFrom,
+      assessment.availableUntil,
+    );
+
+    let state: LearnerAssessmentState;
+
+    if (activeAttemptExpired) {
+      state = LearnerAssessmentState.FINALIZING;
+    } else if (!isInsideAvailabilityWindow) {
+      state = LearnerAssessmentState.NOT_AVAILABLE;
+    } else if (activeAttempt) {
+      state = LearnerAssessmentState.CAN_CONTINUE;
+    } else if (attemptsRemaining !== null && attemptsRemaining <= 0) {
+      state = LearnerAssessmentState.MAX_ATTEMPTS_REACHED;
+    } else {
+      state = LearnerAssessmentState.CAN_START;
+    }
 
     return {
       assessmentId: assessment.id,
@@ -230,22 +236,20 @@ export class LearnerAssessmentsService {
       attemptsRemaining,
 
       state,
-      primaryAction,
 
-      latestAttempt: latestAttempt
-        ? this.toLatestAttemptDto({
-            attempt: latestAttempt,
-            remainingSeconds:
-              activeAttempt?.id === latestAttempt.id
-                ? activeAttemptRemainingSeconds
-                : null,
-            timeLimitMinutes: assessment.timeLimitMinutes,
-            availableUntil: assessment.availableUntil,
-          })
-        : null,
-
-      serverNow: now,
-      message,
+      latestAttempt:
+        latestAttempt != null
+          ? {
+              attemptId: latestAttempt.id,
+              attemptNumber: latestAttempt.attemptNumber,
+              status: latestAttempt.status,
+              score: latestAttempt.score,
+              maxScore: latestAttempt.maxScore,
+              passed: latestAttempt.passed,
+              startedAt: latestAttempt.startedAt,
+              submittedAt: latestAttempt.submittedAt,
+            }
+          : null,
     };
   }
 
@@ -276,120 +280,6 @@ export class LearnerAssessmentsService {
     return true;
   }
 
-  private computeEntryState(params: {
-    isPublished: boolean;
-    isInsideAvailabilityWindow: boolean;
-    attemptsRemaining: number | null;
-    latestAttempt: { status: AssessmentAttemptStatus } | null;
-    activeAttempt: { status: AssessmentAttemptStatus } | null;
-    activeAttemptExpired: boolean;
-  }): {
-    state: LearnerAssessmentState;
-    primaryAction: LearnerAssessmentAction;
-    message: string | null;
-  } {
-    const {
-      isPublished,
-      isInsideAvailabilityWindow,
-      attemptsRemaining,
-      latestAttempt,
-      activeAttempt,
-      activeAttemptExpired,
-    } = params;
-
-    if (activeAttempt && activeAttemptExpired) {
-      return {
-        state: LearnerAssessmentState.FINALIZING,
-        primaryAction: LearnerAssessmentAction.NONE,
-        message: 'Attempt has expired. Its result is being finalized.',
-      };
-    }
-
-    if (!isPublished) {
-      return {
-        state: LearnerAssessmentState.LOCKED,
-        primaryAction: LearnerAssessmentAction.NONE,
-        message: 'Assessment is not available.',
-      };
-    }
-
-    if (!isInsideAvailabilityWindow) {
-      return {
-        state: LearnerAssessmentState.NOT_AVAILABLE,
-        primaryAction: LearnerAssessmentAction.NONE,
-        message: 'Assessment is outside the available time window.',
-      };
-    }
-
-    if (activeAttempt && !activeAttemptExpired) {
-      return {
-        state: LearnerAssessmentState.CAN_CONTINUE,
-        primaryAction: LearnerAssessmentAction.CONTINUE,
-        message: null,
-      };
-    }
-
-    if (attemptsRemaining !== null && attemptsRemaining <= 0) {
-      return {
-        state: LearnerAssessmentState.MAX_ATTEMPTS_REACHED,
-        primaryAction: LearnerAssessmentAction.NONE,
-        message: 'Maximum attempt limit reached.',
-      };
-    }
-
-    if (latestAttempt && this.isFinishedAttemptStatus(latestAttempt.status)) {
-      return {
-        state: LearnerAssessmentState.COMPLETED,
-        primaryAction: LearnerAssessmentAction.VIEW_RESULT,
-        message: null,
-      };
-    }
-
-    return {
-      state: LearnerAssessmentState.CAN_START,
-      primaryAction: LearnerAssessmentAction.START,
-      message: null,
-    };
-  }
-
-  private toLatestAttemptDto(params: {
-    attempt: {
-      id: string;
-      attemptNumber: number;
-      status: AssessmentAttemptStatus;
-      score: number | null;
-      maxScore: number | null;
-      passed: boolean;
-      startedAt: Date;
-      submittedAt: Date | null;
-    };
-    remainingSeconds: number | null;
-    timeLimitMinutes: number | null;
-    availableUntil: Date | null;
-  }): LearnerLatestAttemptDto {
-    const { attempt, remainingSeconds, timeLimitMinutes, availableUntil } =
-      params;
-
-    return {
-      attemptId: attempt.id,
-      attemptNumber: attempt.attemptNumber,
-      status: attempt.status,
-
-      score: attempt.score,
-      maxScore: attempt.maxScore,
-      passed: attempt.passed,
-
-      startedAt: attempt.startedAt,
-      submittedAt: attempt.submittedAt,
-
-      expiresAt: getAttemptDeadline(
-        attempt.startedAt,
-        timeLimitMinutes,
-        availableUntil,
-      ),
-      remainingSeconds,
-    };
-  }
   private isFinishedAttemptStatus(status: AssessmentAttemptStatus): boolean {
     return (
       status === AssessmentAttemptStatus.SUBMITTED ||
@@ -410,125 +300,258 @@ export class LearnerAssessmentsService {
       assessmentId,
     );
 
-    const assessment =
-      await this.iAttemptRepository.findAssessmentForLearnerEntry(
-        courseId,
-        assessmentId,
-      );
+    const maxTries = 3;
+    let result: CreateOrResumeSessionResult;
 
-    let now = new Date();
+    for (let tryNumber = 1; ; tryNumber++) {
+      try {
+        const sessionResult =
+          await this.iAttemptRepository.withCreateOrResumeSession(
+            { courseId, assessmentId, learnerId },
+            async (session): Promise<CreateOrResumeSessionResult> => {
+              const assessment = await session.getAssessment();
 
-    if (!assessment || assessment.deletedAt || !assessment.isActive) {
-      throw new NotFoundException('Assessment not found.');
+              if (!assessment || assessment.deletedAt || !assessment.isActive) {
+                throw new NotFoundException('Assessment not found.');
+              }
+
+              if (assessment.status !== AssessmentStatus.PUBLISHED) {
+                throw new ForbiddenException('Assessment is not published.');
+              }
+
+              const { availableFrom, availableUntil, timeLimitMinutes } =
+                assessment;
+
+              const assertInsideAvailabilityWindow = (now: Date): void => {
+                if (
+                  !this.isInsideAvailabilityWindow(
+                    now,
+                    availableFrom,
+                    availableUntil,
+                  )
+                ) {
+                  throw new ForbiddenException(
+                    'Assessment is outside the available time window.',
+                  );
+                }
+              };
+
+              const activeAttempt = await session.findInProgressAttempt();
+              const now = new Date();
+
+              if (
+                activeAttempt &&
+                isAttemptExpired({
+                  now,
+                  startedAt: activeAttempt.startedAt,
+                  timeLimitMinutes,
+                  availableUntil,
+                })
+              ) {
+                return { kind: 'EXPIRED', attempt: activeAttempt, assessment };
+              }
+
+              assertInsideAvailabilityWindow(now);
+
+              if (activeAttempt) {
+                return { kind: 'RESUMED', attempt: activeAttempt, assessment };
+              }
+
+              const latestAttemptNumber =
+                await session.findLatestAttemptNumber();
+              const attemptNumber = (latestAttemptNumber ?? 0) + 1;
+
+              if (
+                assessment.maxAttempts !== null &&
+                attemptNumber > assessment.maxAttempts
+              ) {
+                throw new ForbiddenException('Maximum attempt limit reached.');
+              }
+
+              let questionIds: readonly string[] = [];
+
+              if (assessment.type === AssessmentType.QUIZ) {
+                const candidates =
+                  attemptNumber <= 3
+                    ? await session.findUnusedQuestions()
+                    : await session.findAllQuestions();
+
+                questionIds = this.selectQuizQuestionIds(
+                  assessment,
+                  candidates,
+                );
+              }
+
+              const attempt = await session.createAttempt(
+                { attemptNumber, questionIds },
+                () => assertInsideAvailabilityWindow(new Date()),
+              );
+
+              if (!attempt) {
+                throw new ConflictException(
+                  'The selected questions are no longer eligible. Please try again.',
+                );
+              }
+
+              return { kind: 'CREATED', attempt, assessment };
+            },
+          );
+
+        if (sessionResult === null) {
+          throw new ForbiddenException(
+            'You are not allowed to access assessments for this course.',
+          );
+        }
+
+        result = sessionResult;
+        break;
+      } catch (error) {
+        if (
+          !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+          error.code !== 'P2034'
+        ) {
+          throw error;
+        }
+
+        if (tryNumber >= maxTries) {
+          throw new ServiceUnavailableException(
+            'Could not start or resume the attempt. Please try again.',
+          );
+        }
+      }
     }
 
-    if (assessment.status !== AssessmentStatus.PUBLISHED) {
-      throw new ForbiddenException('Assessment is not published.');
-    }
+    let attempt = result.attempt;
+    let action: CreateAttemptAction;
 
-    if (
-      !this.isInsideAvailabilityWindow(
-        now,
-        assessment.availableFrom,
-        assessment.availableUntil,
-      )
-    ) {
-      throw new ForbiddenException(
-        'Assessment is outside the available time window.',
-      );
-    }
+    switch (result.kind) {
+      case 'EXPIRED': {
+        const finalized = await this.finalization.finalizeExpired(attempt.id);
 
-    const attemptResult =
-      await this.iAttemptRepository.createOrResumeAttemptTransaction({
-        assessmentId,
-        learnerId,
-        maxAttempts: assessment.maxAttempts,
-        status: AssessmentAttemptStatus.IN_PROGRESS,
-        score: null,
-        maxScore: null,
-        passed: false,
-      });
+        if (!finalized) {
+          throw new ConflictException({
+            error: 'ATTEMPT_STATE_CHANGED',
+            attemptId: attempt.id,
+            message:
+              'Refresh the assessment to check the current attempt state.',
+          });
+        }
 
-    now = new Date();
-
-    if (attemptResult.kind === 'MAX_ATTEMPTS_REACHED') {
-      throw new ForbiddenException('Maximum attempt limit reached.');
-    }
-
-    if (attemptResult.kind === 'RESUMED') {
-      const resumedAttempt = attemptResult.attempt;
-      const remainingSeconds = getRemainingSeconds({
-        now,
-        startedAt: resumedAttempt.startedAt,
-        timeLimitMinutes: assessment.timeLimitMinutes,
-        availableUntil: assessment.availableUntil,
-      });
-
-      const isExpired = isAttemptExpired({
-        now,
-        startedAt: resumedAttempt.startedAt,
-        timeLimitMinutes: assessment.timeLimitMinutes,
-        availableUntil: assessment.availableUntil,
-      });
-
-      if (!isExpired) {
-        return {
-          action: CreateAttemptAction.RESUMED,
-
-          attemptId: resumedAttempt.id,
-          assessmentId: resumedAttempt.assessmentId,
-          attemptNumber: resumedAttempt.attemptNumber,
-
-          status: resumedAttempt.status,
-
-          startedAt: resumedAttempt.startedAt,
-          expiresAt: getAttemptDeadline(
-            resumedAttempt.startedAt,
-            assessment.timeLimitMinutes,
-            assessment.availableUntil,
-          ),
-          remainingSeconds,
-
-          serverNow: now,
-        };
+        attempt = finalized.attempt;
+        action = CreateAttemptAction.FINALIZED;
+        break;
       }
 
-      throw new ForbiddenException(
-        'Attempt has expired. Finalization is pending.',
-      );
+      case 'RESUMED':
+        action = CreateAttemptAction.RESUMED;
+        break;
+
+      case 'CREATED':
+        action = CreateAttemptAction.CREATED;
+        break;
     }
 
-    const attempt = attemptResult.attempt;
-
-    const remainingSeconds = getRemainingSeconds({
-      now,
-      startedAt: attempt.startedAt,
-      timeLimitMinutes: assessment.timeLimitMinutes,
-      availableUntil: assessment.availableUntil,
-    });
+    const now = new Date();
+    const { timeLimitMinutes, availableUntil } = result.assessment;
 
     return {
-      action:
-        attemptResult.kind === 'CREATED'
-          ? CreateAttemptAction.CREATED
-          : CreateAttemptAction.RESUMED,
-
+      action,
       attemptId: attempt.id,
       assessmentId: attempt.assessmentId,
       attemptNumber: attempt.attemptNumber,
-
       status: attempt.status,
-
       startedAt: attempt.startedAt,
       expiresAt: getAttemptDeadline(
         attempt.startedAt,
-        assessment.timeLimitMinutes,
-        assessment.availableUntil,
+        timeLimitMinutes,
+        availableUntil,
       ),
-      remainingSeconds,
-
+      remainingSeconds:
+        action === CreateAttemptAction.FINALIZED
+          ? null
+          : getRemainingSeconds({
+              now,
+              startedAt: attempt.startedAt,
+              timeLimitMinutes,
+              availableUntil,
+            }),
       serverNow: now,
     };
+  }
+
+  private selectQuizQuestionIds(
+    assessment: Pick<
+      CreateOrResumeSessionResult['assessment'],
+      'easyQuestionCount' | 'mediumQuestionCount' | 'hardQuestionCount'
+    >,
+    candidates: readonly AttemptQuestionCandidate[],
+  ): string[] {
+    const quotas = {
+      EASY: assessment.easyQuestionCount,
+      MEDIUM: assessment.mediumQuestionCount,
+      HARD: assessment.hardQuestionCount,
+    };
+
+    const remaining: Record<AttemptQuestionCandidate['difficulty'], number> = {
+      EASY: 0,
+      MEDIUM: 0,
+      HARD: 0,
+    };
+
+    const difficulties = ['EASY', 'MEDIUM', 'HARD'] as const;
+    let totalRequired = 0;
+
+    for (const difficulty of difficulties) {
+      const count = quotas[difficulty];
+
+      if (count === null || !Number.isInteger(count) || count < 0) {
+        throw new BadRequestException(
+          'Set a non-negative question count for each quiz difficulty.',
+        );
+      }
+
+      remaining[difficulty] = count;
+      totalRequired += count;
+    }
+
+    if (totalRequired === 0) {
+      throw new BadRequestException(
+        'The quiz must assign at least one question.',
+      );
+    }
+
+    const shuffled = [...candidates];
+
+    for (let index = shuffled.length - 1; index > 0; index--) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[randomIndex]] = [
+        shuffled[randomIndex],
+        shuffled[index],
+      ];
+    }
+
+    const questionIds: string[] = [];
+
+    for (const { id, difficulty } of shuffled) {
+      if (remaining[difficulty] === 0) continue;
+
+      questionIds.push(id);
+      remaining[difficulty]--;
+
+      if (questionIds.length === totalRequired) {
+        return questionIds;
+      }
+    }
+
+    const shortages = difficulties
+      .filter((difficulty) => remaining[difficulty] > 0)
+      .map(
+        (difficulty) => `${difficulty}: ${remaining[difficulty]} more needed`,
+      );
+
+    throw new ConflictException(
+      `Insufficient eligible questions (${shortages.join(', ')}).`,
+    );
   }
 
   async getActiveAttempt(
@@ -695,6 +718,7 @@ export class LearnerAssessmentsService {
         options: this.buildSafeOptions(question),
       }));
   }
+
   private buildSafeOptions(question: {
     type: AssessmentQuestionType;
     answer?: {

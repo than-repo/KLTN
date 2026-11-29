@@ -23,7 +23,7 @@ import { AttemptRepository } from './repositories/attempt.repository';
 import { LearnerAssessmentsController } from './controllers/learner-assessments.controller';
 import { PrismaModule } from 'src/core/database/prisma.module';
 import { SkillModule } from '../skill/skill.module';
-import { QuizGradingService } from './services/quiz-grading.service';
+
 import { AttemptFinalizationService } from './services/attempt-finalization.service';
 import { AssessmentExpiryService } from './services/assessment-expiry.service';
 import { InstructorQuestionBankController } from './controllers/instructor-question-bank.controller';
@@ -36,7 +36,7 @@ import { AssessmentBlueprintService } from './services/assessment-blueprint.serv
     AssessmentAnswersService,
     AssessmentQuestionsService,
     LearnerAssessmentsService,
-    QuizGradingService,
+
     AttemptFinalizationService,
     AssessmentExpiryService,
     {

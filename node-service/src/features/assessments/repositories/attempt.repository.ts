@@ -25,12 +25,16 @@ import {
   FinalizedAttemptRecord,
   AttemptWriteContext,
   SubmittedProjectRecord,
+  CreateOrResumeSession,
+  AttemptQuestionCandidate,
 } from '../interfaces/attempt.repository.interface';
 import { PrismaService } from 'src/core/database/prisma.service';
 import {
   AssessmentAttemptStatus,
+  EnrollmentStatus,
   ProjectSubmissionStatus,
 } from 'generated/prisma/enums';
+import { AssessmentQuestionType } from '../interfaces/assessment-questions.repository.interface';
 
 @Injectable()
 export class AttemptRepository implements IAttemptRepository {
@@ -301,113 +305,177 @@ export class AttemptRepository implements IAttemptRepository {
     });
   }
 
-  async createOrResumeAttemptTransaction(
-    data: CreateOrResumeAttemptTransactionData,
-  ): Promise<CreateOrResumeAttemptTransactionResult> {
+  async withCreateOrResumeSession<T>(
+    scope: { courseId: string; assessmentId: string; learnerId: string },
+    work: (session: CreateOrResumeSession) => Promise<T>,
+  ): Promise<T> {
+    const { courseId, learnerId } = scope;
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$queryRaw<{ id: string }[]>`
-          SELECT id
-          FROM assessment_attempts
-          WHERE assessmentId = ${data.assessmentId}
-            AND learnerId = ${data.learnerId}
-          ORDER BY attemptNumber DESC
-          FOR UPDATE
-        `;
+        const enrollments = await tx.$queryRaw<{ id: string }[]>`
+       SELECT id
+        FROM enrollments
+        WHERE courseId = ${courseId}
+          AND learnerId = ${learnerId}
+          AND status = ${EnrollmentStatus.ACTIVE}
+          AND isActive = true
+          AND deletedAt IS NULL
+        FOR UPDATE
+      `;
 
-        const activeAttempt = await tx.assessmentAttempt.findFirst({
-          where: {
-            assessmentId: data.assessmentId,
-            learnerId: data.learnerId,
-            status: AssessmentAttemptStatus.IN_PROGRESS,
-          },
-          orderBy: {
-            attemptNumber: 'desc',
-          },
-          select: {
-            id: true,
-            assessmentId: true,
-            learnerId: true,
-
-            attemptNumber: true,
-            status: true,
-
-            score: true,
-            maxScore: true,
-            passed: true,
-
-            startedAt: true,
-            submittedAt: true,
-          },
-        });
-
-        if (activeAttempt) {
-          return {
-            kind: 'RESUMED',
-            attempt: activeAttempt,
-          };
+        if (enrollments.length === 0) {
+          return null;
         }
-
-        const latestAttempt = await tx.assessmentAttempt.findFirst({
-          where: {
-            assessmentId: data.assessmentId,
-            learnerId: data.learnerId,
-          },
-          orderBy: {
-            attemptNumber: 'desc',
-          },
-          select: {
-            attemptNumber: true,
-          },
-        });
-
-        const nextAttemptNumber = latestAttempt
-          ? latestAttempt.attemptNumber + 1
-          : 1;
-
-        if (data.maxAttempts !== null && nextAttemptNumber > data.maxAttempts) {
-          return {
-            kind: 'MAX_ATTEMPTS_REACHED',
-            attempt: null,
-          };
-        }
-
-        const createdAttempt = await tx.assessmentAttempt.create({
-          data: {
-            assessmentId: data.assessmentId,
-            learnerId: data.learnerId,
-            attemptNumber: nextAttemptNumber,
-            status: data.status,
-            score: data.score,
-            maxScore: data.maxScore,
-            passed: data.passed,
-          },
-          select: {
-            id: true,
-            assessmentId: true,
-            learnerId: true,
-
-            attemptNumber: true,
-            status: true,
-
-            score: true,
-            maxScore: true,
-            passed: true,
-
-            startedAt: true,
-            submittedAt: true,
-          },
-        });
-
-        return {
-          kind: 'CREATED',
-          attempt: createdAttempt,
-        };
+        return work(this.buildCreateOrResumeSession(tx, scope));
       },
       {
         isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
       },
     );
+  }
+
+  private buildCreateOrResumeSession(
+    tx: Prisma.TransactionClient,
+    scope: { courseId: string; assessmentId: string; learnerId: string },
+  ): CreateOrResumeSession {
+    const { courseId, assessmentId, learnerId } = scope;
+
+    const attemptWhere: Prisma.AssessmentAttemptWhereInput = {
+      assessmentId,
+      learnerId,
+      assessment: { courseId },
+    };
+
+    const activeSkillWhere: Prisma.SkillWhereInput = {
+      courseId,
+      isActive: true,
+      deletedAt: null,
+    };
+
+    const candidateWhere: Prisma.AssessmentQuestionWhereInput = {
+      assessmentId,
+      assessment: { courseId },
+      isActive: true,
+      deletedAt: null,
+      type: { not: AssessmentQuestionType.PROJECT },
+      skills: { some: activeSkillWhere },
+    };
+
+    const findQuestionCandidates = async (
+      unusedOnly: boolean,
+    ): Promise<AttemptQuestionCandidate[]> => {
+      const questions = await tx.assessmentQuestion.findMany({
+        where: {
+          ...candidateWhere,
+          ...(unusedOnly
+            ? { attemptQuestions: { none: { attempt: attemptWhere } } }
+            : {}),
+        },
+        select: {
+          id: true,
+          skills: {
+            where: activeSkillWhere,
+            select: { difficulty: true },
+          },
+        },
+      });
+
+      return questions.map(({ id, skills }) => {
+        const difficulties = new Set(
+          skills.map(({ difficulty }) => difficulty),
+        );
+
+        const difficulty: AttemptQuestionCandidate['difficulty'] =
+          difficulties.has('HARD')
+            ? 'HARD'
+            : difficulties.has('MEDIUM')
+              ? 'MEDIUM'
+              : 'EASY';
+
+        return { id, difficulty };
+      });
+    };
+
+    return {
+      getAssessment: () =>
+        tx.assessment.findFirst({
+          where: { id: assessmentId, courseId },
+          select: {
+            id: true,
+            courseId: true,
+            title: true,
+            description: true,
+            type: true,
+            status: true,
+            totalPoints: true,
+            passingScore: true,
+            maxAttempts: true,
+            timeLimitMinutes: true,
+            availableFrom: true,
+            availableUntil: true,
+            isActive: true,
+            deletedAt: true,
+            easyQuestionCount: true,
+            mediumQuestionCount: true,
+            hardQuestionCount: true,
+          },
+        }),
+
+      findInProgressAttempt: () =>
+        tx.assessmentAttempt.findFirst({
+          where: {
+            ...attemptWhere,
+            status: AssessmentAttemptStatus.IN_PROGRESS,
+          },
+          orderBy: { attemptNumber: 'desc' },
+        }),
+
+      findLatestAttemptNumber: async () => {
+        const latest = await tx.assessmentAttempt.findFirst({
+          where: attemptWhere,
+          orderBy: { attemptNumber: 'desc' },
+          select: { attemptNumber: true },
+        });
+
+        return latest?.attemptNumber ?? null;
+      },
+
+      findUnusedQuestions: () => findQuestionCandidates(true),
+      findAllQuestions: () => findQuestionCandidates(false),
+
+      createAttempt: async (
+        { attemptNumber, questionIds },
+        assertCanInsert,
+      ) => {
+        if (questionIds.length > 0) {
+          const eligibleCount = await tx.assessmentQuestion.count({
+            where: {
+              ...candidateWhere,
+              id: { in: [...questionIds] },
+            },
+          });
+
+          if (eligibleCount !== questionIds.length) {
+            return null;
+          }
+        }
+        assertCanInsert();
+
+        return tx.assessmentAttempt.create({
+          data: {
+            assessmentId,
+            learnerId,
+            attemptNumber,
+            questions: {
+              create: questionIds.map((questionId, position) => ({
+                questionId,
+                position,
+              })),
+            },
+          },
+        });
+      },
+    };
   }
 
   async findActiveAttemptDetail(

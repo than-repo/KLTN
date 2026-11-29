@@ -388,6 +388,7 @@ export const ModelName = {
   AssessmentQuestion: 'AssessmentQuestion',
   AssessmentAnswer: 'AssessmentAnswer',
   AssessmentAttempt: 'AssessmentAttempt',
+  AssessmentAttemptQuestion: 'AssessmentAttemptQuestion',
   AssessmentAttemptAnswer: 'AssessmentAttemptAnswer',
   ProjectSubmission: 'ProjectSubmission',
   User: 'User',
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
+    modelProps: "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptQuestion" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -688,6 +689,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AssessmentAttemptCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AssessmentAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
+    AssessmentAttemptQuestion: {
+      payload: Prisma.$AssessmentAttemptQuestionPayload<ExtArgs>
+      fields: Prisma.AssessmentAttemptQuestionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AssessmentAttemptQuestionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentAttemptQuestionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AssessmentAttemptQuestionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentAttemptQuestionPayload>
+        }
+        findFirst: {
+          args: Prisma.AssessmentAttemptQuestionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentAttemptQuestionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AssessmentAttemptQuestionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentAttemptQuestionPayload>
+        }
+        findMany: {
+          args: Prisma.AssessmentAttemptQuestionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentAttemptQuestionPayload>[]
+        }
+        create: {
+          args: Prisma.AssessmentAttemptQuestionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentAttemptQuestionPayload>
+        }
+        createMany: {
+          args: Prisma.AssessmentAttemptQuestionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.AssessmentAttemptQuestionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentAttemptQuestionPayload>
+        }
+        update: {
+          args: Prisma.AssessmentAttemptQuestionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentAttemptQuestionPayload>
+        }
+        deleteMany: {
+          args: Prisma.AssessmentAttemptQuestionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AssessmentAttemptQuestionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.AssessmentAttemptQuestionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssessmentAttemptQuestionPayload>
+        }
+        aggregate: {
+          args: Prisma.AssessmentAttemptQuestionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAssessmentAttemptQuestion>
+        }
+        groupBy: {
+          args: Prisma.AssessmentAttemptQuestionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssessmentAttemptQuestionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AssessmentAttemptQuestionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssessmentAttemptQuestionCountAggregateOutputType> | number
         }
       }
     }
@@ -2125,6 +2192,15 @@ export const AssessmentAttemptScalarFieldEnum = {
 export type AssessmentAttemptScalarFieldEnum = (typeof AssessmentAttemptScalarFieldEnum)[keyof typeof AssessmentAttemptScalarFieldEnum]
 
 
+export const AssessmentAttemptQuestionScalarFieldEnum = {
+  attemptId: 'attemptId',
+  questionId: 'questionId',
+  position: 'position'
+} as const
+
+export type AssessmentAttemptQuestionScalarFieldEnum = (typeof AssessmentAttemptQuestionScalarFieldEnum)[keyof typeof AssessmentAttemptQuestionScalarFieldEnum]
+
+
 export const AssessmentAttemptAnswerScalarFieldEnum = {
   id: 'id',
   textAnswer: 'textAnswer',
@@ -2525,6 +2601,14 @@ export const AssessmentAttemptOrderByRelevanceFieldEnum = {
 } as const
 
 export type AssessmentAttemptOrderByRelevanceFieldEnum = (typeof AssessmentAttemptOrderByRelevanceFieldEnum)[keyof typeof AssessmentAttemptOrderByRelevanceFieldEnum]
+
+
+export const AssessmentAttemptQuestionOrderByRelevanceFieldEnum = {
+  attemptId: 'attemptId',
+  questionId: 'questionId'
+} as const
+
+export type AssessmentAttemptQuestionOrderByRelevanceFieldEnum = (typeof AssessmentAttemptQuestionOrderByRelevanceFieldEnum)[keyof typeof AssessmentAttemptQuestionOrderByRelevanceFieldEnum]
 
 
 export const AssessmentAttemptAnswerOrderByRelevanceFieldEnum = {
@@ -3043,6 +3127,7 @@ export type GlobalOmitConfig = {
   assessmentQuestion?: Prisma.AssessmentQuestionOmit
   assessmentAnswer?: Prisma.AssessmentAnswerOmit
   assessmentAttempt?: Prisma.AssessmentAttemptOmit
+  assessmentAttemptQuestion?: Prisma.AssessmentAttemptQuestionOmit
   assessmentAttemptAnswer?: Prisma.AssessmentAttemptAnswerOmit
   projectSubmission?: Prisma.ProjectSubmissionOmit
   user?: Prisma.UserOmit

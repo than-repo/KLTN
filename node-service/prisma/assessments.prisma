@@ -118,6 +118,8 @@ model AssessmentQuestion {
   attemptAnswers AssessmentAttemptAnswer[]
   skills         Skill[]                   @relation("AssessmentQuestionSkills")
 
+attemptQuestions AssessmentAttemptQuestion[]
+
   @@index([assessmentId])
   @@index([type])
   @@map("assessment_questions")
@@ -159,6 +161,7 @@ model AssessmentAttempt {
 
   learner           User                      @relation(fields: [learnerId], references: [id], onDelete: Cascade)
   learnerId         String
+  questions AssessmentAttemptQuestion[]
   answers           AssessmentAttemptAnswer[]
   projectSubmission ProjectSubmission?
 
@@ -167,6 +170,19 @@ model AssessmentAttempt {
   @@index([learnerId])
   @@index([status])
   @@map("assessment_attempts")
+}
+model AssessmentAttemptQuestion {
+  attemptId  String
+  questionId String
+  position   Int
+
+  attempt  AssessmentAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question AssessmentQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@id([attemptId, questionId])
+  @@unique([attemptId, position])
+  @@index([questionId])
+  @@map("assessment_attempt_questions")
 }
 
 model AssessmentAttemptAnswer {

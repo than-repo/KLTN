@@ -1,9 +1,6 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Inject,
-  Injectable,
-} from '@nestjs/common';
+//src\features\assessments\services\attempt-finalization.service.ts
+
+import { ForbiddenException, Inject } from '@nestjs/common';
 import {
   AssessmentAttemptStatus,
   AssessmentStatus,
@@ -16,13 +13,25 @@ import type {
 import type { SubmitAttemptInput } from '../interfaces/learner-assessment-service-input.interface';
 import { ATTEMPT_REPOSITORY } from '../repositories/attempt.repository.token';
 import { getAttemptDeadline, isAttemptExpired } from '../utils/attempt-timing';
-import { QuizGradingService } from './quiz-grading.service';
+
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { AssessmentQuestionType } from '../interfaces/assessment-questions.repository.interface';
+import type {
+  GradedAttemptAnswerWrite,
+  SubmitQuizAttemptRecord,
+} from '../interfaces/attempt.repository.interface';
+
+export interface QuizGrade {
+  score: number;
+  maxScore: number;
+  passed: boolean;
+  gradedAnswers: GradedAttemptAnswerWrite[];
+}
 
 @Injectable()
 export class AttemptFinalizationService {
   constructor(
     @Inject(ATTEMPT_REPOSITORY) private readonly repository: IAttemptRepository,
-    private readonly grading: QuizGradingService,
   ) {}
 
   submitQuiz(
@@ -76,7 +85,7 @@ export class AttemptFinalizationService {
             'Attempt has expired. Finalization is pending.',
           );
         }
-        const grade = this.grading.grade(attempt);
+        const grade = this.grade(attempt);
         return {
           ...grade,
           status: grade.passed
@@ -117,7 +126,7 @@ export class AttemptFinalizationService {
           gradedAnswers: [],
         };
       }
-      const grade = this.grading.grade(attempt);
+      const grade = this.grade(attempt);
       return {
         ...grade,
         status: grade.passed
@@ -126,5 +135,66 @@ export class AttemptFinalizationService {
         submittedAt,
       };
     });
+  }
+
+  grade(attempt: SubmitQuizAttemptRecord): QuizGrade {
+    const questions = attempt.questions.filter(
+      (question) => question.isActive && !question.deletedAt,
+    );
+    if (questions.length === 0) {
+      throw new BadRequestException('Assessment has no active questions.');
+    }
+    const answers = new Map(
+      attempt.savedAnswers.map((answer) => [answer.questionId, answer]),
+    );
+    const gradedAnswers: GradedAttemptAnswerWrite[] = [];
+    let score = 0;
+    let maxScore = 0;
+    for (const question of questions) {
+      const correct =
+        question.type === AssessmentQuestionType.FILL_IN_THE_BLANK
+          ? question.answer?.correctTextAnswer
+          : question.answer?.correctOptionAnswer;
+      if (
+        question.type === AssessmentQuestionType.PROJECT ||
+        !correct?.trim() ||
+        !Number.isFinite(question.points) ||
+        question.points < 0
+      ) {
+        throw new BadRequestException(
+          'Assessment grading is not configured correctly.',
+        );
+      }
+      maxScore += question.points;
+      const answer = answers.get(question.id);
+      if (!answer) continue;
+      const isCorrect =
+        answer.textAnswer?.trim().toLowerCase() ===
+        correct.trim().toLowerCase();
+      const pointsEarned = isCorrect ? question.points : 0;
+      score += pointsEarned;
+      gradedAnswers.push({
+        attemptAnswerId: answer.id,
+        isCorrect,
+        pointsEarned,
+      });
+    }
+    const passingPercentage = attempt.assessment.passingScore ?? 100;
+    if (
+      maxScore <= 0 ||
+      !Number.isFinite(passingPercentage) ||
+      passingPercentage < 0 ||
+      passingPercentage > 100
+    ) {
+      throw new BadRequestException(
+        'Assessment grading is not configured correctly.',
+      );
+    }
+    return {
+      score,
+      maxScore,
+      passed: score >= (maxScore * passingPercentage) / 100,
+      gradedAnswers,
+    };
   }
 }

@@ -1,3 +1,5 @@
+//src\features\assessments\interfaces\attempt.repository.interface.ts
+
 import {
   AssessmentAttemptStatus,
   AssessmentStatus,
@@ -490,8 +492,46 @@ export interface SubmittedProjectRecord {
   submittedAt: Date;
   gradedAt: Date | null;
 }
+export type QuestionDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
+export interface AttemptQuestionCandidate {
+  id: string;
+  difficulty: QuestionDifficulty;
+}
+
+export interface CreateAttemptWithQuestionsInput {
+  attemptNumber: number;
+  /** Selected question IDs in presentation order. */
+  questionIds: readonly string[];
+}
+export interface CreateOrResumeSessionResult {
+  kind: 'CREATED' | 'RESUMED' | 'EXPIRED';
+  attempt: CreatedAttemptRecord;
+  assessment: CreateOrResumeAssessmentRecord;
+}
+export interface CreateOrResumeSession {
+  getAssessment(): Promise<CreateOrResumeAssessmentRecord | null>;
+  findInProgressAttempt(): Promise<CreatedAttemptRecord | null>;
+  findLatestAttemptNumber(): Promise<number | null>;
+  findUnusedQuestions(): Promise<AttemptQuestionCandidate[]>;
+  findAllQuestions(): Promise<AttemptQuestionCandidate[]>;
+  createAttempt(
+    input: CreateAttemptWithQuestionsInput,
+    assertCanInsert: () => void,
+  ): Promise<CreatedAttemptRecord | null>;
+}
+
+export interface CreateOrResumeAssessmentRecord extends LearnerAssessmentEntryRecord {
+  easyQuestionCount: number | null;
+  mediumQuestionCount: number | null;
+  hardQuestionCount: number | null;
+}
 
 export interface IAttemptRepository {
+  withCreateOrResumeSession<T>(
+    scope: { courseId: string; assessmentId: string; learnerId: string },
+    work: (session: CreateOrResumeSession) => Promise<T>,
+  ): Promise<T | null>;
+
   findPublishedAssessmentsForLearnerCourse(
     courseId: string,
   ): Promise<LearnerCourseAssessmentListRecord[]>;
@@ -521,10 +561,6 @@ export interface IAttemptRepository {
   ): Promise<LearnerAttemptSummaryRecord | null>;
 
   createAttempt(data: CreateAttemptData): Promise<CreatedAttemptRecord>;
-
-  createOrResumeAttemptTransaction(
-    data: CreateOrResumeAttemptTransactionData,
-  ): Promise<CreateOrResumeAttemptTransactionResult>;
 
   findActiveAttemptDetail(
     courseId: string,
