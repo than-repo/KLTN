@@ -602,24 +602,23 @@ export class AssessmentsService {
       );
     }
 
-    let totalPoints = 0;
+    const totalPoints: number =
+      Number(assessment.easyQuestionCount || 0) +
+      Number(assessment.hardQuestionCount || 0) +
+      Number(assessment.hardQuestionCount || 0);
 
-    for (const question of questions) {
-      if (!Number.isSafeInteger(question.points) || question.points < 0) {
-        throw new BadRequestException(
-          `Question ${question.id}: points must be a nonnegative integer.`,
-        );
-      }
-
-      totalPoints += question.points;
-
-      if (!Number.isSafeInteger(totalPoints)) {
-        throw new BadRequestException(
-          'Assessment total points exceed the supported range.',
-        );
-      }
+    if (!Number.isSafeInteger(totalPoints)) {
+      throw new BadRequestException(
+        'Assessment total points exceed the supported range.',
+      );
     }
 
+    if (totalPoints !== assessment.totalPoints) {
+    }
+
+    if (totalPoints !== assessment.totalPoints) {
+      throw new BadRequestException('Invalid blueprint');
+    }
     if (totalPoints <= 0) {
       throw new BadRequestException(
         'Assessment total points must be greater than zero.',
@@ -652,6 +651,11 @@ export class AssessmentsService {
     const normalize = (value: string | null): string => value?.trim() ?? '';
 
     for (const question of questions) {
+      if (!Number.isSafeInteger(question.points) || question.points < 0) {
+        throw new BadRequestException(
+          `Question ${question.id}: points must be a nonnegative integer.`,
+        );
+      }
       const fail = (message: string): never => {
         throw new BadRequestException(`Question ${question.id}: ${message}`);
       };

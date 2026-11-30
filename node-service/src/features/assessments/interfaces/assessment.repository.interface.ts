@@ -88,6 +88,8 @@ export interface AssessmentPublishValidationRecord {
   mediumQuestionCount: number | null;
   hardQuestionCount: number | null;
 
+  totalPoints: number;
+
   // Only active, non-deleted questions.
   questions: {
     id: string;

@@ -1458,10 +1458,18 @@ export class LearnerAssessmentsService {
       assessmentAvailableUntil: assessment.availableUntil,
     });
 
-    const canShowScore = this.computeCanShowScore({
-      canReview,
-      reviewContent: assessment.reviewContent,
-    });
+    const isGradedQuiz =
+      assessment.type === AssessmentType.QUIZ &&
+      (attempt.status === AssessmentAttemptStatus.GRADED ||
+        attempt.status === AssessmentAttemptStatus.PASSED ||
+        attempt.status === AssessmentAttemptStatus.FAILED);
+
+    const canShowScore =
+      isGradedQuiz ||
+      this.computeCanShowScore({
+        canReview,
+        reviewContent: assessment.reviewContent,
+      });
 
     const answers = this.buildReviewAnswers({
       canReview,

@@ -90,6 +90,7 @@ export class AssessmentRepository
                 easyQuestionCount: true,
                 mediumQuestionCount: true,
                 hardQuestionCount: true,
+                totalPoints: true,
 
                 questions: {
                   where: {
