@@ -55,11 +55,6 @@ export class MailerService {
     } catch (error) {
       this.logger.error('Failed to send email', error);
 
-      /**
-       * Important:
-       * In forgot-password flow, usually you should NOT expose this error
-       * to the client, because the API response should remain generic.
-       */
       throw error;
     }
   }

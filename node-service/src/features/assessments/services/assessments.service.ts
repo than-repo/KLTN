@@ -592,13 +592,13 @@ export class AssessmentsService {
     }
 
     if (
-      passingScore !== null &&
-      (!Number.isInteger(passingScore) ||
-        passingScore < 0 ||
-        passingScore > 100)
+      passingScore == null ||
+      !Number.isInteger(passingScore) ||
+      passingScore < 1 ||
+      passingScore > 100
     ) {
       throw new BadRequestException(
-        'Passing score must be an integer between 0 and 100, or null.',
+        'Passing score must be an integer between 1 and 100.',
       );
     }
 

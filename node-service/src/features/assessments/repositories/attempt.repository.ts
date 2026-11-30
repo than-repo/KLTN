@@ -36,6 +36,7 @@ import {
   ProjectSubmissionStatus,
 } from 'generated/prisma/enums';
 import { AssessmentQuestionType } from '../interfaces/assessment-questions.repository.interface';
+import { AssessmentType } from '../interfaces/assessment.repository.interface';
 
 @Injectable()
 export class AttemptRepository implements IAttemptRepository {
@@ -905,23 +906,31 @@ export class AttemptRepository implements IAttemptRepository {
 
             reviewTiming: true,
             reviewContent: true,
+          },
+        },
 
-            questions: {
-              orderBy: {
-                order: 'asc',
-              },
+        projectSubmission: { select: { id: true } },
+        answers: {
+          select: {
+            id: true,
+            questionId: true,
+            textAnswer: true,
+          },
+        },
+
+        questions: {
+          orderBy: { position: 'asc' },
+          select: {
+            position: true,
+            question: {
               select: {
                 id: true,
                 questionText: true,
                 type: true,
                 explanation: true,
-
                 points: true,
-                order: true,
-
                 isActive: true,
                 deletedAt: true,
-
                 answers: {
                   take: 1,
                   select: {
@@ -934,15 +943,6 @@ export class AttemptRepository implements IAttemptRepository {
             },
           },
         },
-
-        projectSubmission: { select: { id: true } },
-        answers: {
-          select: {
-            id: true,
-            questionId: true,
-            textAnswer: true,
-          },
-        },
       },
     });
 
@@ -950,35 +950,26 @@ export class AttemptRepository implements IAttemptRepository {
       return null;
     }
 
-    const questions: SubmitQuizAttemptQuestionRecord[] =
-      attempt.assessment.questions.map((question) => ({
+    const questions: SubmitQuizAttemptQuestionRecord[] = attempt.questions.map(
+      ({ position, question }) => ({
         id: question.id,
         questionText: question.questionText,
         type: question.type,
         explanation: question.explanation,
-
         points: question.points,
-        order: question.order,
-
+        order: position,
         isActive: question.isActive,
         deletedAt: question.deletedAt,
-
-        answer: question.answers[0]
-          ? {
-              correctOptionAnswer: question.answers[0].correctOptionAnswer,
-              correctTextAnswer: question.answers[0].correctTextAnswer,
-              wrongAnswers: question.answers[0].wrongAnswers,
-            }
-          : null,
-      }));
-
-    const savedAnswers: SubmitQuizAttemptAnswerRecord[] = attempt.answers.map(
-      (answer) => ({
-        id: answer.id,
-        questionId: answer.questionId,
-        textAnswer: answer.textAnswer,
+        answer: question.answers[0] ?? null,
       }),
     );
+
+    const assignedQuestionIds = new Set(questions.map(({ id }) => id));
+
+    const savedAnswers: SubmitQuizAttemptAnswerRecord[] =
+      attempt.answers.filter(({ questionId }) =>
+        assignedQuestionIds.has(questionId),
+      );
 
     return {
       id: attempt.id,
@@ -1165,7 +1156,28 @@ export class AttemptRepository implements IAttemptRepository {
             },
           },
         },
-
+        questions: {
+          orderBy: { position: 'asc' },
+          select: {
+            position: true,
+            question: {
+              select: {
+                id: true,
+                questionText: true,
+                type: true,
+                explanation: true,
+                points: true,
+                answers: {
+                  take: 1,
+                  select: {
+                    correctOptionAnswer: true,
+                    correctTextAnswer: true,
+                  },
+                },
+              },
+            },
+          },
+        },
         answers: {
           select: {
             questionId: true,
@@ -1233,17 +1245,26 @@ export class AttemptRepository implements IAttemptRepository {
         reviewContent: attempt.assessment.reviewContent,
       },
 
-      questions: attempt.assessment.questions.map((question) => ({
-        id: question.id,
-        questionText: question.questionText,
-        type: question.type,
-        explanation: question.explanation,
-
-        points: question.points,
-        order: question.order,
-
-        answer: question.answers[0] ?? null,
-      })),
+      questions:
+        attempt.assessment.type === AssessmentType.QUIZ
+          ? attempt.questions.map(({ position, question }) => ({
+              id: question.id,
+              questionText: question.questionText,
+              type: question.type,
+              explanation: question.explanation,
+              points: question.points,
+              order: position,
+              answer: question.answers[0] ?? null,
+            }))
+          : attempt.assessment.questions.map((question) => ({
+              id: question.id,
+              questionText: question.questionText,
+              type: question.type,
+              explanation: question.explanation,
+              points: question.points,
+              order: question.order,
+              answer: question.answers[0] ?? null,
+            })),
 
       answers: attempt.answers,
 

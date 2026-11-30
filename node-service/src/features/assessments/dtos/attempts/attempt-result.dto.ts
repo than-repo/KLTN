@@ -9,11 +9,6 @@ import {
   ProjectSubmissionStatus,
 } from 'generated/prisma/enums';
 
-/**
- * Route params for:
- * POST /attempts/:attemptId/submit
- * GET /attempts/:attemptId/result
- */
 export class AttemptResultParamsDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString({ message: 'attemptId must be a string.' })
@@ -24,9 +19,7 @@ export class AttemptResultParamsDto {
 
 /**
  * Optional quiz review item.
- *
- * Use this only if your platform allows learners to review answers.
- * Do NOT include correctAnswer if you want to hide answer keys.
+ * Review answers.
  */
 export class AttemptResultAnswerDto {
   readonly questionId!: string;
@@ -41,10 +34,7 @@ export class AttemptResultAnswerDto {
 
   readonly isCorrect?: boolean | null;
 
-  /**
-   * Optional.
-   * Only expose this when your assessment policy allows showing correct answers.
-   */
+  // Optional.
   readonly correctAnswer?: string | null;
 
   readonly explanation?: string | null;

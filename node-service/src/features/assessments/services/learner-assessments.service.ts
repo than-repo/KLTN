@@ -1268,11 +1268,6 @@ export class LearnerAssessmentsService {
         return !!assessmentAvailableUntil && now >= assessmentAvailableUntil;
 
       case 'MANUAL':
-        /**
-         * Since you only added reviewTiming and reviewContent,
-         * but not reviewAvailableFrom/reviewAvailableUntil,
-         * MANUAL cannot be evaluated yet.
-         */
         return false;
 
       default:
