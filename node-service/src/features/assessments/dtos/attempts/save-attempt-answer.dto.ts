@@ -91,7 +91,7 @@ export class SaveAttemptAnswerDto {
   /**
    * Optional client-side snapshot.
    *
-   * can use this later if you want to store richer data,
+   * store richer data,
    * for example selected option label, question version, or editor state.
    *
    * For now, the service may ignore this and build answerSnapshot itself.

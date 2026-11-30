@@ -962,7 +962,7 @@ export class LearnerAssessmentsService {
       question,
     });
 
-    const savedAnswer = await this.iAttemptRepository.upsertAttemptAnswer(
+    const result = await this.iAttemptRepository.upsertAttemptAnswer(
       {
         attemptId,
         questionId,
@@ -984,9 +984,15 @@ export class LearnerAssessmentsService {
       },
     );
 
-    if (!savedAnswer) {
+    if (result.kind === 'ATTEMPT_NOT_IN_PROGRESS') {
       throw new BadRequestException('Attempt is not in progress.');
     }
+
+    if (result.kind === 'QUESTION_NOT_ASSIGNED') {
+      throw new NotFoundException('Question not found in this attempt.');
+    }
+
+    const savedAnswer = result.answer;
 
     return {
       attemptId: savedAnswer.attemptId,

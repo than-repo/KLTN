@@ -527,6 +527,10 @@ export interface CreateOrResumeAssessmentRecord extends LearnerAssessmentEntryRe
   mediumQuestionCount: number | null;
   hardQuestionCount: number | null;
 }
+export type SaveAttemptAnswerResult =
+  | { kind: 'ATTEMPT_NOT_IN_PROGRESS' }
+  | { kind: 'QUESTION_NOT_ASSIGNED' }
+  | { kind: 'SAVED'; answer: SavedAttemptAnswerRecord };
 
 export interface IAttemptRepository {
   withCreateOrResumeSession<T>(
@@ -600,7 +604,7 @@ export interface IAttemptRepository {
       context: AttemptWriteContext,
       currentSavedAt: Date | null,
     ) => void,
-  ): Promise<SavedAttemptAnswerRecord | null>;
+  ): Promise<SaveAttemptAnswerResult>;
 
   countLearnerAttempts(
     assessmentId: string,

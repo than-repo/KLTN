@@ -27,6 +27,7 @@ import {
   SubmittedProjectRecord,
   CreateOrResumeSession,
   AttemptQuestionCandidate,
+  SaveAttemptAnswerResult,
 } from '../interfaces/attempt.repository.interface';
 import { PrismaService } from 'src/core/database/prisma.service';
 import {
@@ -788,60 +789,62 @@ export class AttemptRepository implements IAttemptRepository {
       context: AttemptWriteContext,
       currentSavedAt: Date | null,
     ) => void,
-  ): Promise<SavedAttemptAnswerRecord | null> {
-    return this.prisma.$transaction(async (tx) => {
+  ): Promise<SaveAttemptAnswerResult> {
+    return this.prisma.$transaction<SaveAttemptAnswerResult>(async (tx) => {
       const lockedAttempt = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id
-        FROM assessment_attempts
-        WHERE id = ${params.attemptId}
-          AND status = ${AssessmentAttemptStatus.IN_PROGRESS}
-        FOR UPDATE
-      `;
+      SELECT id
+      FROM assessment_attempts
+      WHERE id = ${params.attemptId}
+        AND status = ${AssessmentAttemptStatus.IN_PROGRESS}
+      FOR UPDATE
+    `;
 
       if (lockedAttempt.length === 0) {
-        return null;
+        return { kind: 'ATTEMPT_NOT_IN_PROGRESS' };
+      }
+
+      const attemptQuestionKey = {
+        attemptId: params.attemptId,
+        questionId: params.questionId,
+      };
+
+      const assignedQuestion = await tx.assessmentAttemptQuestion.findUnique({
+        where: { attemptId_questionId: attemptQuestionKey },
+        select: { questionId: true },
+      });
+
+      if (!assignedQuestion) {
+        return { kind: 'QUESTION_NOT_ASSIGNED' };
       }
 
       const context = await this.loadWriteContext(tx, params.attemptId);
       const currentAnswer = await tx.assessmentAttemptAnswer.findUnique({
-        where: {
-          attemptId_questionId: {
-            attemptId: params.attemptId,
-            questionId: params.questionId,
-          },
-        },
+        where: { attemptId_questionId: attemptQuestionKey },
         select: { updatedAt: true },
       });
+
       assertAllowed(context, currentAnswer?.updatedAt ?? null);
 
-      // DATETIME(3) versions must advance even for saves within one millisecond
-      // or when another application instance has a slightly faster clock.
+      // Advance the version even when saves occur within the same millisecond
+      // or the current timestamp is ahead of this application instance's clock.
       const savedAt = new Date(
         Math.max(Date.now(), (currentAnswer?.updatedAt.getTime() ?? -1) + 1),
       );
 
-      return tx.assessmentAttemptAnswer.upsert({
-        where: {
-          attemptId_questionId: {
-            attemptId: params.attemptId,
-            questionId: params.questionId,
-          },
-        },
+      const answer = await tx.assessmentAttemptAnswer.upsert({
+        where: { attemptId_questionId: attemptQuestionKey },
         create: {
           attemptId: params.attemptId,
           questionId: params.questionId,
           textAnswer: params.textAnswer,
           updatedAt: savedAt,
-
           answerSnapshot: null,
-
           isCorrect: null,
           pointsEarned: null,
         },
         update: {
           textAnswer: params.textAnswer,
           updatedAt: savedAt,
-
           isCorrect: null,
           pointsEarned: null,
         },
@@ -853,6 +856,8 @@ export class AttemptRepository implements IAttemptRepository {
           updatedAt: true,
         },
       });
+
+      return { kind: 'SAVED', answer };
     });
   }
 
