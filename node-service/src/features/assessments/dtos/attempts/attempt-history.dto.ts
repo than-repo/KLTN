@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   Min,
 } from 'class-validator';
 import {
@@ -31,6 +32,7 @@ export class AttemptHistoryQueryDto {
   @Type(() => Number)
   @IsInt({ message: 'page must be an integer.' })
   @Min(1, { message: 'page must be greater than or equal to 1.' })
+  @Max(1000, { message: 'page must be less than or equal to 1000.' })
   readonly page = 1;
 }
 
