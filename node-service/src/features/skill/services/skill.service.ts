@@ -510,4 +510,35 @@ export class SkillService {
 
     return skillIds.every((id) => validIds.has(id));
   }
+
+  async detachSkillFromLesson(
+    instructorId: string,
+    courseId: string,
+    sectionId: string,
+    lessonId: string,
+    skillId: string,
+  ): Promise<boolean> {
+    await this.courseAccessService.ensureInstructorCanManageLesson(
+      courseId,
+      instructorId,
+      sectionId,
+      lessonId,
+    );
+
+    return this.skillRepository.withDetachFromLessonSession(
+      courseId,
+      lessonId,
+      skillId,
+      async (session) => {
+        const attachment = await session.findAttachmentForUpdate();
+
+        if (!attachment) {
+          throw new NotFoundException('Skill is not attached to this lesson');
+        }
+
+        await session.detach();
+        return true;
+      },
+    );
+  }
 }

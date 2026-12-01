@@ -29,6 +29,10 @@ export type SkillDetails = Prisma.SkillGetPayload<{
   include: typeof skillWithItsInclude;
 }>;
 
+export type createDetachFromLessonSession = ReturnType<
+  SkillRepository['createDetachFromLessonSession']
+>;
+
 @Injectable()
 export class SkillRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -315,5 +319,66 @@ export class SkillRepository {
         isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
       },
     );
+  }
+
+  async withDetachFromLessonSession<T>(
+    courseId: string,
+    lessonId: string,
+    skillId: string,
+    work: (session: createDetachFromLessonSession) => Promise<T>,
+  ) {
+    return this.prisma.$transaction(
+      (tx) =>
+        work(
+          this.createDetachFromLessonSession(courseId, lessonId, skillId, tx),
+        ),
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+        maxWait: 5_000,
+        timeout: 10_000,
+      },
+    );
+  }
+
+  private createDetachFromLessonSession(
+    courseId: string,
+    lessonId: string,
+    skillId: string,
+    tx: Prisma.TransactionClient,
+  ) {
+    return {
+      findAttachmentForUpdate: async () => {
+        const [skill] = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id 
+        FROM skills 
+        WHERE id = ${skillId} AND course_id = ${courseId}
+         FOR UPDATE
+        `;
+        if (!skill) return null;
+
+        return tx.skill.findFirst({
+          where: {
+            id: skill.id,
+            lessons: {
+              some: {
+                id: lessonId,
+              },
+            },
+          },
+          select: { id: true },
+        });
+      },
+
+      detach: async (): Promise<void> => {
+        await tx.skill.update({
+          where: { id: skillId, courseId },
+          data: {
+            lessons: { disconnect: { id: lessonId } },
+            version: { increment: 1 },
+          },
+          select: { id: true },
+        });
+      },
+    };
   }
 }

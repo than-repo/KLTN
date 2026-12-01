@@ -175,7 +175,7 @@ export class SkillController {
   @Throttle({ default: { ttl: 60_000, limit: 50 } })
   @Roles(UserRole.INSTRUCTOR)
   @ApiOperation({
-    summary: 'detach a skill into Assessment Question- Instructors',
+    summary: 'detach a skill from Assessment Question- Instructors',
   })
   async removeSkillFromQuestion(
     @CurrentUser('sub') instructorId: string,
@@ -189,6 +189,31 @@ export class SkillController {
       courseId,
       assessmentId,
       questionId,
+      skillId,
+    );
+  }
+
+  @Delete(
+    ':skillId/course/:courseId/section/:sectionId/lesson/:lessonId/skill-detachment',
+  )
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Throttle({ default: { ttl: 60_000, limit: 50 } })
+  @Roles(UserRole.INSTRUCTOR)
+  @ApiOperation({
+    summary: 'detach a skill from lesson- Instructors',
+  })
+  async removeSkillFromLesson(
+    @CurrentUser('sub') instructorId: string,
+    @Param('courseId') courseId: string,
+    @Param('sectionId') sectionId: string,
+    @Param('lessonId') lessonId: string,
+    @Param('skillId') skillId: string,
+  ): Promise<boolean> {
+    return this.skillService.detachSkillFromLesson(
+      instructorId,
+      courseId,
+      sectionId,
+      lessonId,
       skillId,
     );
   }
