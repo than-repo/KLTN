@@ -32,16 +32,13 @@ export type LearnerAssessmentState =
   | "FINALIZING"
   | "CAN_START"
   | "CAN_CONTINUE"
-  | "COMPLETED"
   | "MAX_ATTEMPTS_REACHED"
-  | "NOT_AVAILABLE"
-  | "LOCKED";
+  | "NOT_AVAILABLE";
 
 export type LearnerAssessmentAction =
   | "START"
   | "CONTINUE"
-  | "VIEW_RESULT"
-  | "NONE";
+  | "VIEW_RESULT";
 
 export type CreateAttemptAction = "CREATED" | "RESUMED";
 
@@ -212,7 +209,7 @@ export type CreateAssessmentQuestionInput = {
   type: AssessmentQuestionType;
   explanation?: string;
   points?: number;
-  skillIds?: string[];
+  skillIds: string[];
 };
 
 export type UpdateAssessmentQuestionInput =
@@ -292,7 +289,11 @@ export type LearnerLatestAttempt = {
   submittedAt?: ISODateString | null;
 
   expiresAt?: ISODateString | null;
-  remainingSeconds?: number | null;
+};
+
+export type LearnerAssessmentAvailableAction = {
+  action: "START" | "CONTINUE";
+  attemptId?: string;
 };
 
 export type LearnerAssessment = {
@@ -315,12 +316,9 @@ export type LearnerAssessment = {
   attemptsRemaining?: number | null;
 
   state: LearnerAssessmentState;
-  primaryAction: LearnerAssessmentAction;
+  availableAction?: LearnerAssessmentAvailableAction;
 
   latestAttempt?: LearnerLatestAttempt | null;
-
-  serverNow: ISODateString;
-  message?: string | null;
 };
 
 // -----------------------------------------------------------------------------

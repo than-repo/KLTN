@@ -10,6 +10,7 @@ import type {
   AssessmentAttemptStatus,
   AssessmentHistoryItem,
   LearnerAssessment,
+  LearnerAssessmentAvailableAction,
 } from "../types/assessment";
 
 type LearnerAssessmentEntryProps = {
@@ -72,14 +73,10 @@ function getStateLabel(assessment: LearnerAssessment) {
       return "Ready";
     case "CAN_CONTINUE":
       return "In progress";
-    case "COMPLETED":
-      return "Completed";
     case "MAX_ATTEMPTS_REACHED":
       return "Max attempts reached";
     case "NOT_AVAILABLE":
       return "Not available";
-    case "LOCKED":
-      return "Locked";
     default:
       return "Assessment";
   }
@@ -91,7 +88,7 @@ function getPrimaryButtonLabel(assessment: LearnerAssessment) {
       ? "Grading saved answers..."
       : "Finalizing attempt...";
   }
-  if (assessment.primaryAction === "CONTINUE") {
+  if (assessment.availableAction?.action === "CONTINUE") {
     return "Continue attempt";
   }
 
@@ -104,12 +101,9 @@ function getStateBadgeClasses(assessment: LearnerAssessment) {
       return "border-primary/20 bg-primary/5 text-primary";
     case "CAN_CONTINUE":
       return "border-primary/20 bg-primary/10 text-primary";
-    case "COMPLETED":
-      return "border-success/20 bg-success/5 text-success";
     case "FINALIZING":
     case "MAX_ATTEMPTS_REACHED":
     case "NOT_AVAILABLE":
-    case "LOCKED":
       return "border-border bg-muted text-muted-foreground";
     default:
       return "border-border bg-muted text-muted-foreground";
@@ -280,7 +274,7 @@ export function LearnerAssessmentEntry({
       return true;
     }
 
-    return assessment.primaryAction === "NONE" || isStarting;
+    return !assessment.availableAction || isStarting;
   }, [assessment, isStarting]);
 
   function navigateToAttempt(nextAttemptId: string) {
@@ -320,6 +314,10 @@ export function LearnerAssessmentEntry({
         error instanceof Error ? error.message : "Unable to open assessment.",
       );
     }
+  }
+
+  function getActionAttemptId(): string | undefined {
+    return assessment?.availableAction?.attemptId;
   }
 
   if (isLoading) {
@@ -416,21 +414,33 @@ export function LearnerAssessmentEntry({
               >
                 Latest result
               </button>
-            ) : null}
+            ) : assessment.availableAction?.action === "CONTINUE" && assessment.availableAction.attemptId ? (() => {
+              const continueAttemptId = assessment.availableAction.attemptId;
+              return (
+                <button
+                  className="inline-flex min-h-11 items-center justify-center rounded-pill border border-primary/30 bg-primary/5 px-6 text-sm font-semibold text-primary transition hover:bg-primary/10"
+                  onClick={() => navigateToAttempt(continueAttemptId)}
+                  type="button"
+                >
+                  Continue
+                </button>
+              );
+            })() : null}
           </div>
         </div>
 
-        {assessment.message ? (
-          <p className="mt-5 rounded-xl border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
-            {assessment.message}
-          </p>
-        ) : null}
-
+        
         {visibleError ? (
           <p className="mt-5 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
             {visibleError}
           </p>
         ) : null}
+
+        {assessment.availableAction?.action === "CONTINUE" && assessment.availableAction.attemptId && (
+          <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
+            Continuing attempt <code className="font-mono">{assessment.availableAction.attemptId.slice(0, 8)}...</code>
+          </div>
+        )}
       </div>
 
       <div className="space-y-6 p-6">

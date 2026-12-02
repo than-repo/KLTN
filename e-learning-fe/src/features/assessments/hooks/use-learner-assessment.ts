@@ -66,11 +66,12 @@ export function useLearnerAssessment({
           setAssessment(nextAssessment);
           shouldPoll = nextAssessment.state === "FINALIZING";
           if (includeHistory && (!background || !shouldPoll)) {
+            const cappedPage = Math.min(historyPage, 1000);
             const nextHistory = await getAssessmentHistory(
               accessToken,
               courseId,
               assessmentId,
-              historyPage,
+              cappedPage,
             );
             if (cancelled) return;
             setHistory(nextHistory);

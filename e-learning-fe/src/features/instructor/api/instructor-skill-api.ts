@@ -96,7 +96,7 @@ export function detachInstructorSkillFromLesson(
   accessToken: string,
 ) {
   return apiRequest<void>(
-    `/skill/course/${courseId}/sections/${sectionId}/lessons/${lessonId}/skills/${skillId}/skill-attachment`,
+    `/skill/${skillId}/course/${courseId}/section/${sectionId}/lesson/${lessonId}/skill-detachment`,
     { accessToken, method: "DELETE" },
   );
 }

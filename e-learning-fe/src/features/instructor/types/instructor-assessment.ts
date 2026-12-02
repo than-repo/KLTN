@@ -156,7 +156,7 @@ export type CreateAssessmentQuestionPayload = {
   points?: number;
   questionText: string;
   type: AssessmentQuestionType;
-  skillIds?: string[];
+  skillIds: string[];
 };
 
 export type UpdateAssessmentQuestionPayload =

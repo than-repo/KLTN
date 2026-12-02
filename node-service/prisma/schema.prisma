@@ -401,6 +401,8 @@ model Enrollment {
 enum PaymentMethod {
   VNPAY
   SIMULATION
+  SEPAY
+  PAYOS
 }
 
 enum PaymentStatus {
