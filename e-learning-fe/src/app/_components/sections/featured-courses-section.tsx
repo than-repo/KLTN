@@ -22,9 +22,9 @@ export function FeaturedCoursesSection({
             </ButtonLink>
           }
           className="mb-10"
-          description="Freshly published courses from the live catalog, ready for learners to compare and continue into details."
+          description="Compare levels, instructors and prices across the latest published courses."
           eyebrow="Featured courses"
-          title="Explore courses learners can start now."
+          title="Explore the latest courses"
         />
 
         {isUnavailable ? (

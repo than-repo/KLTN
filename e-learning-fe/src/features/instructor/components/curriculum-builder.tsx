@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from "react";
 
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
@@ -1464,14 +1465,8 @@ export function CurriculumBuilder() {
                                           key={skill.id}
                                           className="inline-flex items-center gap-1"
                                         >
-                                          <Badge
-                                            variant={
-                                              skill.difficulty === "EASY"
-                                                ? "success"
-                                                : skill.difficulty === "MEDIUM"
-                                                ? "warning"
-                                                : "danger"
-                                            }
+                                          <SkillDifficultyBadge
+                                            difficulty={skill.difficulty}
                                             title={skill.canonicalName}
                                             className="gap-1"
                                           >
@@ -1490,7 +1485,7 @@ export function CurriculumBuilder() {
                                             >
                                               <X className="size-3" />
                                             </button>
-                                          </Badge>
+                                          </SkillDifficultyBadge>
                                         </div>
                                       ),
                                     )}

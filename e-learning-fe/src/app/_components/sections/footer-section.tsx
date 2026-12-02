@@ -6,31 +6,17 @@ type FooterSectionProps = {
   brand: string;
   demoNote: string;
   groups: HomeFooterGroup[];
-  notice: string;
 };
 
 export function FooterSection({
   brand,
   demoNote,
   groups,
-  notice,
 }: FooterSectionProps) {
   const year = new Date().getFullYear();
 
   return (
     <footer className="bg-surface-dark text-white">
-      <div className="border-b border-white/10">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-5 py-6 sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-12">
-          <p className="text-base font-semibold">{notice}</p>
-          <Link
-            className="text-sm font-semibold text-primary-on-dark transition-colors hover:text-white"
-            href="/courses"
-          >
-            Browse demo courses
-          </Link>
-        </div>
-      </div>
-
       <div className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12 lg:py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.2fr_repeat(4,1fr)]">
           <div>

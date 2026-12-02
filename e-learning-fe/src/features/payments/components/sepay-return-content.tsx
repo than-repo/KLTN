@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { formatEnumLabel } from "@/lib/format-enum-label";
+import { formatPaymentMethod } from "@/features/payments/utils/payment-labels";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getCourseEnrollmentStatus } from "@/features/enrollments/api/enrollment-api";
 
@@ -326,14 +328,14 @@ export function SepayReturnContent() {
 function PaymentSummary({ result }: { result: SepayReturnResult }) {
   return (
     <dl className="mt-6 grid gap-3 border-y border-border py-4 text-sm">
-      <SummaryRow label="Status" value={result.payment.status} />
+      <SummaryRow label="Status" value={formatEnumLabel(result.payment.status)} />
       <SummaryRow
         label="Amount"
         value={`${result.payment.amount.toLocaleString("vi-VN")} ${result.payment.currency}`}
       />
       <SummaryRow label="Transaction" value={result.payment.txnRef ?? "N/A"} />
-      <SummaryRow label="Provider" value={result.payment.provider} />
-      <SummaryRow label="Method" value={result.payment.paymentMethod} />
+      <SummaryRow label="Provider" value={formatPaymentMethod(result.payment.provider)} />
+      <SummaryRow label="Method" value={formatPaymentMethod(result.payment.paymentMethod)} />
     </dl>
   );
 }

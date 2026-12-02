@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
+import { formatEnumLabel } from "@/lib/format-enum-label";
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { Search, X, Plus } from "lucide-react";
@@ -551,7 +553,7 @@ export function AssessmentQuestionsManager({
                     assessment?.status === "PUBLISHED" ? "action" : "neutral"
                   }
                 >
-                  {assessment?.status || "DRAFT"}
+                  {formatEnumLabel(assessment?.status || "DRAFT")}
                 </Badge>
               </div>
               <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
@@ -592,9 +594,9 @@ export function AssessmentQuestionsManager({
             <div className="mt-3 rounded-md border border-border bg-surface-pearl p-3.5">
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <p className="text-sm font-semibold">Blueprint Difficulty Breakdown</p>
-                <Badge variant="action" className="text-xs">Easy: {easyCount}</Badge>
-                <Badge variant="neutral" className="text-xs">Medium: {mediumCount}</Badge>
-                <Badge variant="danger" className="text-xs">Hard: {hardCount}</Badge>
+                <SkillDifficultyBadge difficulty="EASY" className="text-xs">Easy: {easyCount}</SkillDifficultyBadge>
+                <SkillDifficultyBadge difficulty="MEDIUM" className="text-xs">Medium: {mediumCount}</SkillDifficultyBadge>
+                <SkillDifficultyBadge difficulty="HARD" className="text-xs">Hard: {hardCount}</SkillDifficultyBadge>
                 <Badge variant="action" className="text-xs">Total: {totalBlueprintQuestions}</Badge>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -696,19 +698,13 @@ export function AssessmentQuestionsManager({
                         <div className="flex flex-wrap gap-1.5">
                           {assignedSkills.map((skill) => {
                             return (
-                              <Badge
+                              <SkillDifficultyBadge
                                 key={skill.id}
-                                variant={
-                                  skill.difficulty === "EASY"
-                                    ? "success"
-                                    : skill.difficulty === "MEDIUM"
-                                    ? "warning"
-                                    : "danger"
-                                }
+                                difficulty={skill.difficulty}
                                 className="gap-1 text-xs"
                               >
                                 {skill.canonicalName}
-                              </Badge>
+                              </SkillDifficultyBadge>
                             );
                           })}
                         </div>
@@ -871,17 +867,8 @@ export function AssessmentQuestionsManager({
                     <span className="min-w-0 flex-1 truncate">
                       {skill.canonicalName}
                     </span>
-                    <Badge
-                      variant={
-                        skill.difficulty === "EASY"
-                          ? "success"
-                          : skill.difficulty === "MEDIUM"
-                          ? "warning"
-                          : "danger"
-                      }
-                    >
-                      {skill.difficulty}
-                    </Badge>
+                    <SkillDifficultyBadge
+                      difficulty={skill.difficulty} />
                   </label>
                 ))}
               {skills.filter((skill) =>
@@ -909,17 +896,11 @@ export function AssessmentQuestionsManager({
                       key={skillId}
                       className="inline-flex items-center gap-1"
                     >
-                      <Badge
-                        variant={
-                          skill.difficulty === "EASY"
-                            ? "success"
-                            : skill.difficulty === "MEDIUM"
-                            ? "warning"
-                            : "danger"
-                        }
+                      <SkillDifficultyBadge
+                        difficulty={skill.difficulty}
                       >
                         {skill.canonicalName}
-                      </Badge>
+                      </SkillDifficultyBadge>
                       <button
                         type="button"
                         onClick={() => handleRemoveSkill(skillId)}

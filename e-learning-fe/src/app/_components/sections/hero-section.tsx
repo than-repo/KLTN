@@ -47,7 +47,7 @@ export function HeroSection({
               Search courses
             </label>
             <input
-              className="min-h-12 flex-1 rounded-md border border-transparent bg-transparent px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
+              className="course-search-input min-h-12 flex-1 rounded-md border border-transparent bg-transparent px-4 text-base text-foreground outline-none placeholder:text-muted-foreground focus:border-ink-muted"
               id="home-course-search"
               name="search"
               placeholder={searchPlaceholder}

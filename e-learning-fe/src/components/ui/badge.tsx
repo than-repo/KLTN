@@ -17,8 +17,8 @@ const variantClasses: Record<BadgeVariant, string> = {
   action: "border border-primary/20 bg-primary/10 text-primary",
   dark: "border border-white/10 bg-white/10 text-white",
   danger: "border border-danger/20 bg-danger/10 text-danger",
-  success: "border border-success/30 bg-success/10 text-success",
-  warning: "border border-warning/30 bg-warning/10 text-warning",
+  success: "border border-success/30 bg-success/10 text-green-800",
+  warning: "border border-warning/30 bg-warning/10 text-amber-900",
 };
 
 export function Badge({

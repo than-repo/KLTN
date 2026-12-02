@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
+import { formatCourseLanguage, formatCourseLevel } from "@/features/courses/utils/course-data";
+import { formatEnumLabel } from "@/lib/format-enum-label";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -155,13 +157,13 @@ export function ReviewerWorkspaceContent() {
           <span
             className={`px-2 py-0.5 rounded text-xs font-medium ${statusClass}`}
           >
-            {workspace.reviewStatus || "PENDING"}
+            {formatEnumLabel(workspace.reviewStatus || "PENDING")}
           </span>
         </div>
 
         <div className="mb-6 grid gap-2 text-xs text-muted-foreground">
-          <span>Level: {course.level || "-"}</span>
-          <span>Language: {course.language || "-"}</span>
+          <span>Level: {formatCourseLevel(course.level)}</span>
+          <span>Language: {formatCourseLanguage(course.language)}</span>
           <span>
             Price:{" "}
             {course.price != null

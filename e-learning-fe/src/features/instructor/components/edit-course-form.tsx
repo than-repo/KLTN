@@ -3,6 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { formatCourseLanguage } from "@/features/courses/utils/course-data";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getPublicCategoryTree } from "@/features/courses/api/course-api";
@@ -739,7 +740,7 @@ export function EditCourseForm() {
             <div className="p-4">
               <div className="mb-2 flex flex-wrap gap-2">
                 <Badge>{formatLevelLabel(level)}</Badge>
-                {language ? <Badge>{language}</Badge> : null}
+                {language ? <Badge>{formatCourseLanguage(language)}</Badge> : null}
                 {selectedCategory ? (
                   <Badge>{selectedCategory.name}</Badge>
                 ) : null}

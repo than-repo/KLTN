@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
@@ -527,9 +528,9 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="action">Easy: {blueprintForm.easyQuestionCount}</Badge>
-                <Badge variant="neutral">Medium: {blueprintForm.mediumQuestionCount}</Badge>
-                <Badge variant="danger">Hard: {blueprintForm.hardQuestionCount}</Badge>
+                <SkillDifficultyBadge difficulty="EASY">Easy: {blueprintForm.easyQuestionCount}</SkillDifficultyBadge>
+                <SkillDifficultyBadge difficulty="MEDIUM">Medium: {blueprintForm.mediumQuestionCount}</SkillDifficultyBadge>
+                <SkillDifficultyBadge difficulty="HARD">Hard: {blueprintForm.hardQuestionCount}</SkillDifficultyBadge>
                 <Badge variant="action">Total: {blueprintTotal}</Badge>
               </div>
             </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { Search } from "lucide-react";
@@ -338,17 +339,8 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-semibold">{skill.canonicalName}</p>
-                    <Badge
-                      variant={
-                        skill.difficulty === "EASY"
-                          ? "success"
-                          : skill.difficulty === "MEDIUM"
-                          ? "warning"
-                          : "danger"
-                      }
-                    >
-                      {skill.difficulty}
-                    </Badge>
+                    <SkillDifficultyBadge
+                      difficulty={skill.difficulty} />
                     {skill.isActive ? (
                       <Badge variant="action">Active</Badge>
                     ) : (

@@ -109,7 +109,6 @@ export function LanguageSearchDropdown({
                 type="button"
               >
                 <span>{language.label}</span>
-                <span className="text-xs text-gray-500">{language.value}</span>
               </button>
             ))
           ) : (

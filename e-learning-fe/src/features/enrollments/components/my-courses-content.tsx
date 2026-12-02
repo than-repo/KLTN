@@ -9,7 +9,6 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { CourseLevel } from "@/features/courses/types/course";
 import { formatCourseLevel } from "@/features/courses/utils/course-data";
 import { ApiError } from "@/lib/api/client";
-
 import { getMyEnrollments } from "../api/enrollment-api";
 import type {
   EnrollmentStatus,
@@ -244,7 +243,7 @@ export function MyCoursesContent() {
               id="myCoursesLevel"
               name="level"
             >
-              <option value="">All levels</option>
+              <option value="">Any level</option>
               {COURSE_LEVELS.map((level) => (
                 <option key={level} value={level}>
                   {formatCourseLevel(level)}

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import type { PublicCourseQuery } from "../types/course";
 import type { CourseCategoryOption } from "../utils/course-data";
-import { buildCourseHref, formatCourseLevel } from "../utils/course-data";
+import { buildCourseHref, formatCourseLanguage, formatCourseLevel } from "../utils/course-data";
 
 type CourseFilterSummaryProps = {
   categories: CourseCategoryOption[];
@@ -70,7 +70,7 @@ function getActiveFilters(
   }
 
   if (query.language) {
-    filters.push({ key: "language", label: `Language: ${query.language}` });
+    filters.push({ key: "language", label: `Language: ${formatCourseLanguage(query.language)}` });
   }
 
   if (query.certificateEnabled !== undefined && query.certificateEnabled !== null) {

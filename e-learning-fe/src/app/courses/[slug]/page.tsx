@@ -73,7 +73,6 @@ export default async function CourseDetailPage({
         brand={footerContent.brand}
         demoNote={footerContent.demoNote}
         groups={footerContent.groups}
-        notice={footerContent.notice}
       />
     </main>
   );

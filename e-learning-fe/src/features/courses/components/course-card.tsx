@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { WishlistToggleButton } from "@/features/wishlist/components/wishlist-toggle-button";
-
 import type { PublicCourse } from "../types/course";
 import {
   formatCourseDuration,
@@ -23,7 +22,7 @@ export function CourseCard({ course }: CourseCardProps) {
   const instructors = course.instructors ?? [];
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-colors hover:border-primary/30 focus-within:border-primary/50">
       <div className="relative">
         <CourseImage course={course} />
         <WishlistToggleButton
@@ -33,7 +32,7 @@ export function CourseCard({ course }: CourseCardProps) {
         />
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <Badge>{formatCourseLevel(course.level)}</Badge>
           {course.certificateEnabled ? (
@@ -41,64 +40,62 @@ export function CourseCard({ course }: CourseCardProps) {
           ) : null}
         </div>
 
-        <h2 className="mt-4 text-lg font-semibold leading-snug">
+        <h2 className="mt-3 text-lg font-semibold leading-6 [overflow-wrap:anywhere] sm:min-h-12">
           <Link
-            className="transition-colors hover:text-primary"
+            className="line-clamp-2 transition-colors hover:text-primary focus-visible:text-primary focus-visible:underline"
             href={`/courses/${course.slug}`}
           >
             {course.title}
           </Link>
         </h2>
 
-        <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere] sm:min-h-12">
           {course.shortDescription}
         </p>
 
-        {visibleCategories.length > 0 ? (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {visibleCategories.map((category) => (
-              <span
-                className="rounded-md bg-muted px-2.5 py-1 text-xs text-ink-muted"
-                key={category.id}
-              >
-                {category.name}
-              </span>
-            ))}
-            {remainingCategoryCount > 0 ? (
-              <span className="rounded-md bg-muted px-2.5 py-1 text-xs text-ink-muted">
-                +{remainingCategoryCount}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+        <div className="mt-3 flex min-w-0 items-center gap-2 empty:hidden sm:min-h-6 sm:empty:flex">
+          {visibleCategories.map((category) => (
+            <span
+              className="min-w-0 truncate rounded-md bg-muted px-2 py-1 text-xs text-ink-muted"
+              key={category.id}
+              title={category.name}
+            >
+              {category.name}
+            </span>
+          ))}
+          {remainingCategoryCount > 0 ? (
+            <span className="shrink-0 rounded-md bg-muted px-2 py-1 text-xs text-ink-muted">
+              +{remainingCategoryCount}
+            </span>
+          ) : null}
+        </div>
 
-        <div className="mt-5 grid gap-2 border-t border-border pt-4 text-sm text-muted-foreground">
+        <div className="mt-4 grid gap-2 border-t border-border pt-4 text-sm leading-5 text-muted-foreground">
           <div className="flex items-center justify-between gap-3">
             <span>Duration</span>
-            <span className="text-foreground">
+            <span className="text-foreground tabular-nums">
               {formatCourseDuration(course.durationInMinutes)}
             </span>
           </div>
           <div className="flex items-center justify-between gap-3">
             <span>Price</span>
-            <span className="font-semibold text-foreground">
+            <span className="font-semibold text-foreground tabular-nums">
               {formatCoursePrice(course.price)}
             </span>
           </div>
-          {instructors.length > 0 ? (
-            <div className="flex items-center justify-between gap-3">
-              <span>Instructor</span>
-              <InstructorLinks
-                className="text-right text-foreground"
-                instructors={instructors}
-              />
-            </div>
-          ) : null}
+          <div className="flex items-center justify-between gap-3">
+            <span>{instructors.length > 1 ? "Instructors" : "Instructor"}</span>
+            <InstructorLinks
+              className="min-w-0 text-right text-foreground"
+              compact
+              instructors={instructors}
+            />
+          </div>
         </div>
 
-        <div className="mt-auto pt-5 flex items-center gap-3">
+        <div className="mt-auto pt-4">
           <Link
-            className="flex-1 min-h-9 inline-flex items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
             href={`/courses/${course.slug}`}
           >
             View course details

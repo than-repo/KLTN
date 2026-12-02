@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { formatEnumLabel } from "@/lib/format-enum-label";
+import { formatPaymentMethod } from "@/features/payments/utils/payment-labels";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { PaginationMeta } from "@/features/courses/types/course";
 import { ApiError } from "@/lib/api/client";
@@ -99,34 +101,6 @@ function getPaymentStatusClass(status: PaymentHistoryItem["status"]) {
       return "bg-orange-50 text-orange-700 ring-orange-600/20";
     default:
       return "bg-gray-50 text-gray-700 ring-gray-600/20";
-  }
-}
-
-function getPaymentStatusLabel(status: PaymentHistoryItem["status"]) {
-  switch (status) {
-    case "PAID":
-      return "Paid";
-    case "PENDING":
-      return "Pending";
-    case "FAILED":
-      return "Failed";
-    case "CANCELLED":
-      return "Cancelled";
-    case "EXPIRED":
-      return "Expired";
-    default:
-      return status;
-  }
-}
-
-function getPaymentMethodLabel(method: PaymentHistoryItem["paymentMethod"]) {
-  switch (method) {
-    case "SEPAY":
-      return "SePay";
-    case "SIMULATION":
-      return "Simulation";
-    default:
-      return method;
   }
 }
 
@@ -493,7 +467,7 @@ export function MyPaymentsContent() {
                 </td>
 
                 <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
-                  {getPaymentMethodLabel(payment.paymentMethod)}
+                  {formatPaymentMethod(payment.paymentMethod)}
                 </td>
 
                 <td className="whitespace-nowrap px-5 py-4">
@@ -503,7 +477,7 @@ export function MyPaymentsContent() {
                       getPaymentStatusClass(payment.status),
                     ].join(" ")}
                   >
-                    {getPaymentStatusLabel(payment.status)}
+                    {formatEnumLabel(payment.status)}
                   </span>
                 </td>
 
@@ -543,7 +517,7 @@ export function MyPaymentsContent() {
                   getPaymentStatusClass(payment.status),
                 ].join(" ")}
               >
-                {getPaymentStatusLabel(payment.status)}
+                {formatEnumLabel(payment.status)}
               </span>
             </div>
 
@@ -558,7 +532,7 @@ export function MyPaymentsContent() {
               <div className="flex justify-between gap-4">
                 <dt className="text-gray-500">Method</dt>
                 <dd className="text-gray-950">
-                  {getPaymentMethodLabel(payment.paymentMethod)}
+                  {formatPaymentMethod(payment.paymentMethod)}
                 </dd>
               </div>
 

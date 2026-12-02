@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Loader2, ChevronDown, FolderOpen, FileText, AlertCircle, RefreshCw, Upload, Link2, Trash2, Edit2, MoreVertical, X, Check, Plus, Image, Video, File, Music, FileQuestion } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import type { Section, Lesson, LessonFileMedia, Skill, MediaType } from "@/features/instructor/types/instructor-course";
 import {
   getMediaTypeFromFile,
@@ -993,19 +993,13 @@ function LessonItem({
                 {lessonFiles.length} media
               </span>
               {(lesson.skills ?? []).map((skill) => (
-                <Badge
+                <SkillDifficultyBadge
                   key={skill.id}
-                  variant={
-                    skill.difficulty === "EASY"
-                      ? "success"
-                      : skill.difficulty === "MEDIUM"
-                      ? "warning"
-                      : "danger"
-                  }
+                  difficulty={skill.difficulty}
                   title={skill.canonicalName}
                 >
                   {skill.canonicalName}
-                </Badge>
+                </SkillDifficultyBadge>
               ))}
             </div>
           </div>

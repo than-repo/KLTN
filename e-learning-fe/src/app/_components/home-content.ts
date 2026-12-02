@@ -121,7 +121,6 @@ export const finalCta = {
 export const footerContent = {
   brand: brandLabel,
   demoNote: "Demo for learning",
-  notice: "Demo learning platform for course marketplace practice.",
   groups: [
     {
       title: "Explore",
@@ -160,5 +159,4 @@ export const footerContent = {
   brand: string;
   demoNote: string;
   groups: HomeFooterGroup[];
-  notice: string;
 };

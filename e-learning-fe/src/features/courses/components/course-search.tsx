@@ -23,7 +23,7 @@ export function CourseSearch({ initialValue = "" }: CourseSearchProps) {
       </label>
       <input
         aria-describedby="course-search-help"
-        className="min-h-11 flex-1 rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20"
+        className="course-search-input min-h-11 flex-1 rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-ink-muted"
         form={COURSE_CATALOG_CONTROLS_FORM_ID}
         id="course-search"
         minLength={MIN_SEARCH_LENGTH}

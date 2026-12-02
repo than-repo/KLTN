@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import { formatEnumLabel } from "@/lib/format-enum-label";
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
@@ -243,7 +245,7 @@ export function InstructorAssessmentsContent({
                       <h2 className="text-lg font-semibold">
                         {assessment.title}
                       </h2>
-                      <Badge>{assessment.type}</Badge>
+                      <Badge>{formatEnumLabel(assessment.type)}</Badge>
                       <Badge
                         variant={
                           isPublished
@@ -253,10 +255,10 @@ export function InstructorAssessmentsContent({
                               : "neutral"
                         }
                       >
-                        {assessment.status || "DRAFT"}
+                        {formatEnumLabel(assessment.status || "DRAFT")}
                       </Badge>
                       {!assessment.isActive ? (
-                        <Badge variant="dark">Inactive</Badge>
+                        <Badge variant="neutral">Inactive</Badge>
                       ) : null}
                       {assessment.afterLessonId ? (
                         <Badge variant="neutral">After lesson</Badge>
@@ -295,19 +297,19 @@ export function InstructorAssessmentsContent({
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         <span className="text-xs font-medium text-muted-foreground">Blueprint:</span>
                         {assessment.easyQuestionCount && (
-                          <Badge variant="action" className="text-xs">
+                          <SkillDifficultyBadge difficulty="EASY" className="text-xs">
                             Easy: {assessment.easyQuestionCount}
-                          </Badge>
+                          </SkillDifficultyBadge>
                         )}
                         {assessment.mediumQuestionCount && (
-                          <Badge variant="neutral" className="text-xs">
+                          <SkillDifficultyBadge difficulty="MEDIUM" className="text-xs">
                             Medium: {assessment.mediumQuestionCount}
-                          </Badge>
+                          </SkillDifficultyBadge>
                         )}
                         {assessment.hardQuestionCount && (
-                          <Badge variant="danger" className="text-xs">
+                          <SkillDifficultyBadge difficulty="HARD" className="text-xs">
                             Hard: {assessment.hardQuestionCount}
-                          </Badge>
+                          </SkillDifficultyBadge>
                         )}
                         <Badge variant="action" className="text-xs">
                           Total:{" "}
@@ -376,7 +378,7 @@ export function InstructorAssessmentsContent({
               {assessmentToPublish.title}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Type: {assessmentToPublish.type} · Points:{" "}
+              Type: {formatEnumLabel(assessmentToPublish.type)} · Points:{" "}
               {assessmentToPublish.totalPoints ?? 0}
             </p>
           </div>
@@ -416,8 +418,8 @@ export function InstructorAssessmentsContent({
               {assessmentToDelete.title}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Status: {assessmentToDelete.status || "DRAFT"} · Type:{" "}
-              {assessmentToDelete.type}
+              Status: {formatEnumLabel(assessmentToDelete.status || "DRAFT")} · Type:{" "}
+              {formatEnumLabel(assessmentToDelete.type)}
             </p>
           </div>
         ) : null}

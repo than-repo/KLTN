@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import type { LearningFile, LearningLessonDetail } from "../types/learning-course";
 import {
   mediaTypeClasses,
@@ -107,19 +107,13 @@ function LessonOverview({ lesson }: { lesson: LearningLessonDetail }) {
           </h4>
           <div className="mt-2 flex flex-wrap gap-2">
             {skills.map((skill) => (
-              <Badge
+              <SkillDifficultyBadge
                 key={skill.id}
-                variant={
-                  skill.difficulty === "EASY"
-                    ? "success"
-                    : skill.difficulty === "MEDIUM"
-                    ? "warning"
-                    : "danger"
-                }
+                difficulty={skill.difficulty}
                 title={skill.description ?? undefined}
               >
                 {skill.canonicalName}
-              </Badge>
+              </SkillDifficultyBadge>
             ))}
           </div>
         </div>

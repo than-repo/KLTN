@@ -86,7 +86,6 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
         brand={footerContent.brand}
         demoNote={footerContent.demoNote}
         groups={footerContent.groups}
-        notice={footerContent.notice}
       />
     </main>
   );

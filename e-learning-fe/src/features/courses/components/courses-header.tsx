@@ -8,7 +8,7 @@ export function CoursesHeader({ total }: CoursesHeaderProps) {
       <div className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+            <p className="text-sm font-medium text-primary">
               Course catalog
             </p>
             <h1 className="mt-3 max-w-4xl text-4xl font-semibold leading-tight sm:text-5xl">
@@ -20,10 +20,10 @@ export function CoursesHeader({ total }: CoursesHeaderProps) {
             </p>
           </div>
           <div className="rounded-md border border-border bg-card px-5 py-4 text-sm shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Available courses
             </p>
-            <p className="mt-1 text-2xl font-semibold">
+            <p className="mt-1 text-2xl font-semibold tabular-nums">
               {total}
             </p>
           </div>

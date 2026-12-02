@@ -8,7 +8,7 @@ export function NavbarSearch({ className = "", id }: NavbarSearchProps) {
     <form
       action="/courses"
       className={[
-        "flex min-h-11 w-full items-center rounded-pill border border-input bg-muted px-2 transition-colors focus-within:border-primary focus-within:bg-card",
+        "flex min-h-11 w-full items-center rounded-pill border border-input bg-muted px-2 transition-colors focus-within:border-ink-muted focus-within:bg-card",
         className,
       ].join(" ")}
       method="get"
@@ -17,7 +17,7 @@ export function NavbarSearch({ className = "", id }: NavbarSearchProps) {
         Search courses
       </label>
       <input
-        className="min-w-0 flex-1 bg-transparent px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+        className="course-search-input min-w-0 flex-1 bg-transparent px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground"
         id={id}
         name="search"
         placeholder="Search for courses"

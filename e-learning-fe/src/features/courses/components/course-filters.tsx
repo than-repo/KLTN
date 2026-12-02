@@ -112,7 +112,7 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
             id="level"
             name="level"
           >
-            <option value="">All levels</option>
+            <option value="">Any level</option>
             {levels.map((level) => (
               <option key={level} value={level}>
                 {formatCourseLevel(level)}

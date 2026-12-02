@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { formatCourseLanguage } from "@/features/courses/utils/course-data";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
@@ -205,7 +206,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
                 {formatCourseStatusLabel(course.status)}
               </Badge>
               <Badge>{formatLevelLabel(course.level)}</Badge>
-              {course.language ? <Badge>{course.language}</Badge> : null}
+              {course.language ? <Badge>{formatCourseLanguage(course.language)}</Badge> : null}
               {course.categories?.map((category) => (
                 <Badge key={category.id}>{category.name}</Badge>
               ))}

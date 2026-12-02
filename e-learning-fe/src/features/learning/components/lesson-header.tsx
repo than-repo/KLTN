@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import type {
   LearningLessonDetail,
   LearningLessonSummary,
@@ -58,19 +58,13 @@ export function LessonHeader({
       {skills.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2" aria-label="Lesson skills">
           {skills.map((skill) => (
-            <Badge
+            <SkillDifficultyBadge
               key={skill.id}
-              variant={
-                skill.difficulty === "EASY"
-                  ? "success"
-                  : skill.difficulty === "MEDIUM"
-                  ? "warning"
-                  : "danger"
-              }
+              difficulty={skill.difficulty}
               title={skill.description ?? undefined}
             >
               {skill.canonicalName}
-            </Badge>
+            </SkillDifficultyBadge>
           ))}
         </div>
       )}

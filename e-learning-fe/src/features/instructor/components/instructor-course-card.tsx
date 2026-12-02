@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { formatCourseLanguage } from "@/features/courses/utils/course-data";
 import { Badge } from "@/components/ui/badge";
 
 import type {
@@ -57,7 +58,7 @@ export function InstructorCourseCard({
             {formatCourseStatusLabel(course.status)}
           </Badge>
           <Badge>{formatLevelLabel(course.level)}</Badge>
-          {course.language ? <Badge>{course.language}</Badge> : null}
+          {course.language ? <Badge>{formatCourseLanguage(course.language)}</Badge> : null}
         </div>
 
         <span className="text-sm font-semibold">

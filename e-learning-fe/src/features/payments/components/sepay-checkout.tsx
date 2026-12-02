@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { formatEnumLabel } from "@/lib/format-enum-label";
+import { formatPaymentMethod } from "@/features/payments/utils/payment-labels";
 import { RoleProtectedRoute } from "@/features/auth/components/role-protected-route";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { CourseImage } from "@/features/courses/components/course-image";
@@ -628,11 +630,6 @@ function CheckoutPaymentDetails({
   createdBy: string;
   payment: ActiveCheckoutPayment;
 }) {
-  const methodLabels = {
-    SEPAY: "SePay",
-    SIMULATION: "Simulation",
-    VNPAY: "VNPay",
-  };
 
   return (
     <section className="mt-4 rounded-lg border border-border bg-background p-4">
@@ -640,13 +637,13 @@ function CheckoutPaymentDetails({
       <dl className="mt-3 grid gap-2">
         <PaymentRow
           label="Status"
-          value={payment.status === "PAID" ? "Paid" : "Pending"}
+          value={formatEnumLabel(payment.status)}
         />
         <PaymentRow
           label="Amount"
           value={`${payment.amount.toLocaleString("vi-VN")} ${payment.currency}`}
         />
-        <PaymentRow label="Payment method" value={methodLabels[payment.paymentMethod]} />
+        <PaymentRow label="Payment method" value={formatPaymentMethod(payment.paymentMethod)} />
         <PaymentRow label="Created at" value={formatCheckoutDate(payment.createdAt)} />
         <PaymentRow label="Created by" value={createdBy} />
         <PaymentRow label="Payment ID" value={payment.id} />
@@ -790,7 +787,7 @@ function SimulationGateway({
               label="Amount"
               value={`${result.payment.amount.toLocaleString("vi-VN")} ${result.payment.currency}`}
             />
-            <PaymentRow label="Status" value={result.payment.status} />
+            <PaymentRow label="Status" value={formatEnumLabel(result.payment.status)} />
             <PaymentRow label="Payment ID" value={result.payment.id} />
             <PaymentRow
               label="Transaction"

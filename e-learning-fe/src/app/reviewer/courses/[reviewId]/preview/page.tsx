@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
+import { formatCourseLanguage, formatCourseLevel } from "@/features/courses/utils/course-data";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { ApiError } from "@/lib/api/client";
 
@@ -150,7 +151,7 @@ export default function ReviewerCoursePreviewPage() {
           </button>
         </div>
 
-        <article className="rounded-xl border border-border bg-card p-5 shadow-sm">
+        <article className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-5 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground mb-1">
             {course.title || "Untitled course"}
           </h2>
@@ -171,8 +172,8 @@ export default function ReviewerCoursePreviewPage() {
           )}
 
           <div className="mt-6 grid gap-2 text-xs text-muted-foreground">
-            <span>Level: {course.level || "-"}</span>
-            <span>Language: {course.language || "-"}</span>
+            <span>Level: {formatCourseLevel(course.level)}</span>
+            <span>Language: {formatCourseLanguage(course.language)}</span>
             <span>
               Certificate: {course.certificateEnabled ? "Enabled" : "Disabled"}
             </span>

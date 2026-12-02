@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Search, X } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -432,17 +433,8 @@ function AssignedSkillsTab({
                 <p className="font-semibold truncate max-w-[280px]">
                   {skill.canonicalName}
                 </p>
-                <Badge
-                  variant={
-                    skill.difficulty === "EASY"
-                      ? "success"
-                      : skill.difficulty === "MEDIUM"
-                      ? "warning"
-                      : "danger"
-                  }
-                >
-                  {skill.difficulty}
-                </Badge>
+                <SkillDifficultyBadge
+                  difficulty={skill.difficulty} />
               </div>
               {skill.description && (
                 <p className="truncate text-sm text-muted-foreground max-w-[350px]">
@@ -598,17 +590,8 @@ function BrowseSkillsTab({
                       <p className="font-semibold truncate max-w-[280px]">
                         {skill.canonicalName}
                       </p>
-                      <Badge
-                        variant={
-                          skill.difficulty === "EASY"
-                            ? "success"
-                            : skill.difficulty === "MEDIUM"
-                            ? "warning"
-                            : "danger"
-                        }
-                      >
-                        {skill.difficulty}
-                      </Badge>
+                      <SkillDifficultyBadge
+                        difficulty={skill.difficulty} />
                       {isSuggestion && (
                         <Badge variant="neutral" className="text-xs">
                           Suggested

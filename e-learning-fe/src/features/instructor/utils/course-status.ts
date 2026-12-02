@@ -1,4 +1,5 @@
-import type { CourseLevel, InstructorCourse } from "../types/instructor-course";
+import { formatEnumLabel } from "@/lib/format-enum-label";
+import type { InstructorCourse } from "../types/instructor-course";
 
 const EDITABLE_COURSE_STATUSES = [
   "DRAFT",
@@ -80,7 +81,7 @@ export function getLockedCourseMessage(status?: string | null) {
     return "This course has already been approved or published. Direct editing is locked.";
   }
 
-  return `This course cannot be edited in the current status: ${normalizedStatus}.`;
+  return `This course cannot be edited in the current status: ${formatCourseStatusLabel(normalizedStatus)}.`;
 }
 
 export function getSubmitLockedMessage(status?: string | null) {
@@ -107,7 +108,7 @@ export function getSubmitLockedMessage(status?: string | null) {
     normalizedStatus &&
     !SUBMITTABLE_COURSE_STATUSES.includes(normalizedStatus)
   ) {
-    return `This course cannot be submitted in its current status: ${normalizedStatus}.`;
+    return `This course cannot be submitted in its current status: ${formatCourseStatusLabel(normalizedStatus)}.`;
   }
 
   return "";
@@ -124,30 +125,13 @@ export function getDeleteDisabledReason(course: InstructorCourse) {
     return "Only draft courses can be deleted.";
   }
 
-  return `Only draft courses can be deleted. Current status: ${status}.`;
+  return `Only draft courses can be deleted. Current status: ${formatCourseStatusLabel(status)}.`;
 }
 
-export function formatLevelLabel(level: CourseLevel) {
-  const labels: Record<CourseLevel, string> = {
-    ADVANCE: "Advanced",
-    ALL_LEVELS: "All Levels",
-    BEGINNER: "Beginner",
-    INTERMEDIATE: "Intermediate",
-  };
-
-  return labels[level] || level;
-}
+export { formatCourseLevel as formatLevelLabel } from "@/features/courses/utils/course-data";
 
 export function formatCourseStatusLabel(status?: string | null) {
-  const normalizedStatus = normalizeCourseStatus(status);
-
-  if (!normalizedStatus) return "Unknown";
-
-  return normalizedStatus
-    .toLowerCase()
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+  return formatEnumLabel(status?.trim() || "UNKNOWN");
 }
 
 export type CourseStatusBadgeVariant = "action" | "dark" | "neutral";

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { formatEnumLabel } from "@/lib/format-enum-label";
+import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
@@ -464,7 +466,7 @@ export function EditAssessmentForm({
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl font-semibold">Edit assessment</h2>
             <Badge variant={isPublished ? "action" : "neutral"}>
-              {assessment.status || "DRAFT"}
+              {formatEnumLabel(assessment.status || "DRAFT")}
             </Badge>
           </div>
 
@@ -675,9 +677,9 @@ export function EditAssessmentForm({
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="action">Easy: {blueprintForm.easyQuestionCount}</Badge>
-                  <Badge variant="neutral">Medium: {blueprintForm.mediumQuestionCount}</Badge>
-                  <Badge variant="danger">Hard: {blueprintForm.hardQuestionCount}</Badge>
+                  <SkillDifficultyBadge difficulty="EASY">Easy: {blueprintForm.easyQuestionCount}</SkillDifficultyBadge>
+                  <SkillDifficultyBadge difficulty="MEDIUM">Medium: {blueprintForm.mediumQuestionCount}</SkillDifficultyBadge>
+                  <SkillDifficultyBadge difficulty="HARD">Hard: {blueprintForm.hardQuestionCount}</SkillDifficultyBadge>
                   <Badge variant="action">Total: {blueprintTotal}</Badge>
                 </div>
               </div>

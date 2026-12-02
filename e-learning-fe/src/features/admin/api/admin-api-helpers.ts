@@ -39,15 +39,7 @@ export function flattenCategories(
   return result;
 }
 
-export function formatEnumLabel(value?: string | null) {
-  if (!value) return "-";
-
-  return value
-    .toLowerCase()
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
+export { formatEnumLabel } from "@/lib/format-enum-label";
 
 export function formatDateInput(value?: string | Date | null) {
   if (!value) return "";

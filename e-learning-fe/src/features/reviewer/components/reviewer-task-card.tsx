@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { formatCourseLanguage, formatCourseLevel } from "@/features/courses/utils/course-data";
+import { formatEnumLabel } from "@/lib/format-enum-label";
 import { ButtonLink } from "@/components/ui/button-link";
 
 import type { ReviewerCourseTask } from "../types/reviewer";
@@ -19,8 +21,8 @@ export function ReviewerTaskCard({ task }: ReviewerTaskCardProps) {
   const statusClass = getReviewerStatusStyle(task.reviewStatus);
 
   return (
-    <article className="rounded-xl border border-border bg-card p-5 shadow-sm">
-      <div className="mb-4 flex justify-between items-start">
+    <article className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <Link
           href={`/courses/${course.slug}`}
           className="text-lg font-semibold text-foreground hover:text-primary"
@@ -30,7 +32,7 @@ export function ReviewerTaskCard({ task }: ReviewerTaskCardProps) {
         <span
           className={`px-2 py-0.5 rounded text-xs font-medium ${statusClass}`}
         >
-          {task.reviewStatus || "PENDING"}
+          {formatEnumLabel(task.reviewStatus || "PENDING")}
         </span>
       </div>
 
@@ -41,8 +43,8 @@ export function ReviewerTaskCard({ task }: ReviewerTaskCardProps) {
       )}
 
       <div className="mb-4 grid gap-1 text-xs text-muted-foreground">
-        <span>Level: {course.level || "-"}</span>
-        <span>Language: {course.language || "-"}</span>
+        <span>Level: {formatCourseLevel(course.level)}</span>
+        <span>Language: {formatCourseLanguage(course.language)}</span>
         <span>
           Categories:{" "}
           {(course.categories ?? []).map((c) => c.name).join(", ") || "None"}
@@ -58,7 +60,7 @@ export function ReviewerTaskCard({ task }: ReviewerTaskCardProps) {
         )}
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
+      <div className="mt-auto flex items-center gap-2 pt-4">
         <ButtonLink
           href={`/reviewer/courses/${task.reviewId}`}
           className="flex-1"

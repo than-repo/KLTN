@@ -1,3 +1,4 @@
+import { formatEnumLabel } from "@/lib/format-enum-label";
 import type {
   CategoryTreeNode,
   CourseLevel,
@@ -9,7 +10,7 @@ import type {
 
 const courseLevelLabels: Record<CourseLevel, string> = {
   ADVANCE: "Advanced",
-  ALL_LEVELS: "All levels",
+  ALL_LEVELS: "All Levels",
   BEGINNER: "Beginner",
   INTERMEDIATE: "Intermediate",
 };
@@ -150,9 +151,11 @@ function toCategoryOption(
   };
 }
 
-export function getCourseImageSource(course: PublicCourse) {
-  if (course.thumbnailUrl) {
-    return course.thumbnailUrl;
+export function getCourseImageSource(
+  course: Pick<PublicCourse, "categories" | "shortDescription" | "thumbnailUrl" | "title">,
+) {
+  if (course.thumbnailUrl?.trim()) {
+    return course.thumbnailUrl.trim();
   }
 
   const searchableText = [
@@ -196,8 +199,33 @@ export function canUseNextImage(source: string) {
   }
 }
 
-export function formatCourseLevel(level: CourseLevel) {
-  return courseLevelLabels[level];
+export function formatCourseLevel(level?: string | null) {
+  const normalized = level?.trim().toUpperCase().replace(/[ -]+/g, "_");
+  if (normalized && Object.hasOwn(courseLevelLabels, normalized)) {
+    return courseLevelLabels[normalized as CourseLevel];
+  }
+  return formatEnumLabel(normalized);
+}
+
+const englishLanguageNames = new Intl.DisplayNames(["en"], {
+  type: "language",
+  fallback: "none",
+});
+
+export function formatCourseLanguage(language?: string | null) {
+  const value = language?.trim().replace(/_/g, "-");
+  if (!value) return "Not specified";
+
+  if (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(value)) {
+    try {
+      const name = englishLanguageNames.of(value.toLowerCase());
+      if (name) return name;
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+    }
+  }
+
+  return formatEnumLabel(value.replace(/-/g, "_").replace(/\s+/g, "_"));
 }
 
 export function formatCourseDuration(durationInMinutes?: number | null) {

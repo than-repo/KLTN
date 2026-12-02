@@ -4,6 +4,7 @@ import type { PublicCourse } from "../types/course";
 import {
   formatCourseDuration,
   formatCourseLevel,
+  formatCourseLanguage,
   formatCoursePrice,
 } from "../utils/course-data";
 import { CourseImage } from "./course-image";
@@ -62,7 +63,7 @@ export function CourseDetail({
             />
             <HeroFact
               label="Language"
-              value={course.language ?? "Not specified"}
+              value={formatCourseLanguage(course.language)}
             />
           </dl>
         </section>
@@ -88,9 +89,7 @@ export function CourseDetail({
         </section>
 
         {course.whatYouWillLearn?.length ? (
-          <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm">
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent" />
-
+          <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
             <div className="relative">
               <div className="flex items-center gap-3">
                 <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -120,10 +119,10 @@ export function CourseDetail({
               <ul className="mt-6 grid gap-4 sm:grid-cols-2">
                 {course.whatYouWillLearn.map((item) => (
                   <li
-                    className="group flex gap-3 rounded-xl border border-border bg-background/70 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                    className="flex gap-3 rounded-lg border border-border bg-background p-4"
                     key={item}
                   >
-                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                    <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                       <svg
                         className="size-3.5"
                         fill="none"
@@ -150,12 +149,10 @@ export function CourseDetail({
         ) : null}
 
         {course.requirements?.length ? (
-          <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm">
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/10 via-transparent to-transparent" />
-
+          <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
             <div className="relative">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                   <svg
                     className="size-5"
                     fill="none"
@@ -182,10 +179,10 @@ export function CourseDetail({
               <ul className="mt-6 space-y-3">
                 {course.requirements.map((item, index) => (
                   <li
-                    className="group flex items-start gap-4 rounded-xl border border-border bg-background/70 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-md"
+                    className="flex items-start gap-3 rounded-lg border border-border bg-background p-4"
                     key={item}
                   >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-xs font-semibold text-amber-600 transition group-hover:bg-amber-500 group-hover:text-white">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-xs font-semibold tabular-nums text-foreground">
                       {index + 1}
                     </span>
 
@@ -225,7 +222,7 @@ function HeroFact({
 }) {
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-white/45">
+      <dt className="text-xs font-medium text-white/70">
         {label}
       </dt>
       <dd className={`mt-1 font-semibold text-white ${valueClassName ?? ""}`}>
@@ -238,7 +235,7 @@ function HeroFact({
 function CourseFacts({ course }: { course: PublicCourse }) {
   return (
     <>
-      <p className="mt-5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="mt-5 text-sm font-medium text-muted-foreground">
         Course summary
       </p>
       <p className="mt-2 text-3xl font-semibold">
@@ -252,7 +249,7 @@ function CourseFacts({ course }: { course: PublicCourse }) {
         <DetailRow label="Level" value={formatCourseLevel(course.level)} />
         <DetailRow
           label="Language"
-          value={course.language ?? "Not specified"}
+          value={formatCourseLanguage(course.language)}
         />
         <div className="flex items-center justify-between gap-4 border-b border-border pb-3 last:border-b-0 last:pb-0">
           <dt className="text-muted-foreground">Instructor</dt>

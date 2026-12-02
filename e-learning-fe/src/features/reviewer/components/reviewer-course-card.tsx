@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { formatCourseLanguage, formatCourseLevel } from "@/features/courses/utils/course-data";
+import { formatEnumLabel } from "@/lib/format-enum-label";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { ApiError } from "@/lib/api/client";
@@ -39,15 +41,15 @@ export function ReviewerCourseCard({
   }
 
   return (
-    <article className="rounded-xl border border-border bg-card p-5 shadow-sm">
-      <div className="mb-4 flex justify-between items-start">
+    <article className="flex h-full min-w-0 flex-col rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <Link
           href={`/courses/${course.slug}`}
           className="text-lg font-semibold text-foreground hover:text-primary"
         >
           {course.title || "Untitled course"}
         </Link>
-        {course.status && <Badge variant="neutral">{course.status}</Badge>}
+        {course.status && <Badge variant="neutral">{formatEnumLabel(course.status)}</Badge>}
       </div>
 
       {course.shortDescription && (
@@ -57,8 +59,8 @@ export function ReviewerCourseCard({
       )}
 
       <div className="mb-4 grid gap-1 text-xs text-muted-foreground">
-        {course.level && <span>Level: {course.level}</span>}
-        {course.language && <span>Language: {course.language}</span>}
+        {course.level && <span>Level: {formatCourseLevel(course.level)}</span>}
+        {course.language && <span>Language: {formatCourseLanguage(course.language)}</span>}
         {course.price !== null && course.price !== undefined && (
           <span>
             Price:
@@ -79,7 +81,7 @@ export function ReviewerCourseCard({
         </span>
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
+      <div className="mt-auto flex items-center gap-2 pt-4">
         <button
           type="button"
           disabled={claiming}

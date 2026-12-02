@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { formatEnumLabel } from "@/lib/format-enum-label";
 import { ButtonLink } from "@/components/ui/button-link";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { ApiError } from "@/lib/api/client";
@@ -548,7 +549,7 @@ export function InstructorCoursesContent() {
                 <span className="font-semibold text-foreground">
                   Review status:
                 </span>{" "}
-                {reviewDetail.reviewStatus}
+                {formatEnumLabel(reviewDetail.reviewStatus)}
               </p>
               <p>
                 <span className="font-semibold text-foreground">

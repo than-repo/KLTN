@@ -5,6 +5,7 @@ import type { CourseInstructorSummary } from "../types/course";
 
 type InstructorLinksProps = {
   className?: string;
+  compact?: boolean;
   instructors: (CourseInstructorSummary & { avatarUrl?: string | null })[];
   onDark?: boolean;
   showAvatar?: boolean;
@@ -13,6 +14,7 @@ type InstructorLinksProps = {
 
 export function InstructorLinks({
   className,
+  compact = false,
   instructors,
   onDark = false,
   showAvatar = false,
@@ -25,6 +27,25 @@ export function InstructorLinks({
   const linkClassName = onDark
     ? "font-semibold text-primary-on-dark underline-offset-4 hover:underline"
     : "font-semibold text-primary underline-offset-4 hover:underline";
+
+  if (compact) {
+    return (
+      <span
+        className={`flex items-baseline justify-end gap-1 ${className ?? ""}`}
+      >
+        {instructors.map((instructor) => (
+          <Link
+            className={`min-w-0 truncate ${linkClassName}`}
+            href={`/users/${encodeURIComponent(instructor.id)}`}
+            key={instructor.id}
+            title={instructor.fullName}
+          >
+            {instructor.fullName}
+          </Link>
+        ))}
+      </span>
+    );
+  }
 
   return (
     <span className={className}>
