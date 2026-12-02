@@ -22,14 +22,14 @@ export type CreateSepayPaymentResult = {
 export type SepayPendingPayment = {
   amount: number;
   paymentId: string;
-  txnRef: string;
+  txnRef: string | null;
 };
 
 export type CreateSimulationPaymentInput = {
   courseId: string;
 };
 
-export type PaymentMethod = "SEPAY" | "SIMULATION";
+export type PaymentMethod = "SEPAY" | "SIMULATION" | "VNPAY";
 
 export type PaymentStatus =
   | "PENDING"
@@ -52,6 +52,10 @@ export type PaymentResponse = {
   txnRef: string | null;
   updatedAt: string;
   userId: string;
+};
+
+export type ActiveCheckoutPayment = PaymentResponse & {
+  status: "PENDING" | "PAID";
 };
 
 export type SepayReturnStatus =

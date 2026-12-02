@@ -27,35 +27,42 @@ export function SepayReturnContent() {
   const [accessState, setAccessState] = useState<EnrollmentAccessState>("idle");
 
   useEffect(() => {
+    if (!queryString) return;
+
     let isMounted = true;
+    let timer: number | undefined;
+    let attempts = 0;
+    let receivedStatus = false;
+    const maxAttempts = 6;
 
-    if (!queryString) {
-      return;
-    }
-
-    verifySepayReturn(queryString)
-      .then((result) => {
-        if (isMounted) {
-          setReturnState({ queryString, result, status: "verified" });
-        }
-      })
-      .catch((error) => {
-        if (!isMounted) {
+    async function pollPayment() {
+      attempts += 1;
+      try {
+        const result = await verifySepayReturn(queryString);
+        if (!isMounted) return;
+        receivedStatus = true;
+        setReturnState({ queryString, result, status: "verified" });
+        if (result.status !== "pending") return;
+      } catch (error) {
+        if (!isMounted) return;
+        if (!receivedStatus) {
+          setReturnState({
+            message: error instanceof Error ? error.message : "Payment verification failed.",
+            queryString,
+            status: "error",
+          });
           return;
         }
+      }
+      if (attempts < maxAttempts) {
+        timer = window.setTimeout(pollPayment, 2000);
+      }
+    }
 
-        setReturnState({
-          message:
-            error instanceof Error
-              ? error.message
-              : "Payment verification failed.",
-          queryString,
-          status: "error",
-        });
-      });
-
+    void pollPayment();
     return () => {
       isMounted = false;
+      window.clearTimeout(timer);
     };
   }, [queryString]);
 
