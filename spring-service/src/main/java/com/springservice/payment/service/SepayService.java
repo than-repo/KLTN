@@ -14,6 +14,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.springservice.payment.config.SepayConfig;
 import com.springservice.payment.dto.SepayCheckoutForm;
@@ -108,16 +109,22 @@ public class SepayService {
         fields.put("payment_method", PAYMENT_METHOD);
 
         if (sepayConfig.getSuccessUrl() != null) {
-            fields.put("success_url", sepayConfig.getSuccessUrl());
+            fields.put("success_url", callbackUrl(sepayConfig.getSuccessUrl(), payment.getTxnRef()));
         }
         if (sepayConfig.getErrorUrl() != null) {
-            fields.put("error_url", sepayConfig.getErrorUrl());
+            fields.put("error_url", callbackUrl(sepayConfig.getErrorUrl(), payment.getTxnRef()));
         }
         if (sepayConfig.getCancelUrl() != null) {
-            fields.put("cancel_url", sepayConfig.getCancelUrl());
+            fields.put("cancel_url", callbackUrl(sepayConfig.getCancelUrl(), payment.getTxnRef()));
         }
 
         return fields;
+    }
+
+    private String callbackUrl(String baseUrl, String invoiceNumber) {
+        return UriComponentsBuilder.fromUriString(baseUrl)
+                .replaceQueryParam("payment_ref", invoiceNumber)
+                .build().toUriString();
     }
 
     private String generateSignature(Map<String, String> formFields) {
@@ -153,7 +160,7 @@ public class SepayService {
 
     public boolean verifyIpnSignature(String providedSecret) {
         String expectedSecret = sepayConfig.getIpnSecretKey();
-        if (expectedSecret == null || providedSecret == null) {
+        if (expectedSecret == null || expectedSecret.isBlank() || providedSecret == null || providedSecret.isBlank()) {
             log.warn("IPN secret validation failed: missing secret (expected={}, provided={})",
                     expectedSecret != null, providedSecret != null);
             return false;

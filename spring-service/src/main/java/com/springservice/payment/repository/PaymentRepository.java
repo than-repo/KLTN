@@ -29,21 +29,7 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
 
     long countByUserId(String userId);
 
-    @Modifying
-    @Transactional
-    @Query("UPDATE Payment p SET p.status = :status, p.providerPaymentId = :providerPaymentId, " +
-           "p.providerMetadata = :providerMetadata, p.paidAt = :paidAt, p.isActive = :isActive, p.deletedAt = :deletedAt " +
-           "WHERE p.id = :paymentId")
-    int updatePayment(
-            @Param("paymentId") String paymentId,
-            @Param("status") PaymentStatus status,
-            @Param("providerPaymentId") String providerPaymentId,
-            @Param("providerMetadata") String providerMetadata,
-            @Param("paidAt") java.time.LocalDateTime paidAt,
-            @Param("isActive") Boolean isActive,
-            @Param("deletedAt") java.time.LocalDateTime deletedAt);
-
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Transactional
     @Query("UPDATE Payment p SET p.status = :status, p.providerPaymentId = :providerPaymentId, " +
            "p.providerMetadata = :providerMetadata, p.paidAt = null " +
@@ -55,7 +41,7 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
             @Param("providerMetadata") String providerMetadata,
             @Param("pendingStatus") PaymentStatus pendingStatus);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Transactional
     @Query("UPDATE Payment p SET p.status = :cancelledStatus, p.isActive = false " +
            "WHERE p.id = :paymentId AND p.status = :pendingStatus")
@@ -66,7 +52,7 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
 
     // Atomic conditional update: ONLY transitions PENDING -> PAID
     // Used for idempotent IPN processing to prevent duplicate settlements
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Transactional
     @Query("UPDATE Payment p SET p.status = :status, p.providerPaymentId = :providerPaymentId, " +
            "p.providerMetadata = :providerMetadata, p.paidAt = :paidAt, p.isActive = :isActive " +

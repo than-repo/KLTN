@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.springservice.payment.dto.CreateSepayPaymentRequest;
@@ -53,6 +54,25 @@ public class PaymentService {
     private static final int DEFAULT_PAYMENT_LIMIT = 10;
     private static final int MAX_PAYMENT_LIMIT = 50;
 
+    public Optional<PaymentResponseDto> getActiveCheckoutPayment(String userId, String courseId) {
+        return findCheckoutPayment(userId, courseId, PaymentStatus.PAID)
+                .or(() -> findCheckoutPayment(userId, courseId, PaymentStatus.PENDING))
+                .map(this::toPaymentResponseDto);
+    }
+
+    public void recoverCheckoutEnrollment(String userId, String courseId) {
+        Payment payment = findCheckoutPayment(userId, courseId, PaymentStatus.PAID)
+                .orElseThrow(() -> new PaymentNotFoundException("No paid payment for course", courseId));
+        LocalDateTime enrolledAt = payment.getPaidAt() != null ? payment.getPaidAt() : LocalDateTime.now();
+        enrollmentService.restoreMissingEnrollmentForPayment(payment, enrolledAt);
+    }
+
+    private Optional<Payment> findCheckoutPayment(String userId, String courseId, PaymentStatus status) {
+        return paymentRepository
+                .findFirstByUserIdAndCourseIdAndIsActiveTrueAndDeletedAtIsNullAndStatusInOrderByCreatedAtDesc(
+                        userId, courseId, List.of(status));
+    }
+
     // SePay Payment
     public CreateSepayPaymentResponse createSepayPayment(String userId, CreateSepayPaymentRequest request) {
         CourseService.CoursePrice course = courseService.getCoursePrice(request.getCourseId());
@@ -72,9 +92,8 @@ public class PaymentService {
         String txnRef = generateTxnRef("PAY");
 
         Payment payment = new Payment(userId, request.getCourseId(), amountInt, PaymentMethod.SEPAY, "SEPAY", txnRef);
-        payment = paymentRepository.save(payment);
-
         SepayCheckoutForm checkoutForm = sepayService.createCheckoutForm(payment);
+        payment = paymentRepository.save(payment);
 
         return new CreateSepayPaymentResponse(payment.getId(), payment.getTxnRef(), amount, checkoutForm);
     }
@@ -106,6 +125,11 @@ public class PaymentService {
         BigDecimal amount = course.price();
         Integer amountInt = validateSepayAmount(amount);
 
+        String txnRef = generateTxnRef("PAY");
+        Payment replacement = new Payment(
+                userId, payment.getCourseId(), amountInt, PaymentMethod.SEPAY, "SEPAY", txnRef);
+        SepayCheckoutForm checkoutForm = sepayService.createCheckoutForm(replacement);
+
         sepayGatewayClient.cancelOrder(payment.getTxnRef());
 
         int cancelled = paymentRepository.cancelPendingPayment(
@@ -126,11 +150,7 @@ public class PaymentService {
                     "Another active payment exists for this course; no replacement was created.");
         }
 
-        String txnRef = generateTxnRef("PAY");
-        Payment replacement = new Payment(
-                userId, payment.getCourseId(), amountInt, PaymentMethod.SEPAY, "SEPAY", txnRef);
         replacement = paymentRepository.save(replacement);
-        SepayCheckoutForm checkoutForm = sepayService.createCheckoutForm(replacement);
 
         return new CreateSepayPaymentResponse(
                 replacement.getId(), replacement.getTxnRef(), amount, checkoutForm);
@@ -164,7 +184,7 @@ public class PaymentService {
         return toSimulationPaymentResponse("pending", payment);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public SimulationPaymentResponse confirmSimulationPayment(String userId, String paymentId) {
         Payment payment = findOwnedSimulationPayment(userId, paymentId);
 
@@ -177,13 +197,23 @@ public class PaymentService {
         }
 
         LocalDateTime confirmedAt = LocalDateTime.now();
-        Payment settled = settlePaidPaymentAndActivateEnrollment(payment.getId(), "SIM-" + payment.getTxnRef(),
-                "{\"provider\":\"SIMULATION\",\"action\":\"confirm\",\"confirmedAt\":\"" + confirmedAt + "\"}", confirmedAt);
+        int updated = paymentRepository.settlePaymentIfPending(
+                paymentId, PaymentStatus.PAID, "SIM-" + payment.getTxnRef(),
+                "{\"provider\":\"SIMULATION\",\"action\":\"confirm\",\"confirmedAt\":\"" + confirmedAt + "\"}",
+                confirmedAt, true, PaymentStatus.PENDING);
+        Payment current = findOwnedSimulationPayment(userId, paymentId);
+        if (current.getStatus() != PaymentStatus.PAID) {
+            throw new InvalidPaymentStateException("Payment cannot be confirmed");
+        }
+        if (updated == 0) {
+            return toSimulationPaymentResponse("already_paid", current);
+        }
 
-        return toSimulationPaymentResponse(settled.getStatus() == PaymentStatus.PAID ? "success" : "already_paid", settled);
+        enrollmentService.activateEnrollmentForPayment(current, confirmedAt);
+        return toSimulationPaymentResponse("success", current);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public SimulationPaymentResponse failSimulationPayment(String userId, String paymentId) {
         Payment payment = findOwnedSimulationPayment(userId, paymentId);
 
@@ -195,10 +225,15 @@ public class PaymentService {
             throw new InvalidPaymentStateException("Payment cannot be failed");
         }
 
-        Payment failed = markPendingPaymentFailed(payment.getId(), "SIM-" + payment.getTxnRef(),
-                "{\"provider\":\"SIMULATION\",\"action\":\"fail\",\"failedAt\":\"" + LocalDateTime.now() + "\"}");
-
-        return toSimulationPaymentResponse("failed", failed);
+        paymentRepository.markPendingPaymentFailed(
+                paymentId, PaymentStatus.FAILED, "SIM-" + payment.getTxnRef(),
+                "{\"provider\":\"SIMULATION\",\"action\":\"fail\",\"failedAt\":\"" + LocalDateTime.now() + "\"}",
+                PaymentStatus.PENDING);
+        Payment current = findOwnedSimulationPayment(userId, paymentId);
+        if (current.getStatus() != PaymentStatus.FAILED) {
+            throw new InvalidPaymentStateException("Payment cannot be failed");
+        }
+        return toSimulationPaymentResponse("failed", current);
     }
 
     // SePay Return URL handling (browser redirect from SePay)
@@ -266,6 +301,11 @@ public class PaymentService {
             if (payment.getPaymentMethod() != PaymentMethod.SEPAY || !"SEPAY".equals(payment.getProvider())) {
                 log.warn("SePay IPN received for non-SePay payment: {}", invoiceNumber);
                 return SepayIpnResponse.invalidNotification();
+            }
+
+            SepayIpnResponse validation = sepayService.processIpn(request);
+            if (!validation.isSuccess()) {
+                return validation;
             }
 
             // Step 5: Process based on notification type
@@ -417,43 +457,6 @@ public class PaymentService {
     private Payment findOwnedSimulationPayment(String userId, String paymentId) {
         return paymentRepository.findByIdAndUserIdAndPaymentMethodAndProvider(
                         paymentId, userId, PaymentMethod.SIMULATION, "SIMULATION")
-                .orElseThrow(() -> new PaymentNotFoundException(paymentId));
-    }
-
-    @Transactional
-    protected Payment settlePaidPaymentAndActivateEnrollment(String paymentId, String providerPaymentId,
-                                                             String providerMetadata, LocalDateTime paidAt) {
-        // First update the payment
-        int updated = paymentRepository.updatePayment(paymentId, PaymentStatus.PAID, providerPaymentId,
-                providerMetadata, paidAt, true, null);
-
-        if (updated == 0) {
-            throw new PaymentNotFoundException(paymentId);
-        }
-
-        Payment payment = paymentRepository.findById(paymentId)
-                .orElseThrow(() -> new PaymentNotFoundException(paymentId));
-
-        // Then activate enrollment
-        try {
-            enrollmentService.activateEnrollmentForPayment(payment, paidAt);
-        } catch (Exception e) {
-            log.error("Failed to activate enrollment for payment {}", paymentId, e);
-            // Payment is already marked as PAID, enrollment activation can be retried
-        }
-
-        return payment;
-    }
-
-    private Payment markPendingPaymentFailed(String paymentId, String providerPaymentId, String providerMetadata) {
-        int updated = paymentRepository.markPendingPaymentFailed(paymentId, PaymentStatus.FAILED,
-                providerPaymentId, providerMetadata, PaymentStatus.PENDING);
-
-        if (updated == 0) {
-            throw new PaymentNotFoundException(paymentId);
-        }
-
-        return paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new PaymentNotFoundException(paymentId));
     }
 

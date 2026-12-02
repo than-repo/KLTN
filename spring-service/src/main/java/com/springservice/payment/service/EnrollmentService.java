@@ -81,6 +81,14 @@ public class EnrollmentService {
         activateEnrollmentForPayment(payment, enrolledAt);
     }
 
+    @Transactional
+    public void restoreMissingEnrollmentForPayment(Payment payment, LocalDateTime enrolledAt) {
+        // An existing enrollment may have been deliberately cancelled.
+        if (enrollmentRepository.findByUserIdAndCourseId(payment.getUserId(), payment.getCourseId()).isEmpty()) {
+            activateEnrollmentForPayment(payment, enrolledAt);
+        }
+    }
+
     @Transactional(readOnly = true)
     public Optional<Enrollment> getActiveEnrollment(String userId, String courseId) {
         return enrollmentRepository.findActiveEnrollmentByUserAndCourse(

@@ -46,11 +46,11 @@ class SepayGatewayClientTest {
 
     @Test
     void cancelsAnUncapturedOrderUsingMerchantBasicAuth() {
-        server.expect(requestTo(API_BASE_URL + "/v1/order/detail/" + INVOICE_NUMBER))
+        server.expect(requestTo(API_BASE_URL + "/v1/order?q=" + INVOICE_NUMBER))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, BASIC_AUTH))
                 .andRespond(withSuccess("""
-                        {"data":{"order_status":"AUTHENTICATION_NOT_NEEDED"}}
+                        {"data":[{"order_invoice_number":"PAY123","order_status":"AUTHENTICATION_NOT_NEEDED"}],"meta":{"has_more":false}}
                         """, org.springframework.http.MediaType.APPLICATION_JSON));
         server.expect(requestTo(API_BASE_URL + "/v1/order/cancel"))
                 .andExpect(method(HttpMethod.POST))
@@ -66,9 +66,9 @@ class SepayGatewayClientTest {
 
     @Test
     void refusesToCancelAnOrderThatWasAlreadyCaptured() {
-        server.expect(requestTo(API_BASE_URL + "/v1/order/detail/" + INVOICE_NUMBER))
+        server.expect(requestTo(API_BASE_URL + "/v1/order?q=" + INVOICE_NUMBER))
                 .andRespond(withSuccess("""
-                        {"data":{"order_status":"CAPTURED"}}
+                        {"data":[{"order_invoice_number":"PAY123","order_status":"CAPTURED"}],"meta":{"has_more":false}}
                         """, org.springframework.http.MediaType.APPLICATION_JSON));
 
         assertThrows(
@@ -79,9 +79,9 @@ class SepayGatewayClientTest {
 
     @Test
     void treatsAnOrderAlreadyCancelledAtSePayAsCancelled() {
-        server.expect(requestTo(API_BASE_URL + "/v1/order/detail/" + INVOICE_NUMBER))
+        server.expect(requestTo(API_BASE_URL + "/v1/order?q=" + INVOICE_NUMBER))
                 .andRespond(withSuccess("""
-                        {"data":{"order_status":"CANCELLED"}}
+                        {"data":[{"order_invoice_number":"PAY123","order_status":"CANCELLED"}],"meta":{"has_more":false}}
                         """, org.springframework.http.MediaType.APPLICATION_JSON));
 
         assertDoesNotThrow(() -> gatewayClient.cancelOrder(INVOICE_NUMBER));
@@ -90,8 +90,10 @@ class SepayGatewayClientTest {
 
     @Test
     void allowsLocalCancellationWhenNoProviderOrderWasCreated() {
-        server.expect(requestTo(API_BASE_URL + "/v1/order/detail/" + INVOICE_NUMBER))
-                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+        server.expect(requestTo(API_BASE_URL + "/v1/order?q=" + INVOICE_NUMBER))
+                .andRespond(withSuccess("""
+                        {"data":[],"meta":{"has_more":false}}
+                        """, org.springframework.http.MediaType.APPLICATION_JSON));
 
         assertDoesNotThrow(() -> gatewayClient.cancelOrder(INVOICE_NUMBER));
         server.verify();
@@ -99,15 +101,15 @@ class SepayGatewayClientTest {
 
     @Test
     void acceptsAConcurrentRemoteCancellationOnlyAfterConfirmingFinalStatus() {
-        server.expect(requestTo(API_BASE_URL + "/v1/order/detail/" + INVOICE_NUMBER))
+        server.expect(requestTo(API_BASE_URL + "/v1/order?q=" + INVOICE_NUMBER))
                 .andRespond(withSuccess("""
-                        {"data":{"order_status":"AUTHENTICATION_NOT_NEEDED"}}
+                        {"data":[{"order_invoice_number":"PAY123","order_status":"AUTHENTICATION_NOT_NEEDED"}],"meta":{"has_more":false}}
                         """, org.springframework.http.MediaType.APPLICATION_JSON));
         server.expect(requestTo(API_BASE_URL + "/v1/order/cancel"))
                 .andRespond(withStatus(HttpStatus.CONFLICT));
-        server.expect(requestTo(API_BASE_URL + "/v1/order/detail/" + INVOICE_NUMBER))
+        server.expect(requestTo(API_BASE_URL + "/v1/order?q=" + INVOICE_NUMBER))
                 .andRespond(withSuccess("""
-                        {"data":{"order_status":"CANCELLED"}}
+                        {"data":[{"order_invoice_number":"PAY123","order_status":"CANCELLED"}],"meta":{"has_more":false}}
                         """, org.springframework.http.MediaType.APPLICATION_JSON));
 
         assertDoesNotThrow(() -> gatewayClient.cancelOrder(INVOICE_NUMBER));

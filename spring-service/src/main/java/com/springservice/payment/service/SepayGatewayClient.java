@@ -1,12 +1,12 @@
 package com.springservice.payment.service;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -54,6 +54,7 @@ public class SepayGatewayClient {
                     .headers(headers -> headers.setBasicAuth(
                             requireConfig(sepayConfig.getMerchantId(), "merchant ID"),
                             requireConfig(sepayConfig.getMerchantSecretKey(), "merchant secret key")))
+                    .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                     .body(Map.of("order_invoice_number", invoiceNumber))
                     .retrieve()
                     .toBodilessEntity();
@@ -72,24 +73,34 @@ public class SepayGatewayClient {
 
     private String getOrderStatus(String invoiceNumber) {
         var uri = UriComponentsBuilder.fromUriString(sepayConfig.getApiBaseUrl())
-                .pathSegment("v1", "order", "detail", invoiceNumber)
+                .pathSegment("v1", "order")
+                .queryParam("q", invoiceNumber)
                 .build()
                 .toUri();
 
         try {
-            OrderDetailResponse response = restClient.get()
+            OrderListResponse response = restClient.get()
                     .uri(uri)
                     .headers(headers -> headers.setBasicAuth(
                             requireConfig(sepayConfig.getMerchantId(), "merchant ID"),
                             requireConfig(sepayConfig.getMerchantSecretKey(), "merchant secret key")))
                     .retrieve()
-                    .body(OrderDetailResponse.class);
+                    .body(OrderListResponse.class);
 
-            if (response == null || response.data() == null || response.data().orderStatus() == null) {
-                throw new SepayGatewayException("SePay returned an invalid order-status response.");
+            if (response == null || response.data() == null) {
+                throw new SepayGatewayException("SePay returned an invalid order list.");
             }
-            return response.data().orderStatus();
-        } catch (HttpClientErrorException.NotFound exception) {
+            for (OrderSummary order : response.data()) {
+                if (invoiceNumber.equals(order.invoiceNumber())) {
+                    if (order.status() == null) {
+                        throw new SepayGatewayException("SePay returned an order without a status.");
+                    }
+                    return order.status();
+                }
+            }
+            if (response.meta() == null || !Boolean.FALSE.equals(response.meta().hasMore())) {
+                throw new SepayGatewayException("SePay did not return a complete order search.");
+            }
             return null;
         } catch (RestClientException exception) {
             throw new SepayGatewayException("SePay could not verify the order status.", exception);
@@ -107,9 +118,11 @@ public class SepayGatewayClient {
         return value;
     }
 
-    private record OrderDetailResponse(@JsonProperty("data") OrderDetail data) {
-    }
+    private record OrderListResponse(List<OrderSummary> data, PageMeta meta) {}
 
-    private record OrderDetail(@JsonProperty("order_status") String orderStatus) {
-    }
+    private record OrderSummary(
+            @JsonProperty("order_invoice_number") String invoiceNumber,
+            @JsonProperty("order_status") String status) {}
+
+    private record PageMeta(@JsonProperty("has_more") Boolean hasMore) {}
 }

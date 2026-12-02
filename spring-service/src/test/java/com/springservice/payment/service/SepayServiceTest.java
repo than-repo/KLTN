@@ -80,9 +80,9 @@ class SepayServiceTest {
         // Optional fields
         assertEquals("user-456", fields.get("customer_id"));
         assertEquals("BANK_TRANSFER", fields.get("payment_method"));
-        assertEquals("https://example.com/success", fields.get("success_url"));
-        assertEquals("https://example.com/error", fields.get("error_url"));
-        assertEquals("https://example.com/cancel", fields.get("cancel_url"));
+        assertEquals("https://example.com/success?payment_ref=PAY1234567890ABCD", fields.get("success_url"));
+        assertEquals("https://example.com/error?payment_ref=PAY1234567890ABCD", fields.get("error_url"));
+        assertEquals("https://example.com/cancel?payment_ref=PAY1234567890ABCD", fields.get("cancel_url"));
 
         // Signature present
         assertNotNull(fields.get("signature"));

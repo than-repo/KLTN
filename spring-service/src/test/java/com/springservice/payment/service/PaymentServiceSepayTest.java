@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import com.springservice.payment.dto.SepayCheckoutForm;
 import com.springservice.payment.dto.SepayIpnRequest;
+import com.springservice.payment.dto.SepayIpnResponse;
 import com.springservice.payment.entity.Payment;
 import com.springservice.payment.entity.PaymentMethod;
 import com.springservice.payment.entity.PaymentStatus;
@@ -151,6 +152,7 @@ class PaymentServiceSepayTest {
         paidPayment.setStatus(PaymentStatus.PAID);
 
         when(sepayService.verifyIpnSignature("ipn-secret")).thenReturn(true);
+        when(sepayService.processIpn(any(SepayIpnRequest.class))).thenReturn(SepayIpnResponse.success());
         when(sepayService.isOrderPaidNotification("ORDER_PAID")).thenReturn(true);
         when(paymentRepository.findByTxnRef("PAY_OLD"))
                 .thenReturn(Optional.of(pendingPayment), Optional.of(paidPayment));

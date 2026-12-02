@@ -3,6 +3,10 @@ package com.springservice.payment.controller;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -25,6 +29,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,11 +53,17 @@ import com.springservice.payment.entity.PaymentStatus;
 import com.springservice.payment.client.CourseClient;
 import com.springservice.payment.repository.PaymentRepository;
 import com.springservice.wishlist.repository.WishlistRepository;
+import com.springservice.payment.service.CourseService;
+import com.springservice.payment.service.EnrollmentService;
 import com.springservice.payment.service.PaymentService;
+import com.springservice.payment.service.SepayGatewayClient;
+import com.springservice.payment.service.SepayService;
 
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
@@ -62,6 +73,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Sql(scripts = {"/checkout-users.sql", "/db/migration/V3__add_checkout_idempotency.sql"},
+        executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 @EnableAutoConfiguration(exclude = {
         org.springframework.cloud.client.discovery.simple.SimpleDiscoveryClientAutoConfiguration.class,
         org.springframework.cloud.openfeign.FeignAutoConfiguration.class,
@@ -150,6 +163,111 @@ class PaymentControllerTest {
     private CourseClient courseClient;
 
     private Jwt testJwt = TestConfig.TEST_JWT;
+
+    @Test
+    void retriesReplayTheOriginalPaymentAndRejectReuseForAnotherCourse() throws Exception {
+        String courseId = UUID.randomUUID().toString();
+        wireRealSimulationCreation(courseId, null, null);
+        String key = UUID.randomUUID().toString();
+
+        var first = submitSimulation(courseId, key);
+        var retry = submitSimulation(courseId, key);
+        var mismatched = submitSimulation(UUID.randomUUID().toString(), key);
+
+        assertEquals(200, first.getStatus());
+        assertEquals(200, retry.getStatus());
+        assertEquals(first.getContentAsString(), retry.getContentAsString());
+        assertEquals(409, mismatched.getStatus());
+        assertEquals(1, numberOfPayments(courseId));
+    }
+
+    @Test
+    void sepayReplayPreservesThePaymentIdAndSignedForm() throws Exception {
+        String courseId = UUID.randomUUID().toString();
+        String key = UUID.randomUUID().toString();
+        var form = SepayCheckoutForm.of("https://pay-sandbox.sepay.vn/v1/checkout/init",
+                java.util.Map.of("order_invoice_number", "PAY_REPLAY", "signature", "test-signature"));
+        when(paymentService.createSepayPayment(eq("user-123"), any(CreateSepayPaymentRequest.class)))
+                .thenReturn(new CreateSepayPaymentResponse("payment-replay", "PAY_REPLAY", BigDecimal.valueOf(50000), form));
+
+        String originalForm = mockMvc.perform(post("/api/payments/sepay/create-payment")
+                        .with(jwt().jwt(testJwt)).header("Idempotency-Key", key)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"courseId\":\"" + courseId + "\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+
+        String replay = mockMvc.perform(post("/api/payments/sepay/create-payment")
+                        .with(jwt().jwt(testJwt)).header("Idempotency-Key", key)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"courseId\":\"" + courseId + "\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+
+        assertEquals(objectMapper.readTree(originalForm), objectMapper.readTree(replay));
+        verify(paymentService, times(1)).createSepayPayment(eq("user-123"), any(CreateSepayPaymentRequest.class));
+    }
+
+    @Test
+    void simultaneousRequestsWithDifferentKeysCreateOnlyOnePayment() throws Exception {
+        String courseId = UUID.randomUUID().toString();
+        var firstChecked = new CountDownLatch(1);
+        var releaseFirst = new CountDownLatch(1);
+        var secondStarted = new CountDownLatch(1);
+        wireRealSimulationCreation(courseId, firstChecked, releaseFirst);
+
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(() -> submitSimulation(courseId, UUID.randomUUID().toString()).getStatus());
+            try {
+                assertTrue(firstChecked.await(10, TimeUnit.SECONDS));
+                var second = pool.submit(() -> {
+                    secondStarted.countDown();
+                    return submitSimulation(courseId, UUID.randomUUID().toString()).getStatus();
+                });
+                assertTrue(secondStarted.await(10, TimeUnit.SECONDS));
+                releaseFirst.countDown();
+
+                assertEquals(200, first.get(20, TimeUnit.SECONDS));
+                assertEquals(409, second.get(20, TimeUnit.SECONDS));
+            } finally {
+                releaseFirst.countDown();
+            }
+        }
+        assertEquals(1, numberOfPayments(courseId));
+    }
+
+    private void wireRealSimulationCreation(String courseId, CountDownLatch firstChecked, CountDownLatch releaseFirst) {
+        CourseService courses = mock(CourseService.class);
+        when(courses.getCoursePrice(courseId))
+                .thenReturn(new CourseService.CoursePrice(courseId, BigDecimal.valueOf(100000), "VND"));
+        when(courses.hasActivePaymentForCourse("user-123", courseId)).thenAnswer(invocation -> {
+            boolean exists = paymentRepository
+                    .findFirstByUserIdAndCourseIdAndIsActiveTrueAndDeletedAtIsNullAndStatusInOrderByCreatedAtDesc(
+                            "user-123", courseId, List.of(PaymentStatus.PENDING, PaymentStatus.PAID)).isPresent();
+            if (!exists && firstChecked != null) {
+                firstChecked.countDown();
+                assertTrue(releaseFirst.await(10, TimeUnit.SECONDS));
+            }
+            return exists;
+        });
+        PaymentService realService = new PaymentService(paymentRepository, mock(SepayService.class),
+                mock(SepayGatewayClient.class), courses, mock(EnrollmentService.class));
+        when(paymentService.createSimulationPayment(eq("user-123"), any(CreateSimulationPaymentRequest.class)))
+                .thenAnswer(invocation -> realService.createSimulationPayment("user-123", invocation.getArgument(1)));
+    }
+
+    private org.springframework.mock.web.MockHttpServletResponse submitSimulation(String courseId, String key)
+            throws Exception {
+        return mockMvc.perform(post("/api/payments/simulation/create-payment")
+                        .with(jwt().jwt(testJwt)).header("Idempotency-Key", key)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new CreateSimulationPaymentRequest(courseId))))
+                .andReturn().getResponse();
+    }
+
+    private long numberOfPayments(String courseId) {
+        return paymentRepository.findByUserIdOrderByCreatedAtDesc("user-123").stream()
+                .filter(payment -> courseId.equals(payment.getCourseId()))
+                .count();
+    }
 
     // SePay Payment Creation Tests
     @Test
@@ -383,6 +501,20 @@ class PaymentControllerTest {
     }
 
     @Test
+    void bindsSePayInvoiceFromBrowserReturnQuery() throws Exception {
+        when(paymentService.handleSepayReturn(argThat(query ->
+                query != null && "PAY_RETURN".equals(query.getOrderInvoiceNumber()))))
+                .thenReturn(new SepayReturnResponse("pending", null));
+
+        mockMvc.perform(get("/api/payments/sepay/return")
+                        .param("payment_ref", "PAY_RETURN")
+                        .param("order_invoice_number", "SEPAY-INVOICE")
+                        .param("order_id", "SEPAY-OTHER"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("pending"));
+    }
+
+    @Test
     void handleSepayReturn_AlreadyPaid() throws Exception {
         // Given
         SepayReturnResponse response = new SepayReturnResponse("already_paid", null);
@@ -457,7 +589,8 @@ class PaymentControllerTest {
 
     @Test
     void handleSepayIpn_MissingSecret() throws Exception {
-        // When/Then - Missing X-Secret-Key header
+        when(paymentService.handleSepayIpn(isNull(), any(SepayIpnRequest.class)))
+                .thenReturn(SepayIpnResponse.invalidSignature());
         mockMvc.perform(post("/api/payments/sepay/ipn")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -466,7 +599,7 @@ class PaymentControllerTest {
                                     "order": {"order_invoice_number": "PAY1234567890ABCD"}
                                 }
                                 """))
-                .andExpect(status().isBadRequest()); // Missing required header
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
