@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button-link";
 
 type DashboardRole = "INSTRUCTOR" | "REVIEWER" | "ADMIN";
 
@@ -36,6 +35,15 @@ function getTimeOfDayGreeting(): string {
   return "Good evening";
 }
 
+function subscribeToGreeting(onChange: () => void) {
+  const interval = setInterval(onChange, 60_000);
+  return () => clearInterval(interval);
+}
+
+function getServerGreeting() {
+  return "Hello";
+}
+
 function getDisplayName(userName: string | null | undefined): string {
   if (!userName) return "there";
   const parts = userName.trim().split(/\s+/);
@@ -49,21 +57,12 @@ export function DashboardWelcomeHeader({
   subtitle,
   actions,
 }: DashboardWelcomeHeaderProps) {
-  const [greeting, setGreeting] = useState(getTimeOfDayGreeting());
-  const [displayName, setDisplayName] = useState(getDisplayName(userName));
-
-  useEffect(() => {
-    setGreeting(getTimeOfDayGreeting());
-    setDisplayName(getDisplayName(userName));
-  }, [userName]);
-
-  // Update greeting based on time changes (check every minute)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setGreeting(getTimeOfDayGreeting());
-    }, 60000);
-    return () => clearInterval(interval);
-  }, []);
+  const greeting = useSyncExternalStore(
+    subscribeToGreeting,
+    getTimeOfDayGreeting,
+    getServerGreeting,
+  );
+  const displayName = getDisplayName(userName);
 
   const resolvedSubtitle = subtitle ?? roleSubtitles[role];
 
@@ -84,11 +83,7 @@ export function DashboardWelcomeHeader({
             {resolvedSubtitle}
           </p>
         </div>
-        {actions && (
-          <div className="mt-4 shrink-0 sm:mt-0">
-            {actions}
-          </div>
-        )}
+        {actions && <div className="mt-4 shrink-0 sm:mt-0">{actions}</div>}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 // components/LanguageSearchDropdown.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 const LANGUAGES = [
   { label: "English", value: "English" },
@@ -22,7 +22,10 @@ export function LanguageSearchDropdown({
   const initialLanguage =
     LANGUAGES.find((language) => language.value === defaultValue) ?? null;
 
+  const fieldId = useId();
+  const listId = `${fieldId}-options`;
   const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [search, setSearch] = useState(initialLanguage?.label ?? "");
   const [selectedLanguage, setSelectedLanguage] = useState<Language | null>(
     initialLanguage,
@@ -41,28 +44,26 @@ export function LanguageSearchDropdown({
   function selectLanguage(language: Language) {
     setSelectedLanguage(language);
     setSearch(language.label);
+    setActiveIndex(-1);
     setOpen(false);
   }
 
   function handleSearchChange(value: string) {
     setSearch(value);
     setSelectedLanguage(null);
+    setActiveIndex(-1);
     setOpen(true);
   }
 
   function handleBlur() {
-    setTimeout(() => {
-      setOpen(false);
-
-      if (!selectedLanguage) {
-        setSearch("");
-      }
-    }, 150);
+    setOpen(false);
+    setActiveIndex(-1);
+    setSearch(selectedLanguage?.label ?? "");
   }
 
   return (
     <div className="relative">
-      <label className="text-sm font-semibold" htmlFor="language-search">
+      <label className="text-sm font-semibold" htmlFor={fieldId}>
         Language
       </label>
 
@@ -74,50 +75,78 @@ export function LanguageSearchDropdown({
       />
 
       <input
+        aria-activedescendant={
+          open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined
+        }
+        aria-autocomplete="list"
+        aria-controls={listId}
+        aria-expanded={open}
         autoComplete="off"
         className={inputClasses}
-        id="language-search"
+        id={fieldId}
         onBlur={handleBlur}
         onChange={(event) => handleSearchChange(event.target.value)}
         onFocus={() => setOpen(true)}
         onKeyDown={(event) => {
-          if (event.key === "Enter" && filteredLanguages[0]) {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
-            selectLanguage(filteredLanguages[0]);
-          }
-
-          if (event.key === "Escape") {
+            setOpen(true);
+            const count = filteredLanguages.length;
+            if (!count) return;
+            if (activeIndex < 0) {
+              setActiveIndex(event.key === "ArrowDown" ? 0 : count - 1);
+            } else {
+              setActiveIndex(
+                (activeIndex + (event.key === "ArrowDown" ? 1 : count - 1)) %
+                  count,
+              );
+            }
+          } else if (event.key === "Enter" && open) {
+            const option =
+              filteredLanguages[activeIndex] ?? filteredLanguages[0];
+            if (option) {
+              event.preventDefault();
+              selectLanguage(option);
+            }
+          } else if (event.key === "Escape") {
             setOpen(false);
+            setActiveIndex(-1);
+            setSearch(selectedLanguage?.label ?? "");
           }
         }}
         placeholder="Search language..."
-        required
         role="combobox"
         type="text"
         value={search}
       />
 
-      {open && (
-        <div className="absolute z-10 mt-1 w-full rounded-md border bg-white shadow">
-          {filteredLanguages.length > 0 ? (
-            filteredLanguages.map((language) => (
-              <button
-                className="flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-gray-100"
-                key={language.value}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => selectLanguage(language)}
-                type="button"
-              >
-                <span>{language.label}</span>
-              </button>
-            ))
-          ) : (
-            <div className="px-3 py-2 text-sm text-gray-500">
-              No language found
-            </div>
-          )}
+      <div
+        className="absolute z-10 mt-1 w-full rounded-md border bg-white shadow"
+        hidden={!open}
+      >
+        <div id={listId} role="listbox" aria-label="Languages">
+          {filteredLanguages.map((language, index) => (
+            <button
+              aria-selected={selectedLanguage?.value === language.value}
+              className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-gray-100 ${index === activeIndex ? "bg-gray-100" : ""}`}
+              id={`${listId}-${index}`}
+              key={language.value}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => selectLanguage(language)}
+              role="option"
+              tabIndex={-1}
+              type="button"
+            >
+              <span>{language.label}</span>
+            </button>
+          ))}
         </div>
-      )}
+        {filteredLanguages.length === 0 && (
+          <p className="px-3 py-2 text-sm text-gray-500" role="status">
+            No language found
+          </p>
+        )}
+      </div>
     </div>
   );
 }

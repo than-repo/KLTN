@@ -425,7 +425,13 @@ export function AssessmentAttemptPage({
   const [isFinalizingByTimer, setIsFinalizingByTimer] = useState(false);
 
   const [pageError, setPageError] = useState<string | null>(null);
-  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [countdown, setCountdown] = useState<{
+    attempt: ActiveAttempt;
+    seconds: number;
+  } | null>(null);
+  const remainingSeconds = countdown?.attempt === activeAttempt
+    ? countdown.seconds
+    : activeAttempt?.remainingSeconds ?? null;
   const autoSubmittedRef = useRef(false);
 
   const answersRef = useRef<Record<string, string>>({});
@@ -615,32 +621,20 @@ export function AssessmentAttemptPage({
   }
 
   useEffect(() => {
-    if (!activeAttempt) {
-      setRemainingSeconds(null);
-      return;
-    }
-
-    setRemainingSeconds(activeAttempt.remainingSeconds ?? null);
     autoSubmittedRef.current = false;
   }, [activeAttempt]);
 
   useEffect(() => {
-    if (remainingSeconds === null || remainingSeconds <= 0) {
+    if (!activeAttempt || remainingSeconds === null || remainingSeconds <= 0) {
       return;
     }
 
-    const intervalId = window.setInterval(() => {
-      setRemainingSeconds((currentSeconds) => {
-        if (currentSeconds === null) {
-          return null;
-        }
-
-        return Math.max(0, currentSeconds - 1);
-      });
+    const timeoutId = window.setTimeout(() => {
+      setCountdown({ attempt: activeAttempt, seconds: remainingSeconds - 1 });
     }, 1000);
 
-    return () => window.clearInterval(intervalId);
-  }, [remainingSeconds]);
+    return () => window.clearTimeout(timeoutId);
+  }, [activeAttempt, remainingSeconds]);
 
   async function finalizeAttemptByTimer() {
     if (!activeAttemptRef.current || autoSubmittedRef.current) {

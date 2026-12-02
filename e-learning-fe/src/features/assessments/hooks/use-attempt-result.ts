@@ -1,13 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { createOrResumeAttempt, getAttemptResult } from "../api/assessment-api";
 
-import type {
-  AssessmentAttemptResult,
-  CreateAttemptResponse,
-} from "../types/assessment";
+import type { CreateAttemptResponse } from "../types/assessment";
+import { useAssessmentResource } from "./use-assessment-resource";
 
 type UseAttemptResultArgs = {
   accessToken?: string | null;
@@ -28,72 +26,60 @@ export function useAttemptResult({
   attemptId,
   enabled = true,
 }: UseAttemptResultArgs) {
-  const [result, setResult] = useState<AssessmentAttemptResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [retakeFailure, setRetakeFailure] = useState<{
+    request: (() => Promise<unknown>) | null;
+    message: string;
+  } | null>(null);
   const [isRetaking, setIsRetaking] = useState(false);
 
-  const canFetch = Boolean(
-    enabled && accessToken && courseId && assessmentId && attemptId,
-  );
-
-  const load = useCallback(async () => {
-    if (!canFetch || !accessToken || !courseId || !assessmentId || !attemptId) {
-      setResult(null);
-      setError(null);
-      setIsLoading(false);
-      return;
+  const request = useMemo(() => {
+    if (!enabled || !accessToken || !courseId || !assessmentId || !attemptId) {
+      return null;
     }
 
-    setIsLoading(true);
-    setError(null);
+    return () =>
+      getAttemptResult(accessToken, courseId, assessmentId, attemptId);
+  }, [accessToken, assessmentId, attemptId, courseId, enabled]);
+  const {
+    data: result,
+    error,
+    isLoading,
+    refetch,
+  } = useAssessmentResource(request, "Unable to load attempt result.");
 
-    try {
-      const nextResult = await getAttemptResult(
-        accessToken,
-        courseId,
-        assessmentId,
-        attemptId,
-      );
-
-      setResult(nextResult);
-    } catch (error) {
-      setError(getErrorMessage(error, "Unable to load attempt result."));
-      setResult(null);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [accessToken, assessmentId, attemptId, canFetch, courseId]);
-
-  const retake = useCallback(async (): Promise<CreateAttemptResponse> => {
+  async function retake(): Promise<CreateAttemptResponse> {
     if (!accessToken || !courseId || !assessmentId) {
       throw new Error("Missing assessment context.");
     }
 
     setIsRetaking(true);
-    setError(null);
+    setRetakeFailure(null);
 
     try {
       return await createOrResumeAttempt(accessToken, courseId, assessmentId);
     } catch (error) {
       const message = getErrorMessage(error, "Unable to start a new attempt.");
-      setError(message);
+      setRetakeFailure({ request, message });
       throw new Error(message);
     } finally {
       setIsRetaking(false);
     }
-  }, [accessToken, assessmentId, courseId]);
+  }
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  function reload() {
+    setRetakeFailure(null);
+    return refetch();
+  }
 
   return {
-    canFetch,
-    error,
+    canFetch: request !== null,
+    error:
+      request && retakeFailure?.request === request
+        ? retakeFailure.message
+        : error,
     isLoading,
     isRetaking,
-    refetch: load,
+    refetch: reload,
     result,
     retake,
   };

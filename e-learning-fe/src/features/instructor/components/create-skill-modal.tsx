@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { createInstructorSkill, getInstructorCourseSkills } from "../api/instructor-skill-api";
+import { createInstructorSkill } from "../api/instructor-skill-api";
 import type { CreateSkillPayload, Difficulty, Skill } from "../types/instructor-skill";
 import { getErrorMessage } from "../utils/instructor-format";
 import { InstructorModal } from "./instructor-modal";

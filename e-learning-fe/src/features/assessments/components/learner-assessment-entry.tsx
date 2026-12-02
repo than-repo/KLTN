@@ -10,7 +10,6 @@ import type {
   AssessmentAttemptStatus,
   AssessmentHistoryItem,
   LearnerAssessment,
-  LearnerAssessmentAvailableAction,
 } from "../types/assessment";
 
 type LearnerAssessmentEntryProps = {
@@ -316,9 +315,6 @@ export function LearnerAssessmentEntry({
     }
   }
 
-  function getActionAttemptId(): string | undefined {
-    return assessment?.availableAction?.attemptId;
-  }
 
   if (isLoading) {
     return <AssessmentEntrySkeleton />;

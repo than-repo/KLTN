@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import type { PublicCourseQuery } from "../types/course";
 import type { CourseCategoryGroup } from "../utils/course-data";
@@ -31,18 +31,6 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  const [minPrice, setMinPrice] = useState(() =>
-    formatPriceInput(query.minPrice),
-  );
-  const [maxPrice, setMaxPrice] = useState(() =>
-    formatPriceInput(query.maxPrice),
-  );
-
-  useEffect(() => {
-    setMinPrice(formatPriceInput(query.minPrice));
-    setMaxPrice(formatPriceInput(query.maxPrice));
-  }, [query.minPrice, query.maxPrice]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -122,39 +110,14 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
           </select>
         </label>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-          <label className="text-sm font-semibold" htmlFor="minPrice">
-            Min price
-            <input
-              className={inputClasses}
-              id="minPrice"
-              inputMode="numeric"
-              name="minPrice"
-              type="text"
-              value={minPrice}
-              onChange={(event) => {
-                setMinPrice(formatPriceInput(event.target.value));
-              }}
-            />
-          </label>
-
-          <label className="text-sm font-semibold" htmlFor="maxPrice">
-            Max price
-            <input
-              className={inputClasses}
-              id="maxPrice"
-              inputMode="numeric"
-              name="maxPrice"
-              type="text"
-              value={maxPrice}
-              onChange={(event) => {
-                setMaxPrice(formatPriceInput(event.target.value));
-              }}
-            />
-          </label>
-        </div>
+        <CoursePriceFilters
+          key={JSON.stringify([query.minPrice, query.maxPrice])}
+          minPrice={query.minPrice}
+          maxPrice={query.maxPrice}
+        />
 
         <LanguageSearchDropdown
+          key={query.language ?? ""}
           defaultValue={query.language ?? ""}
           inputClasses={inputClasses}
         />
@@ -202,6 +165,52 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
         </label>
       </div>
     </form>
+  );
+}
+
+function CoursePriceFilters({
+  minPrice,
+  maxPrice,
+}: Pick<PublicCourseQuery, "minPrice" | "maxPrice">) {
+  const [minPriceInput, setMinPrice] = useState(() =>
+    formatPriceInput(minPrice),
+  );
+  const [maxPriceInput, setMaxPrice] = useState(() =>
+    formatPriceInput(maxPrice),
+  );
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+      <label className="text-sm font-semibold" htmlFor="minPrice">
+        Min price
+        <input
+          className={inputClasses}
+          id="minPrice"
+          inputMode="numeric"
+          name="minPrice"
+          type="text"
+          value={minPriceInput}
+          onChange={(event) => {
+            setMinPrice(formatPriceInput(event.target.value));
+          }}
+        />
+      </label>
+
+      <label className="text-sm font-semibold" htmlFor="maxPrice">
+        Max price
+        <input
+          className={inputClasses}
+          id="maxPrice"
+          inputMode="numeric"
+          name="maxPrice"
+          type="text"
+          value={maxPriceInput}
+          onChange={(event) => {
+            setMaxPrice(formatPriceInput(event.target.value));
+          }}
+        />
+      </label>
+    </div>
   );
 }
 

@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
-import { AssessmentAttemptPage } from "./assessment-attempt-page";
 import { AssessmentAttemptPageV2 } from "./assessment-attempt-page-v2";
 type AssessmentAttemptRouteClientProps = {
   assessmentId: string;

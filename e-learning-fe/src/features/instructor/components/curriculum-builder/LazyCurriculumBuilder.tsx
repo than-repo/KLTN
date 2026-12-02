@@ -1,10 +1,8 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useEffect, useState, useCallback, useMemo } from "react";
-import { Badge } from "@/components/ui/badge";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { X, Loader2, ChevronDown, FileText, Upload, Link2, Trash2, Edit2, Eye, MoreVertical } from "lucide-react";
 import { Toast } from "@/components/ui/toast";
 import { AssignSkillToLessonDialog } from "../../components/assign-skill-to-lesson-dialog";
 import { isCourseEditable } from "../../utils/course-status";
@@ -22,6 +20,7 @@ import { SectionList } from "./SectionList";
 import {
   createInstructorCourseSection,
   deleteInstructorCourseSection,
+  getInstructorCourses,
   getInstructorCourseSections,
   reorderInstructorCourseSections,
   updateInstructorCourseSection,
@@ -165,7 +164,6 @@ export function LazyCurriculumBuilder() {
   const [editLessonDescription, setEditLessonDescription] = useState("");
   const [skillDialogLesson, setSkillDialogLesson] = useState<Lesson | null>(null);
   const [allCourseSkills, setAllCourseSkills] = useState<Skill[]>([]);
-  const [allCourseSkillsLoading, setAllCourseSkillsLoading] = useState(false);
 
   const [sectionToDelete, setSectionToDelete] = useState<Section | null>(null);
   const [lessonToDelete, setLessonToDelete] = useState<{ lesson: Lesson; sectionId: string } | null>(null);
@@ -209,41 +207,21 @@ export function LazyCurriculumBuilder() {
     setCollapsedSections((prev) => ({ ...prev, [sectionId]: !isCurrentlyCollapsed }));
   }
 
-  async function loadSections(silent = false) {
+  const applySections = useCallback((sectionList: Section[]) => {
+    setSections(sectionList.map((section) => ({ ...section, lessons: undefined })));
+    setCollapsedSections(Object.fromEntries(
+      sectionList.map((section, index) => [section.id, index > 0]),
+    ));
+  }, []);
+
+  async function loadSections() {
     if (!accessToken) return;
 
     try {
-      if (!silent) setLoading(true);
-
       const sectionList = await getInstructorCourseSections(courseId, { limit: 100 }, accessToken);
-      // Initialize sections without lessons (lazy loading)
-      const sectionsWithoutLessons = sectionList.map((section) => ({ ...section, lessons: undefined }));
-      setSections(sectionsWithoutLessons);
-
-      // Initialize collapsed state - expand first section by default
-      const initialCollapsed: Record<string, boolean> = {};
-      sectionsWithoutLessons.forEach((section, index) => {
-        initialCollapsed[section.id] = index > 0;
-      });
-      setCollapsedSections(initialCollapsed);
+      applySections(sectionList);
     } catch (loadError) {
       showError(getErrorMessage(loadError, "Failed to load curriculum."));
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }
-
-  async function loadAllCourseSkills() {
-    if (!accessToken || allCourseSkillsLoading) return;
-
-    try {
-      setAllCourseSkillsLoading(true);
-      const skills = await getInstructorCourseSkills(courseId, accessToken);
-      setAllCourseSkills(skills);
-    } catch {
-      // Ignore error
-    } finally {
-      setAllCourseSkillsLoading(false);
     }
   }
 
@@ -300,33 +278,31 @@ export function LazyCurriculumBuilder() {
   useEffect(() => {
     if (status !== "authenticated" || !accessToken) return;
 
-    const token = accessToken;
-    let isMounted = true;
+    let active = true;
+    Promise.allSettled([
+      getInstructorCourses({ limit: 100 }, accessToken),
+      getInstructorCourseSections(courseId, { limit: 100 }, accessToken),
+      getInstructorCourseSkills(courseId, accessToken),
+    ]).then(([coursesResult, sectionsResult, skillsResult]) => {
+      if (!active) return;
 
-    async function bootstrap() {
-      try {
-        const coursesResponse = await getInstructorCourseSections(courseId, { limit: 100 }, token);
-        // We need to get the course info - use the existing API
-        // For now, we'll just load sections
-        if (!isMounted) return;
-        await Promise.all([loadSections(), loadAllCourseSkills()]);
-      } catch (loadError) {
-        if (isMounted) {
-          showError(getErrorMessage(loadError, "Failed to load curriculum."));
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+      if (coursesResult.status === "fulfilled") {
+        setCourse(coursesResult.value.data?.find((item) => item.id === courseId) ?? null);
       }
-    }
+      if (sectionsResult.status === "fulfilled") {
+        applySections(sectionsResult.value);
+      } else {
+        setSuccessMessage("");
+        setError(getErrorMessage(sectionsResult.reason, "Failed to load curriculum."));
+      }
+      if (skillsResult.status === "fulfilled") {
+        setAllCourseSkills(skillsResult.value);
+      }
+      setLoading(false);
+    });
 
-    void bootstrap();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [accessToken, courseId, status]);
+    return () => { active = false; };
+  }, [accessToken, applySections, courseId, status]);
 
   async function handleCreateSection(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -388,7 +364,7 @@ export function LazyCurriculumBuilder() {
 
       setEditingSectionId(null);
       showSuccess("Section updated successfully.");
-      await loadSections(true);
+      await loadSections();
     } catch (updateError) {
       showError(getErrorMessage(updateError, "Failed to update section."));
     }
@@ -406,7 +382,7 @@ export function LazyCurriculumBuilder() {
 
       setSectionToDelete(null);
       showSuccess("Section deleted successfully.");
-      await loadSections(true);
+      await loadSections();
     } catch (deleteError) {
       showError(getErrorMessage(deleteError, "Failed to delete section."));
     }
@@ -422,7 +398,7 @@ export function LazyCurriculumBuilder() {
       await updateInstructorCourseSectionStatus(courseId, section.id, !section.isActive, accessToken);
 
       showSuccess(section.isActive ? "Section disabled successfully." : "Section enabled successfully.");
-      await loadSections(true);
+      await loadSections();
     } catch (toggleError) {
       showError(getErrorMessage(toggleError, "Failed to update section."));
     }
@@ -687,13 +663,6 @@ export function LazyCurriculumBuilder() {
     });
   }
 
-  function startEditLesson(lesson: Lesson) {
-    if (!ensureCourseEditable()) return;
-
-    setEditingLessonId(lesson.id);
-    setEditLessonTitle(lesson.title);
-    setEditLessonDescription(lesson.description ?? "");
-  }
 
   async function handleUpdateLesson(sectionId: string, lessonId: string) {
     if (!ensureCourseEditable() || !accessToken) return;
@@ -909,12 +878,6 @@ export function LazyCurriculumBuilder() {
     }
   }
 
-  function updateMediaLinkForm(lessonId: string, patch: Partial<MediaLinkForm>) {
-    setMediaLinkForms((prev) => ({
-      ...prev,
-      [lessonId]: { ...(prev[lessonId] ?? getDefaultMediaLinkForm()), ...patch },
-    }));
-  }
 
   function handleSelectLessonFile(sectionId: string, lesson: Lesson, file: File) {
     if (!ensureCourseEditable()) return;
@@ -969,23 +932,6 @@ export function LazyCurriculumBuilder() {
     }
   }
 
-  function startEditFile(sectionId: string, lessonId: string, file: LessonFileMedia) {
-    if (!ensureCourseEditable()) return;
-
-    setEditingFile({
-      file,
-      form: {
-        cloudinaryPublicId: file.cloudinaryPublicId || "",
-        filename: file.filename || "",
-        mimeType: file.mimeType || "",
-        sizeInBytes: file.sizeInBytes === undefined || file.sizeInBytes === null ? "" : String(file.sizeInBytes),
-        type: file.type,
-        url: file.url || "",
-      },
-      lessonId,
-      sectionId,
-    });
-  }
 
   function updateEditingFileForm(patch: Partial<NonNullable<FileEditState>["form"]>) {
     setEditingFile((prev) => (prev ? { ...prev, form: { ...prev.form, ...patch } } : prev));

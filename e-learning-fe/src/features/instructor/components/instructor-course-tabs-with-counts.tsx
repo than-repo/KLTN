@@ -11,8 +11,15 @@ interface InstructorCourseTabsWithCountsProps {
   currentTab: "curriculum" | "skills" | "settings" | "assessments" | "preview";
 }
 
-async function getInstructorCourseAssessments(courseId: string, accessToken: string) {
-  const response = await getInstructorAssessments(courseId, { limit: 100, page: 1 }, accessToken);
+async function getInstructorCourseAssessments(
+  courseId: string,
+  accessToken: string,
+) {
+  const response = await getInstructorAssessments(
+    courseId,
+    { limit: 100, page: 1 },
+    accessToken,
+  );
   return response.data ?? [];
 }
 
@@ -21,45 +28,60 @@ export function InstructorCourseTabsWithCounts({
   currentTab,
 }: InstructorCourseTabsWithCountsProps) {
   const { accessToken, status } = useAuth();
-  const [skillsCount, setSkillsCount] = useState(0);
-  const [assessmentsCount, setAssessmentsCount] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [counts, setCounts] = useState<{
+    courseId: string;
+    accessToken: string;
+    skills: number;
+    assessments: number;
+  } | null>(null);
 
   useEffect(() => {
-    if (status !== "authenticated" || !accessToken) {
-      setLoading(false);
-      return;
-    }
+    if (status !== "authenticated" || !accessToken) return;
 
-    async function fetchCounts() {
-      if (!accessToken) return;
-      try {
-        const [skills, assessments] = await Promise.all([
-          getInstructorCourseSkills(courseId, accessToken),
-          getInstructorCourseAssessments(courseId, accessToken),
-        ]);
-        setSkillsCount(skills.length);
-        setAssessmentsCount(assessments.length);
-      } catch {
-        // Ignore errors, default to 0
-      } finally {
-        setLoading(false);
-      }
-    }
+    let active = true;
+    const token = accessToken;
+    Promise.all([
+      getInstructorCourseSkills(courseId, token),
+      getInstructorCourseAssessments(courseId, token),
+    ])
+      .then(([skills, assessments]) => {
+        if (active) {
+          setCounts({
+            courseId,
+            accessToken: token,
+            skills: skills.length,
+            assessments: assessments.length,
+          });
+        }
+      })
+      .catch(() => {
+        if (active)
+          setCounts({
+            courseId,
+            accessToken: token,
+            skills: 0,
+            assessments: 0,
+          });
+      });
 
-    void fetchCounts();
+    return () => {
+      active = false;
+    };
   }, [courseId, accessToken, status]);
 
-  if (loading) {
-    return <InstructorCourseTabs courseId={courseId} currentTab={currentTab} />;
-  }
+  const currentCounts =
+    status === "authenticated" &&
+    counts?.courseId === courseId &&
+    counts.accessToken === accessToken
+      ? counts
+      : null;
 
   return (
     <InstructorCourseTabs
       courseId={courseId}
       currentTab={currentTab}
-      skillsCount={skillsCount}
-      assessmentsCount={assessmentsCount}
+      skillsCount={currentCounts?.skills}
+      assessmentsCount={currentCounts?.assessments}
     />
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
-import { LayoutDashboard, BookOpen, Settings, FileText, Eye, ArrowLeft } from "lucide-react";
+import { BookOpen, Settings, FileText, Eye, ArrowLeft } from "lucide-react";
 
 export type InstructorCourseTab =
   | "curriculum"
@@ -66,7 +65,6 @@ export function InstructorCourseTabs({
   skillsCount = 0,
   assessmentsCount = 0,
 }: InstructorCourseTabsProps) {
-  const pathname = usePathname();
 
   return (
     <nav aria-label="Course management tabs" className="w-full">

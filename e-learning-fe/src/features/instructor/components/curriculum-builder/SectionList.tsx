@@ -1,20 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { Loader2, ChevronDown, FolderOpen, FileText, AlertCircle, RefreshCw, Upload, Link2, Trash2, Edit2, MoreVertical, X, Check, Plus, Image, Video, File, Music, FileQuestion } from "lucide-react";
+import { Loader2, ChevronDown, FolderOpen, FileText, AlertCircle, RefreshCw, Upload, Image, Video, File, Music, FileQuestion } from "lucide-react";
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
-import type { Section, Lesson, LessonFileMedia, Skill, MediaType } from "@/features/instructor/types/instructor-course";
+import type { Section, Lesson, LessonFileMedia, MediaType } from "@/features/instructor/types/instructor-course";
 import {
-  getMediaTypeFromFile,
-  inferMediaTypeFromUrl,
-  isValidUrl,
   mediaTypeLabels,
-  uploadFileToCloudinary,
-  getCloudinaryResourceType,
-  getFilenameFromUrl,
   type LessonMediaType,
 } from "../../utils/lesson-media";
-import { getUploadSignature } from "../../api/instructor-lesson-file-api";
 
 interface LessonDraftForm {
   description: string;
@@ -826,7 +818,6 @@ function LessonItem({
   sectionId,
   sectionLessonsCount,
   canEditCourse,
-  lockedMessage,
   uploadedFiles,
   editingLessonId,
   setEditingLessonId,
@@ -838,27 +829,15 @@ function LessonItem({
   onToggleLesson,
   onDeleteLesson,
   onMoveLesson,
-  onAssignSkill,
-  skillDialogLesson,
   setSkillDialogLesson,
   mediaLinkForms,
   setMediaLinkForms,
   savingMediaLinkLessonId,
   onAttachLessonMediaUrl,
-  pendingUpload,
-  setPendingUpload,
   uploading,
   onSelectLessonFile,
-  cancelPendingUpload,
-  onConfirmUploadLessonFile,
-  editingFile,
   setEditingFile,
-  savingFileEdit,
-  onUpdateFileMedia,
-  fileToDelete,
   setFileToDelete,
-  deletingFile,
-  onConfirmDeleteFileMedia,
 }: {
   lesson: Lesson;
   lessonIndex: number;
@@ -1110,8 +1089,6 @@ function LessonItem({
 
 function LessonForm({
   sectionId,
-  canEditCourse,
-  lockedMessage,
   lessonDraftForm,
   setLessonDraftForm,
   creatingLessonSectionId,

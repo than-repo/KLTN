@@ -38,7 +38,11 @@ function formatDuration(seconds?: number | null) {
   ).padStart(2, "0")}`;
 }
 
-export function QuizTimer({
+export function QuizTimer(props: QuizTimerProps) {
+  return <QuizCountdown key={String(props.remainingSeconds)} {...props} />;
+}
+
+function QuizCountdown({
   autoStart = true,
   className,
   disabled = false,
@@ -63,11 +67,6 @@ export function QuizTimer({
   const label = useMemo(() => {
     return formatDuration(secondsLeft);
   }, [secondsLeft]);
-
-  useEffect(() => {
-    setSecondsLeft(remainingSeconds ?? null);
-    expiredRef.current = false;
-  }, [remainingSeconds]);
 
   useEffect(() => {
     if (!autoStart || disabled || secondsLeft === null || secondsLeft <= 0) {

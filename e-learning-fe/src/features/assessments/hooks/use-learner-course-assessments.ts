@@ -1,54 +1,32 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useMemo } from "react";
 import { getLearnerCourseAssessments } from "../api/assessment-api";
-import type {
-  LearnerCourseAssessmentItem,
-  LearnerCourseAssessments,
-} from "../types/assessment";
+import type { LearnerCourseAssessmentItem } from "../types/assessment";
+import { useAssessmentResource } from "./use-assessment-resource";
+
+const noAssessments: LearnerCourseAssessmentItem[] = [];
 type UseLearnerCourseAssessmentsArgs = {
   accessToken?: string | null;
   courseId?: string | null;
   enabled?: boolean;
 };
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
-}
 export function useLearnerCourseAssessments({
   accessToken,
   courseId,
   enabled = true,
 }: UseLearnerCourseAssessmentsArgs) {
-  const [data, setData] = useState<LearnerCourseAssessments | null>(null);
-  const [assessments, setAssessments] = useState<LearnerCourseAssessmentItem[]>(
-    [],
+  const request = useMemo(() => {
+    if (!enabled || !accessToken || !courseId) return null;
+    return () => getLearnerCourseAssessments(accessToken, courseId);
+  }, [accessToken, courseId, enabled]);
+  const result = useAssessmentResource(
+    request,
+    "Unable to load course assessments.",
   );
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const canFetch = Boolean(enabled && accessToken && courseId);
-  const load = useCallback(async () => {
-    if (!canFetch || !accessToken || !courseId) {
-      setData(null);
-      setAssessments([]);
-      setError(null);
-      setIsLoading(false);
-      return;
-    }
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await getLearnerCourseAssessments(accessToken, courseId);
-      setData(response);
-      setAssessments(response.assessments ?? []);
-    } catch (error) {
-      setData(null);
-      setAssessments([]);
-      setError(getErrorMessage(error, "Unable to load course assessments."));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [accessToken, canFetch, courseId]);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  return { assessments, canFetch, data, error, isLoading, refetch: load };
+
+  return {
+    ...result,
+    assessments: result.data?.assessments ?? noAssessments,
+    canFetch: request !== null,
+  };
 }

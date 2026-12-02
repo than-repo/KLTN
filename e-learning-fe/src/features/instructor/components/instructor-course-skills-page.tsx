@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useRef, useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,7 @@ import {
   getInstructorCourseSkills,
   updateInstructorSkill,
 } from "../api/instructor-skill-api";
-import type { CreateSkillPayload, Difficulty, Skill } from "../types/instructor-skill";
+import type { Difficulty, Skill } from "../types/instructor-skill";
 import { InstructorModal } from "./instructor-modal";
 
 const fieldClasses =
@@ -36,6 +36,7 @@ type SkillCreateForm = {
 export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
   const { accessToken, status } = useAuth();
 
+  const skillRequestVersion = useRef(0);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -81,34 +82,38 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
     setSuccessMessage(message);
   };
 
-  const showError = (message: string) => {
+  const showError = useCallback((message: string) => {
     setSuccessMessage("");
     setError(message);
-  };
+  }, []);
 
-  async function fetchSkills() {
-    if (!accessToken || status !== "authenticated") return;
+  const fetchSkills = useCallback(() => {
+    if (!accessToken || status !== "authenticated") return Promise.resolve();
+    const version = ++skillRequestVersion.current;
 
-    try {
-      setLoading(true);
-      const data = await getInstructorCourseSkills(courseId, accessToken);
-      setSkills(data);
-    } catch (loadError) {
-      showError(
-        loadError instanceof Error
-          ? loadError.message
-          : "Failed to load skills.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+    return getInstructorCourseSkills(courseId, accessToken)
+      .then((data) => {
+        if (version === skillRequestVersion.current) setSkills(data);
+      })
+      .catch((loadError: unknown) => {
+        if (version === skillRequestVersion.current) {
+          showError(loadError instanceof Error ? loadError.message : "Failed to load skills.");
+        }
+      })
+      .finally(() => {
+        if (version === skillRequestVersion.current) setLoading(false);
+      });
+  }, [accessToken, courseId, showError, status]);
 
   useEffect(() => {
-    if (status === "authenticated" && accessToken) {
-      void fetchSkills();
-    }
-  }, [accessToken, status, courseId]);
+    void fetchSkills();
+    return () => { skillRequestVersion.current += 1; };
+  }, [fetchSkills]);
+
+  function refreshSkills() {
+    setLoading(true);
+    return fetchSkills();
+  }
 
   async function handleCreateSkill(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -143,7 +148,7 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
       setCreateForm({ canonicalName: "", description: "", difficulty: "MEDIUM", aliases: "" });
       setCreateModalOpen(false);
       showSuccess("Skill created successfully.");
-      await fetchSkills();
+      await refreshSkills();
     } catch (createError) {
       setCreateError(
         createError instanceof Error
@@ -188,7 +193,7 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
 
       setEditingSkill(null);
       showSuccess("Skill updated successfully.");
-      await fetchSkills();
+      await refreshSkills();
     } catch (updateError) {
       setEditError(
         updateError instanceof Error
@@ -209,7 +214,7 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
       await deleteInstructorSkill(courseId, deletingSkill, accessToken);
       setDeletingSkill(null);
       showSuccess("Skill deleted successfully.");
-      await fetchSkills();
+      await refreshSkills();
     } catch (deleteError) {
       showError(
         deleteError instanceof Error

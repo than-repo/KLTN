@@ -35,14 +35,6 @@ function getOrderedAssessments(assessments: LearningAssessment[]) {
   });
 }
 
-function getAssessmentTypeLabel(type: LearningAssessment["type"]) {
-  return "Quiz";
-}
-
-function getAssessmentTypeMark(type: LearningAssessment["type"]) {
-  return "Q";
-}
-
 function getAssessmentMeta(assessment: LearningAssessment) {
   const parts: string[] = [];
 
@@ -306,12 +298,12 @@ export function CourseCurriculumSidebar({
                     onClick={onLessonClick}
                   >
                     <span className="grid size-8 place-items-center rounded-md border border-border bg-surface-pearl text-xs font-semibold text-foreground">
-                      {getAssessmentTypeMark(assessment.type)}
+                      Q
                     </span>
 
                     <span className="min-w-0">
                       <span className="block text-xs font-semibold text-ink-muted">
-                        {getAssessmentTypeLabel(assessment.type)} {" "}
+                        Quiz{" "}
                         {assessmentIndex + 1}
                       </span>
 

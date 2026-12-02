@@ -122,7 +122,9 @@ export function AssessmentQuestionsManager({
 
   // Skills state
   const [skills, setSkills] = useState<Skill[]>([]);
-  const [loadingSkills, setLoadingSkills] = useState(false);
+  const [loadedSkills, setLoadedSkills] = useState<{ courseId: string; accessToken: string } | null>(null);
+  const loadingSkills = status === "authenticated" && Boolean(accessToken) &&
+    (loadedSkills?.courseId !== courseId || loadedSkills.accessToken !== accessToken);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState("");
@@ -132,74 +134,66 @@ export function AssessmentQuestionsManager({
   // Skill creation modal state
   const [isSkillModalOpen, setIsSkillModalOpen] = useState(false);
 
-  // Refs to prevent duplicate concurrent fetches
-  const loadingSkillsRef = useRef(false);
-  const loadingAssessmentRef = useRef(false);
+  const assessmentRequestVersion = useRef(0);
 
-  function showError(message: string) {
+  const showError = useCallback((message: string) => {
     setSuccessModalMessage(null);
     setErrorModalMessage(message);
-  }
+  }, []);
 
   function showSuccess(message: string) {
     setErrorModalMessage(null);
     setSuccessModalMessage(message);
   }
 
-  const loadSkills = useCallback(async () => {
-    if (!accessToken || loadingSkillsRef.current) return;
+  const loadAssessmentCallback = useCallback((silent = false) => {
+    if (!accessToken) return Promise.resolve();
+    const version = ++assessmentRequestVersion.current;
 
-    loadingSkillsRef.current = true;
-
-    try {
-      setLoadingSkills(true);
-      const data = await getInstructorCourseSkills(courseId, accessToken);
-      setSkills(data);
-    } catch (loadError) {
-      console.warn("Could not load skills:", loadError);
-    } finally {
-      setLoadingSkills(false);
-      loadingSkillsRef.current = false;
-    }
-  }, [accessToken, courseId]);
-
-  const loadAssessmentCallback = useCallback(
-    async (silent = false) => {
-      if (!accessToken || loadingAssessmentRef.current) return;
-
-      loadingAssessmentRef.current = true;
-
-      try {
-        const data = await getInstructorAssessmentDetail(
-          courseId,
-          assessmentId,
-          accessToken,
-        );
-
-        if (!silent) {
-          setErrorModalMessage(null);
-        }
-
+    return getInstructorAssessmentDetail(courseId, assessmentId, accessToken)
+      .then((data) => {
+        if (version !== assessmentRequestVersion.current) return;
+        if (!silent) setErrorModalMessage(null);
         setAssessment(data);
         setQuestions(Array.isArray(data.questions) ? data.questions : []);
-      } catch (loadError) {
-        showError(getErrorMessage(loadError, "Could not load assessment."));
-      } finally {
-        if (!silent) setLoading(false);
-        loadingAssessmentRef.current = false;
-      }
-    },
-    [accessToken, courseId, assessmentId],
-  );
+      })
+      .catch((error: unknown) => {
+        if (version === assessmentRequestVersion.current) {
+          showError(getErrorMessage(error, "Could not load assessment."));
+        }
+      })
+      .finally(() => {
+        if (!silent && version === assessmentRequestVersion.current) {
+          setLoading(false);
+        }
+      });
+  }, [accessToken, assessmentId, courseId, showError]);
 
   useEffect(() => {
-    if (status !== "authenticated" || !accessToken) {
-      return;
-    }
+    if (status !== "authenticated" || !accessToken) return;
 
     void loadAssessmentCallback();
-    void loadSkills();
-  }, [accessToken, assessmentId, courseId, status, loadAssessmentCallback, loadSkills]);
+    return () => { assessmentRequestVersion.current += 1; };
+  }, [accessToken, loadAssessmentCallback, status]);
+
+  useEffect(() => {
+    if (!accessToken || status !== "authenticated") return;
+
+    let active = true;
+    const token = accessToken;
+    getInstructorCourseSkills(courseId, token)
+      .then((data) => {
+        if (active) setSkills(data);
+      })
+      .catch((error) => {
+        if (active) console.warn("Could not load skills:", error);
+      })
+      .finally(() => {
+        if (active) setLoadedSkills({ courseId, accessToken: token });
+      });
+
+    return () => { active = false; };
+  }, [accessToken, courseId, status]);
 
   // Debounce search query
   useEffect(() => {

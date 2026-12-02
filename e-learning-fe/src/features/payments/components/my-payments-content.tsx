@@ -205,7 +205,7 @@ export function MyPaymentsContent() {
   );
 
   const queryKey = `${query.page}:${query.limit}`;
-  const payments = result?.data ?? [];
+  const payments = useMemo(() => result?.data ?? [], [result]);
   const isLoading = status !== "authenticated" || requestedQuery !== queryKey;
 
   const filteredPayments = useMemo(() => {
@@ -244,14 +244,13 @@ export function MyPaymentsContent() {
 
     let isMounted = true;
 
-    setErrorMessage(null);
-
     getMyPayments(query, accessToken)
       .then((response) => {
         if (!isMounted) {
           return;
         }
 
+        setErrorMessage(null);
         setResult(normalizePaymentsResponse(response, query));
       })
       .catch((error) => {

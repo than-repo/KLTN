@@ -20,24 +20,41 @@ export function Toast({
   successMessage,
   durationMs = 5000,
 }: ToastProps) {
-  const [dismissed, setDismissed] = useState(false);
-
   const message = successMessage ?? error ?? null;
   const variant: ToastVariant = successMessage ? "success" : "error";
 
+  if (!message) return null;
+
+  return (
+    <ToastNotification
+      key={JSON.stringify([message, variant, durationMs])}
+      message={message}
+      variant={variant}
+      durationMs={durationMs}
+    />
+  );
+}
+
+function ToastNotification({
+  message,
+  variant,
+  durationMs,
+}: {
+  message: string;
+  variant: ToastVariant;
+  durationMs: number;
+}) {
+  const [dismissed, setDismissed] = useState(false);
+
   useEffect(() => {
-    setDismissed(false);
-
-    if (!message) return;
-
     const timer = setTimeout(() => {
       setDismissed(true);
     }, durationMs);
 
     return () => clearTimeout(timer);
-  }, [message, durationMs]);
+  }, [durationMs]);
 
-  if (!message || dismissed) return null;
+  if (dismissed) return null;
 
   return (
     <div

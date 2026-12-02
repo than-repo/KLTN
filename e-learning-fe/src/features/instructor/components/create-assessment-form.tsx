@@ -83,8 +83,15 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
   } | null>(null);
 
   // Lesson selection state
-  const [sections, setSections] = useState<Section[]>([]);
-  const [loadingLessons, setLoadingLessons] = useState(false);
+  const [lessonResult, setLessonResult] = useState<{
+    courseId: string;
+    accessToken: string;
+    sections: Section[];
+  } | null>(null);
+  const currentLessonResult = lessonResult?.courseId === courseId &&
+    lessonResult.accessToken === accessToken ? lessonResult : null;
+  const sections = currentLessonResult?.sections ?? [];
+  const loadingLessons = Boolean(accessToken && !currentLessonResult);
 
   // Blueprint state (only for quiz assessments)
   const [blueprintForm, setBlueprintForm] = useState<{
@@ -236,45 +243,47 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
     router.back();
   }
 
-  async function loadLessons() {
+  useEffect(() => {
     if (!accessToken) return;
 
-    try {
-      setLoadingLessons(true);
-      const sectionList = await getInstructorCourseSections(
-        courseId,
-        { includeDeleted: false, isActive: true, limit: 100 },
-        accessToken,
-      );
+    let active = true;
+    const token = accessToken;
 
-      // Fetch lessons for each section in parallel
-      const sectionsWithLessons = await Promise.all(
-        sectionList.map(async (section) => {
-          try {
-            const lessons = await getInstructorCourseLessons(
-              courseId,
-              section.id,
-              { limit: 100, sortDirection: "asc", sortField: "lessonIndex" },
-              accessToken,
-            );
-            return { ...section, lessons };
-          } catch {
-            return { ...section, lessons: section.lessons ?? [] };
-          }
-        }),
-      );
+    async function loadLessons() {
+      try {
+        const sectionList = await getInstructorCourseSections(
+          courseId,
+          { includeDeleted: false, isActive: true, limit: 100 },
+          token,
+        );
+        if (!active) return;
 
-      setSections(sectionsWithLessons);
-    } catch (loadError) {
-      // Silently fail - lesson selector is optional
-      console.warn("Could not load lessons:", loadError);
-    } finally {
-      setLoadingLessons(false);
+        const sections = await Promise.all(
+          sectionList.map(async (section) => {
+            try {
+              const lessons = await getInstructorCourseLessons(
+                courseId,
+                section.id,
+                { limit: 100, sortDirection: "asc", sortField: "lessonIndex" },
+                token,
+              );
+              return { ...section, lessons };
+            } catch {
+              return { ...section, lessons: section.lessons ?? [] };
+            }
+          }),
+        );
+        if (active) setLessonResult({ courseId, accessToken: token, sections });
+      } catch (loadError) {
+        if (active) {
+          console.warn("Could not load lessons:", loadError);
+          setLessonResult({ courseId, accessToken: token, sections: [] });
+        }
+      }
     }
-  }
 
-  useEffect(() => {
-    loadLessons();
+    void loadLessons();
+    return () => { active = false; };
   }, [courseId, accessToken]);
 
   function getLessonOptions() {
