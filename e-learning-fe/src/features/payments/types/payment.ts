@@ -29,7 +29,7 @@ export type CreateSimulationPaymentInput = {
   courseId: string;
 };
 
-export type PaymentMethod = "SEPAY" | "SIMULATION" | "VNPAY";
+export type PaymentMethod = "SEPAY" | "SIMULATION" | "VNPAY" | "PAYOS";
 
 export type PaymentStatus =
   | "PENDING"
@@ -92,6 +92,7 @@ export interface PaymentHistoryCourse {
 
 export interface PaymentHistoryItem {
   id: string;
+  userId?: string;
   amount: number;
   currency: string;
   paymentMethod: PaymentMethod;
@@ -101,7 +102,9 @@ export interface PaymentHistoryItem {
   course: PaymentHistoryCourse;
 }
 
-export type MyPaymentsQuery = {
+export type PaymentHistoryScope = "admin" | "me";
+
+export type PaymentHistoryQuery = {
   limit?: number;
   page?: number;
 };

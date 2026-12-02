@@ -84,6 +84,16 @@ export function UserMenu({ onLogout, user }: UserMenuProps) {
               My Courses
             </Link>
           ) : null}
+          {user.role === "LEARNER" ? (
+            <Link
+              href="/my-payments"
+              className="block rounded-md px-3 py-2 text-sm font-normal hover:bg-muted"
+              onClick={() => setIsOpen(false)}
+              role="menuitem"
+            >
+              My Payments
+            </Link>
+          ) : null}
           {user.role === "INSTRUCTOR" ? (
             <Link
               href="/instructor"

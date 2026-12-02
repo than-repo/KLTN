@@ -1,0 +1,756 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+
+import { formatEnumLabel } from "@/lib/format-enum-label";
+import { formatPaymentMethod } from "@/features/payments/utils/payment-labels";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { getPublicCoursesByIds } from "@/features/courses/api/course-api";
+import type { PaginationMeta } from "@/features/courses/types/course";
+import { ApiError } from "@/lib/api/client";
+
+import { getPaymentHistory } from "../api/payment-api";
+import type {
+  GetPaymentsResponse,
+  PaymentHistoryCourse,
+  PaymentHistoryItem,
+  PaymentHistoryScope,
+} from "../types/payment";
+
+type PaymentStatusFilter = "ALL" | PaymentHistoryItem["status"];
+type PaymentMethodFilter = "ALL" | PaymentHistoryItem["paymentMethod"];
+type PaymentSortOption =
+  | "CREATED_DESC"
+  | "CREATED_ASC"
+  | "PAID_DESC"
+  | "AMOUNT_DESC"
+  | "AMOUNT_ASC"
+  | "COURSE_ASC";
+
+const paymentStatusOptions: Array<{
+  label: string;
+  value: PaymentStatusFilter;
+}> = [
+  { label: "All statuses", value: "ALL" },
+  { label: "Paid", value: "PAID" },
+  { label: "Pending", value: "PENDING" },
+  { label: "Failed", value: "FAILED" },
+  { label: "Cancelled", value: "CANCELLED" },
+  { label: "Expired", value: "EXPIRED" },
+];
+
+const paymentMethodOptions: Array<{
+  label: string;
+  value: PaymentMethodFilter;
+}> = [
+  { label: "All methods", value: "ALL" },
+  { label: "SePay", value: "SEPAY" },
+  { label: "VNPay", value: "VNPAY" },
+  { label: "payOS", value: "PAYOS" },
+  { label: "Simulation", value: "SIMULATION" },
+];
+
+const paymentSortOptions: Array<{
+  label: string;
+  value: PaymentSortOption;
+}> = [
+  { label: "Newest created", value: "CREATED_DESC" },
+  { label: "Oldest created", value: "CREATED_ASC" },
+  { label: "Paid newest", value: "PAID_DESC" },
+  { label: "Amount high-low", value: "AMOUNT_DESC" },
+  { label: "Amount low-high", value: "AMOUNT_ASC" },
+  { label: "Course A-Z", value: "COURSE_ASC" },
+];
+
+const defaultSortOption: PaymentSortOption = "CREATED_DESC";
+const PAYMENT_HISTORY_PAGE_SIZE = 10;
+const MAX_HISTORY_PAGE =
+  Math.floor(2_147_483_647 / PAYMENT_HISTORY_PAGE_SIZE) + 1;
+
+type HistoryRequest = {
+  key: string;
+  accessToken: string;
+} & (
+  | { data: GetPaymentsResponse; error?: never }
+  | { data?: never; error: string }
+);
+
+function getCourseLabel(course: PaymentHistoryCourse) {
+  return course.title?.trim() || course.id;
+}
+
+function PaymentCourse({ course }: { course: PaymentHistoryCourse }) {
+  const slug = course.slug?.trim();
+  const label = getCourseLabel(course);
+  return slug ? (
+    <Link
+      href={`/courses/${encodeURIComponent(slug)}`}
+      className="break-words font-medium text-gray-950 hover:underline"
+    >
+      {label}
+    </Link>
+  ) : (
+    <span className="break-all font-medium text-gray-950">{label}</span>
+  );
+}
+
+function formatCurrency(amount: number, currency: string) {
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: currency === "VND" ? 0 : 2,
+  }).format(amount);
+}
+
+function formatDate(value: string | null) {
+  if (!value) {
+    return "Not paid yet";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Invalid date";
+  }
+
+  return new Intl.DateTimeFormat("vi-VN", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function getPaymentStatusClass(status: PaymentHistoryItem["status"]) {
+  switch (status) {
+    case "PAID":
+      return "bg-green-50 text-green-700 ring-green-600/20";
+    case "PENDING":
+      return "bg-yellow-50 text-yellow-700 ring-yellow-600/20";
+    case "FAILED":
+      return "bg-red-50 text-red-700 ring-red-600/20";
+    case "CANCELLED":
+      return "bg-gray-50 text-gray-700 ring-gray-600/20";
+    case "EXPIRED":
+      return "bg-orange-50 text-orange-700 ring-orange-600/20";
+    default:
+      return "bg-gray-50 text-gray-700 ring-gray-600/20";
+  }
+}
+
+function normalizeSearch(value: string) {
+  return value
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function getDateTimestamp(value: string | null) {
+  if (!value) {
+    return 0;
+  }
+
+  const timestamp = new Date(value).getTime();
+
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
+function comparePayments(
+  firstPayment: PaymentHistoryItem,
+  secondPayment: PaymentHistoryItem,
+  sortOption: PaymentSortOption,
+) {
+  switch (sortOption) {
+    case "CREATED_ASC":
+      return (
+        getDateTimestamp(firstPayment.createdAt) -
+        getDateTimestamp(secondPayment.createdAt)
+      );
+    case "PAID_DESC":
+      return (
+        getDateTimestamp(secondPayment.paidAt) -
+        getDateTimestamp(firstPayment.paidAt)
+      );
+    case "AMOUNT_DESC":
+      return secondPayment.amount - firstPayment.amount;
+    case "AMOUNT_ASC":
+      return firstPayment.amount - secondPayment.amount;
+    case "COURSE_ASC":
+      return getCourseLabel(firstPayment.course).localeCompare(
+        getCourseLabel(secondPayment.course),
+        undefined,
+        { sensitivity: "base" },
+      );
+    case "CREATED_DESC":
+    default:
+      return (
+        getDateTimestamp(secondPayment.createdAt) -
+        getDateTimestamp(firstPayment.createdAt)
+      );
+  }
+}
+
+export function PaymentHistoryLoading() {
+  return (
+    <div
+      role="status"
+      className="rounded-lg border border-border bg-card px-5 py-14 text-center text-muted-foreground"
+    >
+      Loading payments…
+    </div>
+  );
+}
+
+export function PaymentHistoryContent({
+  scope,
+}: {
+  scope: PaymentHistoryScope;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { accessToken, status } = useAuth();
+  const [request, setRequest] = useState<HistoryRequest | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [methodFilter, setMethodFilter] = useState<PaymentMethodFilter>("ALL");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortOption, setSortOption] =
+    useState<PaymentSortOption>(defaultSortOption);
+  const [statusFilter, setStatusFilter] = useState<PaymentStatusFilter>("ALL");
+
+  const pageParam = Number(searchParams.get("page"));
+  const page =
+    Number.isSafeInteger(pageParam) &&
+    pageParam > 0 &&
+    pageParam <= MAX_HISTORY_PAGE
+      ? pageParam
+      : 1;
+  const queryKey = `${scope}:${page}:${attempt}`;
+  const showPayer = scope === "admin";
+  const currentRequest =
+    request?.key === queryKey && request.accessToken === accessToken
+      ? request
+      : null;
+  const result = currentRequest?.data;
+  const payments = useMemo(() => result?.data ?? [], [result]);
+
+  const filteredPayments = useMemo(() => {
+    const keyword = normalizeSearch(searchTerm);
+
+    const nextPayments = payments.filter((payment) => {
+      const searchText = normalizeSearch(
+        `${getCourseLabel(payment.course)} ${payment.course.id} ${payment.id} ${payment.userId ?? ""}`,
+      );
+
+      const matchesSearch = !keyword || searchText.includes(keyword);
+      const matchesStatus =
+        statusFilter === "ALL" || payment.status === statusFilter;
+      const matchesMethod =
+        methodFilter === "ALL" || payment.paymentMethod === methodFilter;
+
+      return matchesSearch && matchesStatus && matchesMethod;
+    });
+
+    return [...nextPayments].sort((firstPayment, secondPayment) =>
+      comparePayments(firstPayment, secondPayment, sortOption),
+    );
+  }, [methodFilter, payments, searchTerm, sortOption, statusFilter]);
+
+  function resetFilters() {
+    setMethodFilter("ALL");
+    setSearchTerm("");
+    setSortOption(defaultSortOption);
+    setStatusFilter("ALL");
+  }
+
+  useEffect(() => {
+    if (status !== "authenticated" || !accessToken) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const requestInfo = { key: queryKey, accessToken };
+
+    getPaymentHistory(
+      scope,
+      { page, limit: PAYMENT_HISTORY_PAGE_SIZE },
+      accessToken,
+      controller.signal,
+    )
+      .then(async (response) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        setRequest({ ...requestInfo, data: response });
+
+        // Payment history remains available when a course is private or the catalog is offline.
+        const courseIds = [
+          ...new Set(
+            response.data
+              .filter(
+                ({ course }) => !course.title?.trim() || !course.slug?.trim(),
+              )
+              .map(({ course }) => course.id)
+              .filter(Boolean),
+          ),
+        ];
+        if (courseIds.length === 0) {
+          return;
+        }
+        const courses = await getPublicCoursesByIds(courseIds).catch(() => []);
+        if (controller.signal.aborted || courses.length === 0) {
+          return;
+        }
+        const coursesById = new Map(
+          courses.map((course) => [course.id, course]),
+        );
+        const data = response.data.map((payment) => {
+          const course = coursesById.get(payment.course.id);
+          return course
+            ? {
+                ...payment,
+                course: {
+                  ...payment.course,
+                  title: payment.course.title?.trim() || course.title,
+                  slug: payment.course.slug?.trim() || course.slug,
+                },
+              }
+            : payment;
+        });
+        setRequest({ ...requestInfo, data: { ...response, data } });
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        if (error instanceof ApiError && error.statusCode === 401) {
+          router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+          return;
+        }
+
+        setRequest({
+          ...requestInfo,
+          error:
+            error instanceof ApiError && error.statusCode === 403
+              ? "You do not have access to this payment history."
+              : "We could not load payment history.",
+        });
+      });
+
+    return () => controller.abort();
+  }, [accessToken, page, pathname, queryKey, router, scope, status]);
+
+  if (status !== "authenticated" || !currentRequest) {
+    return <PaymentHistoryLoading />;
+  }
+
+  if (currentRequest.error) {
+    return (
+      <div
+        role="alert"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      >
+        <p>{currentRequest.error}</p>
+        <button
+          type="button"
+          className="font-semibold underline"
+          onClick={() => setAttempt(attempt + 1)}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  if (!result) {
+    return null;
+  }
+
+  if (payments.length === 0) {
+    const lastPage = Math.max(result.meta.totalPages, 1);
+    return (
+      <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
+        <h2 className="text-base font-semibold text-gray-950">
+          {page > lastPage ? "This page has no payments" : "No payments yet"}
+        </h2>
+        {page > lastPage ? (
+          <Link
+            href={buildPaymentsHref(pathname, lastPage)}
+            className="mt-3 inline-block text-sm font-semibold underline"
+          >
+            Go to page {lastPage}
+          </Link>
+        ) : !showPayer ? (
+          <Link
+            href="/courses"
+            className="mt-5 inline-flex items-center justify-center rounded-lg bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800"
+          >
+            Explore courses
+          </Link>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="mb-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_180px_180px_200px_auto] lg:items-end">
+          <label className="text-sm font-semibold text-gray-950">
+            Search this page
+            <input
+              className="mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition placeholder:text-gray-400 focus:border-gray-950"
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder={
+                showPayer
+                  ? "Course, payment ID, or user ID"
+                  : "Course or payment ID"
+              }
+              type="search"
+              value={searchTerm}
+            />
+          </label>
+
+          <label className="text-sm font-semibold text-gray-950">
+            Status
+            <select
+              className="mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+              onChange={(event) =>
+                setStatusFilter(event.target.value as PaymentStatusFilter)
+              }
+              value={statusFilter}
+            >
+              {paymentStatusOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="text-sm font-semibold text-gray-950">
+            Method
+            <select
+              className="mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+              onChange={(event) =>
+                setMethodFilter(event.target.value as PaymentMethodFilter)
+              }
+              value={methodFilter}
+            >
+              {paymentMethodOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="text-sm font-semibold text-gray-950">
+            Sort
+            <select
+              className="mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+              onChange={(event) =>
+                setSortOption(event.target.value as PaymentSortOption)
+              }
+              value={sortOption}
+            >
+              {paymentSortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <button
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-950 transition hover:bg-gray-50"
+            onClick={resetFilters}
+            type="button"
+          >
+            Reset filters
+          </button>
+        </div>
+      </div>
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-gray-600">
+          {filteredPayments.length} of {payments.length} payment
+          {payments.length !== 1 ? "s" : ""} shown on this page ·{" "}
+          {result.meta.total} total
+        </p>
+
+        {!showPayer && (
+          <Link
+            href="/courses"
+            className="inline-flex w-fit items-center justify-center rounded-lg bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800"
+          >
+            Browse courses
+          </Link>
+        )}
+      </div>
+
+      {filteredPayments.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
+          <h2 className="text-base font-semibold text-gray-950">
+            No payments match your filters
+          </h2>
+          <p className="mt-2 text-sm text-gray-600">
+            Try changing the search, status, method, or sort options.
+          </p>
+          <button
+            className="mt-5 inline-flex items-center justify-center rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-950 transition hover:bg-gray-50"
+            onClick={resetFilters}
+            type="button"
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Course
+                  </th>
+                  {showPayer && (
+                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      User ID
+                    </th>
+                  )}
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Amount
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Method
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Status
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Paid at
+                  </th>
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Created at
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-gray-100">
+                {filteredPayments.map((payment) => (
+                  <tr key={payment.id} className="hover:bg-gray-50">
+                    <td className="px-5 py-4">
+                      <PaymentCourse course={payment.course} />
+                      <div className="mt-1 break-all text-xs text-gray-500">
+                        #{payment.id}
+                      </div>
+                    </td>
+                    {showPayer && (
+                      <td className="min-w-36 break-all px-5 py-4 text-xs text-gray-700">
+                        {payment.userId || "—"}
+                      </td>
+                    )}
+
+                    <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-950">
+                      {formatCurrency(payment.amount, payment.currency)}
+                    </td>
+
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
+                      {formatPaymentMethod(payment.paymentMethod)}
+                    </td>
+
+                    <td className="whitespace-nowrap px-5 py-4">
+                      <span
+                        className={[
+                          "inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset",
+                          getPaymentStatusClass(payment.status),
+                        ].join(" ")}
+                      >
+                        {formatEnumLabel(payment.status)}
+                      </span>
+                    </td>
+
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
+                      {formatDate(payment.paidAt)}
+                    </td>
+
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
+                      {formatDate(payment.createdAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="space-y-4 md:hidden">
+            {filteredPayments.map((payment) => (
+              <article
+                key={payment.id}
+                className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <PaymentCourse course={payment.course} />
+                    <p className="mt-1 break-all text-xs text-gray-500">
+                      #{payment.id}
+                    </p>
+                  </div>
+
+                  <span
+                    className={[
+                      "inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset",
+                      getPaymentStatusClass(payment.status),
+                    ].join(" ")}
+                  >
+                    {formatEnumLabel(payment.status)}
+                  </span>
+                </div>
+
+                <dl className="mt-4 grid grid-cols-1 gap-3 text-sm">
+                  {showPayer && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="shrink-0 text-gray-500">User ID</dt>
+                      <dd className="break-all text-right text-gray-950">
+                        {payment.userId || "—"}
+                      </dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-gray-500">Amount</dt>
+                    <dd className="font-medium text-gray-950">
+                      {formatCurrency(payment.amount, payment.currency)}
+                    </dd>
+                  </div>
+
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-gray-500">Method</dt>
+                    <dd className="text-gray-950">
+                      {formatPaymentMethod(payment.paymentMethod)}
+                    </dd>
+                  </div>
+
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-gray-500">Paid at</dt>
+                    <dd className="text-right text-gray-950">
+                      {formatDate(payment.paidAt)}
+                    </dd>
+                  </div>
+
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-gray-500">Created at</dt>
+                    <dd className="text-right text-gray-950">
+                      {formatDate(payment.createdAt)}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+
+      <PaymentHistoryPagination meta={result.meta} pathname={pathname} />
+    </div>
+  );
+}
+
+function PaymentHistoryPagination({
+  meta,
+  pathname,
+}: {
+  meta: PaginationMeta;
+  pathname: string;
+}) {
+  const pages = getVisiblePages(meta.page, meta.totalPages);
+
+  return (
+    <nav
+      aria-label="Payment history pages"
+      className="relative z-10 mt-5 flex w-full flex-col items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:flex-row"
+    >
+      <p className="text-sm text-gray-600">
+        Page {meta.page} of {Math.max(meta.totalPages, 1)}
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <PaymentPaginationLink
+          disabled={!meta.hasPreviousPage}
+          href={buildPaymentsHref(pathname, meta.page - 1)}
+          label="Previous"
+        />
+        <div className="flex items-center gap-2">
+          {pages.map((page) => (
+            <Link
+              aria-current={page === meta.page ? "page" : undefined}
+              className={[
+                "inline-flex size-9 items-center justify-center rounded-md border text-sm",
+                page === meta.page
+                  ? "border-gray-950 bg-gray-950 text-white"
+                  : "border-gray-200 text-gray-950 hover:border-gray-950",
+              ].join(" ")}
+              href={buildPaymentsHref(pathname, page)}
+              key={page}
+            >
+              {page}
+            </Link>
+          ))}
+        </div>
+        <PaymentPaginationLink
+          disabled={!meta.hasNextPage}
+          href={buildPaymentsHref(pathname, meta.page + 1)}
+          label="Next"
+        />
+      </div>
+    </nav>
+  );
+}
+
+function PaymentPaginationLink({
+  disabled,
+  href,
+  label,
+}: {
+  disabled: boolean;
+  href: string;
+  label: string;
+}) {
+  if (disabled) {
+    return (
+      <span className="inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 px-4 text-sm text-gray-500 opacity-60">
+        {label}
+      </span>
+    );
+  }
+
+  return (
+    <Link
+      className="inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 px-4 text-sm font-semibold text-gray-950 transition hover:border-gray-950"
+      href={href}
+    >
+      {label}
+    </Link>
+  );
+}
+
+function buildPaymentsHref(pathname: string, page: number) {
+  return page > 1 ? `${pathname}?page=${page}` : pathname;
+}
+
+function getVisiblePages(currentPage: number, totalPages: number) {
+  const start = Math.max(1, currentPage - 2);
+  const end = Math.min(totalPages, currentPage + 2);
+  const pages: number[] = [];
+
+  for (let page = start; page <= end; page += 1) {
+    pages.push(page);
+  }
+
+  return pages;
+}

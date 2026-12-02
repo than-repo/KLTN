@@ -16,6 +16,12 @@ const cards = [
     title: "User Management",
   },
   {
+    description: "View payment transactions across all learner accounts.",
+    href: "/admin/payments",
+    linkLabel: "View Payments",
+    title: "Payments",
+  },
+  {
     description:
       "Create course categories, organize parent categories, and control visibility.",
     href: "/admin/categories",

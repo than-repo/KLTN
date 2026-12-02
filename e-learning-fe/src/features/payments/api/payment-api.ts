@@ -9,7 +9,8 @@ import type {
   SimulationPaymentResult,
   SepayReturnResult,
   GetPaymentsResponse,
-  MyPaymentsQuery,
+  PaymentHistoryQuery,
+  PaymentHistoryScope,
 } from "../types/payment";
 
 const paymentDevHeaders: HeadersInit = { "ngrok-skip-browser-warning": "true" };
@@ -215,17 +216,23 @@ export function failSimulationPayment(
   );
 }
 
-export function getMyPayments(query: MyPaymentsQuery, accessToken: string) {
+export function getPaymentHistory(
+  scope: PaymentHistoryScope,
+  query: PaymentHistoryQuery,
+  accessToken: string,
+  signal: AbortSignal,
+) {
   return apiRequest<GetPaymentsResponse>(
-    springPaymentUrl(`/me${buildMyPaymentsQueryString(query)}`),
+    springPaymentUrl(`/${scope}${buildPaymentHistoryQueryString(query)}`),
     {
       method: "GET",
       accessToken,
+      signal,
     },
   );
 }
 
-function buildMyPaymentsQueryString(query: MyPaymentsQuery) {
+function buildPaymentHistoryQueryString(query: PaymentHistoryQuery) {
   const params = new URLSearchParams();
 
   if (query.page !== undefined && query.page !== null) {

@@ -4,6 +4,7 @@ const paymentMethodLabels = new Map([
   ["SEPAY", "SePay"],
   ["SIMULATION", "Simulation"],
   ["VNPAY", "VNPay"],
+  ["PAYOS", "payOS"],
 ]);
 
 export function formatPaymentMethod(method?: string | null) {

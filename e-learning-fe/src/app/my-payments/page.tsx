@@ -3,7 +3,10 @@ import { Suspense } from "react";
 
 import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
 import { RoleProtectedRoute } from "@/features/auth/components/role-protected-route";
-import { MyPaymentsContent } from "@/features/payments/components/my-payments-content";
+import {
+  PaymentHistoryContent,
+  PaymentHistoryLoading,
+} from "@/features/payments/components/payment-history-content";
 
 export const metadata: Metadata = {
   title: "My Payments | E-Learning System",
@@ -32,19 +35,11 @@ export default function MyPaymentsPage() {
               View your course payment history and payment status.
             </p>
           </div>
-          <Suspense fallback={<MyPaymentsLoading />}>
-            <MyPaymentsContent />
+          <Suspense fallback={<PaymentHistoryLoading />}>
+            <PaymentHistoryContent scope="me" />
           </Suspense>
         </section>
       </RoleProtectedRoute>
     </main>
-  );
-}
-
-function MyPaymentsLoading() {
-  return (
-    <div className="rounded-lg border border-border bg-card px-5 py-14 text-center text-muted-foreground">
-      Loading your payments...
-    </div>
   );
 }
