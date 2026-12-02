@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -425,29 +427,40 @@ public class PaymentService {
         return SepayIpnResponse.success();
     }
 
-    // Get learner payment history
+    @Transactional(readOnly = true)
     public GetPaymentsResponse getLearnerPayments(String learnerId, GetPaymentsQuery query) {
+        PageRequest pageable = paymentHistoryPageRequest(query);
+        return toPaymentHistory(paymentRepository.findByUserId(learnerId, pageable), false);
+    }
+
+    @Transactional(readOnly = true)
+    public GetPaymentsResponse getAdminPayments(GetPaymentsQuery query) {
+        PageRequest pageable = paymentHistoryPageRequest(query);
+        return toPaymentHistory(paymentRepository.findAll(pageable), true);
+    }
+
+    private PageRequest paymentHistoryPageRequest(GetPaymentsQuery query) {
         int page = Math.max(query.getPage() != null ? query.getPage() : 1, 1);
         int limit = Math.min(Math.max(query.getLimit() != null ? query.getLimit() : DEFAULT_PAYMENT_LIMIT, 1), MAX_PAYMENT_LIMIT);
-        int offset = (page - 1) * limit;
+        PageRequest pageable = PageRequest.of(page - 1, limit, Sort.by(Sort.Direction.DESC, "createdAt", "id"));
+        if (pageable.getOffset() > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Payment history page is too large");
+        }
+        return pageable;
+    }
 
-        List<Payment> payments = paymentRepository.findByUserIdOrderByCreatedAtDesc(
-                learnerId, PageRequest.of(offset / limit, limit));
-        long total = paymentRepository.countByUserId(learnerId);
-
-        int totalPages = (int) Math.ceil((double) total / limit);
-
+    private GetPaymentsResponse toPaymentHistory(Page<Payment> payments, boolean includeUserId) {
         List<LearnerPaymentItem> items = payments.stream()
-                .map(this::toLearnerPaymentItem)
+                .map(payment -> toPaymentHistoryItem(payment, includeUserId))
                 .toList();
 
         GetPaymentsResponse.PaginationMeta meta = GetPaymentsResponse.PaginationMeta.builder()
-                .page(page)
-                .limit(limit)
-                .total(total)
-                .totalPages(totalPages)
-                .hasNextPage(page < totalPages)
-                .hasPreviousPage(page > 1)
+                .page(payments.getNumber() + 1)
+                .limit(payments.getSize())
+                .total(payments.getTotalElements())
+                .totalPages(payments.getTotalPages())
+                .hasNextPage(payments.hasNext())
+                .hasPreviousPage(payments.hasPrevious())
                 .build();
 
         return new GetPaymentsResponse(items, meta);
@@ -524,9 +537,10 @@ public class PaymentService {
                 .build();
     }
 
-    private LearnerPaymentItem toLearnerPaymentItem(Payment payment) {
+    private LearnerPaymentItem toPaymentHistoryItem(Payment payment, boolean includeUserId) {
         return LearnerPaymentItem.builder()
                 .id(payment.getId())
+                .userId(includeUserId ? payment.getUserId() : null)
                 .amount(BigDecimal.valueOf(payment.getAmount()))
                 .currency(payment.getCurrency())
                 .paymentMethod(payment.getPaymentMethod())

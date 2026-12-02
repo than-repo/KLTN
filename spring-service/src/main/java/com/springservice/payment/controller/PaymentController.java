@@ -177,7 +177,12 @@ public class PaymentController {
         return ResponseEntity.ok(response);
     }
 
-    // Get learner payment history
+    @GetMapping("/admin")
+    public ResponseEntity<GetPaymentsResponse> getAdminPayments(GetPaymentsQuery query) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(paymentService.getAdminPayments(query));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<GetPaymentsResponse> getLearnerPayments(
             @AuthenticationPrincipal Jwt jwt,
@@ -186,6 +191,6 @@ public class PaymentController {
         String userId = jwt.getSubject();
         GetPaymentsResponse response = paymentService.getLearnerPayments(userId, query);
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(response);
     }
 }

@@ -61,7 +61,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/payments/sepay/**").hasRole("LEARNER")
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // Protected endpoints - require LEARNER role
+                        .requestMatchers("/api/payments/admin").hasRole("ADMIN")
                         .requestMatchers("/api/payments/**").hasRole("LEARNER")
                         .requestMatchers("/api/wishlist/**").hasRole("LEARNER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")

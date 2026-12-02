@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.springservice.payment.entity.PaymentMethod;
@@ -22,6 +23,10 @@ public class LearnerPaymentItem {
 
     @JsonProperty("id")
     private String id;
+
+    @JsonProperty("userId")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String userId;
 
     @JsonProperty("amount")
     private BigDecimal amount;

@@ -22,12 +22,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -83,7 +81,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         org.springframework.cloud.autoconfigure.RefreshAutoConfiguration.class,
         org.springframework.cloud.configuration.CompatibilityVerifierAutoConfiguration.class
 })
-@Import({PaymentControllerTest.TestConfig.class, PaymentControllerTest.TestSecurityConfig.class})
+@Import({PaymentControllerTest.TestConfig.class,
+        com.springservice.security.config.SecurityConfig.class,
+        com.springservice.security.jwt.JwtAuthenticationConverter.class})
 @ComponentScan(basePackages = "com.springservice.payment")
 @EntityScan(basePackages = "com.springservice.payment.entity")
 @EnableJpaRepositories(basePackages = "com.springservice.payment.repository")
@@ -120,30 +120,6 @@ class PaymentControllerTest {
         }
     }
 
-    @Configuration
-    @EnableWebSecurity
-    static class TestSecurityConfig {
-        @Bean
-        SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-            http
-                    .csrf(csrf -> csrf.disable())
-                    .authorizeHttpRequests(auth -> auth
-                            .requestMatchers("/api/payments/sepay/return").permitAll()
-                            .requestMatchers("/api/payments/sepay/ipn").permitAll()
-                            .anyRequest().authenticated())
-                    .oauth2ResourceServer(oauth2 -> oauth2
-                            .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtToken -> {
-                                List<SimpleGrantedAuthority> authorities = Collections.emptyList();
-                                if (jwtToken.getClaimAsString("role") != null) {
-                                    authorities = Collections.singletonList(
-                                            new SimpleGrantedAuthority("ROLE_" + jwtToken.getClaimAsString("role")));
-                                }
-                                return new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                                        jwtToken.getSubject(), null, authorities);
-                            })));
-            return http.build();
-        }
-    }
 
     @Autowired
     private MockMvc mockMvc;
@@ -162,7 +138,60 @@ class PaymentControllerTest {
     @MockitoBean
     private CourseClient courseClient;
 
-    private Jwt testJwt = TestConfig.TEST_JWT;
+    private JwtRequestPostProcessor learnerJwt() {
+        return jwt().jwt(TestConfig.TEST_JWT).authorities(new SimpleGrantedAuthority("ROLE_LEARNER"));
+    }
+
+    @Test
+    @Transactional
+    void historyScopesRowsByRoleAndReadsPayos() throws Exception {
+        String payerId = "history-payer";
+        String otherPayerId = "history-other-payer";
+        int total = Math.toIntExact(paymentRepository.count()) + 2;
+        var payos = new Payment(payerId, "course-456", 100000, PaymentMethod.PAYOS, "PAYOS", "PAYOS_HISTORY");
+        var other = new Payment(otherPayerId, "course-456", 200000, PaymentMethod.VNPAY, "VNPAY", "VNPAY_HISTORY");
+        entityManager.persist(payos);
+        entityManager.persist(other);
+        entityManager.flush();
+        entityManager.clear();
+
+        PaymentService realService = new PaymentService(paymentRepository, mock(SepayService.class),
+                mock(SepayGatewayClient.class), mock(CourseService.class), mock(EnrollmentService.class));
+        when(paymentService.getLearnerPayments(any(), any()))
+                .thenAnswer(call -> realService.getLearnerPayments(call.getArgument(0), call.getArgument(1)));
+        when(paymentService.getAdminPayments(any()))
+                .thenAnswer(call -> realService.getAdminPayments(call.getArgument(0)));
+
+        mockMvc.perform(get("/api/payments/me").param("userId", otherPayerId)
+                        .with(jwt().jwt(token -> token.subject(payerId))
+                                .authorities(new SimpleGrantedAuthority("ROLE_LEARNER"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meta.total").value(1))
+                .andExpect(jsonPath("$.data[0].id").value(payos.getId()))
+                .andExpect(jsonPath("$.data[0].paymentMethod").value("PAYOS"))
+                .andExpect(jsonPath("$.data[0].userId").doesNotExist());
+
+        mockMvc.perform(get("/api/payments/admin").with(learnerJwt()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(head("/api/payments/admin").with(learnerJwt()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/payments/admin"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/payments/admin").param("limit", "50")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meta.total").value(total))
+                .andExpect(jsonPath("$.data[*].userId",
+                        org.hamcrest.Matchers.hasItems(payerId, otherPayerId)));
+
+        mockMvc.perform(get("/api/payments/admin").param("limit", "1").param("page", "2")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.meta.totalPages").value(total))
+                .andExpect(jsonPath("$.meta.hasPreviousPage").value(true));
+    }
 
     @Test
     void retriesReplayTheOriginalPaymentAndRejectReuseForAnotherCourse() throws Exception {
@@ -191,13 +220,13 @@ class PaymentControllerTest {
                 .thenReturn(new CreateSepayPaymentResponse("payment-replay", "PAY_REPLAY", BigDecimal.valueOf(50000), form));
 
         String originalForm = mockMvc.perform(post("/api/payments/sepay/create-payment")
-                        .with(jwt().jwt(testJwt)).header("Idempotency-Key", key)
+                        .with(learnerJwt()).header("Idempotency-Key", key)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"courseId\":\"" + courseId + "\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
 
         String replay = mockMvc.perform(post("/api/payments/sepay/create-payment")
-                        .with(jwt().jwt(testJwt)).header("Idempotency-Key", key)
+                        .with(learnerJwt()).header("Idempotency-Key", key)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"courseId\":\"" + courseId + "\"}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
@@ -257,7 +286,7 @@ class PaymentControllerTest {
     private org.springframework.mock.web.MockHttpServletResponse submitSimulation(String courseId, String key)
             throws Exception {
         return mockMvc.perform(post("/api/payments/simulation/create-payment")
-                        .with(jwt().jwt(testJwt)).header("Idempotency-Key", key)
+                        .with(learnerJwt()).header("Idempotency-Key", key)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new CreateSimulationPaymentRequest(courseId))))
                 .andReturn().getResponse();
@@ -298,7 +327,7 @@ class PaymentControllerTest {
 
         // When/Then
         mockMvc.perform(post("/api/payments/sepay/create-payment")
-                        .with(jwt().jwt(testJwt))
+                        .with(learnerJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -328,7 +357,7 @@ class PaymentControllerTest {
                         "payment-789", "PAY1234567890ABCD", BigDecimal.valueOf(100000))));
 
         mockMvc.perform(get("/api/payments/sepay/pending")
-                        .with(jwt().jwt(testJwt))
+                        .with(learnerJwt())
                         .param("courseId", "course-456"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.paymentId").value("payment-789"))
@@ -355,7 +384,7 @@ class PaymentControllerTest {
 
         // When/Then
         mockMvc.perform(post("/api/payments/simulation/create-payment")
-                        .with(jwt().jwt(testJwt))
+                        .with(learnerJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -462,7 +491,7 @@ class PaymentControllerTest {
 
         // When/Then
         mockMvc.perform(post("/api/payments/simulation/{paymentId}/confirm", paymentId)
-                        .with(jwt().jwt(testJwt)))
+                        .with(learnerJwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("success"));
     }
@@ -479,7 +508,7 @@ class PaymentControllerTest {
 
         // When/Then
         mockMvc.perform(post("/api/payments/simulation/{paymentId}/fail", paymentId)
-                        .with(jwt().jwt(testJwt)))
+                        .with(learnerJwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("failed"));
     }
@@ -663,7 +692,7 @@ class PaymentControllerTest {
 
         // When/Then
         mockMvc.perform(get("/api/payments/me")
-                        .with(jwt().jwt(testJwt))
+                        .with(learnerJwt())
                         .param("page", "1")
                         .param("limit", "10"))
                 .andExpect(status().isOk())
@@ -684,7 +713,7 @@ class PaymentControllerTest {
 
         // When/Then
         mockMvc.perform(get("/api/payments/me")
-                        .with(jwt().jwt(testJwt))
+                        .with(learnerJwt())
                         .param("page", "2")
                         .param("limit", "20"))
                 .andExpect(status().isOk())
@@ -710,7 +739,7 @@ class PaymentControllerTest {
 
         // When/Then
         mockMvc.perform(post("/api/payments/sepay/create-payment")
-                        .with(jwt().jwt(testJwt))
+                        .with(learnerJwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
@@ -726,7 +755,7 @@ class PaymentControllerTest {
 
         // When/Then
         mockMvc.perform(post("/api/payments/simulation/{paymentId}/confirm", paymentId)
-                        .with(jwt().jwt(testJwt)))
+                        .with(learnerJwt()))
                 .andExpect(status().isBadRequest());
     }
 }
