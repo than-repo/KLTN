@@ -115,7 +115,7 @@ export interface CourseWhereInput {
   status?: CourseStatus;
   isActive?: boolean;
   certificateEnabled?: boolean;
-  categoryId?: string;
+  categoryId?: string | string[];
   instructorId?: string;
   minPrice?: number;
   maxPrice?: number;

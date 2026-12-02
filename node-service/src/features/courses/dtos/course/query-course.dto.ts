@@ -163,7 +163,12 @@ export class InstructorCourseQueryDto extends BaseCourseQueryDto {
   isActive?: boolean;
 }
 
-export class LearnerCourseQueryDto extends BaseCourseQueryDto {}
+export class LearnerCourseQueryDto extends BaseCourseQueryDto {
+  @ApiPropertyOptional({
+    description: 'Category UUID. Includes its active descendant categories.',
+  })
+  declare categoryId?: string;
+}
 
 export class PublicCourseIdsQueryDto {
   @ApiProperty({

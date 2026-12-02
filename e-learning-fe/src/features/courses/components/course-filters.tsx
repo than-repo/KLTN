@@ -89,6 +89,7 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
             className={inputClasses}
             defaultValue={query.categoryId ?? ""}
             id="categoryId"
+            key={query.categoryId ?? ""}
             name="categoryId"
           >
             <option value="">All categories</option>

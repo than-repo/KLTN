@@ -176,6 +176,27 @@ export class CoursesService {
     return false;
   }
 
+  private async getPublicCategoryIds(categoryId: string): Promise<string[]> {
+    const categories = await this.iCategoryRepository.findAllActive();
+    if (!categories.some((category) => category.id === categoryId)) return [];
+
+    const childrenByParent = new Map<string, string[]>();
+    for (const category of categories) {
+      if (!category.parentId) continue;
+      const children = childrenByParent.get(category.parentId) ?? [];
+      children.push(category.id);
+      childrenByParent.set(category.parentId, children);
+    }
+
+    const ids = new Set([categoryId]);
+    for (const id of ids) {
+      for (const childId of childrenByParent.get(id) ?? []) {
+        ids.add(childId);
+      }
+    }
+    return [...ids];
+  }
+
   async findAllPublic(
     dto: LearnerCourseQueryDto,
   ): Promise<PaginatedResponse<CourseResponseDto>> {
@@ -187,7 +208,9 @@ export class CoursesService {
       status: CourseStatus.PUBLISHED,
       isActive: true,
       certificateEnabled: dto.certificateEnabled,
-      categoryId: dto.categoryId,
+      categoryId: dto.categoryId
+        ? await this.getPublicCategoryIds(dto.categoryId)
+        : undefined,
       instructorId: dto.instructorId,
       minPrice: dto.minPrice,
       maxPrice: dto.maxPrice,

@@ -117,38 +117,16 @@ export function flattenCategoryTree(
 export function buildSelectableCategoryGroups(
   categories: CategoryTreeNode[],
 ): CourseCategoryGroup[] {
-  return categories
-    .map((category) => {
-      if (category.children.length === 0) {
-        return {
-          label: category.name,
-          options: [toCategoryOption(category, 0)],
-        };
-      }
-
-      return {
-        label: category.name,
-        options: flattenCategoryTree(category.children, 0),
-      };
-    })
-    .filter((group) => group.options.length > 0);
+  return categories.map((category) => ({
+    label: category.name,
+    options: flattenCategoryTree([category]),
+  }));
 }
 
 export function flattenCategoryGroups(
   groups: CourseCategoryGroup[],
 ): CourseCategoryOption[] {
   return groups.flatMap((group) => group.options);
-}
-
-function toCategoryOption(
-  category: CategoryTreeNode,
-  depth: number,
-): CourseCategoryOption {
-  return {
-    depth,
-    id: category.id,
-    name: category.name,
-  };
 }
 
 export function getCourseImageSource(
