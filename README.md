@@ -1,0 +1,91 @@
+# E-Learning System
+
+An e-learning platform built as a graduation project. Learners can discover courses, enroll, and study lessons in a browser. Instructors build courses and assessments, reviewers decide which courses can be published, and administrators manage accounts and categories.
+
+## What you can do
+
+| Role | Main workflows |
+| --- | --- |
+| Guest | Browse the public catalog and course details, register, sign in, or request a password reset. |
+| Learner | Save courses to a wishlist, enroll in free courses, purchase paid courses through SePay or simulation, and open lessons and resources. |
+| Instructor | Create course drafts, organize sections and lessons, upload media, manage skills, author assessments, and submit courses for review. |
+| Reviewer | Claim courses in assigned categories, inspect the curriculum, and approve, request changes, or reject a course. |
+| Administrator | Manage user accounts and categories, assign categories to reviewers, and view platform payment history. |
+
+The learner assessment API supports attempts, answer saving, grading, and result review. The current quiz screen has a camera precheck followed by a placeholder. The webcam streaming prototype and skill embedding service are separate integrations.
+
+## Architecture and repository layout
+
+| Directory | Responsibility |
+| --- | --- |
+| [`e-learning-fe/`](e-learning-fe/) | Next.js App Router frontend built with React, TypeScript, and Tailwind CSS. |
+| [`node-service/`](node-service/) | NestJS API for authentication, courses, reviews, enrollment, learning, skills, and assessments. Uses Prisma with MySQL. |
+| [`spring-service/`](spring-service/) | Spring Boot API for checkout, payment history, and the wishlist. Validates NestJS access tokens and uses the shared MySQL database. |
+| [`py-test/`](py-test/) | FastAPI service for skill embeddings and the webcam prototype. |
+| [`nginx/`](nginx/) | Local reverse proxy configurations, including routing for SePay Sandbox callbacks. |
+
+The frontend calls NestJS for the catalog and learning experience, and Spring Boot for checkout and the wishlist. Spring Boot reads course information from NestJS when it prepares a payment.
+
+## Run locally
+
+Use Node.js 24 and npm, Docker with Compose for MySQL, and JDK 21 for the Spring service. Open a separate terminal for each application process.
+
+### 1. Start MySQL
+
+From the repository root, run:
+
+```bash
+docker compose -f node-service/docker-compose.yml up -d mysql
+```
+
+The Compose file exposes MySQL at `localhost:3310` and creates the `elearning_db` database. Use its local database account in your service configuration.
+
+### 2. Start the NestJS API
+
+Create `node-service/.development.env` with your local configuration. Set `DATABASE_URL` for the Compose database and `FRONTEND_URL=http://localhost:3001`. Configure the authentication and integration settings for your environment.
+
+| Area | Environment variables |
+| --- | --- |
+| Database and origin | `DATABASE_URL`, `FRONTEND_URL` |
+| Authentication | `JWT_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `REFRESH_TOKEN_MAX_AGE_MS`, `PASSWORD_SALT_ROUNDS` |
+| Request throttling | `THROTTLE_TTL`, `THROTTLE_LIMIT` |
+| Google OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` |
+| Cloudinary | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` |
+| Password reset email | `MAIL_HOST`, `MAIL_PORT`, `MAIL_SECURE`, `MAIL_USER`, `MAIL_PASSWORD`, `MAIL_FROM_NAME`, `MAIL_FROM_EMAIL` |
+| Skill suggestions | `PYTHON_EMBEDDING_URL`, `PYTHON_BATCH_EMBEDDING_URL`, `AI_SERVICE_API_KEY` |
+
+On a new database, run from the repository root:
+
+```bash
+cd node-service
+npm ci
+npx prisma migrate deploy
+npx prisma generate
+npm run start:dev
+```
+
+The API defaults to port `3000`. With the API running, Swagger is available at [localhost:3000/api](http://localhost:3000/api). For a database that uses the older Prisma migration history, see the [Prisma migration recovery guide](node-service/prisma/MIGRATION_RECOVERY.md).
+
+### 3. Start the frontend
+
+Copy [`e-learning-fe/.env.example`](e-learning-fe/.env.example) to `e-learning-fe/.env.local`. The example uses the default local URLs.
+
+```bash
+cd e-learning-fe
+npm ci
+npm run dev
+```
+
+Open [localhost:3001](http://localhost:3001). The catalog, account, course authoring, and learning screens use the NestJS API.
+
+### 4. Enable checkout and the wishlist
+
+In `spring-service/.env.spring`, set `SPRING_DATASOURCE_URL` to the same MySQL database using a JDBC URL, configure `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`, and use the same `JWT_SECRET` as NestJS. Configure the payment settings using the [Spring application properties](spring-service/src/main/resources/application.properties).
+
+With the shared database configured, run from `spring-service/`:
+
+```bash
+sh ./mvnw spring-boot:run
+```
+
+On Windows, use `.\mvnw.cmd spring-boot:run`. Spring Boot defaults to port `8080`. Simulated checkout runs locally. SePay Sandbox requires a reachable callback URL.
