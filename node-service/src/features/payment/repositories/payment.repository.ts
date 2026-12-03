@@ -61,7 +61,7 @@ export class PaymentRepository implements IPaymentRepository {
       id: paymentPrisma.id,
       amount: paymentPrisma.amount,
       currency: paymentPrisma.currency,
-      paymentMethod: paymentPrisma.paymentMethod,
+      paymentMethod: this.toPaymentMethod(paymentPrisma.paymentMethod),
       status: paymentPrisma.status,
       paidAt: paymentPrisma.paidAt,
       createdAt: paymentPrisma.createdAt,
@@ -86,6 +86,12 @@ export class PaymentRepository implements IPaymentRepository {
 
       case PrismaPaymentMethod.SIMULATION:
         return DomainPaymentMethod.SIMULATION;
+
+      case PrismaPaymentMethod.SEPAY:
+        return DomainPaymentMethod.SEPAY;
+
+      case PrismaPaymentMethod.PAYOS:
+        return DomainPaymentMethod.PAYOS;
 
       default:
         throw new Error(`Unsupported payment method: ${method}`);

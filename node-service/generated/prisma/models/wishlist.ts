@@ -174,6 +174,8 @@ export type wishlistWhereInput = {
   userId?: Prisma.StringFilter<"wishlist"> | string
   courseId?: Prisma.StringFilter<"wishlist"> | string
   createdAt?: Prisma.DateTimeFilter<"wishlist"> | Date | string
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
 }
 
 export type wishlistOrderByWithRelationInput = {
@@ -181,18 +183,23 @@ export type wishlistOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  user?: Prisma.UserOrderByWithRelationInput
+  course?: Prisma.CourseOrderByWithRelationInput
   _relevance?: Prisma.wishlistOrderByRelevanceInput
 }
 
 export type wishlistWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  userId_courseId?: Prisma.wishlistUserIdCourseIdCompoundUniqueInput
   AND?: Prisma.wishlistWhereInput | Prisma.wishlistWhereInput[]
   OR?: Prisma.wishlistWhereInput[]
   NOT?: Prisma.wishlistWhereInput | Prisma.wishlistWhereInput[]
   userId?: Prisma.StringFilter<"wishlist"> | string
   courseId?: Prisma.StringFilter<"wishlist"> | string
   createdAt?: Prisma.DateTimeFilter<"wishlist"> | Date | string
-}, "id">
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
+}, "id" | "userId_courseId">
 
 export type wishlistOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -216,9 +223,9 @@ export type wishlistScalarWhereWithAggregatesInput = {
 
 export type wishlistCreateInput = {
   id: string
-  userId: string
-  courseId: string
   createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutWishlistEntriesInput
+  course: Prisma.CourseCreateNestedOneWithoutWishlistEntriesInput
 }
 
 export type wishlistUncheckedCreateInput = {
@@ -230,9 +237,9 @@ export type wishlistUncheckedCreateInput = {
 
 export type wishlistUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutWishlistEntriesNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutWishlistEntriesNestedInput
 }
 
 export type wishlistUncheckedUpdateInput = {
@@ -251,8 +258,6 @@ export type wishlistCreateManyInput = {
 
 export type wishlistUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -263,10 +268,25 @@ export type wishlistUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type WishlistListRelationFilter = {
+  every?: Prisma.wishlistWhereInput
+  some?: Prisma.wishlistWhereInput
+  none?: Prisma.wishlistWhereInput
+}
+
+export type wishlistOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type wishlistOrderByRelevanceInput = {
   fields: Prisma.wishlistOrderByRelevanceFieldEnum | Prisma.wishlistOrderByRelevanceFieldEnum[]
   sort: Prisma.SortOrder
   search: string
+}
+
+export type wishlistUserIdCourseIdCompoundUniqueInput = {
+  userId: string
+  courseId: string
 }
 
 export type wishlistCountOrderByAggregateInput = {
@@ -290,6 +310,224 @@ export type wishlistMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
+export type wishlistCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.wishlistCreateWithoutUserInput, Prisma.wishlistUncheckedCreateWithoutUserInput> | Prisma.wishlistCreateWithoutUserInput[] | Prisma.wishlistUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.wishlistCreateOrConnectWithoutUserInput | Prisma.wishlistCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.wishlistCreateManyUserInputEnvelope
+  connect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+}
+
+export type wishlistUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.wishlistCreateWithoutUserInput, Prisma.wishlistUncheckedCreateWithoutUserInput> | Prisma.wishlistCreateWithoutUserInput[] | Prisma.wishlistUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.wishlistCreateOrConnectWithoutUserInput | Prisma.wishlistCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.wishlistCreateManyUserInputEnvelope
+  connect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+}
+
+export type wishlistUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.wishlistCreateWithoutUserInput, Prisma.wishlistUncheckedCreateWithoutUserInput> | Prisma.wishlistCreateWithoutUserInput[] | Prisma.wishlistUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.wishlistCreateOrConnectWithoutUserInput | Prisma.wishlistCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.wishlistUpsertWithWhereUniqueWithoutUserInput | Prisma.wishlistUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.wishlistCreateManyUserInputEnvelope
+  set?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  disconnect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  delete?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  connect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  update?: Prisma.wishlistUpdateWithWhereUniqueWithoutUserInput | Prisma.wishlistUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.wishlistUpdateManyWithWhereWithoutUserInput | Prisma.wishlistUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.wishlistScalarWhereInput | Prisma.wishlistScalarWhereInput[]
+}
+
+export type wishlistUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.wishlistCreateWithoutUserInput, Prisma.wishlistUncheckedCreateWithoutUserInput> | Prisma.wishlistCreateWithoutUserInput[] | Prisma.wishlistUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.wishlistCreateOrConnectWithoutUserInput | Prisma.wishlistCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.wishlistUpsertWithWhereUniqueWithoutUserInput | Prisma.wishlistUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.wishlistCreateManyUserInputEnvelope
+  set?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  disconnect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  delete?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  connect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  update?: Prisma.wishlistUpdateWithWhereUniqueWithoutUserInput | Prisma.wishlistUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.wishlistUpdateManyWithWhereWithoutUserInput | Prisma.wishlistUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.wishlistScalarWhereInput | Prisma.wishlistScalarWhereInput[]
+}
+
+export type wishlistCreateNestedManyWithoutCourseInput = {
+  create?: Prisma.XOR<Prisma.wishlistCreateWithoutCourseInput, Prisma.wishlistUncheckedCreateWithoutCourseInput> | Prisma.wishlistCreateWithoutCourseInput[] | Prisma.wishlistUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.wishlistCreateOrConnectWithoutCourseInput | Prisma.wishlistCreateOrConnectWithoutCourseInput[]
+  createMany?: Prisma.wishlistCreateManyCourseInputEnvelope
+  connect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+}
+
+export type wishlistUncheckedCreateNestedManyWithoutCourseInput = {
+  create?: Prisma.XOR<Prisma.wishlistCreateWithoutCourseInput, Prisma.wishlistUncheckedCreateWithoutCourseInput> | Prisma.wishlistCreateWithoutCourseInput[] | Prisma.wishlistUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.wishlistCreateOrConnectWithoutCourseInput | Prisma.wishlistCreateOrConnectWithoutCourseInput[]
+  createMany?: Prisma.wishlistCreateManyCourseInputEnvelope
+  connect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+}
+
+export type wishlistUpdateManyWithoutCourseNestedInput = {
+  create?: Prisma.XOR<Prisma.wishlistCreateWithoutCourseInput, Prisma.wishlistUncheckedCreateWithoutCourseInput> | Prisma.wishlistCreateWithoutCourseInput[] | Prisma.wishlistUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.wishlistCreateOrConnectWithoutCourseInput | Prisma.wishlistCreateOrConnectWithoutCourseInput[]
+  upsert?: Prisma.wishlistUpsertWithWhereUniqueWithoutCourseInput | Prisma.wishlistUpsertWithWhereUniqueWithoutCourseInput[]
+  createMany?: Prisma.wishlistCreateManyCourseInputEnvelope
+  set?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  disconnect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  delete?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  connect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  update?: Prisma.wishlistUpdateWithWhereUniqueWithoutCourseInput | Prisma.wishlistUpdateWithWhereUniqueWithoutCourseInput[]
+  updateMany?: Prisma.wishlistUpdateManyWithWhereWithoutCourseInput | Prisma.wishlistUpdateManyWithWhereWithoutCourseInput[]
+  deleteMany?: Prisma.wishlistScalarWhereInput | Prisma.wishlistScalarWhereInput[]
+}
+
+export type wishlistUncheckedUpdateManyWithoutCourseNestedInput = {
+  create?: Prisma.XOR<Prisma.wishlistCreateWithoutCourseInput, Prisma.wishlistUncheckedCreateWithoutCourseInput> | Prisma.wishlistCreateWithoutCourseInput[] | Prisma.wishlistUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.wishlistCreateOrConnectWithoutCourseInput | Prisma.wishlistCreateOrConnectWithoutCourseInput[]
+  upsert?: Prisma.wishlistUpsertWithWhereUniqueWithoutCourseInput | Prisma.wishlistUpsertWithWhereUniqueWithoutCourseInput[]
+  createMany?: Prisma.wishlistCreateManyCourseInputEnvelope
+  set?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  disconnect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  delete?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  connect?: Prisma.wishlistWhereUniqueInput | Prisma.wishlistWhereUniqueInput[]
+  update?: Prisma.wishlistUpdateWithWhereUniqueWithoutCourseInput | Prisma.wishlistUpdateWithWhereUniqueWithoutCourseInput[]
+  updateMany?: Prisma.wishlistUpdateManyWithWhereWithoutCourseInput | Prisma.wishlistUpdateManyWithWhereWithoutCourseInput[]
+  deleteMany?: Prisma.wishlistScalarWhereInput | Prisma.wishlistScalarWhereInput[]
+}
+
+export type wishlistCreateWithoutUserInput = {
+  id: string
+  createdAt?: Date | string
+  course: Prisma.CourseCreateNestedOneWithoutWishlistEntriesInput
+}
+
+export type wishlistUncheckedCreateWithoutUserInput = {
+  id: string
+  courseId: string
+  createdAt?: Date | string
+}
+
+export type wishlistCreateOrConnectWithoutUserInput = {
+  where: Prisma.wishlistWhereUniqueInput
+  create: Prisma.XOR<Prisma.wishlistCreateWithoutUserInput, Prisma.wishlistUncheckedCreateWithoutUserInput>
+}
+
+export type wishlistCreateManyUserInputEnvelope = {
+  data: Prisma.wishlistCreateManyUserInput | Prisma.wishlistCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type wishlistUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.wishlistWhereUniqueInput
+  update: Prisma.XOR<Prisma.wishlistUpdateWithoutUserInput, Prisma.wishlistUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.wishlistCreateWithoutUserInput, Prisma.wishlistUncheckedCreateWithoutUserInput>
+}
+
+export type wishlistUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.wishlistWhereUniqueInput
+  data: Prisma.XOR<Prisma.wishlistUpdateWithoutUserInput, Prisma.wishlistUncheckedUpdateWithoutUserInput>
+}
+
+export type wishlistUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.wishlistScalarWhereInput
+  data: Prisma.XOR<Prisma.wishlistUpdateManyMutationInput, Prisma.wishlistUncheckedUpdateManyWithoutUserInput>
+}
+
+export type wishlistScalarWhereInput = {
+  AND?: Prisma.wishlistScalarWhereInput | Prisma.wishlistScalarWhereInput[]
+  OR?: Prisma.wishlistScalarWhereInput[]
+  NOT?: Prisma.wishlistScalarWhereInput | Prisma.wishlistScalarWhereInput[]
+  id?: Prisma.StringFilter<"wishlist"> | string
+  userId?: Prisma.StringFilter<"wishlist"> | string
+  courseId?: Prisma.StringFilter<"wishlist"> | string
+  createdAt?: Prisma.DateTimeFilter<"wishlist"> | Date | string
+}
+
+export type wishlistCreateWithoutCourseInput = {
+  id: string
+  createdAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutWishlistEntriesInput
+}
+
+export type wishlistUncheckedCreateWithoutCourseInput = {
+  id: string
+  userId: string
+  createdAt?: Date | string
+}
+
+export type wishlistCreateOrConnectWithoutCourseInput = {
+  where: Prisma.wishlistWhereUniqueInput
+  create: Prisma.XOR<Prisma.wishlistCreateWithoutCourseInput, Prisma.wishlistUncheckedCreateWithoutCourseInput>
+}
+
+export type wishlistCreateManyCourseInputEnvelope = {
+  data: Prisma.wishlistCreateManyCourseInput | Prisma.wishlistCreateManyCourseInput[]
+  skipDuplicates?: boolean
+}
+
+export type wishlistUpsertWithWhereUniqueWithoutCourseInput = {
+  where: Prisma.wishlistWhereUniqueInput
+  update: Prisma.XOR<Prisma.wishlistUpdateWithoutCourseInput, Prisma.wishlistUncheckedUpdateWithoutCourseInput>
+  create: Prisma.XOR<Prisma.wishlistCreateWithoutCourseInput, Prisma.wishlistUncheckedCreateWithoutCourseInput>
+}
+
+export type wishlistUpdateWithWhereUniqueWithoutCourseInput = {
+  where: Prisma.wishlistWhereUniqueInput
+  data: Prisma.XOR<Prisma.wishlistUpdateWithoutCourseInput, Prisma.wishlistUncheckedUpdateWithoutCourseInput>
+}
+
+export type wishlistUpdateManyWithWhereWithoutCourseInput = {
+  where: Prisma.wishlistScalarWhereInput
+  data: Prisma.XOR<Prisma.wishlistUpdateManyMutationInput, Prisma.wishlistUncheckedUpdateManyWithoutCourseInput>
+}
+
+export type wishlistCreateManyUserInput = {
+  id: string
+  courseId: string
+  createdAt?: Date | string
+}
+
+export type wishlistUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  course?: Prisma.CourseUpdateOneRequiredWithoutWishlistEntriesNestedInput
+}
+
+export type wishlistUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type wishlistUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type wishlistCreateManyCourseInput = {
+  id: string
+  userId: string
+  createdAt?: Date | string
+}
+
+export type wishlistUpdateWithoutCourseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutWishlistEntriesNestedInput
+}
+
+export type wishlistUncheckedUpdateWithoutCourseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type wishlistUncheckedUpdateManyWithoutCourseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 
 export type wishlistSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -297,6 +535,8 @@ export type wishlistSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   userId?: boolean
   courseId?: boolean
   createdAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["wishlist"]>
 
 
@@ -309,10 +549,17 @@ export type wishlistSelectScalar = {
 }
 
 export type wishlistOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "courseId" | "createdAt", ExtArgs["result"]["wishlist"]>
+export type wishlistInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+}
 
 export type $wishlistPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "wishlist"
-  objects: {}
+  objects: {
+    user: Prisma.$UserPayload<ExtArgs>
+    course: Prisma.$CoursePayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
@@ -658,6 +905,8 @@ readonly fields: wishlistFieldRefs;
  */
 export interface Prisma__wishlistClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -708,6 +957,10 @@ export type wishlistFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Inte
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
+  /**
    * Filter, which wishlist to fetch.
    */
   where: Prisma.wishlistWhereUniqueInput
@@ -726,6 +979,10 @@ export type wishlistFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensio
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
+  /**
    * Filter, which wishlist to fetch.
    */
   where: Prisma.wishlistWhereUniqueInput
@@ -743,6 +1000,10 @@ export type wishlistFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Omit specific fields from the wishlist
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
   /**
    * Filter, which wishlist to fetch.
    */
@@ -792,6 +1053,10 @@ export type wishlistFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extension
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
+  /**
    * Filter, which wishlist to fetch.
    */
   where?: Prisma.wishlistWhereInput
@@ -839,6 +1104,10 @@ export type wishlistFindManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Omit specific fields from the wishlist
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
   /**
    * Filter, which wishlists to fetch.
    */
@@ -888,6 +1157,10 @@ export type wishlistCreateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
+  /**
    * The data needed to create a wishlist.
    */
   data: Prisma.XOR<Prisma.wishlistCreateInput, Prisma.wishlistUncheckedCreateInput>
@@ -916,6 +1189,10 @@ export type wishlistUpdateArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the wishlist
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
   /**
    * The data needed to update a wishlist.
    */
@@ -957,6 +1234,10 @@ export type wishlistUpsertArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
+  /**
    * The filter to search for the wishlist to update in case it exists.
    */
   where: Prisma.wishlistWhereUniqueInput
@@ -982,6 +1263,10 @@ export type wishlistDeleteArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the wishlist
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
   /**
    * Filter which wishlist to delete.
    */
@@ -1014,4 +1299,8 @@ export type wishlistDefaultArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the wishlist
    */
   omit?: Prisma.wishlistOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
 }

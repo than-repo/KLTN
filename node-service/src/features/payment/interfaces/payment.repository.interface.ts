@@ -59,6 +59,8 @@ export interface PaidPaymentSettlementResult {
 export const PaymentMethod = {
   VNPAY: 'VNPAY',
   SIMULATION: 'SIMULATION',
+  SEPAY: 'SEPAY',
+  PAYOS: 'PAYOS',
 } as const;
 
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];

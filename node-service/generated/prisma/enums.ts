@@ -173,7 +173,9 @@ export type CourseReviewStatus = (typeof CourseReviewStatus)[keyof typeof Course
 
 export const PaymentMethod = {
   VNPAY: 'VNPAY',
-  SIMULATION: 'SIMULATION'
+  SIMULATION: 'SIMULATION',
+  SEPAY: 'SEPAY',
+  PAYOS: 'PAYOS'
 } as const
 
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]

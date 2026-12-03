@@ -264,6 +264,7 @@ export type UserWhereInput = {
   claimedReviewCourses?: Prisma.CourseListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   assessmentAttempts?: Prisma.AssessmentAttemptListRelationFilter
+  wishlistEntries?: Prisma.WishlistListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -291,6 +292,7 @@ export type UserOrderByWithRelationInput = {
   claimedReviewCourses?: Prisma.CourseOrderByRelationAggregateInput
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
   assessmentAttempts?: Prisma.AssessmentAttemptOrderByRelationAggregateInput
+  wishlistEntries?: Prisma.wishlistOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -322,6 +324,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   claimedReviewCourses?: Prisma.CourseListRelationFilter
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   assessmentAttempts?: Prisma.AssessmentAttemptListRelationFilter
+  wishlistEntries?: Prisma.WishlistListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -389,6 +392,7 @@ export type UserCreateInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -416,6 +420,7 @@ export type UserUncheckedCreateInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -443,6 +448,7 @@ export type UserUpdateInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -470,6 +476,7 @@ export type UserUncheckedUpdateInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -740,6 +747,20 @@ export type UserUpdateOneRequiredWithoutPaymentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPaymentsInput, Prisma.UserUpdateWithoutPaymentsInput>, Prisma.UserUncheckedUpdateWithoutPaymentsInput>
 }
 
+export type UserCreateNestedOneWithoutWishlistEntriesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWishlistEntriesInput, Prisma.UserUncheckedCreateWithoutWishlistEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWishlistEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWishlistEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWishlistEntriesInput, Prisma.UserUncheckedCreateWithoutWishlistEntriesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWishlistEntriesInput
+  upsert?: Prisma.UserUpsertWithoutWishlistEntriesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWishlistEntriesInput, Prisma.UserUpdateWithoutWishlistEntriesInput>, Prisma.UserUncheckedUpdateWithoutWishlistEntriesInput>
+}
+
 export type UserCreateWithoutAssessmentAttemptsInput = {
   id?: string
   fullName: string
@@ -764,6 +785,7 @@ export type UserCreateWithoutAssessmentAttemptsInput = {
   courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutReviewerInput
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssessmentAttemptsInput = {
@@ -790,6 +812,7 @@ export type UserUncheckedCreateWithoutAssessmentAttemptsInput = {
   courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutReviewerInput
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssessmentAttemptsInput = {
@@ -832,6 +855,7 @@ export type UserUpdateWithoutAssessmentAttemptsInput = {
   courseReviews?: Prisma.CourseReviewUpdateManyWithoutReviewerNestedInput
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssessmentAttemptsInput = {
@@ -858,6 +882,7 @@ export type UserUncheckedUpdateWithoutAssessmentAttemptsInput = {
   courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutReviewerNestedInput
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutIdentitiesInput = {
@@ -884,6 +909,7 @@ export type UserCreateWithoutIdentitiesInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutIdentitiesInput = {
@@ -910,6 +936,7 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutIdentitiesInput = {
@@ -952,6 +979,7 @@ export type UserUpdateWithoutIdentitiesInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIdentitiesInput = {
@@ -978,6 +1006,7 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRefreshTokensInput = {
@@ -1004,6 +1033,7 @@ export type UserCreateWithoutRefreshTokensInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -1030,6 +1060,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -1072,6 +1103,7 @@ export type UserUpdateWithoutRefreshTokensInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -1098,6 +1130,7 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -1124,6 +1157,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutReviewerInput
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -1150,6 +1184,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutReviewerInput
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -1192,6 +1227,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   courseReviews?: Prisma.CourseReviewUpdateManyWithoutReviewerNestedInput
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -1218,6 +1254,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutReviewerNestedInput
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCourseReviewsInput = {
@@ -1244,6 +1281,7 @@ export type UserCreateWithoutCourseReviewsInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCourseReviewsInput = {
@@ -1270,6 +1308,7 @@ export type UserUncheckedCreateWithoutCourseReviewsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCourseReviewsInput = {
@@ -1312,6 +1351,7 @@ export type UserUpdateWithoutCourseReviewsInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCourseReviewsInput = {
@@ -1338,6 +1378,7 @@ export type UserUncheckedUpdateWithoutCourseReviewsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAssignedReviewCategoriesInput = {
@@ -1364,6 +1405,7 @@ export type UserCreateWithoutAssignedReviewCategoriesInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAssignedReviewCategoriesInput = {
@@ -1390,6 +1432,7 @@ export type UserUncheckedCreateWithoutAssignedReviewCategoriesInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAssignedReviewCategoriesInput = {
@@ -1432,6 +1475,7 @@ export type UserUpdateWithoutAssignedReviewCategoriesInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedReviewCategoriesInput = {
@@ -1458,6 +1502,7 @@ export type UserUncheckedUpdateWithoutAssignedReviewCategoriesInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCourseInstructorsInput = {
@@ -1484,6 +1529,7 @@ export type UserCreateWithoutCourseInstructorsInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCourseInstructorsInput = {
@@ -1510,6 +1556,7 @@ export type UserUncheckedCreateWithoutCourseInstructorsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCourseInstructorsInput = {
@@ -1552,6 +1599,7 @@ export type UserUpdateWithoutCourseInstructorsInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCourseInstructorsInput = {
@@ -1578,6 +1626,7 @@ export type UserUncheckedUpdateWithoutCourseInstructorsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutClaimedReviewCoursesInput = {
@@ -1604,6 +1653,7 @@ export type UserCreateWithoutClaimedReviewCoursesInput = {
   courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutReviewerInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutClaimedReviewCoursesInput = {
@@ -1630,6 +1680,7 @@ export type UserUncheckedCreateWithoutClaimedReviewCoursesInput = {
   courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutReviewerInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutClaimedReviewCoursesInput = {
@@ -1672,6 +1723,7 @@ export type UserUpdateWithoutClaimedReviewCoursesInput = {
   courseReviews?: Prisma.CourseReviewUpdateManyWithoutReviewerNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClaimedReviewCoursesInput = {
@@ -1698,6 +1750,7 @@ export type UserUncheckedUpdateWithoutClaimedReviewCoursesInput = {
   courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutReviewerNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEnrollmentsInput = {
@@ -1724,6 +1777,7 @@ export type UserCreateWithoutEnrollmentsInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEnrollmentsInput = {
@@ -1750,6 +1804,7 @@ export type UserUncheckedCreateWithoutEnrollmentsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEnrollmentsInput = {
@@ -1792,6 +1847,7 @@ export type UserUpdateWithoutEnrollmentsInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnrollmentsInput = {
@@ -1818,6 +1874,7 @@ export type UserUncheckedUpdateWithoutEnrollmentsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPaymentsInput = {
@@ -1844,6 +1901,7 @@ export type UserCreateWithoutPaymentsInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPaymentsInput = {
@@ -1870,6 +1928,7 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPaymentsInput = {
@@ -1912,6 +1971,7 @@ export type UserUpdateWithoutPaymentsInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentsInput = {
@@ -1938,6 +1998,131 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutWishlistEntriesInput = {
+  id?: string
+  fullName: string
+  email: string
+  passwordHash?: string | null
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.GenderEnum | null
+  avatarUrl?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  courseInstructors?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryCreateNestedManyWithoutReviewerInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutReviewerInput
+  claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+}
+
+export type UserUncheckedCreateWithoutWishlistEntriesInput = {
+  id?: string
+  fullName: string
+  email: string
+  passwordHash?: string | null
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.GenderEnum | null
+  avatarUrl?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  courseInstructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUncheckedCreateNestedManyWithoutReviewerInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutReviewerInput
+  claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+}
+
+export type UserCreateOrConnectWithoutWishlistEntriesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWishlistEntriesInput, Prisma.UserUncheckedCreateWithoutWishlistEntriesInput>
+}
+
+export type UserUpsertWithoutWishlistEntriesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWishlistEntriesInput, Prisma.UserUncheckedUpdateWithoutWishlistEntriesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWishlistEntriesInput, Prisma.UserUncheckedCreateWithoutWishlistEntriesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWishlistEntriesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWishlistEntriesInput, Prisma.UserUncheckedUpdateWithoutWishlistEntriesInput>
+}
+
+export type UserUpdateWithoutWishlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  courseInstructors?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUpdateManyWithoutReviewerNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutReviewerNestedInput
+  claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWishlistEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  courseInstructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUncheckedUpdateManyWithoutReviewerNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 
@@ -1956,6 +2141,7 @@ export type UserCountOutputType = {
   claimedReviewCourses: number
   passwordResetTokens: number
   assessmentAttempts: number
+  wishlistEntries: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1969,6 +2155,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   claimedReviewCourses?: boolean | UserCountOutputTypeCountClaimedReviewCoursesArgs
   passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
   assessmentAttempts?: boolean | UserCountOutputTypeCountAssessmentAttemptsArgs
+  wishlistEntries?: boolean | UserCountOutputTypeCountWishlistEntriesArgs
 }
 
 /**
@@ -2051,6 +2238,13 @@ export type UserCountOutputTypeCountAssessmentAttemptsArgs<ExtArgs extends runti
   where?: Prisma.AssessmentAttemptWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWishlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.wishlistWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2077,6 +2271,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   claimedReviewCourses?: boolean | Prisma.User$claimedReviewCoursesArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   assessmentAttempts?: boolean | Prisma.User$assessmentAttemptsArgs<ExtArgs>
+  wishlistEntries?: boolean | Prisma.User$wishlistEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2111,6 +2306,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   claimedReviewCourses?: boolean | Prisma.User$claimedReviewCoursesArgs<ExtArgs>
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   assessmentAttempts?: boolean | Prisma.User$assessmentAttemptsArgs<ExtArgs>
+  wishlistEntries?: boolean | Prisma.User$wishlistEntriesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -2127,6 +2323,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     claimedReviewCourses: Prisma.$CoursePayload<ExtArgs>[]
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
     assessmentAttempts: Prisma.$AssessmentAttemptPayload<ExtArgs>[]
+    wishlistEntries: Prisma.$wishlistPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2493,6 +2690,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   claimedReviewCourses<T extends Prisma.User$claimedReviewCoursesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$claimedReviewCoursesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assessmentAttempts<T extends Prisma.User$assessmentAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assessmentAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  wishlistEntries<T extends Prisma.User$wishlistEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wishlistEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$wishlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3121,6 +3319,30 @@ export type User$assessmentAttemptsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.AssessmentAttemptScalarFieldEnum | Prisma.AssessmentAttemptScalarFieldEnum[]
+}
+
+/**
+ * User.wishlistEntries
+ */
+export type User$wishlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the wishlist
+   */
+  select?: Prisma.wishlistSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the wishlist
+   */
+  omit?: Prisma.wishlistOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.wishlistInclude<ExtArgs> | null
+  where?: Prisma.wishlistWhereInput
+  orderBy?: Prisma.wishlistOrderByWithRelationInput | Prisma.wishlistOrderByWithRelationInput[]
+  cursor?: Prisma.wishlistWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WishlistScalarFieldEnum | Prisma.WishlistScalarFieldEnum[]
 }
 
 /**
