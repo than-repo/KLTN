@@ -8,7 +8,7 @@ import { instructorNavLinks } from "@/features/instructor/utils/instructor-nav";
 
 export const metadata: Metadata = {
   title: "New Assessment | E-Learning System",
-  description: "Create a quiz or project for this course.",
+  description: "Create a quiz for this course.",
 };
 
 type NewAssessmentPageProps = {
@@ -34,7 +34,7 @@ export default async function NewAssessmentPage({
                 New assessment
               </h1>
               <p className="mt-3 text-base leading-7 text-muted-foreground">
-                Create a quiz or project for this course.
+                Create a quiz for this course.
               </p>
             </div>
             <ButtonLink

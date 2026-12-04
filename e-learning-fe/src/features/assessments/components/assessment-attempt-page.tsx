@@ -240,21 +240,21 @@ function QuizQuestionCard({
         {question.type === "TRUE_FALSE" ? (
           <>
             <QuestionOption
-              checked={answer === "TRUE"}
+              checked={answer.toLowerCase() === "true"}
               disabled={disabled}
               label="True"
               name={questionName}
               onChange={onAnswerChange}
-              value="TRUE"
+              value="true"
             />
 
             <QuestionOption
-              checked={answer === "FALSE"}
+              checked={answer.toLowerCase() === "false"}
               disabled={disabled}
               label="False"
               name={questionName}
               onChange={onAnswerChange}
-              value="FALSE"
+              value="false"
             />
           </>
         ) : null}
@@ -264,6 +264,7 @@ function QuizQuestionCard({
             className="min-h-28 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-70"
             disabled={disabled}
             onChange={(event) => onAnswerChange(event.target.value)}
+            maxLength={5000}
             placeholder="Type your answer..."
             value={answer}
           />
@@ -293,23 +294,18 @@ function QuizQuestionCard({
 function AttemptSidebar({
   activeAttempt,
   answeredCount,
-  isSaving,
   isSubmitting,
-
   onSubmit,
   remainingSeconds,
   totalQuestions,
 }: {
   activeAttempt: ActiveAttempt;
   answeredCount: number;
-  isSaving: boolean;
   isSubmitting: boolean;
-
   onSubmit: () => Promise<void>;
   remainingSeconds: number | null;
   totalQuestions: number;
 }) {
-  const isQuiz = activeAttempt.type === "QUIZ";
   const isTimeLow = remainingSeconds !== null && remainingSeconds <= 300;
 
   return (
@@ -349,12 +345,10 @@ function AttemptSidebar({
           </p>
         </div>
 
-        {isQuiz ? (
-          <AttemptMeta
-            label="Answered"
-            value={`${answeredCount} / ${totalQuestions}`}
-          />
-        ) : null}
+        <AttemptMeta
+          label="Answered"
+          value={`${answeredCount} / ${totalQuestions}`}
+        />
 
         <AttemptMeta label="Total points" value={activeAttempt.totalPoints} />
 
@@ -367,18 +361,16 @@ function AttemptSidebar({
         ) : null}
       </div>
 
-      {isQuiz ? (
-        <div className="mt-5 space-y-3">
-          <button
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-pill border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={isSaving || isSubmitting}
-            onClick={() => void onSubmit()}
-            type="button"
-          >
-            {isSubmitting ? "Submitting..." : "Submit attempt"}
-          </button>
-        </div>
-      ) : null}
+      <div className="mt-5 space-y-3">
+        <button
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-pill border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isSubmitting}
+          onClick={() => void onSubmit()}
+          type="button"
+        >
+          {isSubmitting ? "Submitting..." : "Submit attempt"}
+        </button>
+      </div>
 
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
         Make sure your answers are saved before submitting. Submitted attempts
@@ -399,292 +391,165 @@ export function AssessmentAttemptPage({
 
   const {
     activeAttempt,
-    answeredCount,
     answers,
+    deadline,
     error,
     isLoading,
-    isSaving,
-    isSubmitting,
     loadAttempt,
     saveAnswer,
     saveErrors,
     savingQuestionIds,
     setAnswer,
+    status,
     submit,
-    totalQuestions,
-  } = useAssessmentAttempt({
-    accessToken,
-    assessmentId,
-    attemptId,
-    courseId,
-  });
-
-  const ANSWER_AUTOSAVE_DELAY_MS = 600;
-  const TIMER_FINALIZE_THRESHOLD_SECONDS = 5;
-
-  const [isFinalizingByTimer, setIsFinalizingByTimer] = useState(false);
+  } = useAssessmentAttempt({ accessToken, assessmentId, attemptId, courseId });
 
   const [pageError, setPageError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [countdown, setCountdown] = useState<{
-    attempt: ActiveAttempt;
+    deadline: number;
     seconds: number;
   } | null>(null);
-  const remainingSeconds = countdown?.attempt === activeAttempt
-    ? countdown.seconds
-    : activeAttempt?.remainingSeconds ?? null;
-  const autoSubmittedRef = useRef(false);
+  const submittingRef = useRef(false);
+  const autosaveTimeouts = useRef(new Map<string, number>());
+  const remainingSeconds =
+    countdown && countdown.deadline === deadline
+      ? countdown.seconds
+      : (activeAttempt?.remainingSeconds ?? null);
 
-  const answersRef = useRef<Record<string, string>>({});
-  const activeAttemptRef = useRef<ActiveAttempt | null>(null);
-  const autosaveTimeoutsRef = useRef<Record<string, number>>({});
+  const resultHref = `/courses/${courseSlug}/learn/assessments/${assessmentId}/attempts/${attemptId}/result`;
+  const assessmentHref = `/courses/${courseSlug}/learn?assessment=${encodeURIComponent(assessmentId)}`;
+  const isFinalizing =
+    !error && (status === "finalizing" || remainingSeconds === 0);
 
-  const isQuiz = activeAttempt?.type === "QUIZ";
-
-  const sortedQuestions = useMemo(() => {
-    return [...(activeAttempt?.questions ?? [])].sort(
-      (firstQuestion, secondQuestion) =>
-        firstQuestion.order - secondQuestion.order,
-    );
-  }, [activeAttempt]);
-
-  useEffect(() => {
-    answersRef.current = answers;
-  }, [answers]);
-
-  useEffect(() => {
-    activeAttemptRef.current = activeAttempt;
-  }, [activeAttempt]);
+  const sortedQuestions = useMemo(
+    () =>
+      [...(activeAttempt?.questions ?? [])].sort(
+        (first, second) => first.order - second.order,
+      ),
+    [activeAttempt],
+  );
+  const answeredCount = sortedQuestions.filter(({ questionId }) =>
+    answers[questionId]?.trim(),
+  ).length;
 
   useEffect(() => {
-    return () => {
-      Object.values(autosaveTimeoutsRef.current).forEach((timeoutId) => {
-        window.clearTimeout(timeoutId);
-      });
-    };
+    const scheduled = autosaveTimeouts.current;
+    return () => scheduled.forEach((timeout) => window.clearTimeout(timeout));
   }, []);
 
-  function navigateToResult(targetAttemptId = attemptId) {
-    router.push(
-      `/courses/${courseSlug}/learn/assessments/${assessmentId}/attempts/${targetAttemptId}/result`,
-    );
-  }
+  useEffect(() => {
+    if (deadline === null) return;
 
-  function navigateBackToAssessment() {
-    router.push(
-      `/courses/${courseSlug}/learn?assessment=${encodeURIComponent(
-        assessmentId,
-      )}`,
-    );
-  }
+    const interval = window.setInterval(() => {
+      const seconds = Math.max(
+        0,
+        Math.ceil((deadline - performance.now()) / 1000),
+      );
+      setCountdown((current) =>
+        current?.deadline === deadline && current.seconds === seconds
+          ? current
+          : { deadline, seconds },
+      );
+      if (seconds === 0) window.clearInterval(interval);
+    }, 250);
 
-  function scheduleAutosaveAnswer(questionId: string, answer: string) {
-    if (autosaveTimeoutsRef.current[questionId]) {
-      window.clearTimeout(autosaveTimeoutsRef.current[questionId]);
+    return () => window.clearInterval(interval);
+  }, [deadline]);
+
+  useEffect(() => {
+    if (status === "finished") {
+      router.replace(resultHref);
+      return;
+    }
+    if (!isFinalizing || isSubmitting) return;
+
+    const controller = new AbortController();
+    let timeout: number;
+    async function poll() {
+      await loadAttempt({ preserveDraft: true, signal: controller.signal });
+      if (!controller.signal.aborted) timeout = window.setTimeout(poll, 2000);
     }
 
-    autosaveTimeoutsRef.current[questionId] = window.setTimeout(() => {
-      if (!answer.trim()) {
-        return;
-      }
+    timeout = window.setTimeout(poll, status === "finalizing" ? 2000 : 0);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timeout);
+    };
+  }, [isFinalizing, isSubmitting, loadAttempt, resultHref, router, status]);
 
-      void saveAnswer(questionId, answer);
-    }, ANSWER_AUTOSAVE_DELAY_MS);
+  function cancelAutosave(questionId: string) {
+    window.clearTimeout(autosaveTimeouts.current.get(questionId));
+    autosaveTimeouts.current.delete(questionId);
   }
 
   function handleAnswerChange(questionId: string, answer: string) {
-    answersRef.current = {
-      ...answersRef.current,
-      [questionId]: answer,
-    };
+    if (submittingRef.current || isFinalizing) return;
 
     setAnswer(questionId, answer);
-    scheduleAutosaveAnswer(questionId, answer);
+    cancelAutosave(questionId);
+    const timeout = window.setTimeout(() => {
+      autosaveTimeouts.current.delete(questionId);
+      if (deadline === null || performance.now() < deadline)
+        void saveAnswer(questionId, answer);
+    }, 600);
+    autosaveTimeouts.current.set(questionId, timeout);
   }
 
-  async function flushAutosaves() {
-    Object.values(autosaveTimeoutsRef.current).forEach((timeoutId) => {
-      window.clearTimeout(timeoutId);
-    });
+  async function handleSubmit() {
+    if (!activeAttempt || submittingRef.current || isFinalizing) return;
 
-    autosaveTimeoutsRef.current = {};
-  }
-
-  async function handleSaveAll(options?: {
-    requireAnswered?: boolean;
-    showError?: boolean;
-  }) {
-    const currentAttempt = activeAttemptRef.current;
-
-    if (!currentAttempt) {
-      return false;
-    }
-
-    const requireAnswered = options?.requireAnswered ?? true;
-    const showError = options?.showError ?? true;
-    const latestAnswers = answersRef.current;
-
-    if (showError) {
-      setPageError(null);
-    }
-
-    await flushAutosaves();
-
-    const answeredQuestions = currentAttempt.questions.filter((question) =>
-      latestAnswers[question.questionId]?.trim(),
-    );
-
-    if (requireAnswered && answeredQuestions.length === 0) {
-      if (showError) {
-        setPageError("Please answer at least one question before saving.");
-      }
-
-      return false;
-    }
-
-    const saveResults = await Promise.all(
-      answeredQuestions.map((question) =>
-        saveAnswer(question.questionId, latestAnswers[question.questionId]),
-      ),
-    );
-
-    const hasFailedSave = saveResults.some((result) => result === null);
-
-    if (hasFailedSave) {
-      if (showError) {
-        setPageError(
-          "Some answers could not be saved. Please check your connection and try again.",
-        );
-      }
-
-      return false;
-    }
-
-    return true;
-  }
-
-  async function handleSubmit(options?: {
-    skipConfirm?: boolean;
-    triggeredByTimer?: boolean;
-  }) {
-    if (!activeAttempt) {
-      return;
-    }
-
-    setPageError(null);
-
-    const unansweredCount = activeAttempt.questions.filter(
-      (question) => !answers[question.questionId]?.trim(),
-    ).length;
-
-    if (unansweredCount > 0 && !options?.skipConfirm) {
-      const shouldSubmit = window.confirm(
-        `You still have ${unansweredCount} unanswered ${
-          unansweredCount === 1 ? "question" : "questions"
-        }. Submit anyway?`,
-      );
-
-      if (!shouldSubmit) {
-        return;
-      }
-    }
-
-    if (options?.triggeredByTimer) {
-      setIsFinalizingByTimer(true);
-    }
-
-    try {
-      const didSaveAnswers = await handleSaveAll({
-        requireAnswered: false,
-        showError: !options?.triggeredByTimer,
-      });
-
-      if (!didSaveAnswers) {
-        setPageError(
-          options?.triggeredByTimer
-            ? "Saving your answers and submitting your quiz..."
-            : "Some answers could not be saved. Please try again.",
-        );
-
-        return;
-      }
-
-      const result = await submit();
-
-      navigateToResult(result.attemptId);
-    } catch (error) {
-      setPageError(getErrorMessage(error, "Unable to submit attempt."));
-    } finally {
-      if (options?.triggeredByTimer) {
-        setIsFinalizingByTimer(false);
-      }
-    }
-  }
-
-  useEffect(() => {
-    autoSubmittedRef.current = false;
-  }, [activeAttempt]);
-
-  useEffect(() => {
-    if (!activeAttempt || remainingSeconds === null || remainingSeconds <= 0) {
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      setCountdown({ attempt: activeAttempt, seconds: remainingSeconds - 1 });
-    }, 1000);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [activeAttempt, remainingSeconds]);
-
-  async function finalizeAttemptByTimer() {
-    if (!activeAttemptRef.current || autoSubmittedRef.current) {
-      return;
-    }
-
-    autoSubmittedRef.current = true;
-    setIsFinalizingByTimer(true);
-    setPageError(null);
-
-    try {
-      const didSaveAnswers = await handleSaveAll({
-        requireAnswered: false,
-        showError: false,
-      });
-
-      if (!didSaveAnswers) {
-        setPageError(
-          "Time is almost up. Some answers could not be saved before submission.",
-        );
-        return;
-      }
-
-      const result = await submit();
-
-      navigateToResult(result.attemptId);
-    } catch (error) {
-      setPageError(getErrorMessage(error, "Unable to submit attempt."));
-    } finally {
-      setIsFinalizingByTimer(false);
-    }
-  }
-
-  useEffect(() => {
+    const unansweredCount = sortedQuestions.length - answeredCount;
     if (
-      remainingSeconds === null ||
-      remainingSeconds > TIMER_FINALIZE_THRESHOLD_SECONDS ||
-      !activeAttempt ||
-      activeAttempt.type !== "QUIZ" ||
-      autoSubmittedRef.current ||
-      isSubmitting ||
-      isFinalizingByTimer
+      unansweredCount > 0 &&
+      !window.confirm(
+        `You have ${unansweredCount} unanswered ${unansweredCount === 1 ? "question" : "questions"}. Submit quiz?`,
+      )
     ) {
       return;
     }
 
-    void finalizeAttemptByTimer();
+    submittingRef.current = true;
+    setIsSubmitting(true);
+    setPageError(null);
+    autosaveTimeouts.current.forEach((timeout) => window.clearTimeout(timeout));
+    autosaveTimeouts.current.clear();
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remainingSeconds, activeAttempt, isSubmitting, isFinalizingByTimer]);
+    try {
+      const saves = await Promise.all(
+        sortedQuestions.map(({ questionId }) =>
+          saveAnswer(questionId, answers[questionId] ?? ""),
+        ),
+      );
+      if (saves.some((saved) => !saved)) {
+        setPageError(
+          "Some answers could not be saved. Check the messages below and submit again.",
+        );
+        return;
+      }
+
+      await submit();
+      router.replace(resultHref);
+    } catch (error) {
+      setPageError(getErrorMessage(error, "Unable to submit quiz. Try again."));
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
+    }
+  }
+
+  if (status === "finished" || isFinalizing) {
+    return (
+      <section
+        className="rounded-2xl border border-border bg-card p-6"
+        role="status"
+      >
+        {status === "finished"
+          ? "Opening your result..."
+          : "Time is up. Your saved answers are being graded."}
+      </section>
+    );
+  }
 
   if (isLoading) {
     return <AttemptPageSkeleton />;
@@ -709,7 +574,9 @@ export function AssessmentAttemptPage({
         <div className="mt-5 flex flex-wrap gap-3">
           <button
             className="inline-flex min-h-10 items-center justify-center rounded-pill border border-danger/30 bg-background px-4 text-sm font-semibold text-danger transition hover:bg-danger/10"
-            onClick={() => void loadAttempt(attemptId)}
+            onClick={() =>
+              void loadAttempt({ preserveDraft: Boolean(activeAttempt) })
+            }
             type="button"
           >
             Try again
@@ -717,7 +584,7 @@ export function AssessmentAttemptPage({
 
           <button
             className="inline-flex min-h-10 items-center justify-center rounded-pill border border-border bg-background px-4 text-sm font-semibold transition hover:border-primary hover:text-primary"
-            onClick={navigateBackToAssessment}
+            onClick={() => router.push(assessmentHref)}
             type="button"
           >
             Back to assessment
@@ -727,11 +594,7 @@ export function AssessmentAttemptPage({
     );
   }
 
-  const isLocked =
-    activeAttempt.status !== "IN_PROGRESS" ||
-    isSubmitting ||
-    isFinalizingByTimer ||
-    remainingSeconds === 0;
+  const isLocked = activeAttempt.status !== "IN_PROGRESS" || isSubmitting;
 
   return (
     <section className={cn("space-y-6", className)}>
@@ -759,7 +622,7 @@ export function AssessmentAttemptPage({
 
           <button
             className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-pill border border-border bg-background px-4 text-sm font-semibold transition hover:border-primary hover:text-primary"
-            onClick={navigateBackToAssessment}
+            onClick={() => router.push(assessmentHref)}
             type="button"
           >
             Back to assessment
@@ -771,57 +634,40 @@ export function AssessmentAttemptPage({
             {pageError}
           </p>
         ) : null}
-
-        {isFinalizingByTimer ? (
-          <p className="mt-5 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
-            Time is up. Saving your answers and submitting your quiz...
-          </p>
-        ) : remainingSeconds === 0 ? (
-          <p className="mt-5 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
-            Time is up. Your quiz is being finalized.
-          </p>
-        ) : null}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-5">
-          {isQuiz ? (
-            sortedQuestions.length > 0 ? (
-              sortedQuestions.map((question) => (
-                <QuizQuestionCard
-                  answer={answers[question.questionId] ?? ""}
-                  disabled={isLocked}
-                  isSaving={savingQuestionIds[question.questionId]}
-                  key={question.questionId}
-                  onAnswerChange={(answer) =>
-                    handleAnswerChange(question.questionId, answer)
-                  }
-                  onSave={() =>
-                    void saveAnswer(
-                      question.questionId,
-                      answers[question.questionId],
-                    )
-                  }
-                  question={question}
-                  saveError={saveErrors[question.questionId]}
-                />
-              ))
-            ) : (
-              <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
-                This quiz does not have any questions yet.
-              </div>
-            )
-          ) : null}
+          {sortedQuestions.map((question) => (
+            <QuizQuestionCard
+              answer={answers[question.questionId] ?? ""}
+              disabled={isLocked}
+              isSaving={savingQuestionIds[question.questionId]}
+              key={question.questionId}
+              onAnswerChange={(answer) =>
+                handleAnswerChange(question.questionId, answer)
+              }
+              onSave={() => {
+                cancelAutosave(question.questionId);
+                void saveAnswer(
+                  question.questionId,
+                  answers[question.questionId] ?? "",
+                  true,
+                );
+              }}
+              question={question}
+              saveError={saveErrors[question.questionId]}
+            />
+          ))}
         </div>
 
         <AttemptSidebar
           activeAttempt={activeAttempt}
           answeredCount={answeredCount}
-          isSaving={isSaving}
           isSubmitting={isSubmitting}
           onSubmit={() => handleSubmit()}
           remainingSeconds={remainingSeconds}
-          totalQuestions={totalQuestions}
+          totalQuestions={sortedQuestions.length}
         />
       </div>
     </section>

@@ -84,31 +84,39 @@ function instructorAssessmentsPath(courseId: string) {
 // Learner Assessment APIs
 // -----------------------------------------------------------------------------
 
-export function getLearnerCourseAssessments(
+export async function getLearnerCourseAssessments(
   accessToken: string,
   courseId: string,
 ) {
-  return apiRequest<LearnerCourseAssessments>(
+  const response = await apiRequest<LearnerCourseAssessments>(
     `${learnerAssessmentsPath(courseId)}`,
     {
       accessToken,
       method: "GET",
     },
   );
+
+  return {
+    ...response,
+    assessments: response.assessments.filter(({ type }) => type === "QUIZ"),
+  };
 }
 
-export function getLearnerAssessment(
+export async function getLearnerAssessment(
   accessToken: string,
   courseId: string,
   assessmentId: string,
 ) {
-  return apiRequest<LearnerAssessment>(
+  const response = await apiRequest<LearnerAssessment>(
     `${learnerAssessmentsPath(courseId)}/${assessmentId}`,
     {
       accessToken,
       method: "GET",
     },
   );
+
+  if (response.type !== "QUIZ") throw new Error("Quiz is unavailable.");
+  return response;
 }
 
 export function createOrResumeAttempt(
@@ -125,19 +133,22 @@ export function createOrResumeAttempt(
   );
 }
 
-export function getActiveAttempt(
+export async function getActiveAttempt(
   accessToken: string,
   courseId: string,
   assessmentId: string,
   attemptId: string,
 ) {
-  return apiRequest<ActiveAttempt>(
+  const response = await apiRequest<ActiveAttempt>(
     `${learnerAssessmentsPath(courseId)}/${assessmentId}/attempts/${attemptId}`,
     {
       accessToken,
       method: "GET",
     },
   );
+
+  if (response.type !== "QUIZ") throw new Error("Quiz is unavailable.");
+  return response;
 }
 
 export function saveAttemptAnswer(
@@ -188,19 +199,23 @@ export function getAssessmentHistory(
   );
 }
 
-export function getAttemptResult(
+export async function getAttemptResult(
   accessToken: string,
   courseId: string,
   assessmentId: string,
   attemptId: string,
 ) {
-  return apiRequest<AssessmentAttemptResult>(
+  const response = await apiRequest<AssessmentAttemptResult>(
     `${learnerAssessmentsPath(courseId)}/${assessmentId}/attempts/${attemptId}/result`,
     {
       accessToken,
       method: "GET",
     },
   );
+
+  if (response.assessmentType !== "QUIZ")
+    throw new Error("Quiz is unavailable.");
+  return response;
 }
 
 // -----------------------------------------------------------------------------

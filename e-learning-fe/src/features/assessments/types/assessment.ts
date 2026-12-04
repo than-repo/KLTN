@@ -291,11 +291,6 @@ export type LearnerLatestAttempt = {
   expiresAt?: ISODateString | null;
 };
 
-export type LearnerAssessmentAvailableAction = {
-  action: "START" | "CONTINUE";
-  attemptId?: string;
-};
-
 export type LearnerAssessment = {
   assessmentId: string;
 
@@ -316,7 +311,6 @@ export type LearnerAssessment = {
   attemptsRemaining?: number | null;
 
   state: LearnerAssessmentState;
-  availableAction?: LearnerAssessmentAvailableAction;
 
   latestAttempt?: LearnerLatestAttempt | null;
 };
@@ -386,7 +380,7 @@ export type ActiveAttempt = {
 
 export type SaveAttemptAnswerInput = {
   answer: string;
-  answerSnapshot?: string;
+  expectedSavedAt: ISODateString | null;
 };
 
 export type SaveAttemptAnswerResponse = {
@@ -474,7 +468,7 @@ export type AssessmentAttemptResult = {
 
   score?: number | null;
   maxScore?: number | null;
-  passed: boolean;
+  passed: boolean | null;
 
   startedAt: ISODateString;
   submittedAt?: ISODateString | null;

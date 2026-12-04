@@ -84,7 +84,7 @@ function formatQuestionType(type: AssessmentQuestionType) {
 
 function getAttemptStatusClasses(
   status: AssessmentAttemptStatus,
-  passed: boolean,
+  passed: boolean | null,
 ) {
   if (passed || status === "PASSED") {
     return "border-success/20 bg-success/5 text-success";
@@ -122,12 +122,12 @@ function getAnswerStatusLabel(answer: AssessmentAttemptResultAnswer) {
     return "Incorrect";
   }
 
-  return "Not graded";
+  return "Score unavailable";
 }
 
 function getScoreLabel(score?: number | null, maxScore?: number | null) {
   if (score === undefined || score === null) {
-    return "Not graded";
+    return "Score unavailable";
   }
 
   if (maxScore === undefined || maxScore === null) {
@@ -424,7 +424,7 @@ export function AttemptResult({
 
         <ResultMetaCard
           label="Percentage"
-          value={scorePercent === null ? "Not graded" : `${scorePercent}%`}
+          value={scorePercent === null ? "Score unavailable" : `${scorePercent}%`}
         />
 
         <ResultMetaCard

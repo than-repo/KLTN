@@ -28,6 +28,7 @@ export function getInstructorAssessments(
     params.set(key, String(value));
   }
 
+  params.set("type", "QUIZ");
   const serialized = params.toString();
 
   return apiRequest<PaginatedAssessmentResponse<Assessment>>(
@@ -36,15 +37,18 @@ export function getInstructorAssessments(
   );
 }
 
-export function getInstructorAssessmentDetail(
+export async function getInstructorAssessmentDetail(
   courseId: string,
   assessmentId: string,
   accessToken: string,
 ) {
-  return apiRequest<DetailedAssessment>(
+  const assessment = await apiRequest<DetailedAssessment>(
     `${assessmentPath(courseId)}/${assessmentId}/detail`,
     { accessToken, method: "GET" },
   );
+
+  if (assessment.type !== "QUIZ") throw new Error("Quiz is unavailable.");
+  return assessment;
 }
 
 export function createInstructorAssessmentDraft(

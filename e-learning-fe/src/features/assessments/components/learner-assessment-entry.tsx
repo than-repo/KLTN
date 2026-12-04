@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 
-import { useAssessmentAttempt } from "../hooks/use-assessment-attempt";
+import { createOrResumeAttempt } from "../api/assessment-api";
 import { useLearnerAssessment } from "../hooks/use-learner-assessment";
 
 import type {
@@ -82,16 +82,18 @@ function getStateLabel(assessment: LearnerAssessment) {
 }
 
 function getPrimaryButtonLabel(assessment: LearnerAssessment) {
-  if (assessment.state === "FINALIZING") {
-    return assessment.type === "QUIZ"
-      ? "Grading saved answers..."
-      : "Finalizing attempt...";
+  switch (assessment.state) {
+    case "CAN_START":
+      return "Start quiz";
+    case "CAN_CONTINUE":
+      return "Continue attempt";
+    case "FINALIZING":
+      return "Grading saved answers...";
+    case "MAX_ATTEMPTS_REACHED":
+      return "No attempts remaining";
+    case "NOT_AVAILABLE":
+      return "Quiz unavailable";
   }
-  if (assessment.availableAction?.action === "CONTINUE") {
-    return "Continue attempt";
-  }
-
-  return "Start quiz";
 }
 
 function getStateBadgeClasses(assessment: LearnerAssessment) {
@@ -178,9 +180,11 @@ function AssessmentMetaItem({
 function AttemptHistoryRow({
   attempt,
   onViewResult,
+  onContinue,
 }: {
   attempt: AssessmentHistoryItem;
   onViewResult: (attemptId: string) => void;
+  onContinue: (attemptId: string) => void;
 }) {
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -218,7 +222,15 @@ function AttemptHistoryRow({
         ) : null}
       </div>
 
-      {attempt.canViewResult ? (
+      {attempt.canContinue ? (
+        <button
+          className="inline-flex min-h-10 items-center justify-center rounded-pill border border-border bg-background px-4 text-sm font-semibold transition hover:border-primary hover:text-primary"
+          onClick={() => onContinue(attempt.attemptId)}
+          type="button"
+        >
+          Continue attempt
+        </button>
+      ) : attempt.canViewResult ? (
         <button
           className="inline-flex min-h-10 items-center justify-center rounded-pill border border-border px-4 text-sm font-semibold transition hover:border-primary hover:text-primary"
           onClick={() => onViewResult(attempt.attemptId)}
@@ -259,22 +271,13 @@ export function LearnerAssessmentEntry({
     includeHistory,
   });
 
-  const { isStarting, startOrResume } = useAssessmentAttempt({
-    accessToken,
-    assessmentId,
-    autoLoad: false,
-    courseId,
-  });
-
+  const [isStarting, setIsStarting] = useState(false);
+  const startingRef = useRef(false);
   const latestAttemptId = assessment?.latestAttempt?.attemptId ?? null;
-
-  const primaryDisabled = useMemo(() => {
-    if (!assessment) {
-      return true;
-    }
-
-    return !assessment.availableAction || isStarting;
-  }, [assessment, isStarting]);
+  const primaryDisabled =
+    isStarting ||
+    (assessment?.state !== "CAN_START" &&
+      !(assessment?.state === "CAN_CONTINUE" && latestAttemptId));
 
   function navigateToAttempt(nextAttemptId: string) {
     if (onAttemptReady) {
@@ -299,22 +302,36 @@ export function LearnerAssessmentEntry({
   }
 
   async function handlePrimaryAction() {
-    if (!assessment || primaryDisabled) {
+    if (!assessment || primaryDisabled || startingRef.current) {
       return;
     }
 
+    if (assessment.state === "CAN_CONTINUE" && latestAttemptId) {
+      navigateToAttempt(latestAttemptId);
+      return;
+    }
+
+    startingRef.current = true;
+    setIsStarting(true);
     setActionError(null);
 
     try {
-      const response = await startOrResume();
+      const response = await createOrResumeAttempt(
+        accessToken,
+        courseId,
+        assessmentId,
+      );
       navigateToAttempt(response.attemptId);
     } catch (error) {
       setActionError(
         error instanceof Error ? error.message : "Unable to open assessment.",
       );
+      void refetch();
+    } finally {
+      startingRef.current = false;
+      setIsStarting(false);
     }
   }
-
 
   if (isLoading) {
     return <AssessmentEntrySkeleton />;
@@ -410,33 +427,15 @@ export function LearnerAssessmentEntry({
               >
                 Latest result
               </button>
-            ) : assessment.availableAction?.action === "CONTINUE" && assessment.availableAction.attemptId ? (() => {
-              const continueAttemptId = assessment.availableAction.attemptId;
-              return (
-                <button
-                  className="inline-flex min-h-11 items-center justify-center rounded-pill border border-primary/30 bg-primary/5 px-6 text-sm font-semibold text-primary transition hover:bg-primary/10"
-                  onClick={() => navigateToAttempt(continueAttemptId)}
-                  type="button"
-                >
-                  Continue
-                </button>
-              );
-            })() : null}
+            ) : null}
           </div>
         </div>
 
-        
         {visibleError ? (
           <p className="mt-5 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
             {visibleError}
           </p>
         ) : null}
-
-        {assessment.availableAction?.action === "CONTINUE" && assessment.availableAction.attemptId && (
-          <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
-            Continuing attempt <code className="font-mono">{assessment.availableAction.attemptId.slice(0, 8)}...</code>
-          </div>
-        )}
       </div>
 
       <div className="space-y-6 p-6">
@@ -542,6 +541,7 @@ export function LearnerAssessmentEntry({
                   <AttemptHistoryRow
                     attempt={attempt}
                     key={attempt.attemptId}
+                    onContinue={navigateToAttempt}
                     onViewResult={navigateToResult}
                   />
                 ))}

@@ -1,45 +1,39 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { ApiError } from "@/lib/api/client";
 
 import {
-  createOrResumeAttempt,
   getActiveAttempt,
   saveAttemptAnswer,
   submitAttempt,
 } from "../api/assessment-api";
-
 import type {
   ActiveAttempt,
-  AssessmentAttemptResult,
-  CreateAttemptResponse,
-  SaveAttemptAnswerResponse,
+  ActiveAttemptSavedAnswer,
 } from "../types/assessment";
 
-type UseAssessmentAttemptArgs = {
-  accessToken?: string | null;
-  courseId?: string | null;
-  assessmentId?: string | null;
-  attemptId?: string | null;
-  enabled?: boolean;
-  autoLoad?: boolean;
+type AttemptContext = {
+  accessToken: string;
+  courseId: string;
+  assessmentId: string;
+  attemptId: string;
 };
 
-type SavingMap = Record<string, boolean>;
-type ErrorMap = Record<string, string | null>;
+type AttemptStatus = "active" | "finalizing" | "finished";
+
+function apiErrorCode(error: unknown) {
+  if (!(error instanceof ApiError) || error.statusCode !== 409) return null;
+
+  const details = error.details;
+  return typeof details === "object" && details !== null && "error" in details
+    ? details.error
+    : null;
+}
 
 function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
-}
-
-function getInitialAnswers(attempt: ActiveAttempt) {
-  return attempt.savedAnswers.reduce<Record<string, string>>(
-    (result, savedAnswer) => {
-      result[savedAnswer.questionId] = savedAnswer.answer ?? "";
-      return result;
-    },
-    {},
-  );
 }
 
 export function useAssessmentAttempt({
@@ -47,260 +41,213 @@ export function useAssessmentAttempt({
   courseId,
   assessmentId,
   attemptId,
-  enabled = true,
-  autoLoad = true,
-}: UseAssessmentAttemptArgs) {
+}: AttemptContext) {
   const [activeAttempt, setActiveAttempt] = useState<ActiveAttempt | null>(
     null,
   );
-  const [result, setResult] = useState<AssessmentAttemptResult | null>(null);
+  const [status, setStatus] = useState<AttemptStatus>("active");
+  const [deadline, setDeadline] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
-  const [saveErrors, setSaveErrors] = useState<ErrorMap>({});
-  const [savingQuestionIds, setSavingQuestionIds] = useState<SavingMap>({});
-  const [isLoading, setIsLoading] = useState(false);
-  const [isStarting, setIsStarting] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [saveErrors, setSaveErrors] = useState<Record<string, string | null>>(
+    {},
+  );
+  const [savingQuestionIds, setSavingQuestionIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [isLoading, setIsLoading] = useState(true);
 
-  const canUseApi = Boolean(enabled && accessToken && courseId && assessmentId);
+  const savedAnswers = useRef(new Map<string, ActiveAttemptSavedAnswer>());
+  const pendingSaves = useRef(new Map<string, Promise<boolean>>());
+  const conflicts = useRef(new Set<string>());
 
-  const answeredCount = useMemo(() => {
-    return Object.values(answers).filter((answer) => answer.trim().length > 0)
-      .length;
-  }, [answers]);
-
-  const totalQuestions = activeAttempt?.questions.length ?? 0;
-
-  const isSaving = useMemo(() => {
-    return Object.values(savingQuestionIds).some(Boolean);
-  }, [savingQuestionIds]);
-
-  const applyAttempt = useCallback((attempt: ActiveAttempt) => {
-    setActiveAttempt(attempt);
-    setAnswers(getInitialAnswers(attempt));
-    setResult(null);
-  }, []);
-
-  const loadAttempt = useCallback(
-    async (nextAttemptId?: string) => {
-      const targetAttemptId = nextAttemptId ?? attemptId;
-
-      if (
-        !canUseApi ||
-        !accessToken ||
-        !courseId ||
-        !assessmentId ||
-        !targetAttemptId
-      ) {
-        return null;
-      }
-
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const attempt = await getActiveAttempt(
-          accessToken,
-          courseId,
-          assessmentId,
-          targetAttemptId,
-        );
-
-        applyAttempt(attempt);
-
-        return attempt;
-      } catch (error) {
-        setError(getErrorMessage(error, "Unable to load assessment attempt."));
-        return null;
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [accessToken, applyAttempt, assessmentId, attemptId, canUseApi, courseId],
+  const fetchAttempt = useCallback(
+    () => getActiveAttempt(accessToken, courseId, assessmentId, attemptId),
+    [accessToken, assessmentId, attemptId, courseId],
   );
 
-  const startOrResume =
-    useCallback(async (): Promise<CreateAttemptResponse> => {
-      if (!canUseApi || !accessToken || !courseId || !assessmentId) {
-        throw new Error("Missing assessment context.");
-      }
-
-      setIsStarting(true);
-      setError(null);
-
+  const loadAttempt = useCallback(
+    async ({
+      preserveDraft = false,
+      signal,
+    }: {
+      preserveDraft?: boolean;
+      signal?: AbortSignal;
+    } = {}) => {
       try {
-        const response = await createOrResumeAttempt(
-          accessToken,
-          courseId,
-          assessmentId,
+        const attempt = await fetchAttempt();
+        if (signal?.aborted) return;
+
+        const remainingMs = attempt.expiresAt
+          ? Date.parse(attempt.expiresAt) - Date.parse(attempt.serverNow)
+          : attempt.remainingSeconds == null
+            ? null
+            : attempt.remainingSeconds * 1000;
+        setDeadline(
+          remainingMs === null ? null : performance.now() + remainingMs,
         );
+        setActiveAttempt(attempt);
+        setStatus("active");
+        setError(null);
 
-        await loadAttempt(response.attemptId);
-
-        return response;
+        if (!preserveDraft) {
+          savedAnswers.current = new Map(
+            attempt.savedAnswers.map((answer) => [answer.questionId, answer]),
+          );
+          conflicts.current.clear();
+          setSaveErrors({});
+          setAnswers(
+            Object.fromEntries(
+              attempt.savedAnswers.map(({ questionId, answer }) => [
+                questionId,
+                answer ?? "",
+              ]),
+            ),
+          );
+        }
       } catch (error) {
-        const message = getErrorMessage(error, "Unable to start assessment.");
-        setError(message);
-        throw new Error(message);
+        if (signal?.aborted) return;
+
+        switch (apiErrorCode(error)) {
+          case "ATTEMPT_FINALIZING":
+            setError(null);
+            setStatus("finalizing");
+            break;
+          case "ATTEMPT_NOT_ACTIVE":
+            setError(null);
+            setStatus("finished");
+            break;
+          default:
+            setError(getErrorMessage(error, "Unable to load quiz attempt."));
+        }
       } finally {
-        setIsStarting(false);
+        if (!signal?.aborted) setIsLoading(false);
       }
-    }, [accessToken, assessmentId, canUseApi, courseId, loadAttempt]);
+    },
+    [fetchAttempt],
+  );
 
-  const setAnswer = useCallback((questionId: string, answer: string) => {
-    setAnswers((currentAnswers) => ({
-      ...currentAnswers,
-      [questionId]: answer,
-    }));
+  useEffect(() => {
+    const controller = new AbortController();
+    queueMicrotask(() => {
+      if (!controller.signal.aborted)
+        void loadAttempt({ signal: controller.signal });
+    });
+    return () => controller.abort();
+  }, [loadAttempt]);
 
-    setSaveErrors((currentErrors) => ({
-      ...currentErrors,
-      [questionId]: null,
-    }));
-  }, []);
+  function setAnswer(questionId: string, answer: string) {
+    setAnswers((current) => ({ ...current, [questionId]: answer }));
 
-  const saveAnswer = useCallback(
-    async (
-      questionId: string,
-      answerInput?: string,
-      answerSnapshot?: string,
-    ): Promise<SaveAttemptAnswerResponse | null> => {
-      if (
-        !canUseApi ||
-        !accessToken ||
-        !courseId ||
-        !assessmentId ||
-        !activeAttempt
-      ) {
-        return null;
+    if (!conflicts.current.has(questionId)) {
+      setSaveErrors((current) => ({ ...current, [questionId]: null }));
+    }
+  }
+
+  function saveAnswer(
+    questionId: string,
+    draft: string,
+    retryConflict = false,
+  ) {
+    const answer = draft.trim();
+    const existingQueue = pendingSaves.current.get(questionId);
+    const save = (existingQueue ?? Promise.resolve()).then(async () => {
+      const saved = savedAnswers.current.get(questionId);
+      const setSaveError = (message: string | null) => {
+        setSaveErrors((current) => ({ ...current, [questionId]: message }));
+      };
+
+      if (!retryConflict && conflicts.current.has(questionId)) return false;
+
+      if (answer === (saved?.answer ?? "")) {
+        conflicts.current.delete(questionId);
+        setSaveError(null);
+        return true;
       }
 
-      const answer = answerInput ?? answers[questionId] ?? "";
-
-      if (!answer.trim()) {
-        setSaveErrors((currentErrors) => ({
-          ...currentErrors,
-          [questionId]: "Answer is required before saving.",
-        }));
-
-        return null;
+      if (!answer) {
+        setSaveError(
+          "Enter a new answer or restore your saved answer before submitting.",
+        );
+        return false;
       }
-
-      setSavingQuestionIds((currentSavingIds) => ({
-        ...currentSavingIds,
-        [questionId]: true,
-      }));
-
-      setSaveErrors((currentErrors) => ({
-        ...currentErrors,
-        [questionId]: null,
-      }));
 
       try {
         const response = await saveAttemptAnswer(
           accessToken,
           courseId,
           assessmentId,
-          activeAttempt.attemptId,
+          attemptId,
           questionId,
-          {
-            answer,
-            answerSnapshot,
-          },
+          { answer, expectedSavedAt: saved?.savedAt ?? null },
         );
-
-        return response;
+        savedAnswers.current.set(questionId, {
+          questionId,
+          answer,
+          savedAt: response.savedAt,
+        });
+        conflicts.current.delete(questionId);
+        setSaveError(null);
+        return true;
       } catch (error) {
-        setSaveErrors((currentErrors) => ({
-          ...currentErrors,
-          [questionId]: getErrorMessage(error, "Unable to save answer."),
-        }));
+        let message = getErrorMessage(error, "Unable to save answer.");
 
-        return null;
-      } finally {
-        setSavingQuestionIds((currentSavingIds) => ({
-          ...currentSavingIds,
+        if (apiErrorCode(error) === "ANSWER_VERSION_CONFLICT") {
+          try {
+            const latest = (await fetchAttempt()).savedAnswers.find(
+              (answer) => answer.questionId === questionId,
+            );
+            if (latest) savedAnswers.current.set(questionId, latest);
+            else savedAnswers.current.delete(questionId);
+
+            if (latest?.answer === answer) {
+              conflicts.current.delete(questionId);
+              setSaveError(null);
+              return true;
+            }
+
+            conflicts.current.add(questionId);
+            message = latest?.answer
+              ? `Saved in another session: ${latest.answer}. Select Save answer to keep your current answer.`
+              : "The saved answer changed in another session. Select Save answer to keep your current answer.";
+          } catch {
+            message =
+              "The saved answer changed. Try saving again to reload its current version.";
+          }
+        }
+
+        setSaveError(message);
+        return false;
+      }
+    });
+
+    pendingSaves.current.set(questionId, save);
+    setSavingQuestionIds((current) => ({ ...current, [questionId]: true }));
+    void save.then(() => {
+      if (pendingSaves.current.get(questionId) === save) {
+        pendingSaves.current.delete(questionId);
+        setSavingQuestionIds((current) => ({
+          ...current,
           [questionId]: false,
         }));
       }
-    },
-    [accessToken, activeAttempt, answers, assessmentId, canUseApi, courseId],
-  );
+    });
 
-  const submit = useCallback(async (): Promise<AssessmentAttemptResult> => {
-    if (
-      !canUseApi ||
-      !accessToken ||
-      !courseId ||
-      !assessmentId ||
-      !activeAttempt
-    ) {
-      throw new Error("Missing active attempt.");
-    }
-
-    setIsSubmitting(true);
-    setError(null);
-
-    try {
-      const submittedResult = await submitAttempt(
-        accessToken,
-        courseId,
-        assessmentId,
-        activeAttempt.attemptId,
-      );
-
-      setResult(submittedResult);
-      setActiveAttempt(null);
-
-      return submittedResult;
-    } catch (error) {
-      const message = getErrorMessage(error, "Unable to submit attempt.");
-      setError(message);
-      throw new Error(message);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [accessToken, activeAttempt, assessmentId, canUseApi, courseId]);
-
-  const reset = useCallback(() => {
-    setActiveAttempt(null);
-    setResult(null);
-    setAnswers({});
-    setError(null);
-    setSaveErrors({});
-    setSavingQuestionIds({});
-    setIsLoading(false);
-    setIsStarting(false);
-    setIsSubmitting(false);
-  }, []);
-
-  useEffect(() => {
-    if (!autoLoad || !attemptId) {
-      return;
-    }
-
-    void loadAttempt(attemptId);
-  }, [autoLoad, attemptId, loadAttempt]);
+    return save;
+  }
 
   return {
     activeAttempt,
-    answeredCount,
     answers,
-    canUseApi,
+    deadline,
     error,
     isLoading,
-    isSaving,
-    isStarting,
-    isSubmitting,
     loadAttempt,
-    reset,
-    result,
     saveAnswer,
     saveErrors,
     savingQuestionIds,
     setAnswer,
-    startOrResume,
-    submit,
-    totalQuestions,
+    status,
+    submit: () => submitAttempt(accessToken, courseId, assessmentId, attemptId),
   };
 }

@@ -8,7 +8,7 @@ import { instructorNavLinks } from "@/features/instructor/utils/instructor-nav";
 
 export const metadata: Metadata = {
   title: "Course Assessments | E-Learning System",
-  description: "Manage quizzes and projects for this course.",
+  description: "Manage quizzes for this course.",
 };
 
 type InstructorCourseAssessmentsPageProps = {
@@ -34,7 +34,7 @@ export default async function InstructorCourseAssessmentsPage({
                 Course Assessments
               </h1>
               <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-                Manage quizzes and projects for this course.
+                Manage quizzes for this course.
               </p>
             </div>
             <InstructorCourseTabsWithCounts courseId={id} currentTab="assessments" />

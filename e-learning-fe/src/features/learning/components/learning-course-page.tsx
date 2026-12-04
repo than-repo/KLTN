@@ -352,6 +352,7 @@ export function LearningCoursePage({
           {isViewingAssessment && activeAssessmentId ? (
             accessToken ? (
               <LearnerAssessmentEntry
+                key={activeAssessmentId}
                 accessToken={accessToken}
                 assessmentId={activeAssessmentId}
                 courseId={course.id}
