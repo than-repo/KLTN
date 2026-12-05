@@ -33,3 +33,29 @@ export interface BktPrediction extends BktAnswer {
   masteryAfterAnswer: number;
   masteryAfterLearning: number;
 }
+
+export interface BktAdaptiveMasteryState {
+  rollingAccuracy?: number;
+}
+
+export interface BktAssessmentInput {
+  parameters: BktParameters;
+  answers: readonly BktAnswer[];
+  previousMastery?: number;
+  adaptiveMastery?: BktAdaptiveMasteryState;
+}
+
+export interface BktAssessmentResult {
+  parameters: BktParameters;
+  predictions: BktPrediction[];
+  masteryAfter: number;
+  usedFallback: boolean;
+  adaptiveMastery?: BktAdaptiveMasteryState;
+}
+
+export interface BktAssessmentReplay {
+  parameters: BktParameters;
+  masteryBefore: number;
+  masteryAfter: number;
+  predictions: BktPrediction[];
+}

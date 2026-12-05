@@ -318,7 +318,7 @@ export class AttemptRepository implements IAttemptRepository {
        SELECT id
         FROM enrollments
         WHERE courseId = ${courseId}
-          AND learnerId = ${learnerId}
+          AND userId = ${learnerId}
           AND status = ${EnrollmentStatus.ACTIVE}
           AND isActive = true
           AND deletedAt IS NULL

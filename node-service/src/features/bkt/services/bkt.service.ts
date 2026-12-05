@@ -13,6 +13,158 @@ import { writeFile } from 'node:fs/promises';
 
 import { join, parse as parsePath } from 'node:path';
 
+const BKT_V2_PARAMETER_STRENGTH = 10;
+const BKT_V2_PROBABILITY_MARGIN = 1e-6;
+export const DEMO_QUIZZES: { day: number; answers: (0 | 1)[] }[] = [
+  { day: 1, answers: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1] },
+  { day: 3, answers: [1, 0, 1, 1, 0, 1, 0, 1, 1, 0] },
+  { day: 5, answers: [1, 0, 1, 1, 1, 0, 1, 1, 0, 1] },
+  { day: 12, answers: [0, 1, 1, 0, 1, 0, 1, 1, 0, 1] },
+  { day: 14, answers: [1, 1, 1, 0, 1, 1] },
+];
+
+export const DEMO_QUIZZES2: { day: number; answers: (0 | 1)[] }[] = [
+  // Skill Assessment 1 · Orders 1–30 · 15/30
+  {
+    day: 1,
+    answers: [
+      0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0,
+      1, 0, 1, 1, 0,
+    ],
+  },
+  // Skill Assessment 2 · Orders 31–60 · 21/30
+  {
+    day: 3,
+    answers: [
+      1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1,
+      1, 0, 1, 0, 1,
+    ],
+  },
+  // Overall Assessment 1 · Orders 61–90 · 25/30
+  {
+    day: 5,
+    answers: [
+      1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1,
+      1, 1, 1, 0, 1,
+    ],
+  },
+  // Skill Assessment 3 · Orders 91–120 · 18/30
+  {
+    day: 12,
+    answers: [
+      0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0,
+      0, 1, 0, 1, 1,
+    ],
+  },
+  // Overall Assessment 2 · Orders 121–150 · 25/30
+  {
+    day: 14,
+    answers: [
+      1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1,
+      0, 1, 1, 1, 1,
+    ],
+  },
+];
+
+export const BAD_QUIZZES: { day: number; answers: (0 | 1)[] }[] = [
+  {
+    day: 1, // 8/30 correct (26.7%)
+    answers: [
+      0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1,
+      1, 0, 0, 0, 0,
+    ],
+  },
+  {
+    day: 3, // 9/30 correct (30.0%)
+    answers: [
+      0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1,
+      0, 0, 1, 0, 0,
+    ],
+  },
+  {
+    day: 5, // 10/30 correct (33.3%)
+    answers: [
+      1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0,
+      1, 0, 1, 0, 0,
+    ],
+  },
+  {
+    day: 12, // 9/30 correct (30.0%)
+    answers: [
+      0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1,
+      0, 0, 0, 0, 1,
+    ],
+  },
+  {
+    day: 14, // 12/30 correct (40.0%)
+    answers: [
+      0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0,
+      1, 0, 0, 0, 1,
+    ],
+  },
+
+  {
+    day: 15,
+    answers: [
+      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+      1, 1, 1, 1, 1,
+    ],
+  },
+
+  {
+    day: 16,
+    answers: [
+      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+      1, 1, 1, 1, 1,
+    ],
+  },
+  {
+    day: 17,
+    answers: [
+      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+      1, 1, 1, 1, 1,
+    ],
+  },
+];
+
+export const DEMO_DROP: { day: number; answers: (0 | 1)[] }[] = [
+  {
+    day: 1, // 18/30 correct (60%)
+    answers: [
+      0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1,
+      1, 0, 1, 1, 0,
+    ],
+  },
+  {
+    day: 3, // 21/30 correct (70%)
+    answers: [
+      1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1,
+      0, 1, 1, 1, 0,
+    ],
+  },
+  {
+    day: 5, // 24/30 correct (80%) — peak
+    answers: [
+      1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1,
+      1, 0, 1, 1, 1,
+    ],
+  },
+  {
+    day: 12, // 9/30 correct (30%) — sudden drop
+    answers: [
+      0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1,
+      0, 0, 0, 0, 1,
+    ],
+  },
+  {
+    day: 14, // 21/30 correct (70%) — rebound
+    answers: [
+      0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0,
+      1, 1, 0, 1, 1,
+    ],
+  },
+];
+
 @Injectable()
 export class BktService {
   //==============test ====================
@@ -77,6 +229,137 @@ export class BktService {
       models,
       predictionsFilePath,
       metricsFilePath,
+    };
+  }
+
+  // use fixed parameters
+
+  viewOneCaseV6() {
+    const userId = 'demo-learner-001';
+    const skillName = 'Solving One-Step Equations';
+    let parameters: BktParameters = {
+      prior: 0.2,
+      guesses: 0.2,
+      slips: 0.1,
+      learns: 0.1,
+    };
+    let mastery: number | undefined;
+    let nextOrderId = 1;
+
+    return DEMO_QUIZZES.map(({ day, answers: outcomes }) => {
+      const initialParameters = parameters;
+      const fittedParameters = this.fitSkillV2(outcomes, initialParameters);
+      parameters = fittedParameters ?? initialParameters;
+
+      const masteryBefore = mastery ?? parameters.prior;
+      let currentMastery = masteryBefore;
+      const predictions: BktPrediction[] = [];
+
+      for (const correct of outcomes) {
+        const answer: BktAnswer = {
+          userId,
+          skillName,
+          orderId: nextOrderId,
+          correct,
+        };
+        const prediction = this.updateAfterAnswer(
+          answer,
+          currentMastery,
+          parameters,
+        );
+
+        predictions.push(prediction);
+        currentMastery = prediction.masteryAfterLearning;
+        nextOrderId++;
+      }
+
+      mastery = currentMastery;
+
+      return {
+        day,
+        initialParameters,
+        parameters,
+        usedFallback: fittedParameters === null,
+        masteryBefore,
+        masteryAfter: mastery,
+        correctAnswerFavorsMastery: 1 - parameters.slips > parameters.guesses,
+        predictions,
+      };
+    });
+  }
+
+  viewOneCaseV6_150() {
+    const userId = 'demo-learner-001';
+    const skillName = 'Solving One-Step Equations';
+    let parameters: BktParameters = {
+      prior: 0.2,
+      guesses: 0.2,
+      slips: 0.1,
+      learns: 0.1,
+    };
+    let mastery: number | undefined;
+    let nextOrderId = 1;
+
+    return DEMO_QUIZZES2.map(({ day, answers: outcomes }) => {
+      const initialParameters = parameters;
+      const fittedParameters = this.fitSkillV2(outcomes, initialParameters);
+      parameters = fittedParameters ?? initialParameters;
+
+      const masteryBefore = mastery ?? parameters.prior;
+      let currentMastery = masteryBefore;
+      const predictions: BktPrediction[] = [];
+
+      for (const correct of outcomes) {
+        const answer: BktAnswer = {
+          userId,
+          skillName,
+          orderId: nextOrderId,
+          correct,
+        };
+        const prediction = this.updateAfterAnswer(
+          answer,
+          currentMastery,
+          parameters,
+        );
+
+        predictions.push(prediction);
+        currentMastery = prediction.masteryAfterLearning;
+        nextOrderId++;
+      }
+
+      mastery = currentMastery;
+
+      return {
+        day,
+        initialParameters,
+        parameters,
+        usedFallback: fittedParameters === null,
+        masteryBefore,
+        masteryAfter: mastery,
+        correctAnswerFavorsMastery: 1 - parameters.slips > parameters.guesses,
+        predictions,
+      };
+    });
+  }
+
+  updateAfterAnswer(
+    answer: BktAnswer,
+    masteryBefore: number,
+    parameters: BktParameters,
+  ): BktPrediction {
+    const predictedCorrect = this.predictCorrectness(masteryBefore, parameters);
+    const masteryAfterAnswer = this.updateMasteryAfterAnswer(
+      masteryBefore,
+      answer.correct,
+      parameters,
+    );
+
+    return {
+      ...answer,
+      masteryBefore,
+      predictedCorrect,
+      masteryAfterAnswer,
+      masteryAfterLearning: this.applyLearning(masteryAfterAnswer, parameters),
     };
   }
 
@@ -283,57 +566,132 @@ export class BktService {
       }
     }
 
-    let params: BktParameters = { ...initial };
+    const referenceLearns = initial.learns;
+    const strength = 10;
 
-    // Evaluate the initial parameters.
+    if (!(referenceLearns > 0 && referenceLearns < 1)) {
+      throw new Error('Initial learns must be strictly between 0 and 1.');
+    }
+
+    const objective = (likelihood: number, learns: number): number =>
+      likelihood +
+      strength *
+        (referenceLearns * Math.log(learns) +
+          (1 - referenceLearns) * Math.log1p(-learns));
+
+    let params: BktParameters = { ...initial };
     let forwardResults = sequences.map((answers) =>
       this.forward(answers, params),
     );
-
     let logLikelihood = forwardResults.reduce(
       (sum, result) => sum + result.logLikelihood,
       0,
     );
 
     for (let iteration = 1; iteration <= maxIterations; iteration++) {
-      // E-step: every learner uses the same current parameters.
       const expectations = sequences.map((answers, index) => {
         const forwardResult = forwardResults[index];
-
         const beta = this.backward(answers, params, forwardResult.scales);
 
         return this.expectation(answers, params, forwardResult, beta);
       });
 
-      // M-step: combine all learners' expected counts.
-      const nextParams = this.maximization(sequences, expectations, params);
+      const nextParams = this.maximization(
+        sequences,
+        expectations,
+        params,
+        referenceLearns,
+        strength,
+      );
 
-      // Evaluate the updated parameters.
       const nextForwardResults = sequences.map((answers) =>
         this.forward(answers, nextParams),
       );
-
       const nextLogLikelihood = nextForwardResults.reduce(
         (sum, result) => sum + result.logLikelihood,
         0,
       );
 
-      const change = nextLogLikelihood - logLikelihood;
+      const change =
+        objective(nextLogLikelihood, nextParams.learns) -
+        objective(logLikelihood, params.learns);
 
       params = nextParams;
       forwardResults = nextForwardResults;
       logLikelihood = nextLogLikelihood;
 
       if (Math.abs(change) <= tolerance || iteration === maxIterations) {
-        return {
-          parameters: params,
-          logLikelihood,
-          iterations: iteration,
-        };
+        return { parameters: params, logLikelihood, iterations: iteration };
       }
     }
 
     throw new Error('Training ended unexpectedly.');
+  }
+
+  fitSkillV2(answers: (0 | 1)[], initial: BktParameters): BktParameters | null {
+    const hasValidParameters = (parameters: BktParameters): boolean =>
+      Object.values(parameters).every((value) => value > 0 && value < 1) &&
+      parameters.guesses + parameters.slips < 1;
+
+    if (answers.length === 0 || !hasValidParameters(initial)) {
+      return null;
+    }
+
+    const parameterNames = ['prior', 'guesses', 'slips', 'learns'] as const;
+    const objective = (likelihood: number, parameters: BktParameters): number =>
+      likelihood +
+      BKT_V2_PARAMETER_STRENGTH *
+        parameterNames.reduce((sum, name) => {
+          const reference = initial[name];
+          const value = parameters[name];
+          return (
+            sum +
+            reference * Math.log(value) +
+            (1 - reference) * Math.log1p(-value)
+          );
+        }, 0);
+
+    const maxIterations = 100;
+    const tolerance = 1e-6;
+    let parameters = { ...initial };
+    let forwardResult = this.forward(answers, parameters);
+    let score = objective(forwardResult.logLikelihood, parameters);
+
+    for (let iteration = 0; iteration < maxIterations; iteration++) {
+      const beta = this.backward(answers, parameters, forwardResult.scales);
+      const expected = this.expectation(
+        answers,
+        parameters,
+        forwardResult,
+        beta,
+      );
+      const nextParameters = this.maximizationV2(answers, expected, initial);
+
+      if (!hasValidParameters(nextParameters)) {
+        return null;
+      }
+
+      const nextForwardResult = this.forward(answers, nextParameters);
+      const nextScore = objective(
+        nextForwardResult.logLikelihood,
+        nextParameters,
+      );
+      const improvement = nextScore - score;
+
+      if (!Number.isFinite(improvement) || improvement < -tolerance) {
+        return null;
+      }
+
+      if (improvement <= tolerance) {
+        return improvement > 0 ? nextParameters : parameters;
+      }
+
+      parameters = nextParameters;
+      forwardResult = nextForwardResult;
+      score = nextScore;
+    }
+
+    return parameters;
   }
 
   private groupAnswers(
@@ -483,6 +841,8 @@ export class BktService {
     sequences: (0 | 1)[][],
     expectations: ExpectationResult[],
     current: BktParameters,
+    referenceLearns: number,
+    strength: number,
   ): BktParameters {
     if (sequences.length === 0 || sequences.length !== expectations.length) {
       throw new Error(
@@ -548,9 +908,78 @@ export class BktService {
         slipDenominator > 0 ? slipNumerator / slipDenominator : current.slips,
 
       learns:
-        learnDenominator > 0
-          ? learnNumerator / learnDenominator
-          : current.learns,
+        (learnNumerator + strength * referenceLearns) /
+        (learnDenominator + strength),
+    };
+  }
+
+  private maximizationV2(
+    answers: (0 | 1)[],
+    { gamma, xi01 }: ExpectationResult,
+    initial: BktParameters,
+  ): BktParameters {
+    const strength = BKT_V2_PARAMETER_STRENGTH;
+    const margin = BKT_V2_PROBABILITY_MARGIN;
+    const maxEmissionSum = 1 - margin;
+    const clampProbability = (value: number): number =>
+      Math.min(1 - margin, Math.max(margin, value));
+
+    let guessSuccesses = strength * initial.guesses;
+    let guessTotal = strength;
+    let slipSuccesses = strength * initial.slips;
+    let slipTotal = strength;
+    let learnSuccesses = strength * initial.learns;
+    let learnTotal = strength;
+
+    for (let t = 0; t < answers.length; t++) {
+      const [unmastered, mastered] = gamma[t];
+      guessSuccesses += answers[t] * unmastered;
+      guessTotal += unmastered;
+      slipSuccesses += (1 - answers[t]) * mastered;
+      slipTotal += mastered;
+
+      if (t < xi01.length) {
+        learnSuccesses += xi01[t];
+        learnTotal += unmastered;
+      }
+    }
+
+    let guesses = clampProbability(guessSuccesses / guessTotal);
+    let slips = clampProbability(slipSuccesses / slipTotal);
+
+    if (guesses + slips > maxEmissionSum) {
+      // The expected log-likelihood is concave along the active constraint.
+      // Find its maximum by bisecting the derivative with slips = limit - guesses.
+      let lowerGuess = margin;
+      let upperGuess = maxEmissionSum - margin;
+
+      for (let iteration = 0; iteration < 40; iteration++) {
+        const guess = (lowerGuess + upperGuess) / 2;
+        const slip = maxEmissionSum - guess;
+        const gradient =
+          guessSuccesses / guess -
+          (guessTotal - guessSuccesses) / (1 - guess) -
+          slipSuccesses / slip +
+          (slipTotal - slipSuccesses) / (1 - slip);
+
+        if (gradient > 0) {
+          lowerGuess = guess;
+        } else {
+          upperGuess = guess;
+        }
+      }
+
+      guesses = (lowerGuess + upperGuess) / 2;
+      slips = maxEmissionSum - guesses;
+    }
+
+    return {
+      prior: clampProbability(
+        (gamma[0][1] + strength * initial.prior) / (1 + strength),
+      ),
+      guesses,
+      slips,
+      learns: clampProbability(learnSuccesses / learnTotal),
     };
   }
 
@@ -664,17 +1093,14 @@ export class BktService {
     return parameters.prior;
   }
 
-  private predictCorrectness(
-    masteryBefore: number,
-    parameters: BktParameters,
-  ): number {
+  predictCorrectness(masteryBefore: number, parameters: BktParameters): number {
     return (
       masteryBefore * (1 - parameters.slips) +
       (1 - masteryBefore) * parameters.guesses
     );
   }
 
-  private updateMasteryAfterAnswer(
+  updateMasteryAfterAnswer(
     masteryBefore: number,
     correct: 0 | 1,
     parameters: BktParameters,
@@ -694,10 +1120,7 @@ export class BktService {
     return masteredWeight / observedProbability;
   }
 
-  private applyLearning(
-    masteryAfterAnswer: number,
-    parameters: BktParameters,
-  ): number {
+  applyLearning(masteryAfterAnswer: number, parameters: BktParameters): number {
     return masteryAfterAnswer + (1 - masteryAfterAnswer) * parameters.learns;
   }
   //==== evaluates result
