@@ -28,6 +28,10 @@ public class LearnerPaymentItem {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String userId;
 
+    @JsonProperty("userFullName")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String userFullName;
+
     @JsonProperty("amount")
     private BigDecimal amount;
 

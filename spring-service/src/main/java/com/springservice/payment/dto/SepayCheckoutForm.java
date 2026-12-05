@@ -20,6 +20,7 @@ public class SepayCheckoutForm {
     private String actionUrl;
 
     @JsonProperty("method")
+    @Builder.Default
     private String method = "POST";
 
     @JsonProperty("fields")

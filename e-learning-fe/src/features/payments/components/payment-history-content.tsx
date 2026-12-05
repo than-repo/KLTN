@@ -81,6 +81,27 @@ function getCourseLabel(course: PaymentHistoryCourse) {
   return course.title?.trim() || course.id;
 }
 
+function PayerProfileLink({
+  userId,
+  userFullName,
+}: Pick<PaymentHistoryItem, "userId" | "userFullName">) {
+  const name = userFullName?.trim();
+
+  if (!name || !userId) {
+    return name || "Unknown payer";
+  }
+
+  return (
+    <Link
+      className="font-medium text-primary underline underline-offset-2"
+      href={`/users/${encodeURIComponent(userId)}`}
+      prefetch={false}
+    >
+      {name}
+    </Link>
+  );
+}
+
 function PaymentCourse({ course }: { course: PaymentHistoryCourse }) {
   const slug = course.slug?.trim();
   const label = getCourseLabel(course);
@@ -243,7 +264,7 @@ export function PaymentHistoryContent({
 
     const nextPayments = payments.filter((payment) => {
       const searchText = normalizeSearch(
-        `${getCourseLabel(payment.course)} ${payment.course.id} ${payment.id} ${payment.userId ?? ""}`,
+        `${getCourseLabel(payment.course)} ${payment.course.id} ${payment.id} ${payment.userFullName ?? ""}`,
       );
 
       const matchesSearch = !keyword || searchText.includes(keyword);
@@ -409,7 +430,7 @@ export function PaymentHistoryContent({
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder={
                 showPayer
-                  ? "Course, payment ID, or user ID"
+                  ? "Course, payment ID, or payer name"
                   : "Course or payment ID"
               }
               type="search"
@@ -522,7 +543,7 @@ export function PaymentHistoryContent({
                   </th>
                   {showPayer && (
                     <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                      User ID
+                      Payer
                     </th>
                   )}
                   <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -554,7 +575,10 @@ export function PaymentHistoryContent({
                     </td>
                     {showPayer && (
                       <td className="min-w-36 break-all px-5 py-4 text-xs text-gray-700">
-                        {payment.userId || "—"}
+                        <PayerProfileLink
+                          userId={payment.userId}
+                          userFullName={payment.userFullName}
+                        />
                       </td>
                     )}
 
@@ -617,9 +641,12 @@ export function PaymentHistoryContent({
                 <dl className="mt-4 grid grid-cols-1 gap-3 text-sm">
                   {showPayer && (
                     <div className="flex justify-between gap-4">
-                      <dt className="shrink-0 text-gray-500">User ID</dt>
+                      <dt className="shrink-0 text-gray-500">Payer</dt>
                       <dd className="break-all text-right text-gray-950">
-                        {payment.userId || "—"}
+                        <PayerProfileLink
+                          userId={payment.userId}
+                          userFullName={payment.userFullName}
+                        />
                       </dd>
                     </div>
                   )}

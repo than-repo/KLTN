@@ -604,7 +604,7 @@ export class AssessmentsService {
 
     const totalPoints: number =
       Number(assessment.easyQuestionCount || 0) +
-      Number(assessment.hardQuestionCount || 0) +
+      Number(assessment.mediumQuestionCount || 0) +
       Number(assessment.hardQuestionCount || 0);
 
     if (!Number.isSafeInteger(totalPoints)) {

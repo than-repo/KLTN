@@ -11,11 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.springservice.payment.entity.Enrollment;
 import com.springservice.payment.entity.EnrollmentStatus;
 import com.springservice.payment.entity.Payment;
-import com.springservice.payment.entity.PaymentStatus;
-import com.springservice.payment.exception.EnrollmentAlreadyExistsException;
 import com.springservice.payment.exception.EnrollmentNotFoundException;
 import com.springservice.payment.repository.EnrollmentRepository;
-import com.springservice.payment.repository.PaymentRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +23,6 @@ import lombok.extern.slf4j.Slf4j;
 public class EnrollmentService {
 
     private final EnrollmentRepository enrollmentRepository;
-    private final PaymentRepository paymentRepository;
 
     @Transactional
     public Enrollment activateEnrollmentForPayment(Payment payment, LocalDateTime enrolledAt) {

@@ -18,10 +18,12 @@ public class GetPaymentsQuery {
 
     @Min(value = 1, message = "Page must be at least 1")
     @JsonProperty("page")
+    @Builder.Default
     private Integer page = 1;
 
     @Min(value = 1, message = "Limit must be at least 1")
     @Max(value = 50, message = "Limit must not exceed 50")
     @JsonProperty("limit")
+    @Builder.Default
     private Integer limit = 10;
 }

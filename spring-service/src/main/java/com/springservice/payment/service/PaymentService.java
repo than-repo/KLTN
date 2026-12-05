@@ -2,7 +2,9 @@ package com.springservice.payment.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,16 +29,12 @@ import com.springservice.payment.dto.SepayPendingPaymentResponse;
 import com.springservice.payment.dto.SepayReturnQuery;
 import com.springservice.payment.dto.SepayReturnResponse;
 import com.springservice.payment.dto.SimulationPaymentResponse;
-import com.springservice.payment.entity.Enrollment;
 import com.springservice.payment.entity.Payment;
 import com.springservice.payment.entity.PaymentMethod;
 import com.springservice.payment.entity.PaymentStatus;
 import com.springservice.payment.exception.InvalidPaymentStateException;
 import com.springservice.payment.exception.CourseNotFoundException;
-import com.springservice.payment.exception.CourseUnavailableException;
-import com.springservice.payment.exception.InvalidPaymentStateException;
 import com.springservice.payment.exception.PaymentNotFoundException;
-import com.springservice.payment.exception.SepaySignatureException;
 import com.springservice.payment.repository.PaymentRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -450,8 +448,15 @@ public class PaymentService {
     }
 
     private GetPaymentsResponse toPaymentHistory(Page<Payment> payments, boolean includeUserId) {
+        Map<String, String> payerNames = new HashMap<>();
+        if (includeUserId && payments.hasContent()) {
+            List<String> userIds = payments.stream().map(Payment::getUserId).distinct().toList();
+            for (var payer : paymentRepository.findPayerNames(userIds)) {
+                payerNames.put(payer.getUserId(), payer.getFullName());
+            }
+        }
         List<LearnerPaymentItem> items = payments.stream()
-                .map(payment -> toPaymentHistoryItem(payment, includeUserId))
+                .map(payment -> toPaymentHistoryItem(payment, includeUserId, payerNames.get(payment.getUserId())))
                 .toList();
 
         GetPaymentsResponse.PaginationMeta meta = GetPaymentsResponse.PaginationMeta.builder()
@@ -537,10 +542,11 @@ public class PaymentService {
                 .build();
     }
 
-    private LearnerPaymentItem toPaymentHistoryItem(Payment payment, boolean includeUserId) {
+    private LearnerPaymentItem toPaymentHistoryItem(Payment payment, boolean includeUserId, String payerName) {
         return LearnerPaymentItem.builder()
                 .id(payment.getId())
                 .userId(includeUserId ? payment.getUserId() : null)
+                .userFullName(payerName)
                 .amount(BigDecimal.valueOf(payment.getAmount()))
                 .currency(payment.getCurrency())
                 .paymentMethod(payment.getPaymentMethod())

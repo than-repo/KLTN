@@ -93,6 +93,7 @@ export interface PaymentHistoryCourse {
 export interface PaymentHistoryItem {
   id: string;
   userId?: string;
+  userFullName?: string;
   amount: number;
   currency: string;
   paymentMethod: PaymentMethod;

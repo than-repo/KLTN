@@ -1,6 +1,5 @@
 package com.springservice.payment.repository;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,6 +24,14 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
     List<Payment> findByUserIdOrderByCreatedAtDesc(String userId);
 
     Page<Payment> findByUserId(String userId, Pageable pageable);
+
+    @Query(value = "SELECT id AS `userId`, fullName AS `fullName` FROM users WHERE id IN (:userIds)", nativeQuery = true)
+    List<PayerName> findPayerNames(@Param("userIds") List<String> userIds);
+
+    interface PayerName {
+        String getUserId();
+        String getFullName();
+    }
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Transactional

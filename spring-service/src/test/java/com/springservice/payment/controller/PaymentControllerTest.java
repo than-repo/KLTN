@@ -169,7 +169,8 @@ class PaymentControllerTest {
                 .andExpect(jsonPath("$.meta.total").value(1))
                 .andExpect(jsonPath("$.data[0].id").value(payos.getId()))
                 .andExpect(jsonPath("$.data[0].paymentMethod").value("PAYOS"))
-                .andExpect(jsonPath("$.data[0].userId").doesNotExist());
+                .andExpect(jsonPath("$.data[0].userId").doesNotExist())
+                .andExpect(jsonPath("$.data[0].userFullName").doesNotExist());
 
         mockMvc.perform(get("/api/payments/admin").with(learnerJwt()))
                 .andExpect(status().isForbidden());
@@ -183,7 +184,9 @@ class PaymentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.meta.total").value(total))
                 .andExpect(jsonPath("$.data[*].userId",
-                        org.hamcrest.Matchers.hasItems(payerId, otherPayerId)));
+                        org.hamcrest.Matchers.hasItems(payerId, otherPayerId)))
+                .andExpect(jsonPath("$.data[*].userFullName",
+                        org.hamcrest.Matchers.hasItems("First Learner", "Second Learner")));
 
         mockMvc.perform(get("/api/payments/admin").param("limit", "1").param("page", "2")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
