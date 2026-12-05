@@ -1,5 +1,7 @@
 "use client";
 
+import { formatQuestionType } from "../utils/assessment-labels";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -8,7 +10,6 @@ import { useAssessmentAttempt } from "../hooks/use-assessment-attempt";
 import type {
   ActiveAttempt,
   ActiveAttemptQuestion,
-  AssessmentQuestionType,
 } from "../types/assessment";
 
 type AssessmentAttemptPageProps = {
@@ -40,19 +41,6 @@ function TextContent({
       {children}
     </p>
   );
-}
-
-function formatQuestionType(type: AssessmentQuestionType) {
-  switch (type) {
-    case "MULTIPLE_CHOICE":
-      return "Multiple choice";
-    case "TRUE_FALSE":
-      return "True / False";
-    case "FILL_IN_THE_BLANK":
-      return "Fill in the blank";
-    default:
-      return type;
-  }
 }
 
 function formatDuration(seconds?: number | null) {

@@ -1,5 +1,7 @@
 "use client";
 
+import { formatQuestionType } from "../utils/assessment-labels";
+
 import { useRouter } from "next/navigation";
 
 import { useAttemptResult } from "../hooks/use-attempt-result";
@@ -7,7 +9,6 @@ import { useAttemptResult } from "../hooks/use-attempt-result";
 import type {
   AssessmentAttemptResultAnswer,
   AssessmentAttemptStatus,
-  AssessmentQuestionType,
 } from "../types/assessment";
 
 type AttemptResultProps = {
@@ -67,19 +68,6 @@ function formatStatus(
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
-}
-
-function formatQuestionType(type: AssessmentQuestionType) {
-  switch (type) {
-    case "MULTIPLE_CHOICE":
-      return "Multiple choice";
-    case "TRUE_FALSE":
-      return "True / False";
-    case "FILL_IN_THE_BLANK":
-      return "Fill in the blank";
-    default:
-      return type;
-  }
 }
 
 function getAttemptStatusClasses(

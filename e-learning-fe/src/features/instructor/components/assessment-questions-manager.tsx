@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { formatEnumLabel } from "@/lib/format-enum-label";
+import { formatQuestionType } from "@/features/assessments/utils/assessment-labels";
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -53,13 +54,6 @@ const emptyForm: QuestionFormState = {
   type: "MULTIPLE_CHOICE",
   skillIds: [],
 };
-
-function questionTypeLabel(type: AssessmentQuestionType) {
-  if (type === "MULTIPLE_CHOICE") return "Multiple choice";
-  if (type === "TRUE_FALSE") return "True / False";
-  if (type === "FILL_IN_THE_BLANK") return "Fill in the blank";
-  return type;
-}
 
 function normalizeMultipleChoiceOptions(question: AssessmentQuestion) {
   const correctAnswer = question.answer?.correctOptionAnswer || "";
@@ -662,7 +656,7 @@ export function AssessmentQuestionsManager({
                         Question {displayIndex}
                       </Badge>
                       <Badge variant="neutral" className="text-xs font-medium">
-                        {questionTypeLabel(question.type)}
+                        {formatQuestionType(question.type)}
                       </Badge>
                       <Badge variant="action" className="text-xs font-medium">
                         {question.points || 0} point

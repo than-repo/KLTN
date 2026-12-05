@@ -999,7 +999,7 @@ function LessonItem({
                       <div>
                         <p className="line-clamp-1 font-medium">{file.filename || "Untitled file"}</p>
                         <p className="text-xs text-muted-foreground">
-                          {mediaTypeLabels[file.type] ?? file.type} ·{" "}
+                          {mediaTypeLabels[file.type] ?? "File"} ·{" "}
                           {formatFileSize(file.sizeInBytes)}
                         </p>
                       </div>

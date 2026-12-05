@@ -82,6 +82,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
 
   const sessionVersion = useRef(0);
+  const sessionCheckStarted = useRef(false);
   const clearSession = useCallback(() => {
     setAccessToken(null);
     setUser(null);
@@ -158,11 +159,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [clearSession, setAuthenticatedSession]);
 
   useEffect(() => {
+    // React can replay this effect in development. The refresh token rotates
+    // after one successful request, so initialize the session only once.
+    if (sessionCheckStarted.current) return;
+    sessionCheckStarted.current = true;
     void refresh();
-
-    return () => {
-      sessionVersion.current += 1;
-    };
   }, [refresh]);
 
   const login = useCallback(

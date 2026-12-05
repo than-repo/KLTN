@@ -366,7 +366,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
                             <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
                               {lessonFiles.map((file) => (
                                 <li key={file.id}>
-                                  {mediaTypeLabels[file.type] ?? file.type}:{" "}
+                                  {mediaTypeLabels[file.type] ?? "File"}:{" "}
                                   <a
                                     className="text-primary underline"
                                     href={file.url}

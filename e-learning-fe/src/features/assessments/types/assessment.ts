@@ -14,7 +14,8 @@ export type AssessmentAttemptStatus =
 export type AssessmentQuestionType =
   | "MULTIPLE_CHOICE"
   | "TRUE_FALSE"
-  | "FILL_IN_THE_BLANK";
+  | "FILL_IN_THE_BLANK"
+  | "PROJECT";
 
 export type AssessmentReviewTiming =
   | "NEVER"

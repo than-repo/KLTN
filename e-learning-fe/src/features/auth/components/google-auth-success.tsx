@@ -1,39 +1,25 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { useAuth } from "../hooks/use-auth";
 
 export function GoogleAuthSuccess() {
   const router = useRouter();
-  const { refresh } = useAuth();
+  const { status } = useAuth();
+  const redirectStarted = useRef(false);
 
   useEffect(() => {
-    let isMounted = true;
+    if (status === "loading" || redirectStarted.current) return;
+    redirectStarted.current = true;
 
-    refresh()
-      .then((isAuthenticated) => {
-        if (!isMounted) {
-          return;
-        }
-
-        router.replace(
-          isAuthenticated
-            ? consumeGoogleAuthNextHref()
-            : "/login?error=google-auth-failed",
-        );
-      })
-      .catch(() => {
-        if (isMounted) {
-          router.replace("/login?error=google-auth-failed");
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [refresh, router]);
+    router.replace(
+      status === "authenticated"
+        ? consumeGoogleAuthNextHref()
+        : "/login?error=google-auth-failed",
+    );
+  }, [router, status]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-5 text-center text-muted-foreground">
@@ -43,11 +29,15 @@ export function GoogleAuthSuccess() {
 }
 
 function consumeGoogleAuthNextHref() {
-  const nextHref = sessionStorage.getItem("googleAuthNextHref");
-  sessionStorage.removeItem("googleAuthNextHref");
+  try {
+    const nextHref = sessionStorage.getItem("googleAuthNextHref");
+    sessionStorage.removeItem("googleAuthNextHref");
 
-  if (nextHref?.startsWith("/") && !nextHref.startsWith("//")) {
-    return nextHref;
+    if (nextHref?.startsWith("/") && !nextHref.startsWith("//")) {
+      return nextHref;
+    }
+  } catch {
+    // If storage is unavailable, continue to the default signed-in page.
   }
 
   return "/courses";
