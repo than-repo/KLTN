@@ -798,6 +798,7 @@ export function EditAssessmentForm({
                 </label>
                 <select
                   className={fieldClasses}
+                  aria-describedby="edit-a-review-content-help"
                   id="edit-a-review-content"
                   onChange={(event) =>
                     update(
@@ -813,6 +814,13 @@ export function EditAssessmentForm({
                     </option>
                   ))}
                 </select>
+                <p
+                  className="mt-1 text-sm text-muted-foreground"
+                  id="edit-a-review-content-help"
+                >
+                  Full review shows submitted answers, correct answers, and any
+                  explanations added to the questions.
+                </p>
               </div>
             </div>
           ) : null}

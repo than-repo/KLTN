@@ -345,7 +345,7 @@ export function AttemptResult({
   }
 
   const scorePercent = getScorePercent(result.score, result.maxScore);
-  const hasAnswers = Boolean(result.answers && result.answers.length > 0);
+  const reviewAnswers = result.canReview ? (result.answers ?? []) : [];
 
   return (
     <section className={cn("space-y-6", className)}>
@@ -426,40 +426,30 @@ export function AttemptResult({
         />
       </div>
 
-      {!result.canReview ? (
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <p className="text-sm font-semibold text-foreground">
-            Review is not available yet
-          </p>
+      <section aria-labelledby="answer-review-heading" className="space-y-4">
+        <h2
+          className="text-lg font-semibold text-foreground"
+          id="answer-review-heading"
+        >
+          Answer review
+        </h2>
 
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Your score may be visible, but detailed answers or feedback are not
-            available for this assessment yet.
-          </p>
-        </div>
-      ) : null}
-
-      {result.canReview && hasAnswers ? (
-        <div className="space-y-4">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">
-              Answer review
-            </h2>
-
-            <p className="mt-1 text-sm text-muted-foreground">
-              Check your submitted answers and feedback.
-            </p>
-          </div>
-
-          {result.answers?.map((answer, index) => (
+        {reviewAnswers.length > 0 ? (
+          reviewAnswers.map((answer, index) => (
             <ResultAnswerCard
               answer={answer}
               index={index}
               key={answer.questionId}
             />
-          ))}
-        </div>
-      ) : null}
+          ))
+        ) : (
+          <p className="rounded-2xl border border-border bg-card p-6 text-sm leading-6 text-muted-foreground shadow-sm">
+            {result.canReview
+              ? "This result only includes a score summary. Question-by-question review is unavailable."
+              : "Question-by-question review is unavailable under this quiz's review settings."}
+          </p>
+        )}
+      </section>
     </section>
   );
 }
