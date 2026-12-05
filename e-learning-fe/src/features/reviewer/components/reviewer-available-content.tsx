@@ -1,15 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { ApiError } from "@/lib/api/client";
 
 import { getReviewerAvailableCourses } from "../api/reviewer-api";
-import type {
-  PaginatedResponse,
-  ReviewerCourseSummary,
-} from "../types/reviewer";
+import type { ReviewerCourseSummary } from "../types/reviewer";
 import { ReviewerCourseCard } from "./reviewer-course-card";
 
 const PAGE_SIZE = 10;
@@ -26,6 +23,8 @@ export function ReviewerAvailableContent() {
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [refreshCount, setRefreshCount] = useState(0);
+  const loadVersion = useRef(0);
 
   const query = useMemo(
     () => ({
@@ -39,6 +38,7 @@ export function ReviewerAvailableContent() {
   );
 
   const loadCourses = useCallback(async () => {
+    const version = ++loadVersion.current;
     if (status !== "authenticated" || !accessToken) {
       setResult(null);
       return;
@@ -47,34 +47,46 @@ export function ReviewerAvailableContent() {
     setLoading(true);
     setError(null);
     try {
-      const payload = await getReviewerAvailableCourses(query, accessToken);
-      const data: PaginatedResponse<ReviewerCourseSummary> =
-        payload as unknown as PaginatedResponse<ReviewerCourseSummary>;
+      const data = await getReviewerAvailableCourses(query, accessToken);
+      if (version !== loadVersion.current) return;
+
+      const totalPages = Math.max(1, data.meta?.totalPages ?? 1);
+      if (query.page > totalPages) {
+        setPage(totalPages);
+        return;
+      }
       setResult({
         data: data.data ?? [],
         meta: {
-          page: data.meta?.page ?? 1,
+          page: data.meta?.page ?? query.page,
           total: data.meta?.total ?? 0,
-          totalPages: data.meta?.totalPages ?? 1,
+          totalPages,
         },
       });
     } catch (err) {
+      if (version !== loadVersion.current) return;
       const apiError = err as ApiError;
       setError(apiError.message || "Failed to load available courses.");
     } finally {
-      setLoading(false);
+      if (version === loadVersion.current) setLoading(false);
     }
   }, [accessToken, query, status]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch must update local state on mount
     loadCourses();
-  }, [loadCourses]);
+  }, [loadCourses, refreshCount]);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset page when search changes
-    setPage(1);
-  }, [search]);
+  function removeUnavailableCourse(courseId: string) {
+    loadVersion.current += 1;
+    setResult((current) =>
+      current && {
+        ...current,
+        data: current.data.filter((course) => course.id !== courseId),
+      },
+    );
+    setRefreshCount((count) => count + 1);
+  }
 
   if (status !== "authenticated") {
     return <div className="text-center py-10">Loading...</div>;
@@ -120,13 +132,20 @@ export function ReviewerAvailableContent() {
             type="text"
             placeholder="Search courses..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="rounded-lg border border-border bg-white px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
       </div>
 
-      {courses.length === 0 ? (
+      {loading && courses.length === 0 ? (
+        <p role="status" className="py-10 text-center text-sm text-muted-foreground">
+          Loading available courses…
+        </p>
+      ) : courses.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
           <h3 className="text-lg font-semibold text-foreground">
             No available courses
@@ -139,7 +158,11 @@ export function ReviewerAvailableContent() {
         <>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {courses.map((course) => (
-              <ReviewerCourseCard key={course.id} course={course} />
+              <ReviewerCourseCard
+                key={course.id}
+                course={course}
+                onUnavailable={removeUnavailableCourse}
+              />
             ))}
           </div>
 

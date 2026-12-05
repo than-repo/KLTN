@@ -13,6 +13,7 @@ type ReviewerDecisionModalProps = {
   decision: ReviewDecisionStatus;
   note: string;
   submitting: boolean;
+  error: string | null;
   onConfirm: () => void;
 };
 
@@ -40,6 +41,7 @@ export function ReviewerDecisionModal({
   decision,
   note,
   submitting,
+  error,
   onConfirm,
 }: ReviewerDecisionModalProps) {
   if (!open) return null;
@@ -53,6 +55,7 @@ export function ReviewerDecisionModal({
       className="fixed inset-0 z-[60] overflow-y-auto bg-black/50 px-4 py-6"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="review-decision-confirmation-title"
     >
       <div className="mx-auto flex min-h-full max-w-md items-center justify-center">
         <div className="max-h-[90vh] w-full overflow-y-auto rounded-2xl border bg-white p-6 shadow-2xl">
@@ -64,16 +67,11 @@ export function ReviewerDecisionModal({
             </span>
           </div>
 
-          <h2 className="text-lg font-semibold text-zinc-900">{label}</h2>
+          <h2 id="review-decision-confirmation-title" className="text-lg font-semibold text-zinc-900">{label}</h2>
           <p className="mt-2 text-sm leading-6 text-zinc-600">{description}</p>
 
           <div className="mt-5 rounded-xl border border-zinc-200 p-4">
-            <p className="text-xs font-medium uppercase text-zinc-500 mb-1">
-              Decision
-            </p>
-            <p className="mt-1 font-semibold text-zinc-900">{decision}</p>
-
-            <p className="mt-4 text-xs font-medium uppercase text-zinc-500 mb-1">
+            <p className="mb-1 text-sm font-medium text-zinc-700">
               Review note
             </p>
             <div className="mt-1 max-h-60 overflow-y-auto rounded-lg border bg-white p-3">
@@ -83,11 +81,10 @@ export function ReviewerDecisionModal({
             </div>
           </div>
 
-          {decision === "REJECTED" && (
-            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-800">
-              Rejected courses may become archived. The instructor may not be
-              able to edit this course again, so make sure your note is clear.
-            </div>
+          {error && (
+            <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+              {error}
+            </p>
           )}
 
           <div className="mt-5 flex justify-end gap-2">

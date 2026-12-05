@@ -69,8 +69,8 @@ export type ClaimCourseReviewResponse = {
 };
 
 export type SubmitCourseReviewDecisionPayload = {
-  decision: ReviewDecisionStatus;
-  note: string;
+  status: ReviewDecisionStatus;
+  reviewNote?: string;
 };
 
 export type SubmitCourseReviewDecisionResponse = {

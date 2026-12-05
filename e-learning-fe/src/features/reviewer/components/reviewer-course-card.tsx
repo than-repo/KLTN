@@ -14,27 +14,34 @@ import type { ReviewerCourseSummary } from "../types/reviewer";
 
 type ReviewerCourseCardProps = {
   course: ReviewerCourseSummary;
-  onClaimed?: () => void;
+  onUnavailable: (courseId: string) => void;
 };
 
 export function ReviewerCourseCard({
   course,
-  onClaimed,
+  onUnavailable,
 }: ReviewerCourseCardProps) {
   const { accessToken } = useAuth();
   const [claiming, setClaiming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleClaim() {
-    if (!course.id) return;
+    if (!course.id || !accessToken || claiming) return;
     setClaiming(true);
     setError(null);
     try {
-      await claimReviewerCourse(course.id, accessToken ?? "");
-      onClaimed?.();
+      await claimReviewerCourse(course.id, accessToken);
+      onUnavailable(course.id);
     } catch (err) {
-      const apiError = err as ApiError;
-      setError(apiError.message || "Failed to claim course.");
+      if (
+        err instanceof ApiError &&
+        err.statusCode === 409 &&
+        err.message === "COURSE_ALREADY_CLAIMED_FOR_REVIEW"
+      ) {
+        onUnavailable(course.id);
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Failed to claim course.");
     } finally {
       setClaiming(false);
     }

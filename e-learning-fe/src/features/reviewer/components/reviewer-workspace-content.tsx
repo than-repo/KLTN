@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 import { formatCourseLanguage, formatCourseLevel } from "@/features/courses/utils/course-data";
@@ -27,17 +27,11 @@ import {
 } from "../utils/reviewer-format";
 import { ReviewerDecisionModal } from "./reviewer-decision-modal";
 
-const variantIconMap: Record<string, string> = {
-  success: "✓",
-  warning: "↻",
-  danger: "✗",
-};
-
-const variantClassMap: Record<string, string> = {
-  success: "bg-green-100 text-green-700",
-  warning: "bg-yellow-100 text-yellow-700",
-  danger: "bg-red-100 text-red-700",
-};
+const reviewDecisions: ReviewDecisionStatus[] = [
+  "APPROVED",
+  "CHANGES_REQUESTED",
+  "REJECTED",
+];
 
 const buttonClassMap: Record<string, string> = {
   success: "bg-green-600 hover:bg-green-700",
@@ -58,8 +52,23 @@ export function ReviewerWorkspaceContent() {
   const [selectedDecision, setSelectedDecision] =
     useState<ReviewDecisionStatus>("APPROVED");
   const [reviewNote, setReviewNote] = useState("");
+  const noteInput = useRef<HTMLTextAreaElement>(null);
+  const noteRequired = selectedDecision !== "APPROVED";
+  const [noteError, setNoteError] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  function openConfirmation() {
+    if (noteRequired && !reviewNote.trim()) {
+      setNoteError(true);
+      noteInput.current?.focus();
+      return;
+    }
+
+    setSubmitError(null);
+    setConfirmOpen(true);
+  }
 
   const loadWorkspace = useCallback(async () => {
     if (!reviewId || reviewId === "undefined") {
@@ -243,55 +252,71 @@ export function ReviewerWorkspaceContent() {
         </div>
 
         <div className="rounded-xl border border-border bg-card p-5">
-          <h4 className="text-sm font-semibold text-foreground mb-4">
-            Review Decision
-          </h4>
-
-          <div className="grid gap-3 md:grid-cols-3">
-            {["APPROVED", "CHANGES_REQUESTED", "REJECTED"].map((decision) => {
-              const isSelected = selectedDecision === decision;
-              const dVariant = getReviewerDecisionVariant(decision);
-              return (
-                <button
+          <fieldset>
+            <legend className="mb-4 text-base font-semibold text-foreground">
+              Review decision
+            </legend>
+            <div className="grid gap-2">
+              {reviewDecisions.map((decision) => (
+                <label
                   key={decision}
-                  type="button"
-                  onClick={() =>
-                    setSelectedDecision(decision as ReviewDecisionStatus)
-                  }
-                  className={`rounded-xl border p-4 text-sm transition ${isSelected ? "bg-primary text-primary-foreground border-primary shadow-sm" : "bg-white border-border text-zinc-700 hover:bg-muted"}`}
+                  className="flex cursor-pointer items-start gap-3 rounded-lg border border-border px-4 py-3 transition-colors hover:bg-muted has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
                 >
-                  <div className="flex items-center gap-2 mb-2">
+                  <input
+                    type="radio"
+                    name="review-decision"
+                    value={decision}
+                    checked={selectedDecision === decision}
+                    onChange={() => {
+                      setSelectedDecision(decision);
+                      setNoteError(false);
+                    }}
+                    aria-labelledby={`review-decision-${decision}-label`}
+                    aria-describedby={`review-decision-${decision}-description`}
+                    className="mt-1 size-4 shrink-0 accent-primary"
+                  />
+                  <span className="min-w-0">
                     <span
-                      className={`text-xs font-bold ${variantClassMap[dVariant] ?? variantClassMap.success}`}
+                      id={`review-decision-${decision}-label`}
+                      className="block text-sm font-semibold text-foreground"
                     >
-                      {variantIconMap[dVariant] ?? variantIconMap.success}
-                    </span>
-                    <span className="font-semibold">
                       {getReviewerDecisionLabel(decision)}
                     </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {getReviewerDecisionDescription(decision)}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
+                    <span
+                      id={`review-decision-${decision}-description`}
+                      className="mt-1 block text-sm leading-5 text-foreground/75"
+                    >
+                      {getReviewerDecisionDescription(decision)}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           <div className="mt-6">
-            <label className="block text-xs font-semibold uppercase text-zinc-500 mb-2">
-              Review Note
+            <label htmlFor="review-note" className="mb-2 block text-sm font-medium">
+              Review note {noteRequired ? "(required)" : "(optional)"}
             </label>
             <textarea
+              id="review-note"
+              ref={noteInput}
+              required={noteRequired}
+              maxLength={10000}
+              aria-invalid={noteRequired && noteError}
+              aria-describedby={noteRequired && noteError ? "review-note-error" : undefined}
               value={reviewNote}
-              onChange={(e) => setReviewNote(e.target.value)}
+              onChange={(e) => {
+                setReviewNote(e.target.value);
+                setNoteError(false);
+              }}
               placeholder="Enter your review note..."
               rows={5}
               className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             />
-            {selectedDecision === "REJECTED" && (
-              <p className="mt-2 text-xs text-red-700">
-                A clear note is required when rejecting a course.
+            {noteRequired && noteError && (
+              <p id="review-note-error" role="alert" className="mt-2 text-sm text-red-700">
+                Enter a review note before continuing.
               </p>
             )}
           </div>
@@ -301,11 +326,11 @@ export function ReviewerWorkspaceContent() {
       <div className="mt-6 flex justify-end">
         <button
           type="button"
-          onClick={() => setConfirmOpen(true)}
+          onClick={openConfirmation}
           disabled={submitting}
           className={`rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition disabled:opacity-60 disabled:cursor-not-allowed ${buttonClassMap[getReviewerDecisionVariant(selectedDecision)] ?? buttonClassMap.success}`}
         >
-          Submit {getReviewerDecisionLabel(selectedDecision)}
+          Continue to confirmation
         </button>
       </div>
 
@@ -315,19 +340,23 @@ export function ReviewerWorkspaceContent() {
         decision={selectedDecision}
         note={reviewNote}
         submitting={submitting}
+        error={submitError}
         onConfirm={async () => {
-          if (!reviewId) return;
+          if (!reviewId || !accessToken || submitting) return;
+          const trimmedNote = reviewNote.trim();
+          setSubmitError(null);
           setSubmitting(true);
           try {
             await submitReviewerDecision(
               reviewId,
-              { decision: selectedDecision, note: reviewNote },
-              accessToken ?? "",
+              { status: selectedDecision, reviewNote: trimmedNote || undefined },
+              accessToken,
             );
             router.push("/reviewer/courses");
           } catch (err) {
-            const apiError = err as ApiError;
-            setError(apiError.message || "Failed to submit review decision.");
+            setSubmitError(
+              err instanceof Error ? err.message : "Failed to submit review decision.",
+            );
             setSubmitting(false);
           }
         }}

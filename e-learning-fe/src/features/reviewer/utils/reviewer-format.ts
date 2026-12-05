@@ -24,14 +24,14 @@ export function getReviewerDecisionLabel(status: string) {
 
 export function getReviewerDecisionDescription(status: string) {
   if (status === "APPROVED") {
-    return "This course will be approved. Make sure the course information, curriculum, lessons, and media files are acceptable.";
+    return "Publish this course so learners can access it.";
   }
 
   if (status === "REJECTED") {
-    return "This course will be rejected. Rejected courses may become archived, so the instructor may not be able to edit it again. A clear note is required.";
+    return "Archive this course and record your reason.";
   }
 
-  return "This course will be sent back to the instructor for updates. A clear note is required so the instructor knows what to improve.";
+  return "Send the course back to the instructor with your requested changes.";
 }
 
 export function getReviewerDecisionVariant(status: string) {
