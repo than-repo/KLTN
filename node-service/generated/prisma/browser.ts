@@ -123,6 +123,11 @@ export type FileMedia = Prisma.FileMediaModel
  */
 export type Enrollment = Prisma.EnrollmentModel
 /**
+ * Model LessonProgress
+ * 
+ */
+export type LessonProgress = Prisma.LessonProgressModel
+/**
  * Model Payment
  * 
  */

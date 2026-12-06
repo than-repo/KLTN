@@ -405,6 +405,7 @@ export const ModelName = {
   Lesson: 'Lesson',
   FileMedia: 'FileMedia',
   Enrollment: 'Enrollment',
+  LessonProgress: 'LessonProgress',
   Payment: 'Payment',
   wishlist: 'wishlist',
   flyway_schema_history: 'flyway_schema_history',
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptQuestion" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
+    modelProps: "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptQuestion" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "lessonProgress" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1814,6 +1815,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LessonProgress: {
+      payload: Prisma.$LessonProgressPayload<ExtArgs>
+      fields: Prisma.LessonProgressFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LessonProgressFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonProgressPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LessonProgressFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonProgressPayload>
+        }
+        findFirst: {
+          args: Prisma.LessonProgressFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonProgressPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LessonProgressFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonProgressPayload>
+        }
+        findMany: {
+          args: Prisma.LessonProgressFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonProgressPayload>[]
+        }
+        create: {
+          args: Prisma.LessonProgressCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonProgressPayload>
+        }
+        createMany: {
+          args: Prisma.LessonProgressCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LessonProgressDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonProgressPayload>
+        }
+        update: {
+          args: Prisma.LessonProgressUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonProgressPayload>
+        }
+        deleteMany: {
+          args: Prisma.LessonProgressDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LessonProgressUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LessonProgressUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LessonProgressPayload>
+        }
+        aggregate: {
+          args: Prisma.LessonProgressAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLessonProgress>
+        }
+        groupBy: {
+          args: Prisma.LessonProgressGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LessonProgressGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LessonProgressCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LessonProgressCountAggregateOutputType> | number
+        }
+      }
+    }
     Payment: {
       payload: Prisma.$PaymentPayload<ExtArgs>
       fields: Prisma.PaymentFieldRefs
@@ -2454,6 +2521,20 @@ export const EnrollmentScalarFieldEnum = {
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
 
 
+export const LessonProgressScalarFieldEnum = {
+  enrollmentId: 'enrollmentId',
+  lessonId: 'lessonId',
+  lastOpenedAt: 'lastOpenedAt',
+  completedAt: 'completedAt',
+  playbackMediaId: 'playbackMediaId',
+  playbackMediaVersion: 'playbackMediaVersion',
+  playbackPositionSeconds: 'playbackPositionSeconds',
+  playbackRevision: 'playbackRevision'
+} as const
+
+export type LessonProgressScalarFieldEnum = (typeof LessonProgressScalarFieldEnum)[keyof typeof LessonProgressScalarFieldEnum]
+
+
 export const PaymentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2780,6 +2861,15 @@ export const EnrollmentOrderByRelevanceFieldEnum = {
 } as const
 
 export type EnrollmentOrderByRelevanceFieldEnum = (typeof EnrollmentOrderByRelevanceFieldEnum)[keyof typeof EnrollmentOrderByRelevanceFieldEnum]
+
+
+export const LessonProgressOrderByRelevanceFieldEnum = {
+  enrollmentId: 'enrollmentId',
+  lessonId: 'lessonId',
+  playbackMediaId: 'playbackMediaId'
+} as const
+
+export type LessonProgressOrderByRelevanceFieldEnum = (typeof LessonProgressOrderByRelevanceFieldEnum)[keyof typeof LessonProgressOrderByRelevanceFieldEnum]
 
 
 export const PaymentOrderByRelevanceFieldEnum = {
@@ -3144,6 +3234,7 @@ export type GlobalOmitConfig = {
   lesson?: Prisma.LessonOmit
   fileMedia?: Prisma.FileMediaOmit
   enrollment?: Prisma.EnrollmentOmit
+  lessonProgress?: Prisma.LessonProgressOmit
   payment?: Prisma.PaymentOmit
   wishlist?: Prisma.wishlistOmit
   flyway_schema_history?: Prisma.flyway_schema_historyOmit

@@ -252,6 +252,7 @@ export type LessonWhereInput = {
   section?: Prisma.XOR<Prisma.CourseSectionScalarRelationFilter, Prisma.CourseSectionWhereInput>
   files?: Prisma.FileMediaListRelationFilter
   skills?: Prisma.SkillListRelationFilter
+  progress?: Prisma.LessonProgressListRelationFilter
 }
 
 export type LessonOrderByWithRelationInput = {
@@ -268,6 +269,7 @@ export type LessonOrderByWithRelationInput = {
   section?: Prisma.CourseSectionOrderByWithRelationInput
   files?: Prisma.FileMediaOrderByRelationAggregateInput
   skills?: Prisma.SkillOrderByRelationAggregateInput
+  progress?: Prisma.LessonProgressOrderByRelationAggregateInput
   _relevance?: Prisma.LessonOrderByRelevanceInput
 }
 
@@ -289,6 +291,7 @@ export type LessonWhereUniqueInput = Prisma.AtLeast<{
   section?: Prisma.XOR<Prisma.CourseSectionScalarRelationFilter, Prisma.CourseSectionWhereInput>
   files?: Prisma.FileMediaListRelationFilter
   skills?: Prisma.SkillListRelationFilter
+  progress?: Prisma.LessonProgressListRelationFilter
 }, "id" | "sectionId_lessonIndex">
 
 export type LessonOrderByWithAggregationInput = {
@@ -336,6 +339,7 @@ export type LessonCreateInput = {
   section: Prisma.CourseSectionCreateNestedOneWithoutLessonsInput
   files?: Prisma.FileMediaCreateNestedManyWithoutLessonInput
   skills?: Prisma.SkillCreateNestedManyWithoutLessonsInput
+  progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateInput = {
@@ -351,6 +355,7 @@ export type LessonUncheckedCreateInput = {
   assessmentsAfter?: Prisma.AssessmentUncheckedCreateNestedManyWithoutAfterLessonInput
   files?: Prisma.FileMediaUncheckedCreateNestedManyWithoutLessonInput
   skills?: Prisma.SkillUncheckedCreateNestedManyWithoutLessonsInput
+  progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUpdateInput = {
@@ -366,6 +371,7 @@ export type LessonUpdateInput = {
   section?: Prisma.CourseSectionUpdateOneRequiredWithoutLessonsNestedInput
   files?: Prisma.FileMediaUpdateManyWithoutLessonNestedInput
   skills?: Prisma.SkillUpdateManyWithoutLessonsNestedInput
+  progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateInput = {
@@ -381,6 +387,7 @@ export type LessonUncheckedUpdateInput = {
   assessmentsAfter?: Prisma.AssessmentUncheckedUpdateManyWithoutAfterLessonNestedInput
   files?: Prisma.FileMediaUncheckedUpdateManyWithoutLessonNestedInput
   skills?: Prisma.SkillUncheckedUpdateManyWithoutLessonsNestedInput
+  progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateManyInput = {
@@ -565,6 +572,20 @@ export type LessonUpdateOneRequiredWithoutFilesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LessonUpdateToOneWithWhereWithoutFilesInput, Prisma.LessonUpdateWithoutFilesInput>, Prisma.LessonUncheckedUpdateWithoutFilesInput>
 }
 
+export type LessonCreateNestedOneWithoutProgressInput = {
+  create?: Prisma.XOR<Prisma.LessonCreateWithoutProgressInput, Prisma.LessonUncheckedCreateWithoutProgressInput>
+  connectOrCreate?: Prisma.LessonCreateOrConnectWithoutProgressInput
+  connect?: Prisma.LessonWhereUniqueInput
+}
+
+export type LessonUpdateOneRequiredWithoutProgressNestedInput = {
+  create?: Prisma.XOR<Prisma.LessonCreateWithoutProgressInput, Prisma.LessonUncheckedCreateWithoutProgressInput>
+  connectOrCreate?: Prisma.LessonCreateOrConnectWithoutProgressInput
+  upsert?: Prisma.LessonUpsertWithoutProgressInput
+  connect?: Prisma.LessonWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LessonUpdateToOneWithWhereWithoutProgressInput, Prisma.LessonUpdateWithoutProgressInput>, Prisma.LessonUncheckedUpdateWithoutProgressInput>
+}
+
 export type LessonCreateNestedManyWithoutSkillsInput = {
   create?: Prisma.XOR<Prisma.LessonCreateWithoutSkillsInput, Prisma.LessonUncheckedCreateWithoutSkillsInput> | Prisma.LessonCreateWithoutSkillsInput[] | Prisma.LessonUncheckedCreateWithoutSkillsInput[]
   connectOrCreate?: Prisma.LessonCreateOrConnectWithoutSkillsInput | Prisma.LessonCreateOrConnectWithoutSkillsInput[]
@@ -615,6 +636,7 @@ export type LessonCreateWithoutAssessmentsAfterInput = {
   section: Prisma.CourseSectionCreateNestedOneWithoutLessonsInput
   files?: Prisma.FileMediaCreateNestedManyWithoutLessonInput
   skills?: Prisma.SkillCreateNestedManyWithoutLessonsInput
+  progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutAssessmentsAfterInput = {
@@ -629,6 +651,7 @@ export type LessonUncheckedCreateWithoutAssessmentsAfterInput = {
   deletedAt?: Date | string | null
   files?: Prisma.FileMediaUncheckedCreateNestedManyWithoutLessonInput
   skills?: Prisma.SkillUncheckedCreateNestedManyWithoutLessonsInput
+  progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutAssessmentsAfterInput = {
@@ -659,6 +682,7 @@ export type LessonUpdateWithoutAssessmentsAfterInput = {
   section?: Prisma.CourseSectionUpdateOneRequiredWithoutLessonsNestedInput
   files?: Prisma.FileMediaUpdateManyWithoutLessonNestedInput
   skills?: Prisma.SkillUpdateManyWithoutLessonsNestedInput
+  progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutAssessmentsAfterInput = {
@@ -673,6 +697,7 @@ export type LessonUncheckedUpdateWithoutAssessmentsAfterInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   files?: Prisma.FileMediaUncheckedUpdateManyWithoutLessonNestedInput
   skills?: Prisma.SkillUncheckedUpdateManyWithoutLessonsNestedInput
+  progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutSectionInput = {
@@ -687,6 +712,7 @@ export type LessonCreateWithoutSectionInput = {
   assessmentsAfter?: Prisma.AssessmentCreateNestedManyWithoutAfterLessonInput
   files?: Prisma.FileMediaCreateNestedManyWithoutLessonInput
   skills?: Prisma.SkillCreateNestedManyWithoutLessonsInput
+  progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutSectionInput = {
@@ -701,6 +727,7 @@ export type LessonUncheckedCreateWithoutSectionInput = {
   assessmentsAfter?: Prisma.AssessmentUncheckedCreateNestedManyWithoutAfterLessonInput
   files?: Prisma.FileMediaUncheckedCreateNestedManyWithoutLessonInput
   skills?: Prisma.SkillUncheckedCreateNestedManyWithoutLessonsInput
+  progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutSectionInput = {
@@ -756,6 +783,7 @@ export type LessonCreateWithoutFilesInput = {
   assessmentsAfter?: Prisma.AssessmentCreateNestedManyWithoutAfterLessonInput
   section: Prisma.CourseSectionCreateNestedOneWithoutLessonsInput
   skills?: Prisma.SkillCreateNestedManyWithoutLessonsInput
+  progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutFilesInput = {
@@ -770,6 +798,7 @@ export type LessonUncheckedCreateWithoutFilesInput = {
   deletedAt?: Date | string | null
   assessmentsAfter?: Prisma.AssessmentUncheckedCreateNestedManyWithoutAfterLessonInput
   skills?: Prisma.SkillUncheckedCreateNestedManyWithoutLessonsInput
+  progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutFilesInput = {
@@ -800,6 +829,7 @@ export type LessonUpdateWithoutFilesInput = {
   assessmentsAfter?: Prisma.AssessmentUpdateManyWithoutAfterLessonNestedInput
   section?: Prisma.CourseSectionUpdateOneRequiredWithoutLessonsNestedInput
   skills?: Prisma.SkillUpdateManyWithoutLessonsNestedInput
+  progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutFilesInput = {
@@ -813,6 +843,83 @@ export type LessonUncheckedUpdateWithoutFilesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assessmentsAfter?: Prisma.AssessmentUncheckedUpdateManyWithoutAfterLessonNestedInput
+  skills?: Prisma.SkillUncheckedUpdateManyWithoutLessonsNestedInput
+  progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
+}
+
+export type LessonCreateWithoutProgressInput = {
+  id?: string
+  title: string
+  description?: string | null
+  lessonIndex: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  assessmentsAfter?: Prisma.AssessmentCreateNestedManyWithoutAfterLessonInput
+  section: Prisma.CourseSectionCreateNestedOneWithoutLessonsInput
+  files?: Prisma.FileMediaCreateNestedManyWithoutLessonInput
+  skills?: Prisma.SkillCreateNestedManyWithoutLessonsInput
+}
+
+export type LessonUncheckedCreateWithoutProgressInput = {
+  id?: string
+  sectionId: string
+  title: string
+  description?: string | null
+  lessonIndex: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  assessmentsAfter?: Prisma.AssessmentUncheckedCreateNestedManyWithoutAfterLessonInput
+  files?: Prisma.FileMediaUncheckedCreateNestedManyWithoutLessonInput
+  skills?: Prisma.SkillUncheckedCreateNestedManyWithoutLessonsInput
+}
+
+export type LessonCreateOrConnectWithoutProgressInput = {
+  where: Prisma.LessonWhereUniqueInput
+  create: Prisma.XOR<Prisma.LessonCreateWithoutProgressInput, Prisma.LessonUncheckedCreateWithoutProgressInput>
+}
+
+export type LessonUpsertWithoutProgressInput = {
+  update: Prisma.XOR<Prisma.LessonUpdateWithoutProgressInput, Prisma.LessonUncheckedUpdateWithoutProgressInput>
+  create: Prisma.XOR<Prisma.LessonCreateWithoutProgressInput, Prisma.LessonUncheckedCreateWithoutProgressInput>
+  where?: Prisma.LessonWhereInput
+}
+
+export type LessonUpdateToOneWithWhereWithoutProgressInput = {
+  where?: Prisma.LessonWhereInput
+  data: Prisma.XOR<Prisma.LessonUpdateWithoutProgressInput, Prisma.LessonUncheckedUpdateWithoutProgressInput>
+}
+
+export type LessonUpdateWithoutProgressInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessonIndex?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  assessmentsAfter?: Prisma.AssessmentUpdateManyWithoutAfterLessonNestedInput
+  section?: Prisma.CourseSectionUpdateOneRequiredWithoutLessonsNestedInput
+  files?: Prisma.FileMediaUpdateManyWithoutLessonNestedInput
+  skills?: Prisma.SkillUpdateManyWithoutLessonsNestedInput
+}
+
+export type LessonUncheckedUpdateWithoutProgressInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sectionId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessonIndex?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  assessmentsAfter?: Prisma.AssessmentUncheckedUpdateManyWithoutAfterLessonNestedInput
+  files?: Prisma.FileMediaUncheckedUpdateManyWithoutLessonNestedInput
   skills?: Prisma.SkillUncheckedUpdateManyWithoutLessonsNestedInput
 }
 
@@ -828,6 +935,7 @@ export type LessonCreateWithoutSkillsInput = {
   assessmentsAfter?: Prisma.AssessmentCreateNestedManyWithoutAfterLessonInput
   section: Prisma.CourseSectionCreateNestedOneWithoutLessonsInput
   files?: Prisma.FileMediaCreateNestedManyWithoutLessonInput
+  progress?: Prisma.LessonProgressCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutSkillsInput = {
@@ -842,6 +950,7 @@ export type LessonUncheckedCreateWithoutSkillsInput = {
   deletedAt?: Date | string | null
   assessmentsAfter?: Prisma.AssessmentUncheckedCreateNestedManyWithoutAfterLessonInput
   files?: Prisma.FileMediaUncheckedCreateNestedManyWithoutLessonInput
+  progress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutSkillsInput = {
@@ -888,6 +997,7 @@ export type LessonUpdateWithoutSectionInput = {
   assessmentsAfter?: Prisma.AssessmentUpdateManyWithoutAfterLessonNestedInput
   files?: Prisma.FileMediaUpdateManyWithoutLessonNestedInput
   skills?: Prisma.SkillUpdateManyWithoutLessonsNestedInput
+  progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutSectionInput = {
@@ -902,6 +1012,7 @@ export type LessonUncheckedUpdateWithoutSectionInput = {
   assessmentsAfter?: Prisma.AssessmentUncheckedUpdateManyWithoutAfterLessonNestedInput
   files?: Prisma.FileMediaUncheckedUpdateManyWithoutLessonNestedInput
   skills?: Prisma.SkillUncheckedUpdateManyWithoutLessonsNestedInput
+  progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateManyWithoutSectionInput = {
@@ -927,6 +1038,7 @@ export type LessonUpdateWithoutSkillsInput = {
   assessmentsAfter?: Prisma.AssessmentUpdateManyWithoutAfterLessonNestedInput
   section?: Prisma.CourseSectionUpdateOneRequiredWithoutLessonsNestedInput
   files?: Prisma.FileMediaUpdateManyWithoutLessonNestedInput
+  progress?: Prisma.LessonProgressUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutSkillsInput = {
@@ -941,6 +1053,7 @@ export type LessonUncheckedUpdateWithoutSkillsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   assessmentsAfter?: Prisma.AssessmentUncheckedUpdateManyWithoutAfterLessonNestedInput
   files?: Prisma.FileMediaUncheckedUpdateManyWithoutLessonNestedInput
+  progress?: Prisma.LessonProgressUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateManyWithoutSkillsInput = {
@@ -964,12 +1077,14 @@ export type LessonCountOutputType = {
   assessmentsAfter: number
   files: number
   skills: number
+  progress: number
 }
 
 export type LessonCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assessmentsAfter?: boolean | LessonCountOutputTypeCountAssessmentsAfterArgs
   files?: boolean | LessonCountOutputTypeCountFilesArgs
   skills?: boolean | LessonCountOutputTypeCountSkillsArgs
+  progress?: boolean | LessonCountOutputTypeCountProgressArgs
 }
 
 /**
@@ -1003,6 +1118,13 @@ export type LessonCountOutputTypeCountSkillsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.SkillWhereInput
 }
 
+/**
+ * LessonCountOutputType without action
+ */
+export type LessonCountOutputTypeCountProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonProgressWhereInput
+}
+
 
 export type LessonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1018,6 +1140,7 @@ export type LessonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   section?: boolean | Prisma.CourseSectionDefaultArgs<ExtArgs>
   files?: boolean | Prisma.Lesson$filesArgs<ExtArgs>
   skills?: boolean | Prisma.Lesson$skillsArgs<ExtArgs>
+  progress?: boolean | Prisma.Lesson$progressArgs<ExtArgs>
   _count?: boolean | Prisma.LessonCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lesson"]>
 
@@ -1041,6 +1164,7 @@ export type LessonInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   section?: boolean | Prisma.CourseSectionDefaultArgs<ExtArgs>
   files?: boolean | Prisma.Lesson$filesArgs<ExtArgs>
   skills?: boolean | Prisma.Lesson$skillsArgs<ExtArgs>
+  progress?: boolean | Prisma.Lesson$progressArgs<ExtArgs>
   _count?: boolean | Prisma.LessonCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1051,6 +1175,7 @@ export type $LessonPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     section: Prisma.$CourseSectionPayload<ExtArgs>
     files: Prisma.$FileMediaPayload<ExtArgs>[]
     skills: Prisma.$SkillPayload<ExtArgs>[]
+    progress: Prisma.$LessonProgressPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1406,6 +1531,7 @@ export interface Prisma__LessonClient<T, Null = never, ExtArgs extends runtime.T
   section<T extends Prisma.CourseSectionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseSectionDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseSectionClient<runtime.Types.Result.GetResult<Prisma.$CourseSectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   files<T extends Prisma.Lesson$filesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$filesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FileMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   skills<T extends Prisma.Lesson$skillsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$skillsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  progress<T extends Prisma.Lesson$progressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$progressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1861,6 +1987,30 @@ export type Lesson$skillsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.SkillScalarFieldEnum | Prisma.SkillScalarFieldEnum[]
+}
+
+/**
+ * Lesson.progress
+ */
+export type Lesson$progressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonProgress
+   */
+  select?: Prisma.LessonProgressSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonProgress
+   */
+  omit?: Prisma.LessonProgressOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonProgressInclude<ExtArgs> | null
+  where?: Prisma.LessonProgressWhereInput
+  orderBy?: Prisma.LessonProgressOrderByWithRelationInput | Prisma.LessonProgressOrderByWithRelationInput[]
+  cursor?: Prisma.LessonProgressWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonProgressScalarFieldEnum | Prisma.LessonProgressScalarFieldEnum[]
 }
 
 /**
