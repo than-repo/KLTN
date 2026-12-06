@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { ChevronDown } from "lucide-react";
+import { useId, useRef, useState, type FormEvent } from "react";
 
 import type { PublicCourseQuery } from "../types/course";
 import type { CourseCategoryGroup } from "../utils/course-data";
@@ -31,6 +32,9 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const filterFieldsId = useId();
+  const filterTrigger = useRef<HTMLButtonElement>(null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,26 +55,37 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
     setParam(params, "sortDirection", sortDirection);
     params.set("page", "1");
 
+    if (event.currentTarget.contains(document.activeElement)) {
+      filterTrigger.current?.focus({ preventScroll: true });
+    }
+    setIsExpanded(false);
     router.push(`${pathname}?${params.toString()}`);
   }
 
   return (
     <form
-      className="rounded-lg border border-border bg-card p-4 shadow-sm"
+      className="rounded-lg border border-border bg-card shadow-sm lg:p-4"
       id={COURSE_CATALOG_CONTROLS_FORM_ID}
       onSubmit={handleSubmit}
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Filters</h2>
-        <button
-          className="inline-flex min-h-9 items-center justify-center rounded-md border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-          type="submit"
-        >
-          Apply
-        </button>
-      </div>
-
-      <div className="mt-5 grid gap-4 text-foreground">
+      <button
+        aria-controls={filterFieldsId}
+        aria-expanded={isExpanded}
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-4 py-2 text-left text-sm font-semibold lg:hidden"
+        onClick={() => setIsExpanded((expanded) => !expanded)}
+        ref={filterTrigger}
+        type="button"
+      >
+        Filters
+        <ChevronDown
+          aria-hidden="true"
+          className={isExpanded ? "size-4 rotate-180" : "size-4"}
+        />
+      </button>
+      <div
+        className={`${isExpanded ? "grid" : "hidden"} gap-4 border-t border-border p-4 text-foreground lg:grid lg:border-0 lg:p-0`}
+        id={filterFieldsId}
+      >
         <label className="text-sm font-semibold" htmlFor="categoryId">
           Category
           <select
@@ -99,6 +114,7 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
             className={inputClasses}
             defaultValue={query.level ?? ""}
             id="level"
+            key={query.level ?? ""}
             name="level"
           >
             <option value="">Any level</option>
@@ -133,6 +149,7 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
                 : String(query.certificateEnabled)
             }
             id="certificateEnabled"
+            key={String(query.certificateEnabled ?? "")}
             name="certificateEnabled"
           >
             <option value="">Any</option>
@@ -151,6 +168,7 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
                 : "publishedAt:desc"
             }
             id="sort"
+            key={`${query.sortField}:${query.sortDirection}`}
             name="sort"
           >
             {sortOptions.map((option) => (
@@ -163,6 +181,16 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
             ))}
           </select>
         </label>
+
+        <div className="flex items-center justify-end gap-3 lg:order-first lg:justify-between">
+          <h2 className="hidden text-lg font-semibold lg:block">Filters</h2>
+          <button
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus lg:min-h-9"
+            type="submit"
+          >
+            Apply filters
+          </button>
+        </div>
       </div>
     </form>
   );

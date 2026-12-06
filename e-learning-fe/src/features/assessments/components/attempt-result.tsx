@@ -5,6 +5,7 @@ import { formatQuestionType } from "../utils/assessment-labels";
 import { useRouter } from "next/navigation";
 
 import { useAttemptResult } from "../hooks/use-attempt-result";
+import { getAttemptHref } from "../utils/assessment-navigation";
 
 import type {
   AssessmentAttemptResultAnswer,
@@ -18,7 +19,6 @@ type AttemptResultProps = {
   attemptId: string;
   courseSlug: string;
   className?: string;
-  onRetakeReady?: (attemptId: string) => void;
 };
 
 function cn(...classes: Array<string | false | null | undefined>) {
@@ -267,37 +267,18 @@ export function AttemptResult({
   className,
   courseId,
   courseSlug,
-  onRetakeReady,
 }: AttemptResultProps) {
   const assessmentEntryHref = `/courses/${courseSlug}/learn?assessment=${encodeURIComponent(
     assessmentId,
   )}`;
   const router = useRouter();
 
-  const { error, isLoading, isRetaking, refetch, result, retake } =
-    useAttemptResult({
-      accessToken,
-      assessmentId,
-      attemptId,
-      courseId,
-    });
-
-  async function handleRetake() {
-    try {
-      const response = await retake();
-
-      if (onRetakeReady) {
-        onRetakeReady(response.attemptId);
-        return;
-      }
-
-      router.push(
-        `/courses/${courseSlug}/learn/assessments/${assessmentId}/attempts/${response.attemptId}`,
-      );
-    } catch {
-      // The hook already exposes the error.
-    }
-  }
+  const { error, isLoading, refetch, result } = useAttemptResult({
+    accessToken,
+    assessmentId,
+    attemptId,
+    courseId,
+  });
 
   function navigateBackToAssessment() {
     router.push(assessmentEntryHref);
@@ -385,11 +366,12 @@ export function AttemptResult({
             {result.canRetake ? (
               <button
                 className="inline-flex min-h-10 items-center justify-center rounded-pill border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={isRetaking}
-                onClick={() => void handleRetake()}
+                onClick={() =>
+                  router.push(getAttemptHref(courseSlug, assessmentId))
+                }
                 type="button"
               >
-                {isRetaking ? "Starting..." : "Retake"}
+                Retake quiz
               </button>
             ) : null}
 

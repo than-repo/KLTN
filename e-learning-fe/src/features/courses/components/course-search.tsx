@@ -17,13 +17,13 @@ export function CourseSearch({ initialValue = "" }: CourseSearchProps) {
     trimmedSearch.length > 0 && trimmedSearch.length < MIN_SEARCH_LENGTH;
 
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
       <label className="sr-only" htmlFor="course-search">
         Search courses
       </label>
       <input
         aria-describedby="course-search-help"
-        className="course-search-input min-h-11 flex-1 rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-ink-muted"
+        className="course-search-input min-h-11 w-full rounded-md border border-border bg-background px-3 text-base outline-none transition focus:border-ink-muted"
         form={COURSE_CATALOG_CONTROLS_FORM_ID}
         id="course-search"
         minLength={MIN_SEARCH_LENGTH}
@@ -33,11 +33,18 @@ export function CourseSearch({ initialValue = "" }: CourseSearchProps) {
         type="search"
         value={search}
       />
+      <button
+        className="min-h-11 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-focus"
+        form={COURSE_CATALOG_CONTROLS_FORM_ID}
+        type="submit"
+      >
+        Search
+      </button>
       <p
         className={
           hasShortSearch
-            ? "text-sm text-danger"
-            : "text-sm text-muted-foreground"
+            ? "col-span-full text-sm text-danger"
+            : "sr-only text-sm text-muted-foreground lg:not-sr-only lg:col-span-full"
         }
         id="course-search-help"
       >

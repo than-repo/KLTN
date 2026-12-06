@@ -10,8 +10,8 @@ type LessonHeaderProps = {
   courseSlug: string;
   lesson: LearningLessonDetail;
   lessonNumber: number;
-  nextLesson: LearningLessonSummary | null;
-  previousLesson: LearningLessonSummary | null;
+  nextLesson: Pick<LearningLessonSummary, "id" | "title"> | null;
+  previousLesson: Pick<LearningLessonSummary, "id" | "title"> | null;
   sectionNumber?: number;
   sectionTitle: string;
 };

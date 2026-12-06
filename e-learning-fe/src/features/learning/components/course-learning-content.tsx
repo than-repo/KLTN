@@ -20,7 +20,12 @@ type CourseLearningContentProps = {
   courseSlug: string;
 };
 
-type LearningLoadState = "forbidden" | "not-found" | "error" | null;
+type LearningLoadState =
+  | "unauthorized"
+  | "forbidden"
+  | "not-found"
+  | "error"
+  | null;
 
 export function CourseLearningContent({
   activeLessonId,
@@ -44,16 +49,20 @@ export function CourseLearningContent({
   }, [pathname, searchParams]);
 
   useEffect(() => {
-    if (status === "guest") {
+    if (
+      status === "guest" ||
+      (error === "unauthorized" && requestedCourseId === courseId)
+    ) {
       router.replace(loginHref);
-      return;
     }
+  }, [courseId, error, loginHref, requestedCourseId, router, status]);
 
-    if (status !== "authenticated" || !accessToken) {
-      return;
-    }
-
-    if (user?.role !== "LEARNER") {
+  useEffect(() => {
+    if (
+      status !== "authenticated" ||
+      !accessToken ||
+      user?.role !== "LEARNER"
+    ) {
       return;
     }
 
@@ -77,7 +86,8 @@ export function CourseLearningContent({
         setCourse(null);
 
         if (loadError instanceof ApiError && loadError.statusCode === 401) {
-          router.replace(loginHref);
+          setError("unauthorized");
+          setRequestedCourseId(courseId);
           return;
         }
 
@@ -100,7 +110,7 @@ export function CourseLearningContent({
     return () => {
       isMounted = false;
     };
-  }, [accessToken, courseId, loginHref, router, status, user?.role]);
+  }, [accessToken, courseId, status, user?.id, user?.role]);
 
   const isWaitingForLearning =
     status === "authenticated" &&
@@ -159,16 +169,18 @@ export function CourseLearningContent({
     return <LearningPageSkeleton />;
   }
 
-  if (!accessToken) {
+  if (!accessToken || !user) {
     return <LearningPageSkeleton />;
   }
 
   return (
     <LearningCoursePage
+      key={`${user.id}:${course.id}`}
       accessToken={accessToken}
       activeLessonId={activeLessonId}
       course={course}
       courseSlug={courseSlug}
+      learnerId={user.id}
     />
   );
 }

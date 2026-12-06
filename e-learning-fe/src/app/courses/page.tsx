@@ -13,10 +13,6 @@ import { CourseGrid } from "@/features/courses/components/course-grid";
 import { CoursePagination } from "@/features/courses/components/course-pagination";
 import { CourseSearch } from "@/features/courses/components/course-search";
 import { CoursesHeader } from "@/features/courses/components/courses-header";
-import type {
-  CategoryTreeNode,
-  PaginatedCourses,
-} from "@/features/courses/types/course";
 import {
   buildSelectableCategoryGroups,
   flattenCategoryGroups,
@@ -47,23 +43,30 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
 
   return (
     <main className="min-h-screen bg-surface-pearl text-foreground">
-      <PublicNavbar brandLabel="E-Learning System" links={navLinks} />
-      <CoursesHeader total={courses?.meta.total ?? 0} />
+      <PublicNavbar
+        brandLabel="E-Learning System"
+        links={navLinks}
+        showSearch={false}
+      />
+      <CoursesHeader total={courses?.meta.total ?? null} />
 
-      <section className="mx-auto grid w-full max-w-[1440px] gap-6 px-5 py-8 sm:px-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:px-12 lg:py-10">
-        <aside className="lg:sticky lg:top-20 lg:self-start">
+      <section className="mx-auto grid w-full max-w-[1440px] gap-4 px-5 py-4 sm:px-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-6 lg:px-12 lg:py-10">
+        <div className="min-w-0 rounded-lg border border-border bg-card p-3 shadow-sm lg:col-start-2 lg:row-start-1 lg:p-4">
+          <Suspense fallback={null}>
+            <CourseSearch
+              key={query.search ?? ""}
+              initialValue={query.search}
+            />
+          </Suspense>
+        </div>
+
+        <aside className="min-w-0 lg:sticky lg:top-20 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
           <Suspense fallback={null}>
             <CourseFilters categoryGroups={categoryGroups} query={query} />
           </Suspense>
         </aside>
 
-        <div className="grid gap-5">
-          <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
-            <Suspense fallback={null}>
-              <CourseSearch initialValue={query.search} />
-            </Suspense>
-          </div>
-
+        <div className="grid min-w-0 gap-4 lg:col-start-2 lg:row-start-2 lg:gap-5">
           <CourseFilterSummary categories={categoryOptions} query={query} />
 
           {error ? (
@@ -94,22 +97,14 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
 async function getCatalogData(
   query: ReturnType<typeof parsePublicCourseQuery>,
 ) {
-  try {
-    const [courses, categories] = await Promise.all([
-      getPublicCourses(query),
-      getPublicCategoryTree(),
-    ]);
+  const [courses, categories] = await Promise.allSettled([
+    getPublicCourses(query),
+    getPublicCategoryTree(),
+  ]);
 
-    return {
-      categories,
-      courses,
-      error: false,
-    };
-  } catch {
-    return {
-      categories: [] as CategoryTreeNode[],
-      courses: null as PaginatedCourses | null,
-      error: true,
-    };
-  }
+  return {
+    categories: categories.status === "fulfilled" ? categories.value : [],
+    courses: courses.status === "fulfilled" ? courses.value : null,
+    error: courses.status === "rejected",
+  };
 }

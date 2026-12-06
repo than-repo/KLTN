@@ -2,13 +2,22 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 
 import { LearnerAssessmentEntry } from "@/features/assessments/components/learner-assessment-entry";
 import { useLearnerCourseAssessments } from "@/features/assessments/hooks/use-learner-course-assessments";
 import { ApiError } from "@/lib/api/client";
 
 import {
+  getCourseLearning,
   getLearningLessonDetail,
   getLearningSectionLessons,
   getLearningSections,
@@ -21,6 +30,7 @@ import type {
   LearningPaginationMeta,
   LearningSectionSummary,
 } from "../types/learning-course";
+import { flattenLessons, type LessonBundle } from "../utils/learning-course";
 import { CourseCurriculumSidebar } from "./course-curriculum-sidebar";
 import { LessonContentViewer } from "./lesson-content-viewer";
 import { LessonHeader } from "./lesson-header";
@@ -34,24 +44,21 @@ type LearningCoursePageProps = {
   activeLessonId?: string;
   course: LearningCourseOverview;
   courseSlug: string;
+  learnerId: string;
 };
 
 export type SectionLessonsState = {
-  error: string | null;
+  hasError: boolean;
   isLoading: boolean;
   lessons: LearningLessonSummary[];
   meta: LearningPaginationMeta | null;
 };
 
-type LessonLoadError = "not-found" | "error" | null;
+type LessonLoadError = "not-found" | "error" | "curriculum" | null;
 
-type LoadedLessonContext = {
-  lesson: LearningLessonSummary;
-  lessonNumber: number;
-  nextLesson: LearningLessonSummary | null;
-  previousLesson: LearningLessonSummary | null;
-  section: LearningSectionSummary;
-  sectionNumber: number;
+type LoadedLessonContext = LessonBundle & {
+  nextLesson: LessonBundle["lesson"] | null;
+  previousLesson: LessonBundle["lesson"] | null;
 };
 
 export function LearningCoursePage({
@@ -59,6 +66,7 @@ export function LearningCoursePage({
   activeLessonId,
   course,
   courseSlug,
+  learnerId,
 }: LearningCoursePageProps) {
   const searchParams = useSearchParams();
 
@@ -71,95 +79,117 @@ export function LearningCoursePage({
   const shouldShowLesson = !isViewingAssessmentList && !isViewingAssessment;
 
   const [isCurriculumOpen, setIsCurriculumOpen] = useState(false);
-  const [sections, setSections] = useState<LearningSectionSummary[]>([]);
-  const [sectionsMeta, setSectionsMeta] =
-    useState<LearningPaginationMeta | null>(null);
-  const [isSectionsLoading, setIsSectionsLoading] = useState(false);
-  const [sectionsError, setSectionsError] = useState<string | null>(null);
+  const curriculumDialog = useRef<HTMLDialogElement>(null);
+  const curriculumTrigger = useRef<HTMLButtonElement>(null);
+  const curriculumId = useId();
+  const [sectionsRequest, setSectionsRequest] = useState({ page: 1 });
+  const [sectionsResult, setSectionsResult] = useState<{
+    request: typeof sectionsRequest;
+    sections: LearningSectionSummary[];
+    meta: LearningPaginationMeta | null;
+    hasError: boolean;
+  }>();
+  const sections = sectionsResult?.sections ?? [];
+  const sectionsMeta = sectionsResult?.meta ?? null;
+  const isSectionsLoading = sectionsResult?.request !== sectionsRequest;
+  const sectionsError = !isSectionsLoading && Boolean(sectionsResult?.hasError);
   const [sectionLessonsById, setSectionLessonsById] = useState<
     Record<string, SectionLessonsState>
   >({});
-  const [activeLesson, setActiveLesson] =
-    useState<LearningLessonDetail | null>(null);
-  const [isLessonLoading, setIsLessonLoading] = useState(false);
-  const [lessonError, setLessonError] = useState<LessonLoadError>(null);
-
-  const loadedLessonContext = useMemo(
-    () =>
-      activeLesson
-        ? getLoadedLessonContext(
-            sections,
-            sectionLessonsById,
-            activeLesson.id,
-          )
-        : null,
-    [activeLesson, sectionLessonsById, sections],
-  );
-
-  const firstLoadedLessonHref = useMemo(() => {
-    const firstLesson = getFirstLoadedLesson(sections, sectionLessonsById);
-
-    return firstLesson
-      ? getLessonHref(courseSlug, firstLesson.lesson.id)
-      : null;
-  }, [courseSlug, sectionLessonsById, sections]);
-
-  const loadSectionsPage = useCallback(
-    async (page: number) => {
-      setIsSectionsLoading(true);
-      setSectionsError(null);
-
-      try {
-        const response = await getLearningSections(course.id, accessToken, {
-          limit: SECTION_PAGE_LIMIT,
-          page,
-        });
-
-        setSections((currentSections) =>
-          page === 1
-            ? getOrderedSections(response.data)
-            : mergeSections(currentSections, response.data),
-        );
-        setSectionsMeta(response.meta);
-      } catch (error) {
-        setSectionsError(getLoadErrorMessage(error, "Unable to load sections."));
-      } finally {
-        setIsSectionsLoading(false);
+  const pendingSectionLessons = useRef(new Set<string>());
+  const [lessonOrder, setLessonOrder] = useState<LessonBundle[] | null>();
+  const [resumeLessonId, setResumeLessonId] = useState<string | null>(null);
+  const [navigationRetry, setNavigationRetry] = useState(0);
+  const [lessonRetry, setLessonRetry] = useState(0);
+  const [lessonResult, setLessonResult] = useState<{
+    id: string;
+    lesson: LearningLessonDetail | null;
+    error: LessonLoadError;
+  }>();
+  const resumeKey = `learning:last-lesson:${learnerId}:${course.id}`;
+  const firstLessonId = lessonOrder?.[0]?.lesson.id;
+  const selectedLessonId = requestedLessonId ?? resumeLessonId ?? firstLessonId;
+  const currentLessonResult =
+    lessonResult?.id === selectedLessonId ? lessonResult : undefined;
+  const activeLesson = currentLessonResult?.lesson ?? null;
+  const curriculumUnavailable =
+    !selectedLessonId &&
+    (lessonOrder === null ||
+      (lessonOrder?.length === 0 && course.contentSummary.lessonCount > 0));
+  const lessonIndex =
+    lessonOrder?.findIndex(({ lesson }) => lesson.id === selectedLessonId) ??
+    -1;
+  const currentBundle = lessonOrder?.[lessonIndex];
+  const loadedLessonContext = currentBundle
+    ? {
+        ...currentBundle,
+        nextLesson: lessonOrder?.[lessonIndex + 1]?.lesson ?? null,
+        previousLesson: lessonOrder?.[lessonIndex - 1]?.lesson ?? null,
       }
-    },
-    [accessToken, course.id],
-  );
+    : null;
+  const firstLoadedLessonHref = firstLessonId
+    ? getLessonHref(courseSlug, firstLessonId)
+    : null;
+
+  useEffect(() => {
+    let active = true;
+    const { page } = sectionsRequest;
+
+    void getLearningSections(course.id, accessToken, {
+      limit: SECTION_PAGE_LIMIT,
+      page,
+    })
+      .then((response) => {
+        if (!active) return;
+        setSectionsResult((current) => ({
+          request: sectionsRequest,
+          sections:
+            page === 1
+              ? getOrderedSections(response.data)
+              : mergeSections(current?.sections ?? [], response.data),
+          meta: response.meta,
+          hasError: false,
+        }));
+      })
+      .catch(() => {
+        if (!active) return;
+        setSectionsResult((current) => ({
+          request: sectionsRequest,
+          sections: current?.sections ?? [],
+          meta: current?.meta ?? null,
+          hasError: true,
+        }));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [accessToken, course.id, sectionsRequest]);
+
+  function retryLessonNavigation() {
+    setLessonOrder(undefined);
+    setNavigationRetry((run) => run + 1);
+  }
+
+  function loadNextSectionsPage() {
+    setSectionsRequest({ page: sectionsMeta ? sectionsMeta.page + 1 : 1 });
+  }
 
   const loadSectionLessons = useCallback(
     async (sectionId: string, page = 1) => {
-      let shouldSkipRequest = false;
+      const pending = pendingSectionLessons.current;
+      if (pending.has(sectionId)) return;
+      pending.add(sectionId);
 
-      setSectionLessonsById((currentState) => {
-        const currentSectionState = currentState[sectionId];
-
-        if (
-          currentSectionState?.isLoading ||
-          (page === 1 && currentSectionState?.meta)
-        ) {
-          shouldSkipRequest = true;
-          return currentState;
-        }
-
-        return {
-          ...currentState,
-          [sectionId]: {
-            error: null,
-            isLoading: true,
-            lessons:
-              page === 1 ? [] : (currentSectionState?.lessons ?? []),
-            meta: currentSectionState?.meta ?? null,
-          },
-        };
-      });
-
-      if (shouldSkipRequest) {
-        return;
-      }
+      setSectionLessonsById((currentState) => ({
+        ...currentState,
+        [sectionId]: {
+          hasError: false,
+          isLoading: true,
+          lessons: currentState[sectionId]?.lessons ?? [],
+          meta: currentState[sectionId]?.meta ?? null,
+        },
+      }));
 
       try {
         const response = await getLearningSectionLessons(
@@ -171,14 +201,13 @@ export function LearningCoursePage({
             page,
           },
         );
-
         setSectionLessonsById((currentState) => {
           const currentSectionState = currentState[sectionId];
 
           return {
             ...currentState,
             [sectionId]: {
-              error: null,
+              hasError: false,
               isLoading: false,
               lessons:
                 page === 1
@@ -191,116 +220,111 @@ export function LearningCoursePage({
             },
           };
         });
-      } catch (error) {
+      } catch {
         setSectionLessonsById((currentState) => ({
           ...currentState,
           [sectionId]: {
-            error: getLoadErrorMessage(error, "Unable to load lessons."),
+            hasError: true,
             isLoading: false,
             lessons: currentState[sectionId]?.lessons ?? [],
             meta: currentState[sectionId]?.meta ?? null,
           },
         }));
-      }
-    },
-    [accessToken, course.id],
-  );
-
-  const loadLessonDetail = useCallback(
-    async (lessonId: string) => {
-      setIsLessonLoading(true);
-      setLessonError(null);
-
-      try {
-        const lesson = await getLearningLessonDetail(
-          course.id,
-          lessonId,
-          accessToken,
-        );
-
-        setActiveLesson(lesson);
-      } catch (error) {
-        setActiveLesson(null);
-        setLessonError(
-          error instanceof ApiError && error.statusCode === 404
-            ? "not-found"
-            : "error",
-        );
       } finally {
-        setIsLessonLoading(false);
+        pending.delete(sectionId);
       }
     },
     [accessToken, course.id],
   );
 
   useEffect(() => {
-    setSections([]);
-    setSectionsMeta(null);
-    setSectionsError(null);
-    setSectionLessonsById({});
-    setActiveLesson(null);
-    setLessonError(null);
-    setIsLessonLoading(false);
-    void loadSectionsPage(1);
-  }, [loadSectionsPage]);
+    let active = true;
+
+    void getCourseLearning(course.id, accessToken)
+      .then(({ sections: curriculum }) => {
+        if (!active) return;
+        const ordered = flattenLessons(curriculum);
+        let savedLessonId: string | null = null;
+        try {
+          savedLessonId = window.localStorage.getItem(resumeKey);
+        } catch {
+          // Learning still works when browser storage is disabled.
+        }
+        setResumeLessonId(
+          ordered.some(({ lesson }) => lesson.id === savedLessonId)
+            ? savedLessonId
+            : null,
+        );
+        setLessonOrder(ordered);
+      })
+      .catch(() => {
+        if (active) setLessonOrder(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [accessToken, course.id, navigationRetry, resumeKey]);
 
   useEffect(() => {
-    if (!shouldShowLesson || !requestedLessonId) {
-      return;
-    }
+    if (!shouldShowLesson || !selectedLessonId) return;
 
-    if (activeLesson?.id === requestedLessonId) {
-      return;
-    }
+    let active = true;
+    void getLearningLessonDetail(course.id, selectedLessonId, accessToken)
+      .then((lesson) => {
+        if (!active) return;
+        setLessonResult({ id: selectedLessonId, lesson, error: null });
+        setResumeLessonId(lesson.id);
+        try {
+          window.localStorage.setItem(resumeKey, lesson.id);
+        } catch {
+          // Learning still works when browser storage is disabled.
+        }
+      })
+      .catch((error) => {
+        if (!active) return;
+        setLessonResult({
+          id: selectedLessonId,
+          lesson: null,
+          error:
+            error instanceof ApiError && error.statusCode === 404
+              ? "not-found"
+              : "error",
+        });
+      });
 
-    void loadLessonDetail(requestedLessonId);
+    return () => {
+      active = false;
+    };
   }, [
-    activeLesson?.id,
-    loadLessonDetail,
-    requestedLessonId,
+    accessToken,
+    course.id,
+    lessonRetry,
+    resumeKey,
+    selectedLessonId,
     shouldShowLesson,
   ]);
 
-  useEffect(() => {
-    if (
-      !shouldShowLesson ||
-      requestedLessonId ||
-      activeLesson ||
-      isLessonLoading ||
-      sections.length === 0
-    ) {
-      return;
+  useLayoutEffect(() => {
+    const dialog = curriculumDialog.current;
+    const trigger = curriculumTrigger.current;
+    if (!isCurriculumOpen || !dialog) return;
+
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    function closeOnDesktop() {
+      if (desktop.matches) setIsCurriculumOpen(false);
     }
 
-    const firstLesson = getFirstLoadedLesson(sections, sectionLessonsById);
+    dialog.showModal();
+    desktop.addEventListener("change", closeOnDesktop);
+    closeOnDesktop();
 
-    if (firstLesson) {
-      void loadLessonDetail(firstLesson.lesson.id);
-      return;
-    }
-
-    const nextSectionToLoad = sections.find((section) => {
-      const lessonState = sectionLessonsById[section.id];
-
-      return (
-        !lessonState ||
-        (!lessonState.meta && !lessonState.isLoading && !lessonState.error)
-      );
-    });
-
-    if (nextSectionToLoad) {
-      void loadSectionLessons(nextSectionToLoad.id);
-    }
-  }, [
-    activeLesson,
-    isLessonLoading,
-    loadLessonDetail,
-    loadSectionLessons,
-    requestedLessonId,
-    sectionLessonsById,
-    sections,
-    shouldShowLesson,
-  ]);
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      dialog.close();
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [isCurriculumOpen]);
 
   const {
     assessments,
@@ -319,14 +343,10 @@ export function LearningCoursePage({
         activeLessonId={isViewingAssessment ? undefined : activeLesson?.id}
         assessments={assessments}
         courseSlug={course.slug}
-        isLoadingMoreSections={isSectionsLoading && sections.length > 0}
+        isLoadingSections={isSectionsLoading}
         onLessonClick={() => setIsCurriculumOpen(false)}
-        onLoadMoreSections={() => {
-          if (sectionsMeta?.hasNextPage) {
-            void loadSectionsPage(sectionsMeta.page + 1);
-          }
-        }}
         onLoadSectionLessons={loadSectionLessons}
+        onLoadSections={loadNextSectionsPage}
         sectionLessonsById={sectionLessonsById}
         sections={sections}
         sectionsError={sectionsError}
@@ -344,11 +364,29 @@ export function LearningCoursePage({
     <div className="min-h-screen bg-surface-pearl text-foreground">
       <LearningTopBar
         course={course}
+        curriculumId={curriculumId}
+        curriculumOpen={isCurriculumOpen}
+        curriculumTrigger={curriculumTrigger}
         onOpenCurriculum={() => setIsCurriculumOpen(true)}
       />
 
       <div className="mx-auto grid w-full max-w-[1500px] gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
         <main className="min-w-0">
+          {shouldShowLesson &&
+          activeLesson &&
+          sectionsError &&
+          !sectionsMeta ? (
+            <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-danger/20 bg-card p-4 text-sm">
+              <p role="alert">Unable to load course sections.</p>
+              <button
+                className="font-semibold text-primary underline"
+                onClick={loadNextSectionsPage}
+                type="button"
+              >
+                Retry sections
+              </button>
+            </div>
+          ) : null}
           {isViewingAssessment && activeAssessmentId ? (
             accessToken ? (
               <LearnerAssessmentEntry
@@ -374,12 +412,26 @@ export function LearningCoursePage({
               courseSlug={course.slug}
               firstLessonHref={firstLoadedLessonHref}
               isLoading={
-                isLessonLoading ||
-                (isSectionsLoading && sections.length === 0)
+                selectedLessonId
+                  ? !currentLessonResult
+                  : lessonOrder === undefined
               }
               lessonContext={loadedLessonContext}
-              lessonError={lessonError}
-              lessonTotal={course.contentSummary.lessonCount}
+              lessonError={
+                currentLessonResult?.error ??
+                (curriculumUnavailable ? "curriculum" : null)
+              }
+              navigationUnavailable={lessonOrder === null}
+              onRetryNavigation={retryLessonNavigation}
+              onRetry={() => {
+                if (selectedLessonId) {
+                  setLessonResult(undefined);
+                  setLessonRetry((run) => run + 1);
+                } else {
+                  retryLessonNavigation();
+                  if (sectionsError && !sectionsMeta) loadNextSectionsPage();
+                }
+              }}
             />
           )}
         </main>
@@ -388,46 +440,43 @@ export function LearningCoursePage({
           aria-label="Course curriculum"
           className="hidden min-w-0 lg:sticky lg:top-[88px] lg:block lg:max-h-[calc(100vh-110px)] lg:self-start lg:overflow-y-auto"
         >
-          {sidebar}
+          {!isCurriculumOpen ? sidebar : null}
         </aside>
       </div>
 
-      <button
-        className="fixed bottom-4 left-4 right-4 z-30 inline-flex min-h-12 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-lg transition-colors hover:bg-primary-focus lg:hidden"
-        onClick={() => setIsCurriculumOpen(true)}
-        type="button"
-      >
-        Open curriculum
-      </button>
-
       {isCurriculumOpen ? (
-        <div
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-foreground/40 p-3 backdrop-blur-sm lg:hidden"
-          role="dialog"
+        <dialog
+          aria-labelledby={`${curriculumId}-title`}
+          className="fixed inset-0 m-auto h-[calc(100dvh-1.5rem)] max-h-none w-[calc(100%-1.5rem)] max-w-none flex-col overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl backdrop:bg-black/50 open:flex lg:open:hidden"
+          id={curriculumId}
+          ref={curriculumDialog}
+          onCancel={(event) => {
+            event.preventDefault();
+            setIsCurriculumOpen(false);
+          }}
         >
-          <div className="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-xl">
-            <div className="flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-3">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                  Curriculum
-                </p>
-
-                <p className="truncate text-sm font-semibold">{course.title}</p>
-              </div>
-
-              <button
-                className="shrink-0 rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
-                onClick={() => setIsCurriculumOpen(false)}
-                type="button"
+          <div className="flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-3">
+            <div className="min-w-0">
+              <h2
+                className="text-sm font-semibold text-primary"
+                id={`${curriculumId}-title`}
               >
-                Close
-              </button>
+                Course curriculum
+              </h2>
+              <p className="truncate text-sm">{course.title}</p>
             </div>
-
-            <div className="min-h-0 overflow-y-auto p-4">{sidebar}</div>
+            <button
+              className="min-h-11 shrink-0 rounded-md border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+              onClick={() => setIsCurriculumOpen(false)}
+              type="button"
+            >
+              Close
+            </button>
           </div>
-        </div>
+          <div className="min-h-0 overflow-y-auto overscroll-contain p-4">
+            {sidebar}
+          </div>
+        </dialog>
       ) : null}
     </div>
   );
@@ -440,7 +489,9 @@ function LearningLessonPanel({
   isLoading,
   lessonContext,
   lessonError,
-  lessonTotal,
+  navigationUnavailable,
+  onRetry,
+  onRetryNavigation,
 }: {
   activeLesson: LearningLessonDetail | null;
   courseSlug: string;
@@ -448,7 +499,9 @@ function LearningLessonPanel({
   isLoading: boolean;
   lessonContext: LoadedLessonContext | null;
   lessonError: LessonLoadError;
-  lessonTotal: number;
+  navigationUnavailable: boolean;
+  onRetry: () => void;
+  onRetryNavigation: () => void;
 }) {
   if (isLoading) {
     return <LessonLoadingState />;
@@ -458,16 +511,22 @@ function LearningLessonPanel({
     return <LessonNotFound firstLessonHref={firstLessonHref} />;
   }
 
-  if (lessonError === "error") {
-    return <LessonLoadFailed courseSlug={courseSlug} />;
+  if (lessonError) {
+    return (
+      <LessonLoadFailed
+        courseSlug={courseSlug}
+        message={
+          lessonError === "curriculum"
+            ? "Unable to load the course curriculum."
+            : "Unable to load this lesson."
+        }
+        onRetry={onRetry}
+      />
+    );
   }
 
   if (!activeLesson) {
-    return lessonTotal === 0 ? (
-      <EmptyCourseState courseSlug={courseSlug} />
-    ) : (
-      <LessonLoadingState />
-    );
+    return <EmptyCourseState courseSlug={courseSlug} />;
   }
 
   return (
@@ -480,12 +539,27 @@ function LearningLessonPanel({
       <LessonHeader
         courseSlug={courseSlug}
         lesson={activeLesson}
-        lessonNumber={lessonContext?.lessonNumber ?? activeLesson.lessonIndex + 1}
+        lessonNumber={
+          lessonContext?.lessonNumber ?? activeLesson.lessonIndex + 1
+        }
         nextLesson={lessonContext?.nextLesson ?? null}
         previousLesson={lessonContext?.previousLesson ?? null}
         sectionNumber={lessonContext?.sectionNumber}
         sectionTitle={lessonContext?.section.title ?? "Current lesson"}
       />
+
+      {navigationUnavailable ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-4 text-sm">
+          <p>Lesson navigation could not be loaded.</p>
+          <button
+            className="font-semibold text-primary underline"
+            onClick={onRetryNavigation}
+            type="button"
+          >
+            Try again
+          </button>
+        </div>
+      ) : null}
 
       <LessonTabs lesson={activeLesson} />
     </div>
@@ -494,9 +568,15 @@ function LearningLessonPanel({
 
 function LearningTopBar({
   course,
+  curriculumId,
+  curriculumOpen,
+  curriculumTrigger,
   onOpenCurriculum,
 }: {
   course: LearningCourseOverview;
+  curriculumId: string;
+  curriculumOpen: boolean;
+  curriculumTrigger: RefObject<HTMLButtonElement | null>;
   onOpenCurriculum: () => void;
 }) {
   return (
@@ -535,11 +615,15 @@ function LearningTopBar({
         </div>
 
         <button
-          className="shrink-0 rounded-md border border-border bg-background px-4 py-2 text-sm font-semibold transition-colors hover:border-primary hover:text-primary lg:hidden"
+          aria-controls={curriculumOpen ? curriculumId : undefined}
+          aria-expanded={curriculumOpen}
+          aria-haspopup="dialog"
+          className="min-h-11 shrink-0 rounded-md border border-border bg-background px-3 text-sm font-semibold transition-colors hover:border-primary hover:text-primary lg:hidden"
           onClick={onOpenCurriculum}
+          ref={curriculumTrigger}
           type="button"
         >
-          Lessons
+          Curriculum
         </button>
       </div>
     </header>
@@ -612,7 +696,12 @@ function AssessmentAuthRequired() {
 
 function LessonLoadingState() {
   return (
-    <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
+    <section
+      aria-busy="true"
+      className="rounded-lg border border-border bg-card p-5 shadow-sm"
+      role="status"
+    >
+      <span className="sr-only">Loading lesson...</span>
       <div className="h-7 w-2/3 rounded-md bg-muted" />
       <div className="mt-5 aspect-video rounded-lg bg-muted" />
       <div className="mt-5 h-10 w-3/4 rounded-md bg-muted" />
@@ -621,19 +710,34 @@ function LessonLoadingState() {
   );
 }
 
-function LessonLoadFailed({ courseSlug }: { courseSlug: string }) {
+function LessonLoadFailed({
+  courseSlug,
+  message,
+  onRetry,
+}: {
+  courseSlug: string;
+  message: string;
+  onRetry: () => void;
+}) {
   return (
     <section className="rounded-lg border border-danger/20 bg-danger/5 px-5 py-14 text-center shadow-sm">
       <p className="text-sm font-semibold text-danger">Lesson unavailable</p>
 
-      <h2 className="mt-2 text-2xl font-semibold leading-tight">
-        Unable to load this lesson.
+      <h2 className="mt-2 text-2xl font-semibold leading-tight" role="alert">
+        {message}
       </h2>
 
       <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
         Please try again, or return to the course detail page.
       </p>
 
+      <button
+        className="mx-2 mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground"
+        onClick={onRetry}
+        type="button"
+      >
+        Try again
+      </button>
       <Link
         className="mt-6 inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
         href={`/courses/${courseSlug}`}
@@ -857,54 +961,4 @@ function mergeLessons(
   });
 
   return getOrderedLessonSummaries([...lessonsById.values()]);
-}
-
-function getLoadedLessonContext(
-  sections: LearningSectionSummary[],
-  sectionLessonsById: Record<string, SectionLessonsState>,
-  lessonId: string,
-) {
-  const loadedLessons = getLoadedLessonContexts(sections, sectionLessonsById);
-  const activeIndex = loadedLessons.findIndex(
-    (loadedLesson) => loadedLesson.lesson.id === lessonId,
-  );
-
-  if (activeIndex < 0) {
-    return null;
-  }
-
-  return {
-    ...loadedLessons[activeIndex],
-    nextLesson: loadedLessons[activeIndex + 1]?.lesson ?? null,
-    previousLesson: loadedLessons[activeIndex - 1]?.lesson ?? null,
-  };
-}
-
-function getFirstLoadedLesson(
-  sections: LearningSectionSummary[],
-  sectionLessonsById: Record<string, SectionLessonsState>,
-) {
-  return getLoadedLessonContexts(sections, sectionLessonsById)[0] ?? null;
-}
-
-function getLoadedLessonContexts(
-  sections: LearningSectionSummary[],
-  sectionLessonsById: Record<string, SectionLessonsState>,
-) {
-  return getOrderedSections(sections).flatMap((section, sectionPosition) =>
-    getOrderedLessonSummaries(
-      sectionLessonsById[section.id]?.lessons ?? [],
-    ).map((lesson, lessonPosition) => ({
-      lesson,
-      lessonNumber: lessonPosition + 1,
-      nextLesson: null,
-      previousLesson: null,
-      section,
-      sectionNumber: sectionPosition + 1,
-    })),
-  );
-}
-
-function getLoadErrorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
 }

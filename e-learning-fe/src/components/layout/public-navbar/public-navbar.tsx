@@ -17,12 +17,14 @@ type PublicNavbarProps = {
   brandLabel: string;
   links: PublicNavLink[];
   currentUser?: PublicNavbarUser | null;
+  showSearch?: boolean;
 };
 
 export function PublicNavbar({
   brandLabel,
   currentUser = null,
   links,
+  showSearch = true,
 }: PublicNavbarProps) {
   const router = useRouter();
   const { logout, status, user } = useAuth();
@@ -48,10 +50,12 @@ export function PublicNavbar({
             <DesktopNav links={resolvedLinks} />
           </div>
 
-          <NavbarSearch
-            className="hidden max-w-2xl flex-1 md:flex"
-            id="navbar-course-search"
-          />
+          {showSearch ? (
+            <NavbarSearch
+              className="hidden max-w-2xl flex-1 md:flex"
+              id="navbar-course-search"
+            />
+          ) : null}
 
           <div className="ml-auto flex shrink-0">
             <AuthActions currentUser={resolvedUser} onLogout={handleLogout} />
@@ -59,7 +63,9 @@ export function PublicNavbar({
         </div>
 
         <div className="grid gap-3 pb-4 md:hidden">
-          <NavbarSearch id="navbar-mobile-course-search" />
+          {showSearch ? (
+            <NavbarSearch id="navbar-mobile-course-search" />
+          ) : null}
           {resolvedLinks.length > 0 ? (
             <nav
               aria-label="Mobile navigation"
