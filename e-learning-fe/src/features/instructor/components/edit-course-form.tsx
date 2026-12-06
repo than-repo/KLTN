@@ -10,7 +10,7 @@ import { getPublicCategoryTree } from "@/features/courses/api/course-api";
 
 import {
   deleteInstructorDraftCourse,
-  getInstructorCourses,
+  getInstructorCourse,
   submitInstructorCourseForReview,
   updateInstructorCourse,
 } from "../api/instructor-course-api";
@@ -26,6 +26,8 @@ import {
   formatLevelLabel,
   getCourseStatusBadgeVariant,
   getLockedCourseMessage,
+  canSubmitCourse,
+  getSubmitLockedMessage,
   isCourseEditable,
 } from "../utils/course-status";
 import {
@@ -104,6 +106,7 @@ export function EditCourseForm() {
     () => categoryTree.find((option) => option.id === categoryId),
     [categoryId, categoryTree],
   );
+  const submitAllowed = canSubmitCourse(course?.status);
   const editable = isCourseEditable(course?.status);
   const lockedMessage = getLockedCourseMessage(course?.status);
 
@@ -115,20 +118,13 @@ export function EditCourseForm() {
     let isMounted = true;
 
     Promise.all([
-      getInstructorCourses({ limit: 100 }, accessToken),
+      getInstructorCourse(courseId, accessToken),
       getPublicCategoryTree().catch(() => []),
     ])
-      .then(([coursesResponse, tree]) => {
+      .then(([found, tree]) => {
         if (!isMounted) return;
 
-        const found = (coursesResponse.data ?? []).find(
-          (item) => item.id === courseId,
-        );
-
-        if (!found) {
-          setLoadError("Course not found or no longer available.");
-          return;
-        }
+        setLoadError(null);
 
         setCourse(found);
         setTitle(found.title ?? "");
@@ -345,7 +341,7 @@ export function EditCourseForm() {
   }
 
   async function confirmSubmitForReview() {
-    if (!course || !accessToken) return;
+    if (!course || !accessToken || !submitAllowed || isSubmittingReview) return;
 
     const validationError = getCourseSettingsValidationError();
     if (validationError) {
@@ -357,8 +353,8 @@ export function EditCourseForm() {
     try {
       setIsSubmittingReview(true);
 
-      await submitInstructorCourseForReview(course.id, accessToken);
-      setCourse({ ...course, status: "PENDING_REVIEW" });
+      const submitted = await submitInstructorCourseForReview(course.id, accessToken);
+      setCourse({ ...course, ...submitted });
       setConfirmSubmitOpen(false);
       showMessage("Course submitted for review.", "success");
     } catch (submitError) {
@@ -373,6 +369,7 @@ export function EditCourseForm() {
   }
 
   function requestSubmitForReview() {
+    if (!submitAllowed || isSubmittingReview) return;
     const validationError = getCourseSettingsValidationError();
     if (validationError) {
       showValidationError(validationError);
@@ -765,7 +762,8 @@ export function EditCourseForm() {
           <div className="mt-5 grid gap-2 border-t border-border pt-4">
             <button
               className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={isSubmittingReview}
+              disabled={!submitAllowed || isSubmittingReview}
+              title={submitAllowed ? undefined : getSubmitLockedMessage(course.status)}
               onClick={requestSubmitForReview}
               type="button"
             >
@@ -855,7 +853,7 @@ export function EditCourseForm() {
           </button>
           <button
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground"
-            disabled={isSubmittingReview}
+            disabled={!submitAllowed || isSubmittingReview}
             onClick={confirmSubmitForReview}
             type="button"
           >

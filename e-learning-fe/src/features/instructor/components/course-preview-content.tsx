@@ -9,7 +9,7 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 
 import {
   getInstructorCourseSections,
-  getInstructorCourses,
+  getInstructorCourse,
   submitInstructorCourseForReview,
 } from "../api/instructor-course-api";
 import { getInstructorCourseLessons } from "../api/instructor-lesson-api";
@@ -61,23 +61,10 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
 
     async function bootstrap() {
       try {
-        const coursesResponse = await getInstructorCourses(
-          { limit: 100 },
-          token,
-        );
-
+        const found = await getInstructorCourse(courseId, token);
         if (!isMounted) return;
 
-        const found =
-          (coursesResponse.data ?? []).find((item) => item.id === courseId) ??
-          null;
-
         setCourse(found);
-
-        if (!found) {
-          setError("Course not found or no longer available.");
-          return;
-        }
 
         const sectionList = await getInstructorCourseSections(
           courseId,
@@ -141,14 +128,13 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
   }, [accessToken, courseId, status]);
 
   async function confirmSubmitForReview() {
-    if (!course || !accessToken) return;
+    if (!course || !accessToken || !canSubmitCourse(course.status) || submitting) return;
 
     try {
       setSubmitting(true);
 
-      await submitInstructorCourseForReview(course.id, accessToken);
-
-      setCourse({ ...course, status: "PENDING_REVIEW" });
+      const submitted = await submitInstructorCourseForReview(course.id, accessToken);
+      setCourse({ ...course, ...submitted });
       setShowSubmitModal(false);
       setMessage({
         text: "Course submitted for review successfully.",
@@ -258,7 +244,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
           </Link>
           <button
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={!submitAllowed}
+            disabled={!submitAllowed || submitting}
             onClick={() => setShowSubmitModal(true)}
             type="button"
           >
@@ -414,7 +400,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
           </button>
           <button
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-            disabled={submitting}
+            disabled={!submitAllowed || submitting}
             onClick={confirmSubmitForReview}
             type="button"
           >

@@ -44,6 +44,13 @@ export function unwrapList<T>(payload: unknown): T[] {
   return [];
 }
 
+export function getInstructorCourse(courseId: string, accessToken: string) {
+  return apiRequest<InstructorCourse>(
+    `/instructor/courses/${encodeURIComponent(courseId)}`,
+    { accessToken, method: "GET" },
+  );
+}
+
 export function getInstructorCourses(
   query: Record<string, QueryValue>,
   accessToken: string,

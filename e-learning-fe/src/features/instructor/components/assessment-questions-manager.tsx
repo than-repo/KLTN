@@ -101,6 +101,9 @@ export function AssessmentQuestionsManager({
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(
     null,
   );
+  const [createdQuestionId, setCreatedQuestionId] = useState<string | null>(
+    null,
+  );
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
   const [questionToDelete, setQuestionToDelete] =
     useState<AssessmentQuestion | null>(null);
@@ -241,8 +244,15 @@ export function AssessmentQuestionsManager({
   function closeQuestionModal() {
     setIsQuestionModalOpen(false);
     setEditingQuestionId(null);
+    setCreatedQuestionId(null);
     setForm(emptyForm);
     setSkillSearchQuery("");
+  }
+
+  function cancelQuestion() {
+    if (saving) return;
+    if (createdQuestionId) void loadAssessmentCallback(true);
+    closeQuestionModal();
   }
 
   function openCreateQuestion() {
@@ -298,7 +308,8 @@ export function AssessmentQuestionsManager({
         nextForm = {
           ...nextForm,
           trueFalseCorrectAnswer:
-            String(answer?.correctTextAnswer || "").toLowerCase() === "false"
+            (answer?.correctOptionAnswer ?? answer?.correctTextAnswer)
+              ?.trim().toLowerCase() === "false"
               ? "false"
               : "true",
         };
@@ -382,11 +393,7 @@ export function AssessmentQuestionsManager({
     }
 
     if (form.type === "TRUE_FALSE") {
-      return {
-        correctTextAnswer: form.trueFalseCorrectAnswer,
-        wrongAnswers:
-          form.trueFalseCorrectAnswer === "true" ? ["false"] : ["true"],
-      };
+      return { correctOptionAnswer: form.trueFalseCorrectAnswer };
     }
 
     return { correctTextAnswer: form.correctTextAnswer.trim() };
@@ -410,7 +417,7 @@ export function AssessmentQuestionsManager({
     try {
       setSaving(true);
 
-      let questionId = editingQuestionId;
+      let questionId = editingQuestionId ?? createdQuestionId;
 
       if (questionId) {
         const updatedQuestion = await updateInstructorAssessmentQuestion(
@@ -443,6 +450,7 @@ export function AssessmentQuestionsManager({
         );
 
         questionId = createdQuestion.id;
+        setCreatedQuestionId(questionId);
       }
 
       await upsertInstructorAssessmentAnswer(
@@ -731,7 +739,7 @@ export function AssessmentQuestionsManager({
 
       {/* Question Modal */}
       <InstructorModal
-        onClose={closeQuestionModal}
+        onClose={cancelQuestion}
         open={isQuestionModalOpen}
         title={editingQuestionId ? "Edit question" : "New question"}
         size="lg"
@@ -988,7 +996,8 @@ export function AssessmentQuestionsManager({
           <div className="mt-2 flex justify-end gap-2">
             <button
               className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
-              onClick={closeQuestionModal}
+              disabled={saving}
+              onClick={cancelQuestion}
               type="button"
             >
               Cancel
@@ -1127,7 +1136,9 @@ function AnswerSummary({ question }: { question: AssessmentQuestion }) {
   }
 
   if (question.type === "TRUE_FALSE") {
-    const isTrue = question.answer.correctTextAnswer?.toLowerCase() === "true";
+    const isTrue =
+      (question.answer.correctOptionAnswer ?? question.answer.correctTextAnswer)
+        ?.trim().toLowerCase() === "true";
     return (
       <div className="mt-3 rounded-md border border-success/40 bg-success/5 px-3 py-2.5 text-sm text-success">
         <span className="font-medium">Correct answer:</span>{" "}

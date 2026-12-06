@@ -163,6 +163,7 @@ export type UpdateAssessmentQuestionPayload =
   Partial<CreateAssessmentQuestionPayload>;
 
 export type DetailedAssessment = Assessment & {
+  afterLesson?: string | null;
   questions: AssessmentQuestion[];
   status: AssessmentStatus;
 };

@@ -19,7 +19,11 @@ import type {
   InstructorCourse,
   InstructorCourseLatestReview,
 } from "../types/instructor-course";
-import { getSubmitLockedMessage } from "../utils/course-status";
+import {
+  canSubmitCourse,
+  formatCourseStatusLabel,
+  getSubmitLockedMessage,
+} from "../utils/course-status";
 import { getErrorMessage } from "../utils/instructor-format";
 import { InstructorCourseCard } from "./instructor-course-card";
 import { InstructorModal } from "./instructor-modal";
@@ -29,11 +33,10 @@ const COURSES_PAGE_SIZE = 8;
 const statusOptions = [
   { label: "All statuses", value: "" },
   { label: "Draft", value: "DRAFT" },
-  { label: "Pending review", value: "PENDING_REVIEW" },
-  { label: "Approved", value: "APPROVED" },
+  { label: "In review", value: "IN_REVIEW" },
   { label: "Published", value: "PUBLISHED" },
   { label: "Changes requested", value: "CHANGES_REQUESTED" },
-  { label: "Rejected", value: "REJECTED" },
+  { label: "Archived", value: "ARCHIVED" },
 ];
 
 const sortOptions = [
@@ -115,7 +118,7 @@ export function InstructorCoursesContent() {
         }
       }
 
-      setLatestReviewByCourse(nextMap);
+      return nextMap;
     },
     [],
   );
@@ -134,7 +137,8 @@ export function InstructorCoursesContent() {
         setResult(nextResult);
         setError(null);
 
-        await loadLatestReviews(nextResult.data ?? [], accessToken);
+        const reviews = await loadLatestReviews(nextResult.data ?? [], accessToken);
+        if (isMounted) setLatestReviewByCourse(reviews);
       })
       .catch((loadError) => {
         if (!isMounted) return;
@@ -222,12 +226,14 @@ export function InstructorCoursesContent() {
   }
 
   async function confirmSubmit() {
-    if (!submitTarget || !accessToken) return;
+    if (!submitTarget || !accessToken || submittingCourseId) return;
+    const currentCourse = result?.data.find((course) => course.id === submitTarget.id);
+    if (!currentCourse || !canSubmitCourse(currentCourse.status)) return;
 
     try {
       setSubmittingCourseId(submitTarget.id);
 
-      await submitInstructorCourseForReview(submitTarget.id, accessToken);
+      const submitted = await submitInstructorCourseForReview(submitTarget.id, accessToken);
 
       setAlertState({
         message: "Course submitted for review.",
@@ -241,7 +247,7 @@ export function InstructorCoursesContent() {
               ...current,
               data: current.data.map((course) =>
                 course.id === submitTarget.id
-                  ? { ...course, status: "PENDING_REVIEW" }
+                  ? { ...course, ...submitted }
                   : course,
               ),
             }
@@ -414,16 +420,8 @@ export function InstructorCoursesContent() {
             {result.data.map((course) => (
               <InstructorCourseCard
                 course={course}
-                highlightReview={Boolean(
-                  latestReviewByCourse[course.id] &&
-                  ["CHANGES_REQUESTED", "REJECTED"].includes(
-                    String(
-                      latestReviewByCourse[course.id].reviewStatus || "",
-                    ).toUpperCase(),
-                  ),
-                )}
                 key={course.id}
-                latestReviewByCourse={latestReviewByCourse}
+                latestReview={latestReviewByCourse[course.id]}
                 onDelete={setDeleteTarget}
                 onSubmitForReview={requestSubmit}
                 onViewReview={openReview}
@@ -555,7 +553,7 @@ export function InstructorCoursesContent() {
                 <span className="font-semibold text-foreground">
                   Course status:
                 </span>{" "}
-                {reviewDetail.courseStatus}
+                {formatCourseStatusLabel(reviewDetail.courseStatus)}
               </p>
               <p>
                 <span className="font-semibold text-foreground">
@@ -573,11 +571,11 @@ export function InstructorCoursesContent() {
               </p>
             </div>
 
-            <div className="rounded-md border border-warning/40 bg-warning/10 p-4">
-              <p className="text-sm font-semibold text-warning">
+            <div className="rounded-md border border-border bg-muted/50 p-4">
+              <p className="text-sm font-semibold">
                 Reviewer note
               </p>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-warning">
+              <p className="mt-2 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-6">
                 {reviewDetail.reviewNote?.trim() ||
                   "Reviewer did not leave a note."}
               </p>

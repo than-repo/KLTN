@@ -10,14 +10,7 @@ const EDITABLE_COURSE_STATUSES = [
   "REVISION_REQUIRED",
 ];
 
-const SUBMITTABLE_COURSE_STATUSES = [
-  "DRAFT",
-  "CHANGES_REQUESTED",
-  "REJECTED",
-  "NEEDS_CHANGES",
-  "NEEDS_REVISION",
-  "REVISION_REQUIRED",
-];
+const SUBMITTABLE_COURSE_STATUSES = ["DRAFT", "CHANGES_REQUESTED"];
 
 const LOCKED_SUBMIT_STATUSES = [
   "PENDING_REVIEW",
@@ -28,15 +21,8 @@ const LOCKED_SUBMIT_STATUSES = [
   "PUBLISHED",
 ];
 
-const WARNING_REVIEW_STATUSES = [
-  "CHANGES_REQUESTED",
-  "REJECTED",
-  "NEEDS_REVISION",
-  "REVISION_REQUIRED",
-];
-
 export function normalizeCourseStatus(status?: string | null) {
-  return String(status || "").toUpperCase();
+  return String(status || "").trim().toUpperCase();
 }
 
 export function isCourseEditable(status?: string | null) {
@@ -54,13 +40,7 @@ export function isDraftCourseStatus(status?: string | null) {
 export function canSubmitCourse(status?: string | null) {
   const normalizedStatus = normalizeCourseStatus(status);
 
-  if (!normalizedStatus) return true;
-
   return SUBMITTABLE_COURSE_STATUSES.includes(normalizedStatus);
-}
-
-export function shouldHighlightReview(course: InstructorCourse) {
-  return WARNING_REVIEW_STATUSES.includes(normalizeCourseStatus(course.status));
 }
 
 export function canDeleteCourse(course: InstructorCourse) {
@@ -72,7 +52,9 @@ export function getLockedCourseMessage(status?: string | null) {
 
   if (
     normalizedStatus === "PENDING_REVIEW" ||
-    normalizedStatus === "SUBMITTED_FOR_REVIEW"
+    normalizedStatus === "SUBMITTED_FOR_REVIEW" ||
+    normalizedStatus === "IN_REVIEW" ||
+    normalizedStatus === "UNDER_REVIEW"
   ) {
     return "This course is under review. You cannot edit course information until the review is finished.";
   }
@@ -105,8 +87,7 @@ export function getSubmitLockedMessage(status?: string | null) {
   }
 
   if (
-    normalizedStatus &&
-    !SUBMITTABLE_COURSE_STATUSES.includes(normalizedStatus)
+    !canSubmitCourse(normalizedStatus)
   ) {
     return `This course cannot be submitted in its current status: ${formatCourseStatusLabel(normalizedStatus)}.`;
   }

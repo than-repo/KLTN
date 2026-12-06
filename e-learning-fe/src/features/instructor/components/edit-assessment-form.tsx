@@ -30,6 +30,7 @@ import {
   toIsoOrNull,
 } from "../utils/assessment-datetime";
 import { getErrorMessage } from "../utils/instructor-format";
+import { AssessmentLessonSelect } from "./assessment-lesson-select";
 import { InstructorModal } from "./instructor-modal";
 
 const fieldClasses =
@@ -159,7 +160,9 @@ export function EditAssessmentForm({
       const nextForm: AssessmentFormPayload = {
         availableFrom: toDatetimeLocalValue(data.availableFrom),
         availableUntil: toDatetimeLocalValue(data.availableUntil),
-        afterLessonId: data.afterLessonId || "",
+        afterLessonId:
+          (data.afterLesson === undefined ? data.afterLessonId : data.afterLesson) ??
+          "",
         description: data.description || "",
         isActive: data.isActive,
         maxAttempts: data.maxAttempts ?? undefined,
@@ -329,32 +332,6 @@ export function EditAssessmentForm({
     }
   }
 
-  function getLessonOptions() {
-    const lessonOptions: {
-      value: string;
-      label: string;
-      sectionTitle?: string;
-    }[] = [
-      { value: "", label: "No lesson (assessment appears at course start)" },
-    ];
-
-    for (const section of sections) {
-      if (section.lessons && section.lessons.length > 0) {
-        for (const lesson of section.lessons) {
-          if (lesson.isActive) {
-            lessonOptions.push({
-              value: lesson.id,
-              label: `${lesson.title} (Lesson ${lesson.lessonIndex})`,
-              sectionTitle: section.title,
-            });
-          }
-        }
-      }
-    }
-
-    return lessonOptions;
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -367,21 +344,32 @@ export function EditAssessmentForm({
       setSaving(true);
       setErrorModalMessage(null);
 
+      const limits = {
+        availableFrom:
+          form.availableFrom !== initialForm.availableFrom
+            ? toIsoOrNull(form.availableFrom)
+            : undefined,
+        availableUntil:
+          form.availableUntil !== initialForm.availableUntil
+            ? toIsoOrNull(form.availableUntil)
+            : undefined,
+        maxAttempts:
+          form.maxAttempts !== initialForm.maxAttempts
+            ? form.maxAttempts
+            : undefined,
+        timeLimitMinutes:
+          form.type === "QUIZ" &&
+          form.timeLimitMinutes !== initialForm.timeLimitMinutes
+            ? form.timeLimitMinutes
+            : undefined,
+      };
+
       if (isPublished) {
         const publishedPayload = {
           assessmentReviewContent: form.reviewContent ?? "SCORE_ONLY",
           assessmentReviewTiming: form.reviewTiming ?? "AFTER_GRADED",
-          availableFrom: toIsoOrNull(form.availableFrom) ?? undefined,
-          availableUntil: toIsoOrNull(form.availableUntil) ?? undefined,
+          ...limits,
           isActive: form.isActive,
-          maxAttempts:
-            form.maxAttempts === null || form.maxAttempts === undefined
-              ? undefined
-              : Number(form.maxAttempts),
-          timeLimitMinutes:
-            form.type === "QUIZ"
-              ? Number(form.timeLimitMinutes || 0) || undefined
-              : undefined,
         };
 
         await updatePublishedInstructorAssessment(
@@ -390,27 +378,19 @@ export function EditAssessmentForm({
           publishedPayload,
           accessToken,
         );
-
-        setInitialForm({ ...form, ...publishedPayload });
       } else {
         const draftPayload = {
-          availableFrom: toIsoOrNull(form.availableFrom),
-          availableUntil: toIsoOrNull(form.availableUntil),
-          afterLesson: form.afterLessonId || null,
+          ...limits,
+          afterLesson:
+            form.afterLessonId !== initialForm.afterLessonId
+              ? form.afterLessonId || null
+              : undefined,
           description: form.description ?? "",
           isActive: form.isActive,
-          maxAttempts:
-            form.maxAttempts === null || form.maxAttempts === undefined
-              ? undefined
-              : Number(form.maxAttempts),
           order: form.order,
           passingScore:
-            form.passingScore === null || form.passingScore === undefined
-              ? undefined
-              : Number(form.passingScore),
-          timeLimitMinutes:
-            form.type === "QUIZ"
-              ? Number(form.timeLimitMinutes || 0) || undefined
+            form.passingScore !== initialForm.passingScore
+              ? form.passingScore
               : undefined,
           title: form.title,
           type: form.type,
@@ -422,10 +402,9 @@ export function EditAssessmentForm({
           draftPayload,
           accessToken,
         );
-
-        setInitialForm(form);
       }
 
+      setInitialForm(form);
       showSuccess(
         "Assessment updated successfully.",
         `/instructor/courses/${courseId}/assessments`,
@@ -518,54 +497,14 @@ export function EditAssessmentForm({
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label
-                className="text-sm font-medium"
-                htmlFor="edit-a-after-lesson"
-              >
-                Position after lesson (optional)
-              </label>
-              <select
-                className={fieldClasses}
-                disabled={isPublished || loadingLessons}
-                id="edit-a-after-lesson"
-                onChange={(event) =>
-                  update("afterLessonId", event.target.value)
-                }
-                value={form.afterLessonId ?? ""}
-              >
-                <option value="">
-                  No lesson (assessment appears at course start)
-                </option>
-                {(() => {
-                  const lessonOptions = getLessonOptions();
-                  const sectionsMap = new Map<string, typeof lessonOptions>();
-                  for (const opt of lessonOptions) {
-                    const sectionTitle = opt.sectionTitle ?? "Other";
-                    if (!sectionsMap.has(sectionTitle)) {
-                      sectionsMap.set(sectionTitle, []);
-                    }
-                    sectionsMap.get(sectionTitle)!.push(opt);
-                  }
-                  return Array.from(sectionsMap.entries()).map(
-                    ([sectionTitle, lessons]) => (
-                      <optgroup key={sectionTitle} label={sectionTitle}>
-                        {lessons.map((lesson) => (
-                          <option key={lesson.value} value={lesson.value}>
-                            {lesson.label}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ),
-                  );
-                })()}
-              </select>
-              <p className="mt-1 text-xs text-muted-foreground">
-                The assessment will appear after the selected lesson in the
-                course curriculum. Leave empty to place at the start of the
-                course.
-              </p>
-            </div>
+            <AssessmentLessonSelect
+              id="edit-a-after-lesson"
+              sections={sections}
+              value={form.afterLessonId ?? ""}
+              onChange={(lessonId) => update("afterLessonId", lessonId)}
+              loading={loadingLessons}
+              disabled={isPublished}
+            />
 
             <div>
               <label className="text-sm font-medium" htmlFor="edit-a-pass">
@@ -636,9 +575,20 @@ export function EditAssessmentForm({
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="text-sm font-medium" htmlFor="edit-a-from">
-                Available from
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-sm font-medium" htmlFor="edit-a-from">
+                  Available from
+                </label>
+                <button
+                  aria-label="Clear available from"
+                  className="text-xs font-medium text-primary underline disabled:opacity-50"
+                  disabled={!form.availableFrom}
+                  onClick={() => update("availableFrom", "")}
+                  type="button"
+                >
+                  Clear
+                </button>
+              </div>
               <input
                 className={fieldClasses}
                 id="edit-a-from"
@@ -651,9 +601,20 @@ export function EditAssessmentForm({
             </div>
 
             <div>
-              <label className="text-sm font-medium" htmlFor="edit-a-until">
-                Available until
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-sm font-medium" htmlFor="edit-a-until">
+                  Available until
+                </label>
+                <button
+                  aria-label="Clear available until"
+                  className="text-xs font-medium text-primary underline disabled:opacity-50"
+                  disabled={!form.availableUntil}
+                  onClick={() => update("availableUntil", "")}
+                  type="button"
+                >
+                  Clear
+                </button>
+              </div>
               <input
                 className={fieldClasses}
                 id="edit-a-until"
