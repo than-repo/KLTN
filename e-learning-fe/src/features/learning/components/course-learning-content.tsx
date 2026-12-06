@@ -180,7 +180,6 @@ export function CourseLearningContent({
       activeLessonId={activeLessonId}
       course={course}
       courseSlug={courseSlug}
-      learnerId={user.id}
     />
   );
 }

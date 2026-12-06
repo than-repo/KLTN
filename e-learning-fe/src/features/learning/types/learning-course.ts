@@ -92,6 +92,35 @@ export type LearningLessonSummary = {
 
 export type LearningLessonDetail = LearningLesson;
 
+export type LearningLessonProgress = {
+  completedAt: string | null;
+  mediaVersion: string | null;
+  playback: LearningPlayback | null;
+  playbackRevision: number;
+};
+
+export type LearningPlayback = {
+  mediaId: string;
+  mediaVersion: string;
+  positionSeconds: number;
+  revision: number;
+};
+
+export type LearningCompletion = {
+  completedAt: string | null;
+  completedLessons: number;
+  totalLessons: number;
+  progressPercentage: number;
+};
+
+export type LearningCourseProgress = {
+  completedLessonIds: string[];
+  completedLessons: number;
+  totalLessons: number;
+  progressPercentage: number;
+  resumeLessonId: string | null;
+};
+
 export type LearningSectionsResponse = {
   data: LearningSectionSummary[];
   meta: LearningPaginationMeta;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -22,15 +22,29 @@ import {
   getLearningSectionLessons,
   getLearningSections,
 } from "../api/learning-course-api";
+import {
+  getLearningCourseProgress,
+  getLearningLessonProgress,
+  recordLessonVisit,
+  setLearningLessonCompletion,
+} from "../api/learning-progress-api";
 import type {
   LearningAssessment,
   LearningCourseOverview,
+  LearningCompletion,
+  LearningCourseProgress,
   LearningLessonDetail,
+  LearningLessonProgress,
   LearningLessonSummary,
   LearningPaginationMeta,
   LearningSectionSummary,
 } from "../types/learning-course";
-import { flattenLessons, type LessonBundle } from "../utils/learning-course";
+import {
+  flattenLessons,
+  pickPrimaryFile,
+  type LessonBundle,
+} from "../utils/learning-course";
+import { getYoutubeEmbedUrl } from "../utils/media-url";
 import { CourseCurriculumSidebar } from "./course-curriculum-sidebar";
 import { LessonContentViewer } from "./lesson-content-viewer";
 import { LessonHeader } from "./lesson-header";
@@ -44,7 +58,6 @@ type LearningCoursePageProps = {
   activeLessonId?: string;
   course: LearningCourseOverview;
   courseSlug: string;
-  learnerId: string;
 };
 
 export type SectionLessonsState = {
@@ -66,8 +79,8 @@ export function LearningCoursePage({
   activeLessonId,
   course,
   courseSlug,
-  learnerId,
 }: LearningCoursePageProps) {
+  const router = useRouter();
   const searchParams = useSearchParams();
 
   const activeView = searchParams.get("view");
@@ -98,17 +111,38 @@ export function LearningCoursePage({
   >({});
   const pendingSectionLessons = useRef(new Set<string>());
   const [lessonOrder, setLessonOrder] = useState<LessonBundle[] | null>();
-  const [resumeLessonId, setResumeLessonId] = useState<string | null>(null);
+  const [courseProgress, setCourseProgress] =
+    useState<LearningCourseProgress | null>();
+  const [lastVisitedLessonId, setLastVisitedLessonId] = useState<string>();
+  const [latestCompletion, setLatestCompletion] =
+    useState<LearningCompletion>();
+  const [completionOverrides, setCompletionOverrides] = useState<
+    Record<string, boolean | undefined>
+  >({});
+  const [completionPending, setCompletionPending] = useState(false);
+  const [completionError, setCompletionError] = useState<string>();
+  const [failedVisit, setFailedVisit] = useState<string>();
+  const visitQueue = useRef(Promise.resolve());
+  const missingLessons = useRef(new Set<string>());
   const [navigationRetry, setNavigationRetry] = useState(0);
   const [lessonRetry, setLessonRetry] = useState(0);
   const [lessonResult, setLessonResult] = useState<{
     id: string;
     lesson: LearningLessonDetail | null;
+    progress: LearningLessonProgress | null;
     error: LessonLoadError;
   }>();
-  const resumeKey = `learning:last-lesson:${learnerId}:${course.id}`;
+  const completedLessonIds = new Set(courseProgress?.completedLessonIds ?? []);
+  for (const [lessonId, completed] of Object.entries(completionOverrides)) {
+    if (completed) completedLessonIds.add(lessonId);
+    else completedLessonIds.delete(lessonId);
+  }
   const firstLessonId = lessonOrder?.[0]?.lesson.id;
-  const selectedLessonId = requestedLessonId ?? resumeLessonId ?? firstLessonId;
+  const resumeLessonId = lastVisitedLessonId ?? courseProgress?.resumeLessonId;
+  const waitingForResume = !requestedLessonId && courseProgress === undefined;
+  const selectedLessonId = waitingForResume
+    ? undefined
+    : (requestedLessonId ?? resumeLessonId ?? firstLessonId);
   const currentLessonResult =
     lessonResult?.id === selectedLessonId ? lessonResult : undefined;
   const activeLesson = currentLessonResult?.lesson ?? null;
@@ -243,19 +277,7 @@ export function LearningCoursePage({
     void getCourseLearning(course.id, accessToken)
       .then(({ sections: curriculum }) => {
         if (!active) return;
-        const ordered = flattenLessons(curriculum);
-        let savedLessonId: string | null = null;
-        try {
-          savedLessonId = window.localStorage.getItem(resumeKey);
-        } catch {
-          // Learning still works when browser storage is disabled.
-        }
-        setResumeLessonId(
-          ordered.some(({ lesson }) => lesson.id === savedLessonId)
-            ? savedLessonId
-            : null,
-        );
-        setLessonOrder(ordered);
+        setLessonOrder(flattenLessons(curriculum));
       })
       .catch(() => {
         if (active) setLessonOrder(null);
@@ -264,46 +286,115 @@ export function LearningCoursePage({
     return () => {
       active = false;
     };
-  }, [accessToken, course.id, navigationRetry, resumeKey]);
+  }, [accessToken, course.id, navigationRetry]);
+
+  useEffect(() => {
+    let active = true;
+    void getLearningCourseProgress(course.id, accessToken)
+      .then((progress) => {
+        if (active) setCourseProgress(progress);
+      })
+      .catch(() => {
+        if (active) setCourseProgress(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [accessToken, course.id]);
 
   useEffect(() => {
     if (!shouldShowLesson || !selectedLessonId) return;
 
     let active = true;
     void getLearningLessonDetail(course.id, selectedLessonId, accessToken)
-      .then((lesson) => {
+      .then(async (lesson) => {
         if (!active) return;
-        setLessonResult({ id: selectedLessonId, lesson, error: null });
-        setResumeLessonId(lesson.id);
-        try {
-          window.localStorage.setItem(resumeKey, lesson.id);
-        } catch {
-          // Learning still works when browser storage is disabled.
-        }
-      })
-      .catch((error) => {
+        const primary = pickPrimaryFile(lesson.files);
+        const mediaId =
+          primary?.type === "VIDEO" && !getYoutubeEmbedUrl(primary.url)
+            ? primary.id
+            : undefined;
+        const progress = await getLearningLessonProgress(
+          course.id,
+          lesson.id,
+          accessToken,
+          mediaId,
+        ).catch(() => null);
         if (!active) return;
         setLessonResult({
           id: selectedLessonId,
+          lesson,
+          progress,
+          error: null,
+        });
+        visitQueue.current = visitQueue.current.then(async () => {
+          if (!active) return;
+          try {
+            await recordLessonVisit(course.id, lesson.id, accessToken);
+            if (active) {
+              setLastVisitedLessonId(lesson.id);
+              setFailedVisit(undefined);
+            }
+          } catch {
+            if (active) setFailedVisit(lesson.id);
+          }
+        });
+      })
+      .catch((error) => {
+        if (!active) return;
+        const notFound = error instanceof ApiError && error.statusCode === 404;
+        if (notFound) missingLessons.current.add(selectedLessonId);
+        setLessonResult({
+          id: selectedLessonId,
           lesson: null,
-          error:
-            error instanceof ApiError && error.statusCode === 404
-              ? "not-found"
-              : "error",
+          progress: null,
+          error: notFound ? "not-found" : "error",
         });
       });
 
     return () => {
       active = false;
     };
+  }, [accessToken, course.id, lessonRetry, selectedLessonId, shouldShowLesson]);
+
+  useEffect(() => {
+    if (!shouldShowLesson || currentLessonResult?.error !== "not-found") return;
+    const missing = missingLessons.current;
+    const fallback =
+      resumeLessonId && !missing.has(resumeLessonId)
+        ? resumeLessonId
+        : lessonOrder?.find(({ lesson }) => !missing.has(lesson.id))?.lesson.id;
+    if (fallback) router.replace(getLessonHref(courseSlug, fallback));
   }, [
-    accessToken,
-    course.id,
-    lessonRetry,
-    resumeKey,
-    selectedLessonId,
+    courseSlug,
+    currentLessonResult,
+    lessonOrder,
+    resumeLessonId,
+    router,
     shouldShowLesson,
   ]);
+
+  async function updateLessonCompletion(lessonId: string, completed: boolean) {
+    setCompletionPending(true);
+    setCompletionError(undefined);
+    try {
+      const completion = await setLearningLessonCompletion(
+        course.id,
+        lessonId,
+        accessToken,
+        completed,
+      );
+      setLatestCompletion(completion);
+      setCompletionOverrides((current) => ({
+        ...current,
+        [lessonId]: completion.completedAt !== null,
+      }));
+    } catch {
+      setCompletionError(lessonId);
+    } finally {
+      setCompletionPending(false);
+    }
+  }
 
   useLayoutEffect(() => {
     const dialog = curriculumDialog.current;
@@ -342,6 +433,7 @@ export function LearningCoursePage({
         activeAssessmentId={activeAssessmentId}
         activeLessonId={isViewingAssessment ? undefined : activeLesson?.id}
         assessments={assessments}
+        completedLessonIds={completedLessonIds}
         courseSlug={course.slug}
         isLoadingSections={isSectionsLoading}
         onLessonClick={() => setIsCurriculumOpen(false)}
@@ -364,6 +456,11 @@ export function LearningCoursePage({
     <div className="min-h-screen bg-surface-pearl text-foreground">
       <LearningTopBar
         course={course}
+        progressPercentage={
+          latestCompletion?.progressPercentage ??
+          courseProgress?.progressPercentage ??
+          course.progressPercentage
+        }
         curriculumId={curriculumId}
         curriculumOpen={isCurriculumOpen}
         curriculumTrigger={curriculumTrigger}
@@ -408,13 +505,26 @@ export function LearningCoursePage({
             />
           ) : (
             <LearningLessonPanel
+              key={selectedLessonId}
+              accessToken={accessToken}
               activeLesson={activeLesson}
+              completed={
+                selectedLessonId
+                  ? (completionOverrides[selectedLessonId] ??
+                    (currentLessonResult?.progress
+                      ? currentLessonResult.progress.completedAt !== null
+                      : completedLessonIds.has(selectedLessonId)))
+                  : false
+              }
+              completionError={completionError === selectedLessonId}
+              completionPending={completionPending}
+              courseId={course.id}
               courseSlug={course.slug}
               firstLessonHref={firstLoadedLessonHref}
               isLoading={
                 selectedLessonId
                   ? !currentLessonResult
-                  : lessonOrder === undefined
+                  : waitingForResume || lessonOrder === undefined
               }
               lessonContext={loadedLessonContext}
               lessonError={
@@ -422,6 +532,9 @@ export function LearningCoursePage({
                 (curriculumUnavailable ? "curriculum" : null)
               }
               navigationUnavailable={lessonOrder === null}
+              onCompletionChange={updateLessonCompletion}
+              progress={currentLessonResult?.progress ?? null}
+              visitFailed={failedVisit === selectedLessonId}
               onRetryNavigation={retryLessonNavigation}
               onRetry={() => {
                 if (selectedLessonId) {
@@ -483,25 +596,41 @@ export function LearningCoursePage({
 }
 
 function LearningLessonPanel({
+  accessToken,
   activeLesson,
+  completed,
+  completionError,
+  completionPending,
+  courseId,
   courseSlug,
   firstLessonHref,
   isLoading,
   lessonContext,
   lessonError,
   navigationUnavailable,
+  onCompletionChange,
   onRetry,
   onRetryNavigation,
+  progress,
+  visitFailed,
 }: {
+  accessToken: string;
   activeLesson: LearningLessonDetail | null;
+  completed: boolean;
+  completionError: boolean;
+  completionPending: boolean;
+  courseId: string;
   courseSlug: string;
   firstLessonHref: string | null;
   isLoading: boolean;
   lessonContext: LoadedLessonContext | null;
   lessonError: LessonLoadError;
   navigationUnavailable: boolean;
+  onCompletionChange: (lessonId: string, completed: boolean) => Promise<void>;
   onRetry: () => void;
   onRetryNavigation: () => void;
+  progress: LearningLessonProgress | null;
+  visitFailed: boolean;
 }) {
   if (isLoading) {
     return <LessonLoadingState />;
@@ -532,9 +661,38 @@ function LearningLessonPanel({
   return (
     <div className="grid gap-5">
       <LessonContentViewer
+        accessToken={accessToken}
+        courseId={courseId}
         lesson={activeLesson}
+        progress={progress}
         sectionTitle={lessonContext?.section.title ?? "Current lesson"}
       />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          aria-busy={completionPending}
+          className={[
+            "rounded-md border px-4 py-2 text-sm font-semibold disabled:opacity-70",
+            completed
+              ? "border-emerald-700 bg-emerald-700 text-white enabled:hover:bg-emerald-800"
+              : "border-border bg-card enabled:hover:border-primary",
+          ].join(" ")}
+          disabled={completionPending}
+          onClick={() => void onCompletionChange(activeLesson.id, !completed)}
+          type="button"
+        >
+          {completed ? "Completed" : "Mark as Complete"}
+        </button>
+        {completionError && (
+          <p role="alert">Could not save completion. Try again.</p>
+        )}
+        {visitFailed && (
+          <p role="status">Could not save this as your last opened lesson.</p>
+        )}
+        {!progress && !visitFailed && (
+          <p role="status">Could not load saved lesson progress.</p>
+        )}
+      </div>
 
       <LessonHeader
         courseSlug={courseSlug}
@@ -572,13 +730,20 @@ function LearningTopBar({
   curriculumOpen,
   curriculumTrigger,
   onOpenCurriculum,
+  progressPercentage,
 }: {
   course: LearningCourseOverview;
   curriculumId: string;
   curriculumOpen: boolean;
   curriculumTrigger: RefObject<HTMLButtonElement | null>;
   onOpenCurriculum: () => void;
+  progressPercentage: number;
 }) {
+  const courseCompleted = progressPercentage >= 100;
+  const displayedProgress = courseCompleted
+    ? 100
+    : Math.min(99, Math.round(progressPercentage));
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/95 text-foreground shadow-sm backdrop-blur">
       <div className="mx-auto flex w-full max-w-[1500px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
@@ -609,8 +774,9 @@ function LearningTopBar({
             value={course.contentSummary.lessonCount}
           />
           <TopBarStat
+            completed={courseCompleted}
             label="Progress"
-            value={`${Math.round(course.progressPercentage)}%`}
+            value={`${displayedProgress}%`}
           />
         </div>
 
@@ -631,14 +797,23 @@ function LearningTopBar({
 }
 
 function TopBarStat({
+  completed = false,
   label,
   value,
 }: {
+  completed?: boolean;
   label: string;
   value: number | string;
 }) {
   return (
-    <span className="rounded-md border border-border bg-background px-3 py-1">
+    <span
+      className={[
+        "rounded-md border px-3 py-1",
+        completed
+          ? "border-emerald-700 bg-emerald-700 text-white"
+          : "border-border bg-background",
+      ].join(" ")}
+    >
       {value} {label}
     </span>
   );

@@ -1,18 +1,29 @@
-import type { LearningFile, LearningLessonDetail } from "../types/learning-course";
+import type {
+  LearningFile,
+  LearningLessonDetail,
+  LearningLessonProgress,
+} from "../types/learning-course";
 import { getYoutubeEmbedUrl } from "../utils/media-url";
 import {
   mediaTypeLabels,
   mediaTypeMarks,
   pickPrimaryFile,
 } from "../utils/learning-course";
+import { ResumableLessonVideo } from "./resumable-lesson-video";
 
 type LessonContentViewerProps = {
+  accessToken: string;
+  courseId: string;
   lesson: LearningLessonDetail;
+  progress: LearningLessonProgress | null;
   sectionTitle: string;
 };
 
 export function LessonContentViewer({
+  accessToken,
+  courseId,
   lesson,
+  progress,
   sectionTitle,
 }: LessonContentViewerProps) {
   const primaryFile = pickPrimaryFile(lesson.files);
@@ -40,7 +51,13 @@ export function LessonContentViewer({
 
       <div className="bg-[#111827] p-3 sm:p-4">
         <div className="grid min-h-[280px] place-items-center overflow-hidden rounded-md bg-black text-white sm:min-h-[420px]">
-          <PrimaryFileViewer file={primaryFile} lessonTitle={lesson.title} />
+          <PrimaryFileViewer
+            accessToken={accessToken}
+            courseId={courseId}
+            file={primaryFile}
+            lesson={lesson}
+            progress={progress}
+          />
         </div>
       </div>
     </section>
@@ -48,12 +65,19 @@ export function LessonContentViewer({
 }
 
 function PrimaryFileViewer({
+  accessToken,
+  courseId,
   file,
-  lessonTitle,
+  lesson,
+  progress,
 }: {
+  accessToken: string;
+  courseId: string;
   file: LearningFile | null;
-  lessonTitle: string;
+  lesson: LearningLessonDetail;
+  progress: LearningLessonProgress | null;
 }) {
+  const lessonTitle = lesson.title;
   if (!file) {
     return (
       <EmptyViewer
@@ -80,14 +104,14 @@ function PrimaryFileViewer({
     }
 
     return (
-      <video
-        className="h-full max-h-[70vh] w-full bg-black"
-        controls
-        preload="metadata"
-        src={file.url}
-      >
-        Your browser does not support the video element.
-      </video>
+      <ResumableLessonVideo
+        key={file.id + ":" + progress?.mediaVersion}
+        accessToken={accessToken}
+        courseId={courseId}
+        file={file}
+        lessonId={lesson.id}
+        progress={progress}
+      />
     );
   }
 

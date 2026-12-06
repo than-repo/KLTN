@@ -14,6 +14,7 @@ type CourseCurriculumSidebarProps = {
   activeAssessmentId?: string;
   activeLessonId?: string;
   assessments?: LearningAssessment[];
+  completedLessonIds: ReadonlySet<string>;
   courseSlug: string;
   isLoadingSections: boolean;
   onLessonClick?: () => void;
@@ -55,6 +56,7 @@ export function CourseCurriculumSidebar({
   activeAssessmentId,
   activeLessonId,
   assessments = [],
+  completedLessonIds,
   courseSlug,
   isLoadingSections,
   onLessonClick,
@@ -156,6 +158,7 @@ export function CourseCurriculumSidebar({
 
                 {lessons.map((lesson, lessonIndex) => {
                   const isActive = lesson.id === activeLessonId;
+                  const isCompleted = completedLessonIds.has(lesson.id);
                   const lessonWithSkills = lesson as LearningLessonSummary & {
                     skills?: LearningSkill[];
                   };
@@ -166,9 +169,13 @@ export function CourseCurriculumSidebar({
                       aria-current={isActive ? "page" : undefined}
                       className={[
                         "grid grid-cols-[32px_minmax(0,1fr)] gap-3 rounded-md border p-3 text-left transition-colors",
-                        isActive
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border bg-card hover:border-primary/50",
+                        isCompleted
+                          ? isActive
+                            ? "border-emerald-700 bg-emerald-100 text-emerald-950"
+                            : "border-emerald-300 bg-emerald-50 text-emerald-950 hover:border-emerald-600"
+                          : isActive
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border bg-card hover:border-primary/50",
                       ].join(" ")}
                       href={`/courses/${courseSlug}/learn?lesson=${encodeURIComponent(
                         lesson.id,
@@ -191,6 +198,11 @@ export function CourseCurriculumSidebar({
 
                         <span className="mt-1 block text-xs text-muted-foreground">
                           {lesson.fileCount} files
+                          {isCompleted && (
+                            <span className="font-semibold text-emerald-800">
+                              {" · Completed"}
+                            </span>
+                          )}
                         </span>
 
                         {skills.length > 0 && (
