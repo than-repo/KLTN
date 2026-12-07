@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { footerContent } from "@/app/_components/home-content";
 import { FooterSection } from "@/app/_components/sections/footer-section";
 import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
 import { getPublicUserProfile } from "@/features/users/api/public-user-api";
+import { InstructorProfileCourses } from "@/features/users/components/instructor-profile-courses";
 import { PublicUserProfileView } from "@/features/users/components/public-user-profile";
 import { ApiError } from "@/lib/api/client";
 
 type PublicUserPageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 };
 
 export const metadata: Metadata = {
@@ -20,26 +24,47 @@ export const metadata: Metadata = {
 
 const navLinks = [{ href: "/courses", label: "Courses" }];
 
-export default async function PublicUserPage({ params }: PublicUserPageProps) {
+export default async function PublicUserPage({
+  params,
+  searchParams,
+}: PublicUserPageProps) {
   const { id } = await params;
   const profile = await getProfileOrNotFound(id);
+  const { page } = await searchParams;
+  const requestedPage =
+    typeof page === "string" && /^\d{1,8}$/.test(page)
+      ? Math.max(1, Number(page))
+      : 1;
 
   return (
     <main className="min-h-screen bg-surface-pearl text-foreground">
       <PublicNavbar brandLabel="E-Learning System" links={navLinks} />
-      <section className="mx-auto w-full max-w-[1100px] px-5 py-8 sm:px-8 sm:py-12 lg:px-12">
+      <section className="mx-auto w-full max-w-6xl px-4 pt-6 pb-12 sm:px-8 sm:pt-8 sm:pb-16">
         <Link
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary-focus"
+          className="mb-4 inline-flex min-h-9 items-center gap-2 rounded-md text-sm font-medium text-ink-muted transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:mb-5"
           href="/courses"
         >
-          <span aria-hidden="true">←</span>
+          <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.5} />
           Browse courses
         </Link>
         <PublicUserProfileView profile={profile} />
+        {profile.role === "INSTRUCTOR" && (
+          <Suspense
+            fallback={
+              <p className="mt-10 text-sm text-muted-foreground">
+                Loading courses…
+              </p>
+            }
+          >
+            <InstructorProfileCourses
+              instructorId={profile.id}
+              page={requestedPage}
+            />
+          </Suspense>
+        )}
       </section>
       <FooterSection
         brand={footerContent.brand}
-        demoNote={footerContent.demoNote}
         groups={footerContent.groups}
       />
     </main>

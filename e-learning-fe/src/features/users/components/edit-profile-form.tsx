@@ -1,12 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowUpRight, Check } from "lucide-react";
+import Link from "next/link";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
 import {
-  getAvatarUploadSignature,
   getMyProfile,
   updateMyProfile,
   uploadAvatar,
@@ -16,18 +22,18 @@ import type {
   UpdateProfileInput,
   UserProfile,
 } from "../types/profile";
+import { ProfileAvatar } from "./profile-avatar";
 
 const inputClasses =
-  "mt-2 h-12 w-full rounded-xl border border-[#d9d9d9] bg-white px-4 text-base text-[#1f1f1f] outline-none transition focus:border-[#0056d2] focus:ring-2 focus:ring-[#0056d2]/10";
+  "block h-11 w-full min-w-0 max-w-full rounded-lg border border-input bg-card px-3 text-base font-normal text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none aria-invalid:border-danger motion-reduce:transition-none";
 
-const sectionClasses =
-  "rounded-3xl border border-[#d9d9d9] bg-white p-6 shadow-sm";
+const labelClasses = "grid min-w-0 gap-2 text-sm font-medium text-foreground";
 
 const primaryButtonClasses =
-  "inline-flex h-12 items-center justify-center rounded-xl bg-[#0056d2] px-6 text-base font-semibold text-white transition hover:bg-[#00419e] disabled:cursor-not-allowed disabled:bg-[#9fb1cf] disabled:hover:bg-[#9fb1cf] disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors enabled:hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-muted motion-reduce:transition-none";
 
 const secondaryButtonClasses =
-  "inline-flex h-10 items-center justify-center rounded-xl border border-[#d9d9d9] bg-white px-4 text-sm font-semibold text-[#111827] transition hover:bg-[#f7f7f7]";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none";
 
 const genderOptions: Array<{ label: string; value: ProfileGender }> = [
   { label: "Male", value: "MALE" },
@@ -38,11 +44,20 @@ const genderOptions: Array<{ label: string; value: ProfileGender }> = [
 
 type ProfileFormState = {
   avatarUrl: string;
+  bio: string;
   dateOfBirth: string;
   fullName: string;
   gender: "" | ProfileGender;
+  headline: string;
   phoneNumber: string;
 };
+
+type FieldErrors = Partial<
+  Record<"avatarUrl" | "fullName" | "phoneNumber", string>
+>;
+
+const avatarTypes = ["image/jpeg", "image/png", "image/webp"];
+const maxAvatarBytes = 5 * 1024 * 1024;
 
 type PendingAvatar = {
   file: File;
@@ -51,9 +66,11 @@ type PendingAvatar = {
 
 const emptyFormState: ProfileFormState = {
   avatarUrl: "",
+  bio: "",
   dateOfBirth: "",
   fullName: "",
   gender: "",
+  headline: "",
   phoneNumber: "",
 };
 
@@ -61,6 +78,7 @@ export function EditProfileForm() {
   const { accessToken, status, updateUser, user } = useAuth();
 
   const [form, setForm] = useState<ProfileFormState>(emptyFormState);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -71,7 +89,7 @@ export function EditProfileForm() {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [retryCount, setRetryCount] = useState(0);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -128,18 +146,11 @@ export function EditProfileForm() {
   }, [pendingAvatar]);
 
   useEffect(() => {
-    if (!successMessage) {
-      return;
-    }
+    if (!isSaved) return;
 
-    const timeoutId = window.setTimeout(() => {
-      setSuccessMessage(null);
-    }, 3000);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [successMessage]);
+    const timeout = window.setTimeout(() => setIsSaved(false), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [isSaved]);
 
   function updateField<Field extends keyof ProfileFormState>(
     field: Field,
@@ -151,61 +162,62 @@ export function EditProfileForm() {
     }));
 
     setFormError(null);
-    setSuccessMessage(null);
+    setFieldErrors((errors) => ({ ...errors, [field]: undefined }));
+    setIsSaved(false);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!accessToken) {
+    if (isSubmitting) return;
+    if (!accessToken || !profile) {
       setFormError("Your session is not ready. Please sign in again.");
       return;
     }
 
-    const validationError = validateForm(form);
+    const previous = toFormState(profile);
+    const errors = validateForm(form, previous);
 
-    if (validationError) {
-      setFormError(validationError);
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
       return;
     }
 
     setFormError(null);
-    setSuccessMessage(null);
+    setIsSaved(false);
     setIsSubmitting(true);
 
+    let nextForm = form;
     try {
-      let avatarUrl = form.avatarUrl.trim();
-
       if (pendingAvatar) {
         setIsUploadingAvatar(true);
-        const userId = profile?.id ?? user?.id;
-
-        if (!userId) {
-          throw new Error(
-            "Unable to identify your account. Please sign in again.",
-          );
-        }
-
-        const signature = await getAvatarUploadSignature(userId, accessToken);
-        avatarUrl = await uploadAvatar(pendingAvatar.file, signature);
+        const avatarUrl = await uploadAvatar(pendingAvatar.file, accessToken);
+        nextForm = { ...form, avatarUrl };
+        setForm(nextForm);
+        setPendingAvatar(null);
+        setIsUploadingAvatar(false);
       }
 
       const updatedProfile = await updateMyProfile(
         accessToken,
-        toUpdateProfileInput({ ...form, avatarUrl }),
+        getProfileChanges(nextForm, previous),
       );
 
       setProfile(updatedProfile);
       setForm(toFormState(updatedProfile));
       setPendingAvatar(null);
       updateUser(updatedProfile);
-      setSuccessMessage("Your profile has been updated successfully.");
+      setIsSaved(true);
     } catch (error) {
-      setFormError(
+      const message =
         error instanceof Error
           ? error.message
-          : "Unable to update your profile.",
-      );
+          : "Unable to update your profile.";
+      if (pendingAvatar && nextForm === form) {
+        setFieldErrors({ avatarUrl: message });
+      } else {
+        setFormError(message);
+      }
     } finally {
       setIsSubmitting(false);
       setIsUploadingAvatar(false);
@@ -221,11 +233,15 @@ export function EditProfileForm() {
       return;
     }
 
-    if (!file.type.startsWith("image/")) {
-      setFormError("Please choose an image file.");
-      if (avatarInputRef.current) {
-        avatarInputRef.current.value = "";
-      }
+    if (
+      !avatarTypes.includes(file.type) ||
+      file.size === 0 ||
+      file.size > maxAvatarBytes
+    ) {
+      setFieldErrors((errors) => ({
+        ...errors,
+        avatarUrl: "Choose a JPEG, PNG, or WebP image up to 5 MB.",
+      }));
       return;
     }
 
@@ -233,30 +249,29 @@ export function EditProfileForm() {
       file,
       previewUrl: URL.createObjectURL(file),
     });
+    setFieldErrors((errors) => ({ ...errors, avatarUrl: undefined }));
     setFormError(null);
-    setSuccessMessage(null);
+    setIsSaved(false);
   }
 
   if (isLoadingProfile) {
     return (
-      <div className="rounded-3xl border border-[#d9d9d9] bg-white px-5 py-14 text-center text-sm text-[#5b6780]">
-        Loading your profile...
-      </div>
+      <p
+        className="rounded-xl border border-border bg-card px-6 py-8 text-sm text-ink-muted"
+        role="status"
+      >
+        Loading profile…
+      </p>
     );
   }
 
   if (loadError) {
     return (
-      <div className="rounded-3xl border border-[#d9d9d9] bg-white px-5 py-14 text-center">
-        <p className="text-lg font-semibold text-[#111827]">
-          Profile could not be loaded
-        </p>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#5b6780]">
-          {loadError}
-        </p>
-
+      <div className="rounded-xl border border-border bg-card p-6">
+        <p className="font-semibold">Could not load profile</p>
+        <FieldError>{loadError}</FieldError>
         <button
-          className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-[#0056d2] px-5 text-sm font-semibold text-white transition hover:bg-[#00419e]"
+          className={`mt-4 ${secondaryButtonClasses}`}
           onClick={() => setRetryCount((currentCount) => currentCount + 1)}
           type="button"
         >
@@ -265,62 +280,40 @@ export function EditProfileForm() {
       </div>
     );
   }
+
   const displayProfile = profile ?? user;
   const displayName =
     form.fullName.trim() || displayProfile?.fullName || "User";
-
   const avatarSrc = pendingAvatar?.previewUrl ?? form.avatarUrl.trim();
   const hasChanges =
     profile !== null &&
     (pendingAvatar !== null ||
-      !areProfileFormsEqual(form, toFormState(profile)));
+      Object.keys(getProfileChanges(form, toFormState(profile))).length > 0);
+  const showFloatingSave = hasChanges || isSubmitting || isSaved;
 
   return (
-    <>
-      {successMessage ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed right-6 top-6 z-50 w-[calc(100%-3rem)] max-w-sm rounded-2xl border border-emerald-200 bg-white px-4 py-3 shadow-lg"
+    <form
+      aria-busy={isSubmitting}
+      className="rounded-xl border border-border bg-card"
+      onSubmit={handleSubmit}
+    >
+      <fieldset
+        className="min-w-0 divide-y divide-border"
+        disabled={isSubmitting}
+      >
+        <ProfileFormSection
+          id="profile-public"
+          title="Public information"
+          description="Visible to anyone who visits your profile."
         >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold text-emerald-700">
-                Changes saved
-              </p>
-              <p className="mt-1 text-sm text-slate-600">{successMessage}</p>
-            </div>
-
-            <button
-              type="button"
-              aria-label="Dismiss notification"
-              className="text-sm font-semibold text-slate-500 hover:text-slate-900"
-              onClick={() => setSuccessMessage(null)}
-            >
-              ×
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      <form className="space-y-4" onSubmit={handleSubmit}>
-        <section className={sectionClasses}>
-          <h2 className="text-xl font-semibold text-[#1f1f1f]">
-            Personal information
-          </h2>
-          <p className="mt-1 text-sm text-[#344563]">
-            Update your personal details and how others see you.
-          </p>
-
-          <div className="mt-8 grid gap-x-5 gap-y-6 md:grid-cols-2">
-            <div>
-              <label
-                className="text-sm font-semibold text-[#111827]"
-                htmlFor="fullName"
-              >
-                Full name
-              </label>
+          <div className="grid gap-5">
+            <div className={labelClasses}>
+              <label htmlFor="fullName">Full name</label>
               <input
+                aria-describedby={
+                  fieldErrors.fullName ? "fullName-error" : undefined
+                }
+                aria-invalid={Boolean(fieldErrors.fullName)}
                 autoComplete="name"
                 className={inputClasses}
                 id="fullName"
@@ -334,39 +327,98 @@ export function EditProfileForm() {
                 type="text"
                 value={form.fullName}
               />
+              {fieldErrors.fullName && (
+                <FieldError id="fullName-error">
+                  {fieldErrors.fullName}
+                </FieldError>
+              )}
             </div>
 
-            <div>
-              <label
-                className="text-sm font-semibold text-[#111827]"
-                htmlFor="phoneNumber"
-              >
-                Phone number
-              </label>
+            <label className={labelClasses}>
+              <span>
+                Headline{" "}
+                <span className="font-normal text-ink-muted">(optional)</span>
+              </span>
               <input
+                className={inputClasses}
+                maxLength={100}
+                name="headline"
+                onChange={(event) =>
+                  updateField("headline", event.target.value)
+                }
+                type="text"
+                value={form.headline}
+              />
+            </label>
+
+            <label className={labelClasses}>
+              <span>
+                Bio{" "}
+                <span className="font-normal text-ink-muted">(optional)</span>
+              </span>
+              <textarea
+                className={`${inputClasses} h-auto min-h-24 resize-y py-2`}
+                maxLength={1000}
+                name="bio"
+                onChange={(event) => updateField("bio", event.target.value)}
+                rows={3}
+                value={form.bio}
+              />
+            </label>
+
+            {profile && (
+              <Link
+                className="inline-flex min-h-9 w-fit items-center gap-2 rounded-md text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                href={`/users/${encodeURIComponent(profile.id)}`}
+                prefetch={false}
+              >
+                View public profile
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-4"
+                  strokeWidth={1.5}
+                />
+              </Link>
+            )}
+          </div>
+        </ProfileFormSection>
+
+        <ProfileFormSection
+          id="profile-personal"
+          title="Personal information"
+          description="These details are private."
+        >
+          <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+            <div className={labelClasses}>
+              <label htmlFor="phoneNumber">Phone number</label>
+              <input
+                aria-describedby={
+                  fieldErrors.phoneNumber ? "phoneNumber-error" : undefined
+                }
+                aria-invalid={Boolean(fieldErrors.phoneNumber)}
                 autoComplete="tel"
                 className={inputClasses}
                 id="phoneNumber"
+                maxLength={20}
                 name="phoneNumber"
                 onChange={(event) =>
                   updateField("phoneNumber", event.target.value)
                 }
-                placeholder="Not added"
                 type="tel"
                 value={form.phoneNumber}
               />
+              {fieldErrors.phoneNumber && (
+                <FieldError id="phoneNumber-error">
+                  {fieldErrors.phoneNumber}
+                </FieldError>
+              )}
             </div>
 
-            <div>
-              <label
-                className="text-sm font-semibold text-[#111827]"
-                htmlFor="dateOfBirth"
-              >
-                Date of birth
-              </label>
+            <label className={labelClasses}>
+              Date of birth
               <input
                 className={inputClasses}
-                id="dateOfBirth"
+                max={new Date().toISOString().slice(0, 10)}
                 name="dateOfBirth"
                 onChange={(event) =>
                   updateField("dateOfBirth", event.target.value)
@@ -374,18 +426,12 @@ export function EditProfileForm() {
                 type="date"
                 value={form.dateOfBirth}
               />
-            </div>
+            </label>
 
-            <div>
-              <label
-                className="text-sm font-semibold text-[#111827]"
-                htmlFor="gender"
-              >
-                Gender
-              </label>
+            <label className={labelClasses}>
+              Gender
               <select
                 className={inputClasses}
-                id="gender"
                 name="gender"
                 onChange={(event) =>
                   updateField(
@@ -402,203 +448,231 @@ export function EditProfileForm() {
                   </option>
                 ))}
               </select>
-            </div>
+            </label>
           </div>
+        </ProfileFormSection>
 
-          {formError ? (
-            <p
-              role="alert"
-              className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-            >
-              {formError}
-            </p>
-          ) : null}
-
-          <div className="mt-6">
-            <button
-              className={primaryButtonClasses}
-              disabled={!hasChanges || isSubmitting || isUploadingAvatar}
-              type="submit"
-            >
-              {isUploadingAvatar
-                ? "Uploading photo..."
-                : isSubmitting
-                  ? "Saving..."
-                  : "Save Changes"}
-            </button>
-          </div>
-        </section>
-
-        <section className={sectionClasses}>
-          <h2 className="text-xl font-semibold text-[#1f1f1f]">
-            Profile photo
-          </h2>
-
-          <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-start">
-            {avatarSrc ? (
-              <Image
-                alt={`${displayName} profile photo`}
-                className="h-16 w-16 shrink-0 rounded-full border border-[#d9d9d9] object-cover"
-                height={64}
-                src={avatarSrc}
-                unoptimized
-                width={64}
-              />
-            ) : (
-              <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full border border-[#d9d9d9] bg-[#eaf2ff] text-xl font-semibold text-[#0056d2]">
-                {getInitial(displayName)}
-              </div>
-            )}
-
-            <div className="flex-1">
-              <p className="text-sm text-[#344563]">
-                Choose an image from your device. Your photo is uploaded
-                securely when you save your changes.
-              </p>
-
+        <ProfileFormSection id="profile-photo" title="Profile photo">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <ProfileAvatar name={displayName} src={avatarSrc} />
+            <div className="min-w-0">
               <input
-                accept="image/*"
+                accept={avatarTypes.join(",")}
+                aria-label="Profile photo file"
                 className="sr-only"
                 onChange={(event) =>
                   handleAvatarSelected(event.target.files?.[0])
                 }
                 ref={avatarInputRef}
+                tabIndex={-1}
                 type="file"
               />
-              <div className="mt-4 flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2">
                 <button
+                  aria-describedby="profile-photo-guidance"
                   className={secondaryButtonClasses}
                   onClick={() => avatarInputRef.current?.click()}
                   type="button"
                 >
-                  Choose photo
+                  {avatarSrc ? "Change photo" : "Choose photo"}
                 </button>
-                {avatarSrc ? (
+                {avatarSrc && (
                   <button
                     className={secondaryButtonClasses}
                     onClick={() => {
                       setPendingAvatar(null);
                       updateField("avatarUrl", "");
-                      if (avatarInputRef.current) {
-                        avatarInputRef.current.value = "";
-                      }
                     }}
                     type="button"
                   >
                     Remove photo
                   </button>
-                ) : null}
-              </div>
-
-              <div className="mt-6">
-                <button
-                  className={primaryButtonClasses}
-                  disabled={!hasChanges || isSubmitting || isUploadingAvatar}
-                  type="submit"
-                >
-                  {isUploadingAvatar
-                    ? "Uploading photo..."
-                    : isSubmitting
-                      ? "Saving..."
-                      : "Save Changes"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className={sectionClasses}>
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="text-xl font-semibold text-[#1f1f1f]">
-                Account information
-              </h2>
-              <p className="mt-1 text-sm text-[#344563]">
-                These details are used to secure and identify your account.
-              </p>
-            </div>
-
-            <div className="grid gap-4 sm:min-w-[340px]">
-              <InfoItem
-                label="Email address"
-                value={displayProfile?.email ?? "Not available"}
-              />
-              <InfoItem
-                label="Role"
-                value={formatRole(
-                  displayProfile && "role" in displayProfile
-                    ? String(displayProfile.role)
-                    : undefined,
                 )}
-              />
-              <InfoItem
-                label="Email verified"
-                value={profile?.emailVerified ? "Yes" : "No"}
-              />
-              <InfoItem
-                label="Last login"
-                value={formatNullableDate(profile?.lastLoginAt)}
-              />
+              </div>
+              <p
+                className="mt-2 text-sm leading-5 text-ink-muted"
+                id="profile-photo-guidance"
+              >
+                JPEG, PNG, or WebP up to 5 MB
+              </p>
+              {fieldErrors.avatarUrl && (
+                <FieldError>{fieldErrors.avatarUrl}</FieldError>
+              )}
             </div>
           </div>
-        </section>
-      </form>
-    </>
+        </ProfileFormSection>
+
+        <ProfileFormSection id="profile-account" title="Account information">
+          <dl className="divide-y divide-border">
+            <InfoItem
+              label="Email address"
+              value={displayProfile?.email ?? "Not available"}
+            />
+            <InfoItem label="Role" value={formatRole(displayProfile?.role)} />
+            <InfoItem
+              label="Email verified"
+              value={profile?.emailVerified ? "Yes" : "No"}
+            />
+            <InfoItem
+              label="Last login"
+              value={formatNullableDate(profile?.lastLoginAt)}
+            />
+          </dl>
+        </ProfileFormSection>
+
+        <div
+          className={
+            showFloatingSave
+              ? "min-h-[calc(5rem+env(safe-area-inset-bottom))]"
+              : undefined
+          }
+        >
+          <div
+            className={
+              showFloatingSave
+                ? "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-pearl pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/8%)]"
+                : "rounded-b-xl bg-surface-pearl"
+            }
+          >
+            <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-4">
+              <div className="min-w-0 text-sm text-ink-muted">
+                {formError ? (
+                  <FieldError>{formError}</FieldError>
+                ) : (
+                  <p className="flex items-center gap-2" role="status">
+                    {isSaved ? (
+                      <>
+                        <Check
+                          aria-hidden="true"
+                          className="size-4 text-success"
+                          strokeWidth={1.5}
+                        />
+                        Profile saved
+                      </>
+                    ) : hasChanges && !isSubmitting ? (
+                      "Unsaved changes"
+                    ) : null}
+                  </p>
+                )}
+              </div>
+              <button
+                className={`${primaryButtonClasses} shrink-0`}
+                disabled={!hasChanges}
+                type="submit"
+              >
+                {isUploadingAvatar
+                  ? "Uploading photo…"
+                  : isSubmitting
+                    ? "Saving…"
+                    : "Save changes"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+  );
+}
+
+function ProfileFormSection({
+  children,
+  description,
+  id,
+  title,
+}: {
+  children: ReactNode;
+  description?: string;
+  id: string;
+  title: string;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="grid gap-4 px-5 py-6 sm:px-8 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8"
+    >
+      <div>
+        <h2 className="text-base font-semibold" id={id}>
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-1 text-sm leading-5 text-ink-muted">{description}</p>
+        )}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+function FieldError({ children, id }: { children: string; id?: string }) {
+  return (
+    <p className="text-sm font-medium text-danger" id={id} role="alert">
+      {children}
+    </p>
   );
 }
 
 function InfoItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-[#e6e6e6] pb-3 last:border-b-0 last:pb-0">
-      <p className="text-sm font-semibold text-[#344563]">{label}</p>
-      <p className="max-w-[190px] truncate text-right text-sm font-semibold text-[#1f1f1f]">
+    <div className="grid gap-1 py-3 text-sm first:pt-0 last:pb-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-4">
+      <dt className="text-ink-muted">{label}</dt>
+      <dd className="font-medium tabular-nums [overflow-wrap:anywhere]">
         {value}
-      </p>
+      </dd>
     </div>
   );
 }
-
 function toFormState(profile: UserProfile): ProfileFormState {
   return {
     avatarUrl: profile.avatarUrl ?? "",
+    bio: profile.bio ?? "",
     dateOfBirth: toDateInputValue(profile.dateOfBirth),
     fullName: profile.fullName ?? "",
     gender: profile.gender ?? "",
+    headline: profile.headline ?? "",
     phoneNumber: profile.phoneNumber ?? "",
   };
 }
 
-function toUpdateProfileInput(form: ProfileFormState): UpdateProfileInput {
+function normalizeForm(form: ProfileFormState): Required<UpdateProfileInput> {
   return {
-    avatarUrl: form.avatarUrl.trim(),
-    dateOfBirth: form.dateOfBirth,
+    avatarUrl: form.avatarUrl.trim() || null,
+    bio: form.bio.trim() || null,
+    dateOfBirth: form.dateOfBirth || null,
     fullName: form.fullName.trim(),
     gender: form.gender || null,
-    phoneNumber: form.phoneNumber.trim(),
+    headline: form.headline.trim() || null,
+    phoneNumber: form.phoneNumber.trim() || null,
   };
 }
 
-function areProfileFormsEqual(
-  first: ProfileFormState,
-  second: ProfileFormState,
-) {
-  return (
-    first.avatarUrl.trim() === second.avatarUrl.trim() &&
-    first.dateOfBirth === second.dateOfBirth &&
-    first.fullName.trim() === second.fullName.trim() &&
-    first.gender === second.gender &&
-    first.phoneNumber.trim() === second.phoneNumber.trim()
+function getProfileChanges(
+  form: ProfileFormState,
+  previous: ProfileFormState,
+): UpdateProfileInput {
+  const saved = normalizeForm(previous);
+  return Object.fromEntries(
+    Object.entries(normalizeForm(form)).filter(
+      ([field, value]) => value !== saved[field as keyof UpdateProfileInput],
+    ),
   );
 }
 
-function validateForm(form: ProfileFormState) {
-  const fullName = form.fullName.trim();
+function validateForm(
+  form: ProfileFormState,
+  previous: ProfileFormState,
+): FieldErrors {
+  const { fullName, phoneNumber } = getProfileChanges(form, previous);
+  const errors: FieldErrors = {};
 
-  if (fullName.length < 2 || fullName.length > 100) {
-    return "Full name must be between 2 and 100 characters.";
+  if (
+    fullName !== undefined &&
+    (fullName.length < 2 || fullName.length > 100)
+  ) {
+    errors.fullName = "Full name must be between 2 and 100 characters.";
   }
-
-  return null;
+  if (phoneNumber && (phoneNumber.length < 10 || phoneNumber.length > 20)) {
+    errors.phoneNumber = "Phone number must be between 10 and 20 characters.";
+  }
+  return errors;
 }
 
 function toDateInputValue(value?: string | null) {
@@ -631,8 +705,4 @@ function formatRole(role?: string) {
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
-}
-
-function getInitial(name: string) {
-  return name.trim().charAt(0).toUpperCase() || "U";
 }

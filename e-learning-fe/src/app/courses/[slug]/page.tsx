@@ -71,7 +71,6 @@ export default async function CourseDetailPage({
       </section>
       <FooterSection
         brand={footerContent.brand}
-        demoNote={footerContent.demoNote}
         groups={footerContent.groups}
       />
     </main>

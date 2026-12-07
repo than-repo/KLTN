@@ -13,9 +13,11 @@ import { InstructorLinks } from "./instructor-links";
 
 type CourseCardProps = {
   course: PublicCourse;
+  compact?: boolean;
 };
 
-export function CourseCard({ course }: CourseCardProps) {
+export function CourseCard({ course, compact }: CourseCardProps) {
+  const Title = compact ? "h3" : "h2";
   const visibleCategories = course.categories?.slice(0, 2) ?? [];
   const remainingCategoryCount =
     (course.categories?.length ?? 0) - visibleCategories.length;
@@ -24,7 +26,7 @@ export function CourseCard({ course }: CourseCardProps) {
   return (
     <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-colors hover:border-primary/30 focus-within:border-primary/50">
       <div className="relative">
-        <CourseImage course={course} />
+        <CourseImage compact={compact} course={course} />
         <WishlistToggleButton
           course={course}
           size="md"
@@ -40,14 +42,14 @@ export function CourseCard({ course }: CourseCardProps) {
           ) : null}
         </div>
 
-        <h2 className="mt-3 text-lg font-semibold leading-6 [overflow-wrap:anywhere] sm:min-h-12">
+        <Title className="mt-3 text-lg font-semibold leading-6 [overflow-wrap:anywhere] sm:min-h-12">
           <Link
             className="line-clamp-2 transition-colors hover:text-primary focus-visible:text-primary focus-visible:underline"
             href={`/courses/${course.slug}`}
           >
             {course.title}
           </Link>
-        </h2>
+        </Title>
 
         <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere] sm:min-h-12">
           {course.shortDescription}

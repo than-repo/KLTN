@@ -4,15 +4,10 @@ import type { HomeFooterGroup } from "../home-content";
 
 type FooterSectionProps = {
   brand: string;
-  demoNote: string;
   groups: HomeFooterGroup[];
 };
 
-export function FooterSection({
-  brand,
-  demoNote,
-  groups,
-}: FooterSectionProps) {
+export function FooterSection({ brand, groups }: FooterSectionProps) {
   const year = new Date().getFullYear();
 
   return (
@@ -30,8 +25,7 @@ export function FooterSection({
               <span className="text-base font-semibold">{brand}</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-6 text-white/65">
-              A course marketplace demo built for learning full-stack platform
-              workflows.
+              Explore courses and learn at your own pace.
             </p>
           </div>
 
@@ -56,11 +50,10 @@ export function FooterSection({
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 border-t border-white/10 pt-6 text-sm text-white/55">
           <p>
             {brand} © {year}
           </p>
-          <p>{demoNote}</p>
         </div>
       </div>
     </footer>

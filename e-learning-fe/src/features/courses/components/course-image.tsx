@@ -12,28 +12,42 @@ type CourseImageProps = {
     PublicCourse,
     "categories" | "shortDescription" | "thumbnailUrl" | "title"
   >;
+  compact?: boolean;
 };
 
-export function CourseImage({ course }: CourseImageProps) {
-  const imageSource = getCourseImageSource(course);
+export function CourseImage({ course, compact = false }: CourseImageProps) {
+  const imageSource = compact
+    ? course.thumbnailUrl?.trim() || null
+    : getCourseImageSource(course);
 
   return (
     <CourseThumbnail
-      key={imageSource}
+      compact={compact}
+      key={imageSource ?? "no-thumbnail"}
       source={imageSource}
       title={course.title}
     />
   );
 }
 
-function CourseThumbnail({ source, title }: { source: string; title: string }) {
+function CourseThumbnail({
+  compact,
+  source,
+  title,
+}: {
+  compact: boolean;
+  source: string | null;
+  title: string;
+}) {
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">(
     "loading",
   );
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden bg-muted">
-      {status !== "loaded" ? (
+    <div
+      className={`relative w-full overflow-hidden bg-muted ${compact ? "h-28 sm:h-36" : "aspect-video"}`}
+    >
+      {!source || status !== "loaded" ? (
         <div
           aria-hidden="true"
           className="absolute inset-0 grid place-items-center text-muted-foreground"
@@ -41,7 +55,7 @@ function CourseThumbnail({ source, title }: { source: string; title: string }) {
           <BookOpen size={32} strokeWidth={1.5} />
         </div>
       ) : null}
-      {status === "failed" ? null : canUseNextImage(source) ? (
+      {!source || status === "failed" ? null : canUseNextImage(source) ? (
         <Image
           alt={title}
           className="object-cover"

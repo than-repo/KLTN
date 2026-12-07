@@ -67,7 +67,6 @@ export async function HomePage() {
       />
       <FooterSection
         brand={footerContent.brand}
-        demoNote={footerContent.demoNote}
         groups={footerContent.groups}
       />
     </main>
