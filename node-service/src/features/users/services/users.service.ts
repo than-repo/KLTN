@@ -1,34 +1,20 @@
 // src/features/users/services/users.service.ts
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { UsersRepository } from '../repositories/users.repository';
 import { UserResponseDto } from '../dtos/user-response.dto';
 import { PublicUserResponseDto } from '../dtos/public-user-response.dto';
-import { UpdateUserDto } from '../dtos/update-user.dto';
-
-import bcrypt from 'bcrypt';
-import { ConfigService } from '@nestjs/config';
-import { UserUpdateInput } from 'generated/prisma/models';
-import { cleanData } from 'src/common/utils/clean-data-util';
-import { PrismaErrorHandler } from 'src/common/utils/prisma-error.util';
+import { UpdateMyProfileDto } from '../dtos/update-my-profile.dto';
+import { cleanData } from '../../../common/utils/clean-data-util';
+import { PrismaErrorHandler } from '../../../common/utils/prisma-error.util';
 
 @Injectable()
 export class UsersService {
-  private readonly saltRounds: number;
-  constructor(
-    private readonly usersRepository: UsersRepository,
-    private readonly configService: ConfigService,
-  ) {
-    const rounds = parseInt(
-      this.configService.getOrThrow('PASSWORD_SALT_ROUNDS'),
-      10,
-    );
-
-    if (isNaN(rounds) || rounds < 10) {
-      throw new Error('PASSWORD_SALT_ROUNDS must be a number >= 10');
-    }
-    this.saltRounds = rounds;
-  }
+  constructor(private readonly usersRepository: UsersRepository) {}
 
   /**
    * Get full private profile (used by /me)
@@ -63,20 +49,21 @@ export class UsersService {
   /**
    * Update current user profile
    */
-  async update(id: string, dto: UpdateUserDto): Promise<UserResponseDto> {
-    // Public users are not allowed to change role, isActive, or emailVerified
-    const { role, isActive, emailVerified, password, ...safeData } = dto;
-
-    let passwordHash: string | undefined;
-    if (password) {
-      passwordHash = await bcrypt.hash(password, this.saltRounds);
+  async update(id: string, dto: UpdateMyProfileDto): Promise<UserResponseDto> {
+    const { dateOfBirth, headline, bio, ...fields } = dto;
+    if (dateOfBirth && dateOfBirth > new Date().toISOString().slice(0, 10)) {
+      throw new BadRequestException('Date of birth cannot be in the future');
     }
-    const rawData: UserUpdateInput = {
-      ...safeData,
-      dateOfBirth: dto.dateOfBirth ? new Date(dto.dateOfBirth) : undefined,
-      passwordHash,
-    };
-    const cleanedData = cleanData(rawData);
+
+    const cleanedData = cleanData({
+      ...fields,
+      dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : dateOfBirth,
+      headline: headline === '' ? null : headline,
+      bio: bio === '' ? null : bio,
+    });
+    if (Object.keys(cleanedData).length === 0) {
+      return this.findOne(id);
+    }
     try {
       const updatedUser = await this.usersRepository.updateProfile(
         id,

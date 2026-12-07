@@ -1,5 +1,5 @@
 //src\features\users\controllers\users.controller.ts
-import { UpdateUserDto } from './../dtos/update-user.dto';
+import { UpdateMyProfileDto } from '../dtos/update-my-profile.dto';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -69,7 +69,7 @@ export class UsersController {
   @Throttle({ default: { limit: 10, ttl: 60 } })
   async updateMyProfile(
     @Req() req: RequestWithUser,
-    @Body() dto: UpdateUserDto,
+    @Body() dto: UpdateMyProfileDto,
   ): Promise<UserResponseDto> {
     return this.usersService.update(req.user.sub, dto);
   }

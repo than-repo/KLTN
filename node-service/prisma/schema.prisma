@@ -83,6 +83,8 @@ model User {
   dateOfBirth   DateTime?   @db.Date
   gender        GenderEnum?
   avatarUrl     String?
+  headline      String?     @db.VarChar(100)
+  bio           String?     @db.Text
   role          UserRole    @default(LEARNER)
   isActive      Boolean     @default(true)
   emailVerified Boolean     @default(false)

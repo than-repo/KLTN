@@ -32,6 +32,14 @@ export class UserResponseDto {
   @Expose()
   avatarUrl?: string | null;
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @Expose()
+  headline?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @Expose()
+  bio?: string | null;
+
   @ApiProperty({ enum: UserRole })
   @Expose()
   role!: UserRole;

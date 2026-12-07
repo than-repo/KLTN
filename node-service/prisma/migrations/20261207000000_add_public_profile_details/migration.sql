@@ -1,0 +1,3 @@
+ALTER TABLE `users`
+    ADD COLUMN `headline` VARCHAR(100) NULL,
+    ADD COLUMN `bio` TEXT NULL;

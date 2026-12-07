@@ -32,6 +32,8 @@ export class UsersRepository {
     dateOfBirth: true,
     gender: true,
     avatarUrl: true,
+    headline: true,
+    bio: true,
     role: true,
     isActive: true,
     emailVerified: true,
@@ -131,7 +133,8 @@ export class UsersRepository {
         id: true,
         fullName: true,
         avatarUrl: true,
-        gender: true,
+        headline: true,
+        bio: true,
         role: true,
         createdAt: true,
         // Only expose safe public fields

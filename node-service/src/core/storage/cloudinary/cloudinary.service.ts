@@ -1,10 +1,12 @@
 //src\common\cloudinary\cloudinary.service.ts
-import { Injectable } from '@nestjs/common';
+import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary } from 'cloudinary';
 
 @Injectable()
 export class CloudinaryService {
+  private readonly logger = new Logger(CloudinaryService.name);
+
   constructor(private readonly configService: ConfigService) {
     cloudinary.config({
       cloud_name: this.configService.getOrThrow('CLOUDINARY_CLOUD_NAME'),
@@ -24,6 +26,29 @@ export class CloudinaryService {
       { timestamp, ...paramsToSign },
       this.configService.getOrThrow('CLOUDINARY_API_SECRET'),
     );
+  }
+
+  uploadImage(buffer: Buffer, folder: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder, resource_type: 'image' },
+        (error, result) => {
+          if (error || !result?.secure_url) {
+            this.logger.error(
+              error?.message ?? 'Cloudinary returned no image URL',
+            );
+            reject(
+              new BadGatewayException('Unable to upload the profile photo'),
+            );
+            return;
+          }
+
+          resolve(result.secure_url);
+        },
+      );
+      stream.on('error', reject);
+      stream.end(buffer);
+    });
   }
 
   /**
