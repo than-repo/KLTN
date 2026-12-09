@@ -1,0 +1,38 @@
+:root {
+  --learning-paper: #f7f9f8;
+  --learning-tint: #ebf0ee;
+  --learning-ink: #112c2d;
+  --learning-quiet: #3d5453;
+  --learning-line: #cbd9d5;
+  --learning-accent: #06525c;
+  --learning-hover: #03404a;
+  --learning-ring: #08717c;
+  --learning-width: min(100% - 2 * clamp(18px, 5vw, 72px), 1280px);
+}
+
+body:has(
+  > :is([data-learning-home], [data-learning-account], [data-learning-catalog])
+) {
+  --paper: var(--learning-paper);
+  --tint: var(--learning-tint);
+  --ink: var(--learning-ink);
+  --quiet: var(--learning-quiet);
+  --line: var(--learning-line);
+  --accent: var(--learning-accent);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --muted: var(--tint);
+  --muted-foreground: var(--quiet);
+  --border: var(--line);
+  --input: var(--line);
+  --primary: var(--accent);
+  --primary-focus: var(--learning-hover);
+  --ring: var(--learning-ring);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.learning-wrap {
+  width: var(--learning-width);
+  margin-inline: auto;
+}

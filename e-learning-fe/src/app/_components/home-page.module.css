@@ -1,26 +1,9 @@
 body:has(> .page) {
-  --paper: #f7f9f8;
-  --tint: #ebf0ee;
-  --ink: #112c2d;
-  --quiet: #3d5453;
-  --line: #cbd9d5;
-  --accent: #06525c;
   --mint: #c9f3d7;
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --muted: var(--tint);
-  --muted-foreground: var(--quiet);
-  --border: var(--line);
-  --input: var(--line);
-  --primary: var(--accent);
-  --primary-focus: #03404a;
-  --ring: #08717c;
   --home-nav-space: 65px;
   --home-gap: 24px;
-  --home-width: min(100% - 2 * clamp(18px, 5vw, 72px), 1280px);
+  --home-width: var(--learning-width);
   min-height: 100vh;
-  background: var(--paper);
-  color: var(--ink);
 }
 
 .wrap {
@@ -179,7 +162,7 @@ body:has(> .page) {
 }
 
 .navbar form button,
-.navbar a[href="/register"],
+.navbar a[href="/auth?mode=register"],
 .courseGrid :global(.course-card__details),
 .search button,
 .actions .primary,
@@ -216,14 +199,14 @@ body:has(> .page) {
 }
 
 .actions .secondary,
-.navbar a[href="/register"] {
+.navbar a[href="/auth?mode=register"] {
   border-color: var(--line);
   background: transparent;
   color: var(--ink);
 }
 
 .actions .secondary:hover,
-.navbar a[href="/register"]:hover {
+.navbar a[href="/auth?mode=register"]:hover {
   background: var(--tint);
   transform: translateY(-2px);
 }
@@ -1017,7 +1000,7 @@ body:has(> .page) {
     gap: 8px;
   }
 
-  .navbar a[href="/register"],
+  .navbar a[href="/auth?mode=register"],
   .actions .primary,
   .actions .secondary {
     padding-inline: 8px;

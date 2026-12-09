@@ -103,7 +103,7 @@ export function ForgotPasswordForm() {
 
       <p className="text-center text-sm text-muted-foreground">
         Remember your password?{" "}
-        <Link className="text-primary" href="/login">
+        <Link className="text-primary" href="/auth">
           Sign in
         </Link>
       </p>

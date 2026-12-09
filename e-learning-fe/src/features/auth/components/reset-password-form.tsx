@@ -54,8 +54,10 @@ export function ResetPasswordForm() {
 
     try {
       const result = await resetPassword({ newPassword, token });
-      setSuccessMessage(result.message || "Password has been reset successfully.");
-      window.setTimeout(() => router.replace("/login"), 1200);
+      setSuccessMessage(
+        result.message || "Password has been reset successfully.",
+      );
+      window.setTimeout(() => router.replace("/auth"), 1200);
     } catch (error) {
       setFormError(
         error instanceof Error

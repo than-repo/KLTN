@@ -65,7 +65,8 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
   const router = useRouter();
   const { accessToken, user } = useAuth();
   const [error, setError] = useState<string | null>(null);
-  const [sepayRetry, setSepayRetry] = useState<ReturnType<typeof getSepayRetry>>(null);
+  const [sepayRetry, setSepayRetry] =
+    useState<ReturnType<typeof getSepayRetry>>(null);
   const [method, setMethod] = useState<CheckoutMethod>("simulation");
   const [busyAction, setBusyAction] = useState<BusyAction>("checking");
   const [simulationPayment, setSimulationPayment] =
@@ -79,7 +80,8 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
   const isBusy = busyAction !== "checking" && busyAction !== null;
   const isChecking = busyAction === "checking";
   const pendingSepayPayment =
-    activePayment?.status === "PENDING" && activePayment.paymentMethod === "SEPAY"
+    activePayment?.status === "PENDING" &&
+    activePayment.paymentMethod === "SEPAY"
       ? {
           amount: activePayment.amount,
           paymentId: activePayment.id,
@@ -101,16 +103,22 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
     ],
   );
 
-  const applyCheckoutPayment = useCallback((payment: ActiveCheckoutPayment | null) => {
-    setActivePayment(payment);
-    if (payment?.status === "PENDING" && payment.paymentMethod === "SIMULATION") {
-      setMethod("simulation");
-      setSimulationPayment({ payment, status: "pending" });
-    } else {
-      setSimulationPayment(null);
-      if (payment?.paymentMethod === "SEPAY") setMethod("sepay");
-    }
-  }, []);
+  const applyCheckoutPayment = useCallback(
+    (payment: ActiveCheckoutPayment | null) => {
+      setActivePayment(payment);
+      if (
+        payment?.status === "PENDING" &&
+        payment.paymentMethod === "SIMULATION"
+      ) {
+        setMethod("simulation");
+        setSimulationPayment({ payment, status: "pending" });
+      } else {
+        setSimulationPayment(null);
+        if (payment?.paymentMethod === "SEPAY") setMethod("sepay");
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!accessToken) {
@@ -128,10 +136,15 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
           return;
         }
         if (!isFree) {
-          const payment = await getActiveCheckoutPayment(course.id, accessToken);
+          const payment = await getActiveCheckoutPayment(
+            course.id,
+            accessToken,
+          );
           if (isMounted) {
             applyCheckoutPayment(payment);
-            setSepayRetry(learnerId ? getSepayRetry(learnerId, course.id) : null);
+            setSepayRetry(
+              learnerId ? getSepayRetry(learnerId, course.id) : null,
+            );
           }
         }
       })
@@ -141,7 +154,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
         }
 
         if (statusError instanceof ApiError && statusError.statusCode === 401) {
-          router.replace(`/login?next=${encodeURIComponent(paymentHref)}`);
+          router.replace(`/auth?next=${encodeURIComponent(paymentHref)}`);
           return;
         }
 
@@ -156,11 +169,20 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
     return () => {
       isMounted = false;
     };
-  }, [accessToken, applyCheckoutPayment, course.id, course.slug, isFree, paymentHref, router, user?.id]);
+  }, [
+    accessToken,
+    applyCheckoutPayment,
+    course.id,
+    course.slug,
+    isFree,
+    paymentHref,
+    router,
+    user?.id,
+  ]);
 
   async function handlePrimaryAction() {
     if (!accessToken || !user) {
-      router.replace(`/login?next=${encodeURIComponent(paymentHref)}`);
+      router.replace(`/auth?next=${encodeURIComponent(paymentHref)}`);
       return;
     }
 
@@ -255,7 +277,11 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
     setError(null);
 
     try {
-      await submitSepayReplacement(pendingSepayPayment.paymentId, accessToken, user.id);
+      await submitSepayReplacement(
+        pendingSepayPayment.paymentId,
+        accessToken,
+        user.id,
+      );
     } catch (paymentError) {
       await handlePaymentActionError(paymentError, accessToken);
     } finally {
@@ -263,9 +289,18 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
     }
   }
 
-  async function submitSepayReplacement(paymentId: string, token: string, learnerId: string) {
+  async function submitSepayReplacement(
+    paymentId: string,
+    token: string,
+    learnerId: string,
+  ) {
     try {
-      const payment = await replaceSepayPayment(paymentId, token, learnerId, course.id);
+      const payment = await replaceSepayPayment(
+        paymentId,
+        token,
+        learnerId,
+        course.id,
+      );
       await openCurrentSepayCheckout(payment, token);
     } finally {
       setSepayRetry(getSepayRetry(learnerId, course.id));
@@ -274,14 +309,21 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
 
   async function submitSepayCheckout(token: string, learnerId: string) {
     try {
-      const payment = await createSepayPayment({ courseId: course.id }, token, learnerId);
+      const payment = await createSepayPayment(
+        { courseId: course.id },
+        token,
+        learnerId,
+      );
       await openCurrentSepayCheckout(payment, token);
     } finally {
       setSepayRetry(getSepayRetry(learnerId, course.id));
     }
   }
 
-  async function openCurrentSepayCheckout(payment: CreateSepayPaymentResult, token: string) {
+  async function openCurrentSepayCheckout(
+    payment: CreateSepayPaymentResult,
+    token: string,
+  ) {
     const current = await refreshCheckoutPayment(token);
     if (current?.id === payment.paymentId && current.status === "PENDING") {
       openSepayCheckout(payment);
@@ -347,7 +389,10 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
     }
   }
 
-  async function handlePaymentActionError(paymentError: unknown, token: string) {
+  async function handlePaymentActionError(
+    paymentError: unknown,
+    token: string,
+  ) {
     if (
       !isFree &&
       paymentError instanceof ApiError &&
@@ -357,7 +402,8 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
         const payment = await refreshCheckoutPayment(token);
         if (
           payment &&
-          (payment.id !== activePayment?.id || payment.status !== activePayment?.status)
+          (payment.id !== activePayment?.id ||
+            payment.status !== activePayment?.status)
         ) {
           return;
         }
@@ -397,7 +443,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
 
   function handleCheckoutError(paymentError: unknown) {
     if (paymentError instanceof ApiError && paymentError.statusCode === 401) {
-      router.replace(`/login?next=${encodeURIComponent(paymentHref)}`);
+      router.replace(`/auth?next=${encodeURIComponent(paymentHref)}`);
       return;
     }
 
@@ -453,7 +499,8 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
           <section className="mt-6 rounded-lg border border-primary/20 bg-primary/5 p-4">
             <h2 className="font-semibold">Payment confirmed</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              This course has already been paid for. Check course access using your existing payment.
+              This course has already been paid for. Check course access using
+              your existing payment.
             </p>
             <button
               className="mt-4 inline-flex min-h-10 items-center rounded-md border border-primary px-5 text-sm font-semibold text-primary disabled:opacity-60"
@@ -461,7 +508,9 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
               onClick={handleRecoverEnrollment}
               type="button"
             >
-              {busyAction === "enrollment" ? "Checking course access..." : "Check course access"}
+              {busyAction === "enrollment"
+                ? "Checking course access..."
+                : "Check course access"}
             </button>
           </section>
         ) : null}
@@ -491,8 +540,8 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
             {activePayment?.status === "PENDING" &&
             activePayment.paymentMethod === "VNPAY" ? (
               <p className="text-sm text-muted-foreground">
-                A VNPay payment for this course is pending.
-                Check that payment before starting another one.
+                A VNPay payment for this course is pending. Check that payment
+                before starting another one.
               </p>
             ) : null}
             <button
@@ -630,26 +679,34 @@ function CheckoutPaymentDetails({
   createdBy: string;
   payment: ActiveCheckoutPayment;
 }) {
-
   return (
     <section className="mt-4 rounded-lg border border-border bg-background p-4">
       <h2 className="font-semibold">Payment details</h2>
       <dl className="mt-3 grid gap-2">
-        <PaymentRow
-          label="Status"
-          value={formatEnumLabel(payment.status)}
-        />
+        <PaymentRow label="Status" value={formatEnumLabel(payment.status)} />
         <PaymentRow
           label="Amount"
           value={`${payment.amount.toLocaleString("vi-VN")} ${payment.currency}`}
         />
-        <PaymentRow label="Payment method" value={formatPaymentMethod(payment.paymentMethod)} />
-        <PaymentRow label="Created at" value={formatCheckoutDate(payment.createdAt)} />
+        <PaymentRow
+          label="Payment method"
+          value={formatPaymentMethod(payment.paymentMethod)}
+        />
+        <PaymentRow
+          label="Created at"
+          value={formatCheckoutDate(payment.createdAt)}
+        />
         <PaymentRow label="Created by" value={createdBy} />
         <PaymentRow label="Payment ID" value={payment.id} />
-        <PaymentRow label="Transaction reference" value={payment.txnRef ?? "N/A"} />
+        <PaymentRow
+          label="Transaction reference"
+          value={payment.txnRef ?? "N/A"}
+        />
         {payment.paidAt ? (
-          <PaymentRow label="Paid at" value={formatCheckoutDate(payment.paidAt)} />
+          <PaymentRow
+            label="Paid at"
+            value={formatCheckoutDate(payment.paidAt)}
+          />
         ) : null}
       </dl>
     </section>
@@ -684,13 +741,16 @@ function PendingSepayNotice({
         Pending SePay payment
       </p>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        Finish the payment in the SePay page you already opened. If that
-        page is no longer available, cancel the pending order to create another one.
+        Finish the payment in the SePay page you already opened. If that page is
+        no longer available, cancel the pending order to create another one.
       </p>
       {showSummary ? (
         <dl className="mt-3 grid gap-2 text-sm">
           <PaymentRow label="Transaction" value={payment.txnRef ?? "N/A"} />
-          <PaymentRow label="Amount" value={`${payment.amount.toLocaleString("vi-VN")} VND`} />
+          <PaymentRow
+            label="Amount"
+            value={`${payment.amount.toLocaleString("vi-VN")} VND`}
+          />
         </dl>
       ) : null}
       <button
@@ -699,7 +759,9 @@ function PendingSepayNotice({
         onClick={onReplace}
         type="button"
       >
-        {isReplacing ? "Cancelling old order..." : "Cancel and create new payment"}
+        {isReplacing
+          ? "Cancelling old order..."
+          : "Cancel and create new payment"}
       </button>
     </section>
   );
@@ -787,7 +849,10 @@ function SimulationGateway({
               label="Amount"
               value={`${result.payment.amount.toLocaleString("vi-VN")} ${result.payment.currency}`}
             />
-            <PaymentRow label="Status" value={formatEnumLabel(result.payment.status)} />
+            <PaymentRow
+              label="Status"
+              value={formatEnumLabel(result.payment.status)}
+            />
             <PaymentRow label="Payment ID" value={result.payment.id} />
             <PaymentRow
               label="Transaction"

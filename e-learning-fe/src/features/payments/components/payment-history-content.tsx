@@ -351,7 +351,7 @@ export function PaymentHistoryContent({
         }
 
         if (error instanceof ApiError && error.statusCode === 401) {
-          router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+          router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
           return;
         }
 

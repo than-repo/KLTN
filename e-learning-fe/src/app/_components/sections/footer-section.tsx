@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { HomeFooterGroup } from "../home-content";
 import styles from "../home-page.module.css";
 import { FinalCtaSection } from "./final-cta-section";
@@ -8,23 +9,27 @@ type FooterSectionProps = {
   brand: string;
   groups: HomeFooterGroup[];
   showRoles?: boolean;
+  closing?: ReactNode;
+  className?: string;
 };
 
 export function FooterSection({
   brand,
   groups,
   showRoles,
+  closing,
+  className,
 }: FooterSectionProps) {
   const year = new Date().getFullYear();
   const isHome = showRoles !== undefined;
 
   return (
     <footer
-      className={isHome ? `closing ${styles.footer}` : styles.plainFooter}
+      className={`${isHome ? `closing ${styles.footer}` : styles.plainFooter} ${className ?? ""}`}
       data-has-roles={showRoles}
     >
       <div className={`wrap ${styles.wrap}`}>
-        {isHome && <FinalCtaSection />}
+        {closing ?? (isHome && <FinalCtaSection />)}
         <div className={styles.footerContent}>
           {showRoles && <RoleSection />}
           <div className={styles.footerGrid}>

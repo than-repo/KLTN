@@ -45,7 +45,7 @@ export function CourseLearningContent({
     const queryString = searchParams.toString();
     const nextHref = queryString ? `${pathname}?${queryString}` : pathname;
 
-    return `/login?next=${encodeURIComponent(nextHref)}`;
+    return `/auth?next=${encodeURIComponent(nextHref)}`;
   }, [pathname, searchParams]);
 
   useEffect(() => {

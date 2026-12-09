@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -89,17 +88,11 @@ export function RegisterForm() {
   }
 
   return (
-    <form className="space-y-5" onSubmit={handleSubmit}>
-      <div>
-        <p className="text-sm font-semibold text-primary">Start learning</p>
-        <h2 className="mt-2 text-3xl font-semibold leading-tight">
-          Create account
-        </h2>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Join with the fields required for the MVP auth flow.
-        </p>
-      </div>
-
+    <form
+      aria-label="Create account"
+      className="space-y-4"
+      onSubmit={handleSubmit}
+    >
       <div>
         <label className="text-sm font-semibold" htmlFor="fullName">
           Full name
@@ -165,7 +158,10 @@ export function RegisterForm() {
       </div>
 
       {formError ? (
-        <p className="rounded-md border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
+        <p
+          className="rounded-md border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger"
+          role="alert"
+        >
           {formError}
         </p>
       ) : null}
@@ -185,13 +181,6 @@ export function RegisterForm() {
       </div>
 
       <GoogleAuthButton label="Sign up with Google" />
-
-      <p className="text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <Link className="text-primary" href="/login">
-          Sign in
-        </Link>
-      </p>
     </form>
   );
 }

@@ -1,12 +1,15 @@
 import Link from "next/link";
+import { ArrowUpRight, BookOpen, ClipboardList, Layers3 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { AuthIllustration } from "./auth-illustration";
+import { BrandLink } from "@/components/layout/public-navbar/brand-link";
+import { LearningSpotlight } from "@/components/layout/learning-spotlight";
+import styles from "./auth-page.module.css";
 
 type AuthPageShellProps = {
   children: ReactNode;
   description: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
 };
 
@@ -17,36 +20,51 @@ export function AuthPageShell({
   title,
 }: AuthPageShellProps) {
   return (
-    <main className="min-h-screen bg-muted text-foreground">
-      <div className="mx-auto grid min-h-screen w-full max-w-[1440px] lg:grid-cols-[1.05fr_0.95fr]">
-        <section className="flex flex-col justify-between px-5 py-6 sm:px-8 lg:px-12">
-          <Link
-            className="w-fit text-sm font-semibold transition-colors hover:text-primary"
-            href="/"
-          >
-            E-Learning System
+    <>
+      <header className={`nav ${styles.header}`}>
+        <div className={`wrap learning-wrap ${styles.headerInner}`}>
+          <a className={styles.skip} href="#account-form">
+            Skip to account form
+          </a>
+          <BrandLink label="E-Learning System" />
+          <Link className={styles.catalogLink} href="/courses">
+            Browse courses <ArrowUpRight aria-hidden="true" size={16} />
           </Link>
-
-          <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center py-12 text-center lg:items-start lg:text-left">
-            <p className="text-sm font-semibold text-primary">{eyebrow}</p>
-            <h1 className="mt-3 text-4xl font-semibold leading-tight sm:text-5xl">
-              {title}
-            </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">
-              {description}
-            </p>
-            <div className="mt-10 w-full">
-              <AuthIllustration />
+        </div>
+      </header>
+      <main className={styles.page} data-learning-account>
+        <section
+          aria-labelledby="account-title"
+          className={`hero ${styles.hero}`}
+          data-enter
+        >
+          <div className="wrap learning-wrap">
+            <div className={`hero-text ${styles.layout}`}>
+              <LearningSpotlight className={styles.intro}>
+                {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
+                <h1 id="account-title">{title}</h1>
+                <p>{description}</p>
+                <div className={styles.preview} aria-hidden="true">
+                  <div>
+                    <Layers3 size={19} /> My Courses
+                  </div>
+                  <ul>
+                    <li>
+                      <BookOpen size={18} /> Course lessons
+                    </li>
+                    <li>
+                      <ClipboardList size={18} /> Assessments
+                    </li>
+                  </ul>
+                </div>
+              </LearningSpotlight>
+              <div className={styles.panel} id="account-form" tabIndex={-1}>
+                {children}
+              </div>
             </div>
           </div>
         </section>
-
-        <section className="flex items-center justify-center bg-background px-5 py-10 sm:px-8 lg:px-12">
-          <div className="w-full max-w-md rounded-lg border border-border bg-card p-6 sm:p-8">
-            {children}
-          </div>
-        </section>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

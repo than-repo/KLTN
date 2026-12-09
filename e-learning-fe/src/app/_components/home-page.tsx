@@ -41,6 +41,7 @@ export async function HomePage() {
       />
       <main
         className={styles.page}
+        data-learning-home
         data-type="software"
         id="home-main"
         tabIndex={-1}

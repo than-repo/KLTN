@@ -16,7 +16,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   useEffect(() => {
     if (status === "guest") {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
     }
   }, [pathname, router, status]);
 

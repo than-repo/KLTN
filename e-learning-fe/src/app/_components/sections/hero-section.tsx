@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
 import styles from "../home-page.module.css";
-import { HeroStage } from "./hero-stage";
+import { LearningSpotlight } from "@/components/layout/learning-spotlight";
 
 const lessonItems = [
   { icon: CirclePlay, label: "Video lesson" },
@@ -58,7 +58,7 @@ export function HeroSection({ publishedCount }: { publishedCount?: number }) {
             </div>
           </div>
 
-          <HeroStage className={`hero__stage ${styles.stage}`}>
+          <LearningSpotlight className={`hero__stage ${styles.stage}`}>
             <div
               className={`app-frame ${styles.workspace}`}
               aria-label="Learning workspace preview"
@@ -95,7 +95,7 @@ export function HeroSection({ publishedCount }: { publishedCount?: number }) {
                 </div>
               </div>
             </div>
-          </HeroStage>
+          </LearningSpotlight>
         </div>
       </div>
     </section>

@@ -190,7 +190,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setError(message);
         }
 
-        throw new Error(message);
+        throw loginError;
       }
     },
     [setAuthenticatedSession],
