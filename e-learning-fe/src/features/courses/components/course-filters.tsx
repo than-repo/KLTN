@@ -79,7 +79,8 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
 
   return (
     <form
-      className="rounded-lg border border-border bg-card shadow-sm lg:p-4"
+      aria-label="Course filters"
+      className="panel rounded-lg border border-border bg-card"
       id={COURSE_CATALOG_CONTROLS_FORM_ID}
       onChange={() => setFilterError(null)}
       onSubmit={handleSubmit}
@@ -87,7 +88,7 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
       <button
         aria-controls={filterFieldsId}
         aria-expanded={isExpanded}
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-4 py-2 text-left text-sm font-semibold lg:hidden"
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-muted"
         onClick={() => setIsExpanded((expanded) => !expanded)}
         ref={filterTrigger}
         type="button"
@@ -99,12 +100,13 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
         />
       </button>
       {filterError ? (
-        <p className="px-4 py-2 text-sm text-danger lg:px-0" role="alert">
+        <p className="px-3 py-2 text-sm text-danger" role="alert">
           {filterError}
         </p>
       ) : null}
       <div
-        className={`${isExpanded ? "grid" : "hidden"} gap-4 border-t border-border p-4 text-foreground lg:grid lg:border-0 lg:p-0`}
+        data-filter-fields
+        className={`${isExpanded ? "grid" : "hidden"} border-t border-border p-3 text-foreground`}
         id={filterFieldsId}
       >
         <label className="text-sm font-semibold" htmlFor="categoryId">
@@ -203,10 +205,9 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
           </select>
         </label>
 
-        <div className="flex items-center justify-end gap-3 lg:order-first lg:justify-between">
-          <h2 className="hidden text-lg font-semibold lg:block">Filters</h2>
+        <div className="flex items-end">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus lg:min-h-9"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
             type="submit"
           >
             Apply filters
@@ -229,7 +230,7 @@ function CoursePriceFilters({
   );
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+    <div className="contents">
       <label className="text-sm font-semibold" htmlFor="minPrice">
         Min price
         <input

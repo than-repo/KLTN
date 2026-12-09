@@ -6,12 +6,14 @@ import { buildCourseHref } from "../utils/course-data";
 type CoursePaginationProps = {
   meta: PaginationMeta;
   pathname?: string;
+  preserveScroll?: boolean;
   query: PublicCourseQuery;
 };
 
 export function CoursePagination({
   meta,
   pathname = "/courses",
+  preserveScroll = false,
   query,
 }: CoursePaginationProps) {
   if (meta.totalPages <= 1) {
@@ -33,6 +35,7 @@ export function CoursePagination({
           disabled={!meta.hasPreviousPage}
           href={buildCourseHref(pathname, query, { page: meta.page - 1 })}
           label="Previous"
+          scroll={!preserveScroll}
         />
         <div className="hidden items-center gap-2 sm:flex">
           {pages.map((page) => (
@@ -46,6 +49,7 @@ export function CoursePagination({
               ].join(" ")}
               href={buildCourseHref(pathname, query, { page })}
               key={page}
+              scroll={!preserveScroll}
             >
               {page}
             </Link>
@@ -55,6 +59,7 @@ export function CoursePagination({
           disabled={!meta.hasNextPage}
           href={buildCourseHref(pathname, query, { page: meta.page + 1 })}
           label="Next"
+          scroll={!preserveScroll}
         />
       </div>
     </nav>
@@ -65,10 +70,12 @@ function PaginationLink({
   disabled,
   href,
   label,
+  scroll,
 }: {
   disabled: boolean;
   href: string;
   label: string;
+  scroll: boolean;
 }) {
   if (disabled) {
     return (
@@ -82,6 +89,7 @@ function PaginationLink({
     <Link
       className="inline-flex min-h-9 items-center justify-center rounded-md border border-border px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
       href={href}
+      scroll={scroll}
     >
       {label}
     </Link>
