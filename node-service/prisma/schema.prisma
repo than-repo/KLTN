@@ -107,6 +107,10 @@ model User {
   assessmentAttempts       AssessmentAttempt[]
   wishlistEntries          wishlist[]
 
+  skillMastery       LearnerSkillMastery[]
+  skillAdaptiveLists LearnerSkillAdaptiveList[]
+  lessonCompletions  LearnerLessonCompletion[]
+
   @@map("users")
 }
 
@@ -346,6 +350,7 @@ model Lesson {
   deletedAt   DateTime?
 
   assessmentsAfter Assessment[] @relation("AssessmentsAfterLesson")
+  learnerCompletions LearnerLessonCompletion[]
 
   section CourseSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   files   FileMedia[]

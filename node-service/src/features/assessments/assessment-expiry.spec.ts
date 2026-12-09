@@ -34,7 +34,7 @@ import {
 import type {
   ActiveAttemptDetailRecord,
   AttemptFinalizationCallback,
-  AttemptFinalizationWrite,
+  FinalizedAttemptRecord,
   IAttemptRepository,
   SubmitQuizAttemptRecord,
 } from './interfaces/attempt.repository.interface';
@@ -43,7 +43,6 @@ import {
   getRemainingSeconds,
   isAttemptExpired,
 } from './utils/attempt-timing';
-import { QuizGradingService } from './services/quiz-grading.service';
 import { AttemptFinalizationService } from './services/attempt-finalization.service';
 import { AssessmentExpiryService } from './services/assessment-expiry.service';
 import { AttemptRepository } from './repositories/attempt.repository';
@@ -163,7 +162,10 @@ describe('Exact attempt timing', () => {
 });
 
 describe('Quiz grading', () => {
-  const grading = new QuizGradingService();
+  const grading = new AttemptFinalizationService(
+    { finalizeAttemptTransaction: jest.fn() } as unknown as IAttemptRepository,
+    { assign: jest.fn() },
+  );
   it.each([
     ['yes', 10, true],
     ['NO', 0, false],
@@ -218,14 +220,31 @@ describe('Finalization decisions', () => {
 
   function setup(record = snapshot()) {
     const finalizeAttemptTransaction = jest.fn<
-      Promise<AttemptFinalizationWrite | null>,
+      Promise<FinalizedAttemptRecord | null>,
       [string, AttemptFinalizationCallback]
-    >((_id, decide) => Promise.resolve().then(() => decide(record)));
+    >(async (_id, decide) => {
+      const write = decide(record);
+      if (!write) return null;
+      const { gradedAnswers, ...grading } = write;
+      return {
+        snapshot: record,
+        attempt: {
+          id: record.id,
+          learnerId: record.learnerId,
+          assessmentId: record.assessmentId,
+          attemptNumber: record.attemptNumber,
+          startedAt: record.startedAt,
+          ...grading,
+        },
+        gradedAnswers,
+      };
+    });
+    const assign = jest.fn().mockResolvedValue(undefined);
     const service = new AttemptFinalizationService(
       { finalizeAttemptTransaction } as unknown as IAttemptRepository,
-      new QuizGradingService(),
+      { assign },
     );
-    return { service, finalizeAttemptTransaction };
+    return { service, assign };
   }
   it('grades at the timer deadline even when assessment/course participation is disabled', async () => {
     const record = snapshot();
@@ -233,7 +252,8 @@ describe('Finalization decisions', () => {
     record.assessment.deletedAt = now;
     record.assessment.status = AssessmentStatus.ARCHIVED;
     jest.setSystemTime(now.getTime() + 30_000);
-    expect(await setup(record).service.finalizeExpired(record.id)).toEqual(
+    const { service, assign } = setup(record);
+    expect((await service.finalizeExpired(record.id))?.attempt).toEqual(
       expect.objectContaining({
         score: 10,
         passed: true,
@@ -241,12 +261,14 @@ describe('Finalization decisions', () => {
         submittedAt: now,
       }),
     );
+    expect(assign).toHaveBeenCalledWith(record.id);
   });
   it('fails expired projects with zero without grading their questions', async () => {
     const record = snapshot();
     record.assessment.type = AssessmentType.PROJECT;
     record.questions = [];
-    expect(await setup(record).service.finalizeExpired(record.id)).toEqual(
+    const { service, assign } = setup(record);
+    expect((await service.finalizeExpired(record.id))?.attempt).toEqual(
       expect.objectContaining({
         score: 0,
         passed: false,
@@ -254,6 +276,7 @@ describe('Finalization decisions', () => {
         submittedAt: now,
       }),
     );
+    expect(assign).not.toHaveBeenCalled();
   });
   it('does not finalize submitted projects or attempts with no expired deadline', async () => {
     const record = snapshot();
@@ -276,7 +299,7 @@ describe('Finalization decisions', () => {
       jest.setSystemTime(now.getTime() - 1);
       expect(await service.finalizeExpired(record.id)).toBeNull();
       jest.setSystemTime(now.getTime() + 15_000);
-      expect(await service.finalizeExpired(record.id)).toEqual(
+      expect((await service.finalizeExpired(record.id))?.attempt).toEqual(
         expect.objectContaining({
           status: type === AssessmentType.QUIZ ? 'PASSED' : 'FAILED',
           score: type === AssessmentType.QUIZ ? 10 : 0,
@@ -289,9 +312,9 @@ describe('Finalization decisions', () => {
     const record = snapshot();
     const closing = new Date(now.getTime() - 30_000);
     record.assessment.availableUntil = closing;
-    expect(await setup(record).service.finalizeExpired(record.id)).toEqual(
-      expect.objectContaining({ submittedAt: closing }),
-    );
+    expect(
+      (await setup(record).service.finalizeExpired(record.id))?.attempt,
+    ).toEqual(expect.objectContaining({ submittedAt: closing }));
   });
   it('rechecks the current closing configuration under the lock', async () => {
     const record = snapshot();
@@ -338,12 +361,31 @@ describe('Finalization decisions', () => {
       learnerId: record.learnerId,
       attemptId: record.id,
     };
-    expect(await service.submitQuiz(input)).toEqual(
+    expect((await service.submitQuiz(input))?.attempt).toEqual(
       expect.objectContaining({ score: 10, submittedAt: now }),
     );
     await expect(
       service.submitQuiz({ ...input, learnerId: 'other' }),
     ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('returns a committed grade when mastery assignment fails', async () => {
+    const { service, assign } = setup();
+    assign.mockRejectedValueOnce(new Error('assignment unavailable'));
+    const log = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => {});
+    try {
+      expect((await service.finalizeExpired('attempt'))?.attempt.status).toBe(
+        AssessmentAttemptStatus.PASSED,
+      );
+      expect(log).toHaveBeenCalledWith(
+        expect.stringContaining('attempt'),
+        expect.any(String),
+      );
+    } finally {
+      log.mockRestore();
+    }
   });
 });
 

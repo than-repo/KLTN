@@ -51,6 +51,12 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  MasteryQueue: 'MasteryQueue',
+  MasteryJob: 'MasteryJob',
+  LearnerSkillMastery: 'LearnerSkillMastery',
+  LearnerSkillMasteryHistory: 'LearnerSkillMasteryHistory',
+  LearnerSkillAdaptiveList: 'LearnerSkillAdaptiveList',
+  LearnerLessonCompletion: 'LearnerLessonCompletion',
   Assessment: 'Assessment',
   AssessmentQuestion: 'AssessmentQuestion',
   AssessmentAnswer: 'AssessmentAnswer',
@@ -93,6 +99,95 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 } as const)
 
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
+
+
+export const MasteryQueueScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  maxSequence: 'maxSequence',
+  classificationPolicy: 'classificationPolicy'
+} as const
+
+export type MasteryQueueScalarFieldEnum = (typeof MasteryQueueScalarFieldEnum)[keyof typeof MasteryQueueScalarFieldEnum]
+
+
+export const MasteryJobScalarFieldEnum = {
+  attemptId: 'attemptId',
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  sequence: 'sequence',
+  status: 'status',
+  evidence: 'evidence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MasteryJobScalarFieldEnum = (typeof MasteryJobScalarFieldEnum)[keyof typeof MasteryJobScalarFieldEnum]
+
+
+export const LearnerSkillMasteryScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId',
+  prior: 'prior',
+  learns: 'learns',
+  guesses: 'guesses',
+  slips: 'slips',
+  masteryBefore: 'masteryBefore',
+  predictedCorrect: 'predictedCorrect',
+  masteryAfterAnswer: 'masteryAfterAnswer',
+  masteryAfterLearning: 'masteryAfterLearning',
+  rollingAccuracy: 'rollingAccuracy',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LearnerSkillMasteryScalarFieldEnum = (typeof LearnerSkillMasteryScalarFieldEnum)[keyof typeof LearnerSkillMasteryScalarFieldEnum]
+
+
+export const LearnerSkillMasteryHistoryScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId',
+  jobSequence: 'jobSequence',
+  prior: 'prior',
+  learns: 'learns',
+  guesses: 'guesses',
+  slips: 'slips',
+  masteryAfter: 'masteryAfter',
+  rollingAccuracy: 'rollingAccuracy',
+  usedFallback: 'usedFallback',
+  predictions: 'predictions',
+  createdAt: 'createdAt'
+} as const
+
+export type LearnerSkillMasteryHistoryScalarFieldEnum = (typeof LearnerSkillMasteryHistoryScalarFieldEnum)[keyof typeof LearnerSkillMasteryHistoryScalarFieldEnum]
+
+
+export const LearnerSkillAdaptiveListScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId',
+  status: 'status',
+  pendingAnswerCount: 'pendingAnswerCount',
+  evaluatedAnswerCount: 'evaluatedAnswerCount',
+  evaluatedMastery: 'evaluatedMastery',
+  evaluatedAt: 'evaluatedAt',
+  lastOkayMastery: 'lastOkayMastery',
+  lastOkayAt: 'lastOkayAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LearnerSkillAdaptiveListScalarFieldEnum = (typeof LearnerSkillAdaptiveListScalarFieldEnum)[keyof typeof LearnerSkillAdaptiveListScalarFieldEnum]
+
+
+export const LearnerLessonCompletionScalarFieldEnum = {
+  learnerId: 'learnerId',
+  lessonId: 'lessonId',
+  firstCompletedAt: 'firstCompletedAt',
+  lastCompletedAt: 'lastCompletedAt'
+} as const
+
+export type LearnerLessonCompletionScalarFieldEnum = (typeof LearnerLessonCompletionScalarFieldEnum)[keyof typeof LearnerLessonCompletionScalarFieldEnum]
 
 
 export const AssessmentScalarFieldEnum = {
@@ -524,6 +619,13 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const NullableJsonNullValueInput = {
   DbNull: DbNull,
   JsonNull: JsonNull
@@ -538,6 +640,76 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const MasteryQueueOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  classificationPolicy: 'classificationPolicy'
+} as const
+
+export type MasteryQueueOrderByRelevanceFieldEnum = (typeof MasteryQueueOrderByRelevanceFieldEnum)[keyof typeof MasteryQueueOrderByRelevanceFieldEnum]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const MasteryJobOrderByRelevanceFieldEnum = {
+  attemptId: 'attemptId',
+  learnerId: 'learnerId',
+  courseId: 'courseId'
+} as const
+
+export type MasteryJobOrderByRelevanceFieldEnum = (typeof MasteryJobOrderByRelevanceFieldEnum)[keyof typeof MasteryJobOrderByRelevanceFieldEnum]
+
+
+export const LearnerSkillMasteryOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId'
+} as const
+
+export type LearnerSkillMasteryOrderByRelevanceFieldEnum = (typeof LearnerSkillMasteryOrderByRelevanceFieldEnum)[keyof typeof LearnerSkillMasteryOrderByRelevanceFieldEnum]
+
+
+export const LearnerSkillMasteryHistoryOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId'
+} as const
+
+export type LearnerSkillMasteryHistoryOrderByRelevanceFieldEnum = (typeof LearnerSkillMasteryHistoryOrderByRelevanceFieldEnum)[keyof typeof LearnerSkillMasteryHistoryOrderByRelevanceFieldEnum]
+
+
+export const LearnerSkillAdaptiveListOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId'
+} as const
+
+export type LearnerSkillAdaptiveListOrderByRelevanceFieldEnum = (typeof LearnerSkillAdaptiveListOrderByRelevanceFieldEnum)[keyof typeof LearnerSkillAdaptiveListOrderByRelevanceFieldEnum]
+
+
+export const LearnerLessonCompletionOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  lessonId: 'lessonId'
+} as const
+
+export type LearnerLessonCompletionOrderByRelevanceFieldEnum = (typeof LearnerLessonCompletionOrderByRelevanceFieldEnum)[keyof typeof LearnerLessonCompletionOrderByRelevanceFieldEnum]
 
 
 export const AssessmentOrderByRelevanceFieldEnum = {
@@ -559,23 +731,6 @@ export const AssessmentQuestionOrderByRelevanceFieldEnum = {
 } as const
 
 export type AssessmentQuestionOrderByRelevanceFieldEnum = (typeof AssessmentQuestionOrderByRelevanceFieldEnum)[keyof typeof AssessmentQuestionOrderByRelevanceFieldEnum]
-
-
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const AssessmentAnswerOrderByRelevanceFieldEnum = {

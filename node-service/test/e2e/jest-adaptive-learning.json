@@ -1,0 +1,12 @@
+{
+  "rootDir": "../..",
+  "testEnvironment": "node",
+  "testMatch": ["<rootDir>/test/e2e/adaptive-learning.e2e-spec.ts"],
+  "moduleNameMapper": {
+    "^src/(.*)$": "<rootDir>/dist/src/$1",
+    "^generated/(.*)$": "<rootDir>/dist/generated/$1"
+  },
+  "transform": {
+    "^.+\\.ts$": "ts-jest"
+  }
+}

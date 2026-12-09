@@ -18,6 +18,36 @@ export { Prisma }
 export * as $Enums from './enums.js'
 export * from './enums.js';
 /**
+ * Model MasteryQueue
+ * 
+ */
+export type MasteryQueue = Prisma.MasteryQueueModel
+/**
+ * Model MasteryJob
+ * 
+ */
+export type MasteryJob = Prisma.MasteryJobModel
+/**
+ * Model LearnerSkillMastery
+ * 
+ */
+export type LearnerSkillMastery = Prisma.LearnerSkillMasteryModel
+/**
+ * Model LearnerSkillMasteryHistory
+ * 
+ */
+export type LearnerSkillMasteryHistory = Prisma.LearnerSkillMasteryHistoryModel
+/**
+ * Model LearnerSkillAdaptiveList
+ * 
+ */
+export type LearnerSkillAdaptiveList = Prisma.LearnerSkillAdaptiveListModel
+/**
+ * Model LearnerLessonCompletion
+ * 
+ */
+export type LearnerLessonCompletion = Prisma.LearnerLessonCompletionModel
+/**
  * Model Assessment
  * 
  */

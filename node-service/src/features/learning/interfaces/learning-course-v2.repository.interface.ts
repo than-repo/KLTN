@@ -64,6 +64,12 @@ export interface LearningSkillModel {
   difficulty: Difficulty;
 }
 
+export interface LearnerLessonCompletionModel {
+  lessonId: string;
+  firstCompletedAt: Date;
+  lastCompletedAt: Date;
+}
+
 export interface ILearningCourseV2Repository {
   existsCourseForLearning(courseId: string): Promise<boolean>;
 
@@ -91,4 +97,11 @@ export interface ILearningCourseV2Repository {
     courseId: string,
     lessonId: string,
   ): Promise<LearningLessonDetailModel | null>;
+
+  recordLessonCompletion(
+    learnerId: string,
+    courseId: string,
+    lessonId: string,
+    completedAt: Date,
+  ): Promise<LearnerLessonCompletionModel | null>;
 }

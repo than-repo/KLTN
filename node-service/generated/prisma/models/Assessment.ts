@@ -827,28 +827,12 @@ export type AssessmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type EnumAssessmentTypeFieldUpdateOperationsInput = {
   set?: $Enums.AssessmentType
 }
 
 export type EnumAssessmentStatusFieldUpdateOperationsInput = {
   set?: $Enums.AssessmentStatus
-}
-
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
 }
 
 export type NullableIntFieldUpdateOperationsInput = {
@@ -859,24 +843,12 @@ export type NullableIntFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type EnumAssessmentReviewTimingFieldUpdateOperationsInput = {
   set?: $Enums.AssessmentReviewTiming
 }
 
 export type EnumAssessmentReviewContentFieldUpdateOperationsInput = {
   set?: $Enums.AssessmentReviewContent
-}
-
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
 }
 
 export type AssessmentCreateNestedOneWithoutQuestionsInput = {

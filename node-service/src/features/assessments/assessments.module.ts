@@ -23,6 +23,7 @@ import { AttemptRepository } from './repositories/attempt.repository';
 import { LearnerAssessmentsController } from './controllers/learner-assessments.controller';
 import { PrismaModule } from 'src/core/database/prisma.module';
 import { SkillModule } from '../skill/skill.module';
+import { AdaptiveLearningModule } from '../adaptive-learning/adaptive-learning.module';
 
 import { AttemptFinalizationService } from './services/attempt-finalization.service';
 import { AssessmentExpiryService } from './services/assessment-expiry.service';
@@ -65,7 +66,11 @@ import { AssessmentBlueprintService } from './services/assessment-blueprint.serv
     },
     AssessmentBlueprintService,
   ],
-  imports: [PrismaModule, forwardRef(() => SkillModule)],
+  imports: [
+    PrismaModule,
+    AdaptiveLearningModule,
+    forwardRef(() => SkillModule),
+  ],
   controllers: [
     InstructorAssessmentsController,
     LearnerAssessmentsController,

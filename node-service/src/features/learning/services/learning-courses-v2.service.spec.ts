@@ -54,6 +54,7 @@ describe('LearningCoursesV2Service', () => {
       findSections: jest.fn(),
       findLessons: jest.fn(),
       findLessonDetail: jest.fn(),
+      recordLessonCompletion: jest.fn(),
     };
     enrollmentsService = {
       findByCourseIdAndUserId: jest.fn(),
@@ -78,6 +79,36 @@ describe('LearningCoursesV2Service', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('records completion for the enrolled learner and returns both timestamps', async () => {
+    const firstCompletedAt = new Date('2026-11-01T00:00:00.000Z');
+    const lastCompletedAt = new Date('2026-11-02T00:00:00.000Z');
+    enrollmentsService.findByCourseIdAndUserId.mockResolvedValue(
+      makeEnrollment(),
+    );
+    learningCourseRepository.recordLessonCompletion.mockResolvedValue({
+      lessonId,
+      firstCompletedAt,
+      lastCompletedAt,
+    });
+
+    await expect(
+      service.recordLessonCompletion(learnerId, courseId, lessonId),
+    ).resolves.toEqual({ lessonId, firstCompletedAt, lastCompletedAt });
+    expect(
+      learningCourseRepository.recordLessonCompletion,
+    ).toHaveBeenCalledWith(learnerId, courseId, lessonId, expect.any(Date));
+  });
+
+  it('requires enrollment before writing a completion', async () => {
+    enrollmentsService.findByCourseIdAndUserId.mockResolvedValue(null);
+    await expect(
+      service.recordLessonCompletion(learnerId, courseId, lessonId),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(
+      learningCourseRepository.recordLessonCompletion,
+    ).not.toHaveBeenCalled();
   });
 
   it('denies learners without a current enrollment', async () => {

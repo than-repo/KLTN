@@ -27,7 +27,6 @@ import type { PrismaClient } from 'generated/prisma/client';
 import type { AttemptWriteContext } from './interfaces/attempt.repository.interface';
 import { AttemptRepository } from './repositories/attempt.repository';
 import { AttemptFinalizationService } from './services/attempt-finalization.service';
-import { QuizGradingService } from './services/quiz-grading.service';
 import { LearnerAssessmentsService } from './services/learner-assessments.service';
 import type { AssessmentAccessService } from './services/assessment-access.service';
 import { isAttemptExpired } from './utils/attempt-timing';
@@ -114,10 +113,9 @@ mysqlTests(
       repository = new AttemptRepository(
         prisma as unknown as ConstructorParameters<typeof AttemptRepository>[0],
       );
-      finalization = new AttemptFinalizationService(
-        repository,
-        new QuizGradingService(),
-      );
+      finalization = new AttemptFinalizationService(repository, {
+        assign: jest.fn(),
+      });
     });
 
     beforeEach(async () => {
@@ -167,7 +165,13 @@ mysqlTests(
       questionId = assessment.questions[0].id;
       startedAt = new Date(Date.now() - 61_000);
       const attempt = await prisma.assessmentAttempt.create({
-        data: { assessmentId, learnerId, attemptNumber: 1, startedAt },
+        data: {
+          assessmentId,
+          learnerId,
+          attemptNumber: 1,
+          startedAt,
+          questions: { create: { questionId, position: 0 } },
+        },
       });
       attemptId = attempt.id;
       answerId = (
@@ -178,6 +182,8 @@ mysqlTests(
     });
 
     afterEach(async () => {
+      if (attemptId)
+        await prisma.assessmentAttempt.deleteMany({ where: { id: attemptId } });
       if (courseId) await prisma.course.deleteMany({ where: { id: courseId } });
       if (learnerId) await prisma.user.deleteMany({ where: { id: learnerId } });
     });

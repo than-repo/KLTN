@@ -9,6 +9,25 @@
 * 🟢 You can import this file directly.
 */
 
+export const MasteryJobStatus = {
+  PENDING: 'PENDING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type MasteryJobStatus = (typeof MasteryJobStatus)[keyof typeof MasteryJobStatus]
+
+
+export const AdaptiveSkillListStatus = {
+  UNASSESSED: 'UNASSESSED',
+  WEAK: 'WEAK',
+  OKAY: 'OKAY',
+  REVIEW: 'REVIEW'
+} as const
+
+export type AdaptiveSkillListStatus = (typeof AdaptiveSkillListStatus)[keyof typeof AdaptiveSkillListStatus]
+
+
 export const AssessmentType = {
   QUIZ: 'QUIZ',
   PROJECT: 'PROJECT'

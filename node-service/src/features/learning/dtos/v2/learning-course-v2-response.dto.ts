@@ -2,6 +2,22 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { Difficulty, MediaTypeEnum } from 'generated/prisma/enums';
 
+export const LESSON_COMPLETION_GROUP = 'learning:lesson-completion';
+
+export class LearnerLessonCompletionDto {
+  @ApiProperty()
+  @Expose({ groups: [LESSON_COMPLETION_GROUP] })
+  lessonId: string;
+
+  @ApiProperty({ type: Date })
+  @Expose({ groups: [LESSON_COMPLETION_GROUP] })
+  firstCompletedAt: Date;
+
+  @ApiProperty({ type: Date })
+  @Expose({ groups: [LESSON_COMPLETION_GROUP] })
+  lastCompletedAt: Date;
+}
+
 export class LearningPaginationMetaDto {
   @ApiProperty()
   @Expose()

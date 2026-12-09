@@ -8,6 +8,11 @@ jest.mock(
   () => ({ PrismaService: class PrismaService {} }),
   { virtual: true },
 );
+jest.mock(
+  'generated/prisma/client',
+  () => ({ Prisma: { PrismaClientKnownRequestError: class extends Error {} } }),
+  { virtual: true },
+);
 
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import {
@@ -25,7 +30,6 @@ import { AssessmentAccessRepository } from './repositories/assessment-access.rep
 import { AssessmentAccessService } from './services/assessment-access.service';
 import { LearnerAssessmentsService } from './services/learner-assessments.service';
 import { AttemptFinalizationService } from './services/attempt-finalization.service';
-import { QuizGradingService } from './services/quiz-grading.service';
 
 const learnerId = 'learner';
 const courseId = 'course';
@@ -87,7 +91,7 @@ function createLearnerService(
       attempts as unknown as ConstructorParameters<
         typeof AttemptFinalizationService
       >[0],
-      new QuizGradingService(),
+      { assign: jest.fn() },
     ),
   );
 }

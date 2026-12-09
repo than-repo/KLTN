@@ -4,6 +4,7 @@ import { CourseStatus } from 'generated/prisma/enums';
 import { PrismaService } from 'src/core/database/prisma.service';
 import {
   ILearningCourseV2Repository,
+  LearnerLessonCompletionModel,
   LearningCourseOverviewModel,
   LearningLessonDetailModel,
   LearningLessonSummaryModel,
@@ -208,6 +209,37 @@ export class LearningCourseV2Repository implements ILearningCourseV2Repository {
     });
 
     return lesson ? this.toLessonDetailModel(lesson) : null;
+  }
+
+  recordLessonCompletion(
+    learnerId: string,
+    courseId: string,
+    lessonId: string,
+    completedAt: Date,
+  ): Promise<LearnerLessonCompletionModel | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const lesson = await tx.lesson.findFirst({
+        where: { ...this.buildLessonWhere(courseId), id: lessonId },
+        select: { id: true },
+      });
+      if (!lesson) return null;
+
+      await tx.$executeRaw`
+        INSERT INTO learner_lesson_completions (learnerId, lessonId, firstCompletedAt, lastCompletedAt)
+        VALUES (${learnerId}, ${lessonId}, ${completedAt}, ${completedAt})
+        ON DUPLICATE KEY UPDATE
+          firstCompletedAt = LEAST(firstCompletedAt, ${completedAt}),
+          lastCompletedAt = GREATEST(lastCompletedAt, ${completedAt})
+      `;
+      return tx.learnerLessonCompletion.findUniqueOrThrow({
+        where: { learnerId_lessonId: { learnerId, lessonId } },
+        select: {
+          lessonId: true,
+          firstCompletedAt: true,
+          lastCompletedAt: true,
+        },
+      });
+    });
   }
 
   private buildCourseWhere(courseId: string): Prisma.CourseWhereInput {

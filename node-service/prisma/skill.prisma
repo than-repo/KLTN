@@ -28,6 +28,10 @@ model Skill {
   lessons             Lesson[]             @relation("LessonSkills")
   assessmentQuestions AssessmentQuestion[] @relation("AssessmentQuestionSkills")
 
+  learnerMastery        LearnerSkillMastery[]
+  learnerAdaptiveLists LearnerSkillAdaptiveList[]
+
+  @@unique([courseId, id])
   @@unique([courseId, canonicalName])
   @@index([parentId])
   @@index([isActive])

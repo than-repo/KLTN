@@ -8,6 +8,12 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/MasteryQueue.js'
+export type * from './models/MasteryJob.js'
+export type * from './models/LearnerSkillMastery.js'
+export type * from './models/LearnerSkillMasteryHistory.js'
+export type * from './models/LearnerSkillAdaptiveList.js'
+export type * from './models/LearnerLessonCompletion.js'
 export type * from './models/Assessment.js'
 export type * from './models/AssessmentQuestion.js'
 export type * from './models/AssessmentAnswer.js'

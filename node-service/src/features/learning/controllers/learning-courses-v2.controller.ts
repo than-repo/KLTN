@@ -1,8 +1,11 @@
 import {
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -20,6 +23,7 @@ import { Roles } from 'src/features/auth/decorators/roles.decorator';
 import { JwtAuthGuard } from 'src/features/auth/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/features/auth/guards/roles.guard';
 import {
+  LearnerLessonCompletionDto,
   LearningCourseOverviewResponseDto,
   LearningLessonDetailResponseDto,
   PaginatedLearningLessonsResponseDto,
@@ -97,6 +101,23 @@ export class LearnerCoursesV2Controller {
     @Param('lessonId', ParseUUIDPipe) lessonId: string,
   ): Promise<LearningLessonDetailResponseDto> {
     return this.learningCoursesV2Service.getLessonDetail(
+      learnerId,
+      courseId,
+      lessonId,
+    );
+  }
+
+  @Post(':courseId/lessons/:lessonId/completion')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Record a lesson completion or revisit' })
+  @ApiOkResponse({ type: LearnerLessonCompletionDto })
+  @ApiUnauthorizedResponse({ description: 'Invalid or missing access token' })
+  recordLessonCompletion(
+    @CurrentUser('sub') learnerId: string,
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+    @Param('lessonId', ParseUUIDPipe) lessonId: string,
+  ): Promise<LearnerLessonCompletionDto> {
+    return this.learningCoursesV2Service.recordLessonCompletion(
       learnerId,
       courseId,
       lessonId,

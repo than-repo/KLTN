@@ -384,6 +384,12 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
+  MasteryQueue: 'MasteryQueue',
+  MasteryJob: 'MasteryJob',
+  LearnerSkillMastery: 'LearnerSkillMastery',
+  LearnerSkillMasteryHistory: 'LearnerSkillMasteryHistory',
+  LearnerSkillAdaptiveList: 'LearnerSkillAdaptiveList',
+  LearnerLessonCompletion: 'LearnerLessonCompletion',
   Assessment: 'Assessment',
   AssessmentQuestion: 'AssessmentQuestion',
   AssessmentAnswer: 'AssessmentAnswer',
@@ -425,10 +431,406 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptQuestion" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "lessonProgress" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
+    modelProps: "masteryQueue" | "masteryJob" | "learnerSkillMastery" | "learnerSkillMasteryHistory" | "learnerSkillAdaptiveList" | "learnerLessonCompletion" | "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptQuestion" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "lessonProgress" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
+    MasteryQueue: {
+      payload: Prisma.$MasteryQueuePayload<ExtArgs>
+      fields: Prisma.MasteryQueueFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MasteryQueueFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryQueuePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MasteryQueueFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryQueuePayload>
+        }
+        findFirst: {
+          args: Prisma.MasteryQueueFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryQueuePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MasteryQueueFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryQueuePayload>
+        }
+        findMany: {
+          args: Prisma.MasteryQueueFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryQueuePayload>[]
+        }
+        create: {
+          args: Prisma.MasteryQueueCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryQueuePayload>
+        }
+        createMany: {
+          args: Prisma.MasteryQueueCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.MasteryQueueDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryQueuePayload>
+        }
+        update: {
+          args: Prisma.MasteryQueueUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryQueuePayload>
+        }
+        deleteMany: {
+          args: Prisma.MasteryQueueDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MasteryQueueUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.MasteryQueueUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryQueuePayload>
+        }
+        aggregate: {
+          args: Prisma.MasteryQueueAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMasteryQueue>
+        }
+        groupBy: {
+          args: Prisma.MasteryQueueGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasteryQueueGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MasteryQueueCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasteryQueueCountAggregateOutputType> | number
+        }
+      }
+    }
+    MasteryJob: {
+      payload: Prisma.$MasteryJobPayload<ExtArgs>
+      fields: Prisma.MasteryJobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MasteryJobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryJobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MasteryJobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryJobPayload>
+        }
+        findFirst: {
+          args: Prisma.MasteryJobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryJobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MasteryJobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryJobPayload>
+        }
+        findMany: {
+          args: Prisma.MasteryJobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryJobPayload>[]
+        }
+        create: {
+          args: Prisma.MasteryJobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryJobPayload>
+        }
+        createMany: {
+          args: Prisma.MasteryJobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.MasteryJobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryJobPayload>
+        }
+        update: {
+          args: Prisma.MasteryJobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryJobPayload>
+        }
+        deleteMany: {
+          args: Prisma.MasteryJobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MasteryJobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.MasteryJobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasteryJobPayload>
+        }
+        aggregate: {
+          args: Prisma.MasteryJobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMasteryJob>
+        }
+        groupBy: {
+          args: Prisma.MasteryJobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasteryJobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MasteryJobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasteryJobCountAggregateOutputType> | number
+        }
+      }
+    }
+    LearnerSkillMastery: {
+      payload: Prisma.$LearnerSkillMasteryPayload<ExtArgs>
+      fields: Prisma.LearnerSkillMasteryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LearnerSkillMasteryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LearnerSkillMasteryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryPayload>
+        }
+        findFirst: {
+          args: Prisma.LearnerSkillMasteryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LearnerSkillMasteryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryPayload>
+        }
+        findMany: {
+          args: Prisma.LearnerSkillMasteryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryPayload>[]
+        }
+        create: {
+          args: Prisma.LearnerSkillMasteryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryPayload>
+        }
+        createMany: {
+          args: Prisma.LearnerSkillMasteryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LearnerSkillMasteryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryPayload>
+        }
+        update: {
+          args: Prisma.LearnerSkillMasteryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryPayload>
+        }
+        deleteMany: {
+          args: Prisma.LearnerSkillMasteryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LearnerSkillMasteryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LearnerSkillMasteryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryPayload>
+        }
+        aggregate: {
+          args: Prisma.LearnerSkillMasteryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLearnerSkillMastery>
+        }
+        groupBy: {
+          args: Prisma.LearnerSkillMasteryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerSkillMasteryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LearnerSkillMasteryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerSkillMasteryCountAggregateOutputType> | number
+        }
+      }
+    }
+    LearnerSkillMasteryHistory: {
+      payload: Prisma.$LearnerSkillMasteryHistoryPayload<ExtArgs>
+      fields: Prisma.LearnerSkillMasteryHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LearnerSkillMasteryHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LearnerSkillMasteryHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.LearnerSkillMasteryHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LearnerSkillMasteryHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.LearnerSkillMasteryHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.LearnerSkillMasteryHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.LearnerSkillMasteryHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LearnerSkillMasteryHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryHistoryPayload>
+        }
+        update: {
+          args: Prisma.LearnerSkillMasteryHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.LearnerSkillMasteryHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LearnerSkillMasteryHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LearnerSkillMasteryHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillMasteryHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.LearnerSkillMasteryHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLearnerSkillMasteryHistory>
+        }
+        groupBy: {
+          args: Prisma.LearnerSkillMasteryHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerSkillMasteryHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LearnerSkillMasteryHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerSkillMasteryHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    LearnerSkillAdaptiveList: {
+      payload: Prisma.$LearnerSkillAdaptiveListPayload<ExtArgs>
+      fields: Prisma.LearnerSkillAdaptiveListFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LearnerSkillAdaptiveListFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillAdaptiveListPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LearnerSkillAdaptiveListFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillAdaptiveListPayload>
+        }
+        findFirst: {
+          args: Prisma.LearnerSkillAdaptiveListFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillAdaptiveListPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LearnerSkillAdaptiveListFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillAdaptiveListPayload>
+        }
+        findMany: {
+          args: Prisma.LearnerSkillAdaptiveListFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillAdaptiveListPayload>[]
+        }
+        create: {
+          args: Prisma.LearnerSkillAdaptiveListCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillAdaptiveListPayload>
+        }
+        createMany: {
+          args: Prisma.LearnerSkillAdaptiveListCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LearnerSkillAdaptiveListDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillAdaptiveListPayload>
+        }
+        update: {
+          args: Prisma.LearnerSkillAdaptiveListUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillAdaptiveListPayload>
+        }
+        deleteMany: {
+          args: Prisma.LearnerSkillAdaptiveListDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LearnerSkillAdaptiveListUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LearnerSkillAdaptiveListUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerSkillAdaptiveListPayload>
+        }
+        aggregate: {
+          args: Prisma.LearnerSkillAdaptiveListAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLearnerSkillAdaptiveList>
+        }
+        groupBy: {
+          args: Prisma.LearnerSkillAdaptiveListGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerSkillAdaptiveListGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LearnerSkillAdaptiveListCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerSkillAdaptiveListCountAggregateOutputType> | number
+        }
+      }
+    }
+    LearnerLessonCompletion: {
+      payload: Prisma.$LearnerLessonCompletionPayload<ExtArgs>
+      fields: Prisma.LearnerLessonCompletionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LearnerLessonCompletionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerLessonCompletionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LearnerLessonCompletionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerLessonCompletionPayload>
+        }
+        findFirst: {
+          args: Prisma.LearnerLessonCompletionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerLessonCompletionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LearnerLessonCompletionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerLessonCompletionPayload>
+        }
+        findMany: {
+          args: Prisma.LearnerLessonCompletionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerLessonCompletionPayload>[]
+        }
+        create: {
+          args: Prisma.LearnerLessonCompletionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerLessonCompletionPayload>
+        }
+        createMany: {
+          args: Prisma.LearnerLessonCompletionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LearnerLessonCompletionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerLessonCompletionPayload>
+        }
+        update: {
+          args: Prisma.LearnerLessonCompletionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerLessonCompletionPayload>
+        }
+        deleteMany: {
+          args: Prisma.LearnerLessonCompletionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LearnerLessonCompletionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LearnerLessonCompletionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerLessonCompletionPayload>
+        }
+        aggregate: {
+          args: Prisma.LearnerLessonCompletionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLearnerLessonCompletion>
+        }
+        groupBy: {
+          args: Prisma.LearnerLessonCompletionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerLessonCompletionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LearnerLessonCompletionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerLessonCompletionCountAggregateOutputType> | number
+        }
+      }
+    }
     Assessment: {
       payload: Prisma.$AssessmentPayload<ExtArgs>
       fields: Prisma.AssessmentFieldRefs
@@ -2184,6 +2586,95 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const MasteryQueueScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  maxSequence: 'maxSequence',
+  classificationPolicy: 'classificationPolicy'
+} as const
+
+export type MasteryQueueScalarFieldEnum = (typeof MasteryQueueScalarFieldEnum)[keyof typeof MasteryQueueScalarFieldEnum]
+
+
+export const MasteryJobScalarFieldEnum = {
+  attemptId: 'attemptId',
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  sequence: 'sequence',
+  status: 'status',
+  evidence: 'evidence',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MasteryJobScalarFieldEnum = (typeof MasteryJobScalarFieldEnum)[keyof typeof MasteryJobScalarFieldEnum]
+
+
+export const LearnerSkillMasteryScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId',
+  prior: 'prior',
+  learns: 'learns',
+  guesses: 'guesses',
+  slips: 'slips',
+  masteryBefore: 'masteryBefore',
+  predictedCorrect: 'predictedCorrect',
+  masteryAfterAnswer: 'masteryAfterAnswer',
+  masteryAfterLearning: 'masteryAfterLearning',
+  rollingAccuracy: 'rollingAccuracy',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LearnerSkillMasteryScalarFieldEnum = (typeof LearnerSkillMasteryScalarFieldEnum)[keyof typeof LearnerSkillMasteryScalarFieldEnum]
+
+
+export const LearnerSkillMasteryHistoryScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId',
+  jobSequence: 'jobSequence',
+  prior: 'prior',
+  learns: 'learns',
+  guesses: 'guesses',
+  slips: 'slips',
+  masteryAfter: 'masteryAfter',
+  rollingAccuracy: 'rollingAccuracy',
+  usedFallback: 'usedFallback',
+  predictions: 'predictions',
+  createdAt: 'createdAt'
+} as const
+
+export type LearnerSkillMasteryHistoryScalarFieldEnum = (typeof LearnerSkillMasteryHistoryScalarFieldEnum)[keyof typeof LearnerSkillMasteryHistoryScalarFieldEnum]
+
+
+export const LearnerSkillAdaptiveListScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId',
+  status: 'status',
+  pendingAnswerCount: 'pendingAnswerCount',
+  evaluatedAnswerCount: 'evaluatedAnswerCount',
+  evaluatedMastery: 'evaluatedMastery',
+  evaluatedAt: 'evaluatedAt',
+  lastOkayMastery: 'lastOkayMastery',
+  lastOkayAt: 'lastOkayAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LearnerSkillAdaptiveListScalarFieldEnum = (typeof LearnerSkillAdaptiveListScalarFieldEnum)[keyof typeof LearnerSkillAdaptiveListScalarFieldEnum]
+
+
+export const LearnerLessonCompletionScalarFieldEnum = {
+  learnerId: 'learnerId',
+  lessonId: 'lessonId',
+  firstCompletedAt: 'firstCompletedAt',
+  lastCompletedAt: 'lastCompletedAt'
+} as const
+
+export type LearnerLessonCompletionScalarFieldEnum = (typeof LearnerLessonCompletionScalarFieldEnum)[keyof typeof LearnerLessonCompletionScalarFieldEnum]
+
+
 export const AssessmentScalarFieldEnum = {
   id: 'id',
   courseId: 'courseId',
@@ -2613,6 +3104,13 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const NullableJsonNullValueInput = {
   DbNull: DbNull,
   JsonNull: JsonNull
@@ -2627,6 +3125,76 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const MasteryQueueOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  classificationPolicy: 'classificationPolicy'
+} as const
+
+export type MasteryQueueOrderByRelevanceFieldEnum = (typeof MasteryQueueOrderByRelevanceFieldEnum)[keyof typeof MasteryQueueOrderByRelevanceFieldEnum]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const MasteryJobOrderByRelevanceFieldEnum = {
+  attemptId: 'attemptId',
+  learnerId: 'learnerId',
+  courseId: 'courseId'
+} as const
+
+export type MasteryJobOrderByRelevanceFieldEnum = (typeof MasteryJobOrderByRelevanceFieldEnum)[keyof typeof MasteryJobOrderByRelevanceFieldEnum]
+
+
+export const LearnerSkillMasteryOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId'
+} as const
+
+export type LearnerSkillMasteryOrderByRelevanceFieldEnum = (typeof LearnerSkillMasteryOrderByRelevanceFieldEnum)[keyof typeof LearnerSkillMasteryOrderByRelevanceFieldEnum]
+
+
+export const LearnerSkillMasteryHistoryOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId'
+} as const
+
+export type LearnerSkillMasteryHistoryOrderByRelevanceFieldEnum = (typeof LearnerSkillMasteryHistoryOrderByRelevanceFieldEnum)[keyof typeof LearnerSkillMasteryHistoryOrderByRelevanceFieldEnum]
+
+
+export const LearnerSkillAdaptiveListOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  skillId: 'skillId'
+} as const
+
+export type LearnerSkillAdaptiveListOrderByRelevanceFieldEnum = (typeof LearnerSkillAdaptiveListOrderByRelevanceFieldEnum)[keyof typeof LearnerSkillAdaptiveListOrderByRelevanceFieldEnum]
+
+
+export const LearnerLessonCompletionOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  lessonId: 'lessonId'
+} as const
+
+export type LearnerLessonCompletionOrderByRelevanceFieldEnum = (typeof LearnerLessonCompletionOrderByRelevanceFieldEnum)[keyof typeof LearnerLessonCompletionOrderByRelevanceFieldEnum]
 
 
 export const AssessmentOrderByRelevanceFieldEnum = {
@@ -2648,23 +3216,6 @@ export const AssessmentQuestionOrderByRelevanceFieldEnum = {
 } as const
 
 export type AssessmentQuestionOrderByRelevanceFieldEnum = (typeof AssessmentQuestionOrderByRelevanceFieldEnum)[keyof typeof AssessmentQuestionOrderByRelevanceFieldEnum]
-
-
-export const JsonNullValueFilter = {
-  DbNull: DbNull,
-  JsonNull: JsonNull,
-  AnyNull: AnyNull
-} as const
-
-export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
 export const AssessmentAnswerOrderByRelevanceFieldEnum = {
@@ -2934,20 +3485,6 @@ export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 
 
 
 /**
- * Reference to a field of type 'AssessmentType'
- */
-export type EnumAssessmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentType'>
-    
-
-
-/**
- * Reference to a field of type 'AssessmentStatus'
- */
-export type EnumAssessmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentStatus'>
-    
-
-
-/**
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -2955,37 +3492,9 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
 
 
 /**
- * Reference to a field of type 'DateTime'
+ * Reference to a field of type 'MasteryJobStatus'
  */
-export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
-    
-
-
-/**
- * Reference to a field of type 'AssessmentReviewTiming'
- */
-export type EnumAssessmentReviewTimingFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentReviewTiming'>
-    
-
-
-/**
- * Reference to a field of type 'AssessmentReviewContent'
- */
-export type EnumAssessmentReviewContentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentReviewContent'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-/**
- * Reference to a field of type 'AssessmentQuestionType'
- */
-export type EnumAssessmentQuestionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentQuestionType'>
+export type EnumMasteryJobStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MasteryJobStatus'>
     
 
 
@@ -3004,9 +3513,9 @@ export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
 
 
 /**
- * Reference to a field of type 'AssessmentAttemptStatus'
+ * Reference to a field of type 'DateTime'
  */
-export type EnumAssessmentAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentAttemptStatus'>
+export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
     
 
 
@@ -3014,6 +3523,62 @@ export type EnumAssessmentAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInp
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'AdaptiveSkillListStatus'
+ */
+export type EnumAdaptiveSkillListStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdaptiveSkillListStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AssessmentType'
+ */
+export type EnumAssessmentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentType'>
+    
+
+
+/**
+ * Reference to a field of type 'AssessmentStatus'
+ */
+export type EnumAssessmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AssessmentReviewTiming'
+ */
+export type EnumAssessmentReviewTimingFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentReviewTiming'>
+    
+
+
+/**
+ * Reference to a field of type 'AssessmentReviewContent'
+ */
+export type EnumAssessmentReviewContentFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentReviewContent'>
+    
+
+
+/**
+ * Reference to a field of type 'AssessmentQuestionType'
+ */
+export type EnumAssessmentQuestionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentQuestionType'>
+    
+
+
+/**
+ * Reference to a field of type 'AssessmentAttemptStatus'
+ */
+export type EnumAssessmentAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AssessmentAttemptStatus'>
     
 
 
@@ -3217,6 +3782,12 @@ export type PrismaClientOptions = ({
   queryPlanCacheMaxSize?: number
 }
 export type GlobalOmitConfig = {
+  masteryQueue?: Prisma.MasteryQueueOmit
+  masteryJob?: Prisma.MasteryJobOmit
+  learnerSkillMastery?: Prisma.LearnerSkillMasteryOmit
+  learnerSkillMasteryHistory?: Prisma.LearnerSkillMasteryHistoryOmit
+  learnerSkillAdaptiveList?: Prisma.LearnerSkillAdaptiveListOmit
+  learnerLessonCompletion?: Prisma.LearnerLessonCompletionOmit
   assessment?: Prisma.AssessmentOmit
   assessmentQuestion?: Prisma.AssessmentQuestionOmit
   assessmentAnswer?: Prisma.AssessmentAnswerOmit

@@ -216,6 +216,7 @@ describe('LearningCourseV2Repository', () => {
       title: 'Introduction',
       description: 'Course introduction.',
       lessonIndex: 0,
+      skills: [],
       files: [
         {
           id: '55555555-5555-4555-8555-555555555555',
@@ -232,6 +233,7 @@ describe('LearningCourseV2Repository', () => {
       title: 'Introduction',
       description: 'Course introduction.',
       lessonIndex: 0,
+      skills: [],
       files: [
         {
           id: '55555555-5555-4555-8555-555555555555',
