@@ -1,3 +1,5 @@
+import { MAX_COURSE_SEARCH_LENGTH } from "@/features/courses/utils/course-data";
+
 type NavbarSearchProps = {
   className?: string;
   id: string;
@@ -19,6 +21,7 @@ export function NavbarSearch({ className = "", id }: NavbarSearchProps) {
       <input
         className="course-search-input min-w-0 flex-1 bg-transparent px-4 text-sm text-foreground outline-none placeholder:text-muted-foreground"
         id={id}
+        maxLength={MAX_COURSE_SEARCH_LENGTH}
         name="search"
         placeholder="Search for courses"
         type="search"

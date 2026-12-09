@@ -8,7 +8,7 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import {
   createAdminUser,
   deleteAdminUser,
-  getAdminUsers,
+  getAllAdminUsers,
   updateAdminUser,
 } from "../api/admin-user-api";
 import type {
@@ -130,13 +130,10 @@ export function AdminUsersContent() {
       setLoadError(null);
 
       try {
-        const result = await getAdminUsers(
-          { limit: 100, page: 1 },
-          accessToken!,
-        );
+        const result = await getAllAdminUsers(accessToken!);
 
         if (!cancelled) {
-          setUsers(result.data);
+          setUsers(result);
         }
       } catch (error) {
         if (!cancelled) {
@@ -216,8 +213,7 @@ export function AdminUsersContent() {
       return;
     }
 
-    const result = await getAdminUsers({ limit: 100, page: 1 }, accessToken);
-    setUsers(result.data);
+    setUsers(await getAllAdminUsers(accessToken));
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

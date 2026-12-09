@@ -6,7 +6,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 
 import type { PublicCourseQuery } from "../types/course";
 import type { CourseCategoryGroup } from "../utils/course-data";
-import { formatCourseLevel } from "../utils/course-data";
+import { formatCourseLevel, getCourseFilterError } from "../utils/course-data";
 import { LanguageSearchDropdown } from "./LanguageSearchDropdown";
 
 type CourseFiltersProps = {
@@ -33,6 +33,7 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [filterError, setFilterError] = useState<string | null>(null);
   const filterFieldsId = useId();
   const filterTrigger = useRef<HTMLButtonElement>(null);
 
@@ -43,12 +44,26 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
     const params = new URLSearchParams(searchParams.toString());
     const sortValue = String(formData.get("sort") ?? "");
     const [sortField, sortDirection] = sortValue.split(":");
+    const search = String(formData.get("search") ?? "").trim();
+    const minPrice = unformatPriceInput(formData.get("minPrice"));
+    const maxPrice = unformatPriceInput(formData.get("maxPrice"));
+    const error = getCourseFilterError({
+      search,
+      minPrice: minPrice ? Number(minPrice) : undefined,
+      maxPrice: maxPrice ? Number(maxPrice) : undefined,
+    });
+    if (error) {
+      setFilterError(error);
+      setIsExpanded(true);
+      return;
+    }
 
-    setParam(params, "search", formData.get("search"));
+    setFilterError(null);
+    setParam(params, "search", search);
     setParam(params, "categoryId", formData.get("categoryId"));
     setParam(params, "level", formData.get("level"));
-    setParam(params, "minPrice", unformatPriceInput(formData.get("minPrice")));
-    setParam(params, "maxPrice", unformatPriceInput(formData.get("maxPrice")));
+    setParam(params, "minPrice", minPrice);
+    setParam(params, "maxPrice", maxPrice);
     setParam(params, "language", formData.get("language"));
     setParam(params, "certificateEnabled", formData.get("certificateEnabled"));
     setParam(params, "sortField", sortField);
@@ -66,6 +81,7 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
     <form
       className="rounded-lg border border-border bg-card shadow-sm lg:p-4"
       id={COURSE_CATALOG_CONTROLS_FORM_ID}
+      onChange={() => setFilterError(null)}
       onSubmit={handleSubmit}
     >
       <button
@@ -82,6 +98,11 @@ export function CourseFilters({ categoryGroups, query }: CourseFiltersProps) {
           className={isExpanded ? "size-4 rotate-180" : "size-4"}
         />
       </button>
+      {filterError ? (
+        <p className="px-4 py-2 text-sm text-danger lg:px-0" role="alert">
+          {filterError}
+        </p>
+      ) : null}
       <div
         className={`${isExpanded ? "grid" : "hidden"} gap-4 border-t border-border p-4 text-foreground lg:grid lg:border-0 lg:p-0`}
         id={filterFieldsId}

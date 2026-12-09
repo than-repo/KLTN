@@ -141,7 +141,7 @@ export type CreateAssessmentInput = {
   availableFrom?: ISODateString;
   availableUntil?: ISODateString;
 
-  afterLessonId?: string;
+  afterLesson?: string;
 };
 
 export type UpdateAssessmentInput = {
@@ -158,7 +158,7 @@ export type UpdateAssessmentInput = {
   availableFrom?: ISODateString | null;
   availableUntil?: ISODateString | null;
 
-  afterLessonId?: string | null;
+  afterLesson?: string | null;
 
   isActive?: boolean;
 };

@@ -1,0 +1,6 @@
+## ignore fast start server file
+start.bat
+
+## some private files
+/diagrams/
+/docs/

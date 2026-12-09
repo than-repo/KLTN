@@ -43,14 +43,26 @@ export function createInstructorSkill(
   );
 }
 
-export function getInstructorCourseSkills(
+export async function getInstructorCourseSkills(
   courseId: string,
   accessToken: string,
 ) {
-  return apiRequest<Skill[]>(
-    `/skill/course/${courseId}`,
-    { accessToken, method: "GET" },
-  );
+  const take = 50;
+  const skills = new Map<string, Skill>();
+
+  for (let page = 0; ; page += 1) {
+    const batch = await apiRequest<Skill[]>(
+      `/skill/course/${courseId}?page=${page}&take=${take}`,
+      { accessToken, method: "GET" },
+    );
+    const previousSize = skills.size;
+    for (const skill of batch) skills.set(skill.id, skill);
+
+    if (batch.length < take) return [...skills.values()];
+    if (skills.size === previousSize) {
+      throw new Error("Unable to load the next page of skills.");
+    }
+  }
 }
 
 export function updateInstructorSkill(

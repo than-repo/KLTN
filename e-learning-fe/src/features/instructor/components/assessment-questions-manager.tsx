@@ -7,6 +7,7 @@ import { formatQuestionType } from "@/features/assessments/utils/assessment-labe
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { ApiError } from "@/lib/api/client";
 import { Search, X, Plus } from "lucide-react";
 
 import {
@@ -20,8 +21,10 @@ import { getInstructorAssessmentDetail } from "../api/instructor-assessment-api"
 import { getInstructorCourseSkills } from "../api/instructor-skill-api";
 import type {
   AssessmentQuestion,
+  AssessmentAnswer,
   AssessmentQuestionType,
   DetailedAssessment,
+  UpsertAssessmentAnswerPayload,
 } from "../types/instructor-assessment";
 import type { Skill } from "../types/instructor-skill";
 import { getErrorMessage } from "../utils/instructor-format";
@@ -30,6 +33,11 @@ import { CreateSkillModal } from "./create-skill-modal";
 
 const fieldClasses =
   "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20 disabled:bg-muted disabled:text-muted-foreground";
+
+const MIN_OPTIONS = 2;
+const MAX_OPTIONS = 21;
+const MAX_ANSWER_LENGTH = 2_000;
+const MAX_QUESTION_LENGTH = 10_000;
 
 type QuestionFormState = {
   correctOptionIndex: number;
@@ -55,33 +63,30 @@ const emptyForm: QuestionFormState = {
   skillIds: [],
 };
 
-function normalizeMultipleChoiceOptions(question: AssessmentQuestion) {
-  const correctAnswer = question.answer?.correctOptionAnswer || "";
-  const wrongAnswers = Array.isArray(question.answer?.wrongAnswers)
-    ? question.answer.wrongAnswers
-    : [];
-
-  const options = [correctAnswer, ...wrongAnswers]
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .slice(0, 4);
-
-  while (options.length < 4) {
-    options.push("");
-  }
-
-  return options;
+function getMultipleChoiceOptions(answer: AssessmentAnswer | null | undefined) {
+  const options = [
+    answer?.correctOptionAnswer ?? "",
+    ...(answer?.wrongAnswers ?? []),
+  ];
+  return options.length >= MIN_OPTIONS ? options : [...options, ""];
 }
 
-function getCorrectOptionIndex(
-  options: string[],
-  correctAnswer?: string | null,
-) {
-  const index = options.findIndex(
-    (option) => option.trim() === correctAnswer?.trim(),
-  );
-
-  return index >= 0 ? index : 0;
+function buildAnswerPayload(
+  form: QuestionFormState,
+): UpsertAssessmentAnswerPayload {
+  if (form.type === "MULTIPLE_CHOICE") {
+    return {
+      correctOptionAnswer:
+        form.multipleChoiceOptions[form.correctOptionIndex]?.trim(),
+      wrongAnswers: form.multipleChoiceOptions
+        .filter((_, index) => index !== form.correctOptionIndex)
+        .map((option) => option.trim()),
+    };
+  }
+  if (form.type === "TRUE_FALSE") {
+    return { correctOptionAnswer: form.trueFalseCorrectAnswer };
+  }
+  return { correctTextAnswer: form.correctTextAnswer.trim() };
 }
 
 type AssessmentQuestionsManagerProps = {
@@ -104,6 +109,7 @@ export function AssessmentQuestionsManager({
   const [createdQuestionId, setCreatedQuestionId] = useState<string | null>(
     null,
   );
+  const originalAnswer = useRef<UpsertAssessmentAnswerPayload | null>(null);
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
   const [questionToDelete, setQuestionToDelete] =
     useState<AssessmentQuestion | null>(null);
@@ -183,14 +189,14 @@ export function AssessmentQuestionsManager({
         if (active) setSkills(data);
       })
       .catch((error) => {
-        if (active) console.warn("Could not load skills:", error);
+        if (active) showError(getErrorMessage(error, "Could not load skills."));
       })
       .finally(() => {
         if (active) setLoadedSkills({ courseId, accessToken: token });
       });
 
     return () => { active = false; };
-  }, [accessToken, courseId, status]);
+  }, [accessToken, courseId, showError, status]);
 
   // Debounce search query
   useEffect(() => {
@@ -245,6 +251,7 @@ export function AssessmentQuestionsManager({
     setIsQuestionModalOpen(false);
     setEditingQuestionId(null);
     setCreatedQuestionId(null);
+    originalAnswer.current = null;
     setForm(emptyForm);
     setSkillSearchQuery("");
   }
@@ -276,7 +283,10 @@ export function AssessmentQuestionsManager({
             question.id,
             accessToken,
           );
-        } catch {
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.statusCode !== 404) {
+            throw error;
+          }
           answer = null;
         }
       }
@@ -292,15 +302,10 @@ export function AssessmentQuestionsManager({
       };
 
       if (question.type === "MULTIPLE_CHOICE") {
-        const options = normalizeMultipleChoiceOptions(question);
-
         nextForm = {
           ...nextForm,
-          correctOptionIndex: getCorrectOptionIndex(
-            options,
-            answer?.correctOptionAnswer || "",
-          ),
-          multipleChoiceOptions: options,
+          correctOptionIndex: answer?.correctOptionAnswer ? 0 : -1,
+          multipleChoiceOptions: getMultipleChoiceOptions(answer),
         };
       }
 
@@ -322,6 +327,7 @@ export function AssessmentQuestionsManager({
         };
       }
 
+      originalAnswer.current = answer ? buildAnswerPayload(nextForm) : null;
       setEditingQuestionId(question.id);
       setForm(nextForm);
       setSkillSearchQuery("");
@@ -336,67 +342,78 @@ export function AssessmentQuestionsManager({
       return "Question text is required.";
     }
 
-    if (!editingQuestionId && form.skillIds.length === 0) {
-      return "Select at least one skill for the new question.";
+    if (
+      form.questionText.trim().length > MAX_QUESTION_LENGTH ||
+      form.explanation.trim().length > MAX_QUESTION_LENGTH
+    ) {
+      return "Question text and explanation must each be at most 10,000 characters.";
+    }
+
+    if (!Number.isInteger(form.points) || form.points < 1 || form.points > 100) {
+      return "Points must be a whole number between 1 and 100.";
+    }
+
+    if (form.skillIds.length === 0) {
+      return "Select at least one skill.";
     }
 
     if (form.type === "MULTIPLE_CHOICE") {
       const trimmedOptions = form.multipleChoiceOptions.map((option) => option.trim());
 
-      // Check for empty options
       if (trimmedOptions.some((option) => option === "")) {
         return "All option fields must be filled.";
       }
 
-      // Check for duplicate options
-      const uniqueOptions = new Set(trimmedOptions);
+      const uniqueOptions = new Set(
+        trimmedOptions.map((option) => option.toLowerCase()),
+      );
       if (uniqueOptions.size !== trimmedOptions.length) {
         return "Options must be unique. Please remove duplicate options.";
       }
 
-      // Check for at least 2 options
-      if (trimmedOptions.length < 2) {
-        return "Please provide at least 2 options.";
+      if (
+        trimmedOptions.length < MIN_OPTIONS ||
+        trimmedOptions.length > MAX_OPTIONS
+      ) {
+        return "Provide between 2 and 21 options.";
       }
 
-      // Check that a correct option is selected (should always be true due to radio button, but validate anyway)
-      if (form.correctOptionIndex < 0 || form.correctOptionIndex >= trimmedOptions.length) {
+      if (
+        form.correctOptionIndex < 0 ||
+        form.correctOptionIndex >= trimmedOptions.length
+      ) {
         return "Please select a correct answer.";
       }
 
-      const correctOption = trimmedOptions[form.correctOptionIndex];
-      if (!correctOption) {
-        return "The selected correct option cannot be empty.";
+      if (trimmedOptions.some((option) => option.length > MAX_ANSWER_LENGTH)) {
+        return "Each option must be at most 2,000 characters.";
       }
     }
 
-    if (form.type === "FILL_IN_THE_BLANK" && !form.correctTextAnswer.trim()) {
-      return "Correct text answer is required.";
+    if (form.type === "FILL_IN_THE_BLANK") {
+      const answer = form.correctTextAnswer.trim();
+      if (!answer) return "Correct text answer is required.";
+      if (answer.length > MAX_ANSWER_LENGTH) {
+        return "Correct text answer must be at most 2,000 characters.";
+      }
     }
 
     return null;
   }
 
-  function buildAnswerPayload() {
-    if (form.type === "MULTIPLE_CHOICE") {
-      const correctOptionAnswer =
-        form.multipleChoiceOptions[form.correctOptionIndex]?.trim() || "";
-      const wrongAnswers = form.multipleChoiceOptions
-        .filter((_, index) => index !== form.correctOptionIndex)
-        .map((option) => option.trim())
-        .filter(Boolean);
-
-      return {
-        correctOptionAnswer,
-        wrongAnswers,
-      };
-    }
-
-    if (form.type === "TRUE_FALSE") {
-      return { correctOptionAnswer: form.trueFalseCorrectAnswer };
-    }
-
-    return { correctTextAnswer: form.correctTextAnswer.trim() };
+  function removeOption(index: number) {
+    setForm((current) => ({
+      ...current,
+      multipleChoiceOptions: current.multipleChoiceOptions.filter(
+        (_, option) => option !== index,
+      ),
+      correctOptionIndex:
+        current.correctOptionIndex === index
+          ? -1
+          : current.correctOptionIndex > index
+            ? current.correctOptionIndex - 1
+            : current.correctOptionIndex,
+    }));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -414,6 +431,7 @@ export function AssessmentQuestionsManager({
       return;
     }
 
+    let questionSaved = false;
     try {
       setSaving(true);
 
@@ -425,10 +443,9 @@ export function AssessmentQuestionsManager({
           assessmentId,
           questionId,
           {
-            explanation: form.explanation.trim() || undefined,
+            explanation: form.explanation.trim() || null,
             points: form.points,
             questionText: form.questionText.trim(),
-            type: form.type,
             skillIds: form.skillIds,
           },
           accessToken,
@@ -453,13 +470,17 @@ export function AssessmentQuestionsManager({
         setCreatedQuestionId(questionId);
       }
 
-      await upsertInstructorAssessmentAnswer(
-        courseId,
-        assessmentId,
-        questionId,
-        buildAnswerPayload(),
-        accessToken,
-      );
+      questionSaved = true;
+      const answer = buildAnswerPayload(form);
+      if (JSON.stringify(answer) !== JSON.stringify(originalAnswer.current)) {
+        await upsertInstructorAssessmentAnswer(
+          courseId,
+          assessmentId,
+          questionId,
+          answer,
+          accessToken,
+        );
+      }
 
       closeQuestionModal();
       await loadAssessmentCallback(true);
@@ -469,7 +490,12 @@ export function AssessmentQuestionsManager({
           : "Question created successfully.",
       );
     } catch (submitError) {
-      showError(getErrorMessage(submitError, "Could not save question."));
+      const message = getErrorMessage(submitError, "Could not save question.");
+      showError(
+        questionSaved
+          ? `The question was saved, but its answer could not be saved. ${message}`
+          : message,
+      );
     } finally {
       setSaving(false);
     }
@@ -752,6 +778,7 @@ export function AssessmentQuestionsManager({
             <textarea
               className={fieldClasses}
               id="question-text"
+              maxLength={MAX_QUESTION_LENGTH}
               onChange={(event) =>
                 updateForm({ questionText: event.target.value })
               }
@@ -768,6 +795,7 @@ export function AssessmentQuestionsManager({
               </label>
               <select
                 className={fieldClasses}
+                disabled={Boolean(editingQuestionId || createdQuestionId)}
                 id="question-type"
                 onChange={(event) =>
                   updateForm({
@@ -789,6 +817,7 @@ export function AssessmentQuestionsManager({
               <input
                 className={fieldClasses}
                 id="question-points"
+                max={100}
                 min={1}
                 onChange={(event) =>
                   updateForm({ points: Number(event.target.value) || 1 })
@@ -809,6 +838,7 @@ export function AssessmentQuestionsManager({
             <textarea
               className={fieldClasses}
               id="question-explanation"
+              maxLength={MAX_QUESTION_LENGTH}
               onChange={(event) =>
                 updateForm({ explanation: event.target.value })
               }
@@ -822,9 +852,7 @@ export function AssessmentQuestionsManager({
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium" htmlFor="question-skills">
                 Skills
-                {!editingQuestionId ? (
-                  <span className="text-danger"> *</span>
-                ) : null}
+                <span className="text-danger"> *</span>
               </label>
               <button
                 type="button"
@@ -930,6 +958,8 @@ export function AssessmentQuestionsManager({
                   />
                   <input
                     className="min-h-10 w-full rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+                    aria-label={`Option ${optionIndex + 1}`}
+                    maxLength={MAX_ANSWER_LENGTH}
                     onChange={(event) => {
                       const nextOptions = [...form.multipleChoiceOptions];
 
@@ -939,8 +969,35 @@ export function AssessmentQuestionsManager({
                     placeholder={`Option ${optionIndex + 1}`}
                     value={option}
                   />
+                  <button
+                    aria-label={`Remove option ${optionIndex + 1}`}
+                    className="shrink-0 rounded-md p-2 hover:bg-muted disabled:opacity-40"
+                    disabled={
+                      form.multipleChoiceOptions.length <= MIN_OPTIONS || saving
+                    }
+                    onClick={() => removeOption(optionIndex)}
+                    type="button"
+                  >
+                    <X aria-hidden="true" className="size-4" />
+                  </button>
                 </div>
               ))}
+              <button
+                className="inline-flex min-h-10 w-fit items-center gap-2 rounded-md border border-border px-3 text-sm font-semibold hover:border-primary disabled:opacity-40"
+                disabled={
+                  form.multipleChoiceOptions.length >= MAX_OPTIONS || saving
+                }
+                onClick={() =>
+                  setForm((current) => ({
+                    ...current,
+                    multipleChoiceOptions: [...current.multipleChoiceOptions, ""],
+                  }))
+                }
+                type="button"
+              >
+                <Plus aria-hidden="true" className="size-4" />
+                Add option
+              </button>
             </div>
           ) : null}
           {form.type === "TRUE_FALSE" ? (
@@ -984,6 +1041,7 @@ export function AssessmentQuestionsManager({
               <input
                 className={fieldClasses}
                 id="correct-text-answer"
+                maxLength={MAX_ANSWER_LENGTH}
                 onChange={(event) =>
                   updateForm({ correctTextAnswer: event.target.value })
                 }

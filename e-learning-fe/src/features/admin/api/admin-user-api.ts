@@ -2,12 +2,24 @@ import { apiRequest } from "@/lib/api/client";
 
 import type {
   AdminUser,
+  AdminRole,
   AdminUserQuery,
   AdminUsersResponse,
   CreateAdminUserPayload,
   UpdateAdminUserPayload,
 } from "../types/admin-user";
-import { buildQueryString, unwrapList, unwrapMeta } from "./admin-query";
+import {
+  buildQueryString,
+  collectAdminPages,
+  unwrapList,
+  unwrapMeta,
+} from "./admin-query";
+
+export function getAllAdminUsers(accessToken: string, role?: AdminRole) {
+  return collectAdminPages((page) =>
+    getAdminUsers({ limit: 100, page, role }, accessToken),
+  );
+}
 
 export async function getAdminUsers(
   query: AdminUserQuery,

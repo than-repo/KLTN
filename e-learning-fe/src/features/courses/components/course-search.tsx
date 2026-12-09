@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { MAX_COURSE_SEARCH_LENGTH } from "../utils/course-data";
 import { COURSE_CATALOG_CONTROLS_FORM_ID } from "./course-filters";
 
 type CourseSearchProps = {
@@ -26,6 +27,7 @@ export function CourseSearch({ initialValue = "" }: CourseSearchProps) {
         className="course-search-input min-h-11 w-full rounded-md border border-border bg-background px-3 text-base outline-none transition focus:border-ink-muted"
         form={COURSE_CATALOG_CONTROLS_FORM_ID}
         id="course-search"
+        maxLength={MAX_COURSE_SEARCH_LENGTH}
         minLength={MIN_SEARCH_LENGTH}
         name="search"
         onChange={(event) => setSearch(event.target.value)}

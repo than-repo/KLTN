@@ -160,7 +160,9 @@ export type CreateAssessmentQuestionPayload = {
 };
 
 export type UpdateAssessmentQuestionPayload =
-  Partial<CreateAssessmentQuestionPayload>;
+  Partial<Omit<CreateAssessmentQuestionPayload, "explanation">> & {
+    explanation?: string | null;
+  };
 
 export type DetailedAssessment = Assessment & {
   afterLesson?: string | null;

@@ -102,3 +102,24 @@ export function unwrapMeta(payload: unknown): {
 
   return fallback;
 }
+
+export async function collectAdminPages<T>(
+  fetchPage: (page: number) => Promise<{
+    data: T[];
+    meta: { total: number; limit: number; totalPages?: number };
+  }>,
+): Promise<T[]> {
+  const items: T[] = [];
+  let page = 1;
+  let totalPages = 1;
+
+  while (page <= totalPages) {
+    const result = await fetchPage(page);
+    items.push(...result.data);
+    totalPages =
+      result.meta.totalPages ?? Math.ceil(result.meta.total / result.meta.limit);
+    page += 1;
+  }
+
+  return items;
+}

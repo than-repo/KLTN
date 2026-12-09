@@ -38,6 +38,24 @@ export type CourseCategoryGroup = {
   options: CourseCategoryOption[];
 };
 
+export const MAX_COURSE_SEARCH_LENGTH = 100;
+
+export function getCourseFilterError({
+  search,
+  minPrice,
+  maxPrice,
+}: PublicCourseQuery) {
+  if (search && search.trim().length > MAX_COURSE_SEARCH_LENGTH) {
+    return "Search must be at most 100 characters.";
+  }
+
+  if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+    return "Minimum price cannot be higher than maximum price.";
+  }
+
+  return null;
+}
+
 export function buildPublicCourseQueryString(query?: PublicCourseQuery) {
   if (!query) {
     return "";

@@ -22,6 +22,7 @@ export type AdminUserQuery = {
   limit?: number;
   page?: number;
   search?: string;
+  role?: AdminRole;
 };
 
 export type CreateAdminUserPayload = {

@@ -16,6 +16,7 @@ import { CoursesHeader } from "@/features/courses/components/courses-header";
 import {
   buildSelectableCategoryGroups,
   flattenCategoryGroups,
+  getCourseFilterError,
   parsePublicCourseQuery,
 } from "@/features/courses/utils/course-data";
 import { FooterSection } from "../_components/sections/footer-section";
@@ -37,7 +38,8 @@ const navLinks = [{ href: "/courses", label: "Courses" }];
 export default async function CoursesPage({ searchParams }: CoursesPageProps) {
   const resolvedSearchParams = await searchParams;
   const query = parsePublicCourseQuery(resolvedSearchParams);
-  const { categories, courses, error } = await getCatalogData(query);
+  const filterError = getCourseFilterError(query);
+  const { categories, courses, error } = await getCatalogData(query, filterError);
   const categoryGroups = buildSelectableCategoryGroups(categories);
   const categoryOptions = flattenCategoryGroups(categoryGroups);
 
@@ -69,7 +71,9 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
         <div className="grid min-w-0 gap-4 lg:col-start-2 lg:row-start-2 lg:gap-5">
           <CourseFilterSummary categories={categoryOptions} query={query} />
 
-          {error ? (
+          {filterError ? (
+            <CourseCatalogState message={filterError} title="Check your filters" />
+          ) : error ? (
             <CourseCatalogState
               message="The course catalog could not be loaded. Please try again in a moment."
               title="Courses are unavailable"
@@ -95,9 +99,10 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
 
 async function getCatalogData(
   query: ReturnType<typeof parsePublicCourseQuery>,
+  filterError: string | null,
 ) {
   const [courses, categories] = await Promise.allSettled([
-    getPublicCourses(query),
+    filterError ? Promise.resolve(null) : getPublicCourses(query),
     getPublicCategoryTree(),
   ]);
 

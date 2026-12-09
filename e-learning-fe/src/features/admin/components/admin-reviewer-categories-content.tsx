@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
-import { unwrapData, unwrapList } from "../api/admin-query";
+import { collectAdminPages, unwrapData } from "../api/admin-query";
+import { getAllAdminUsers } from "../api/admin-user-api";
 import {
   flattenCategories,
   normalizeAdminCategory,
@@ -13,7 +14,6 @@ import {
 import { getAdminCategories } from "../api/admin-category-api";
 import {
   getAdminReviewerCategories,
-  getAdminReviewers,
   replaceAdminReviewerCategories,
 } from "../api/admin-reviewer-category-api";
 import type { AdminCourseCategory } from "../types/admin-category";
@@ -90,22 +90,20 @@ export function AdminReviewerCategoriesContent() {
       setErrorMessage(null);
 
       try {
-        const [reviewerPayload, categoryResponse] = await Promise.all([
-          getAdminReviewers({}, accessToken!),
-          getAdminCategories({ limit: 100, page: 1 }, accessToken!),
+        const [reviewerList, categoryList] = await Promise.all([
+          getAllAdminUsers(accessToken!, "REVIEWER"),
+          collectAdminPages((page) =>
+            getAdminCategories({ limit: 100, page }, accessToken!),
+          ),
         ]);
 
         if (cancelled) {
           return;
         }
 
-        const reviewerList = unwrapList<AdminUser>(reviewerPayload).filter(
-          (item) => item.role === "REVIEWER",
-        );
-
         setReviewers(reviewerList);
         setCategories(
-          flattenCategories(categoryResponse.data).map(normalizeAdminCategory),
+          flattenCategories(categoryList).map(normalizeAdminCategory),
         );
       } catch (error) {
         if (!cancelled) {

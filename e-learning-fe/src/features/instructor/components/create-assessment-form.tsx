@@ -199,9 +199,11 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
 
     if (
       form.maxAttempts !== "" &&
-      (Number(form.maxAttempts) < 1 || Number(form.maxAttempts) > 100)
+      (!Number.isInteger(form.maxAttempts) ||
+        form.maxAttempts < 1 ||
+        form.maxAttempts > 101)
     ) {
-      return "Max attempts must be between 1 and 10.";
+      return "Max attempts must be a whole number between 1 and 101.";
     }
 
     if (
@@ -427,7 +429,7 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
             <input
               className={fieldClasses}
               id="assessment-attempts"
-              max={100}
+              max={101}
               min={1}
               onChange={(event) =>
                 update(
