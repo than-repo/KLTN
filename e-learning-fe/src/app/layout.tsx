@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AuthProvider } from "@/providers/auth-provider";
 import { WishlistProvider } from "@/providers/wishlist-provider";
 import "../styles/globals.css";
+import "../styles/learning-theme.css";
 
 export const metadata: Metadata = {
   title: "E-Learning System",

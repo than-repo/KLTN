@@ -30,8 +30,9 @@ const COURSE_LEVELS: CourseLevel[] = [
   "ALL_LEVELS",
 ];
 
-const ENROLLMENT_STATUSES: Array<Extract<EnrollmentStatus, "ACTIVE" | "COMPLETED">> =
-  ["ACTIVE", "COMPLETED"];
+const ENROLLMENT_STATUSES: Array<
+  Extract<EnrollmentStatus, "ACTIVE" | "COMPLETED">
+> = ["ACTIVE", "COMPLETED"];
 
 const PROGRESS_FILTERS: Array<{
   label: string;
@@ -47,7 +48,11 @@ const SORT_OPTIONS: Array<{
   sortDirection: MyEnrollmentsSortDirection;
   sortField: MyEnrollmentsSortField;
 }> = [
-  { label: "Recently enrolled", sortDirection: "desc", sortField: "enrolledAt" },
+  {
+    label: "Recently enrolled",
+    sortDirection: "desc",
+    sortField: "enrolledAt",
+  },
   { label: "Oldest enrolled", sortDirection: "asc", sortField: "enrolledAt" },
   { label: "Title A-Z", sortDirection: "asc", sortField: "title" },
   { label: "Title Z-A", sortDirection: "desc", sortField: "title" },
@@ -105,7 +110,7 @@ export function MyCoursesContent() {
         }
 
         if (loadError instanceof ApiError && loadError.statusCode === 401) {
-          router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+          router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
           return;
         }
 
@@ -329,7 +334,9 @@ export function MyCoursesContent() {
   );
 }
 
-function parseMyCoursesQuery(searchParams: URLSearchParams): MyEnrollmentsQuery {
+function parseMyCoursesQuery(
+  searchParams: URLSearchParams,
+): MyEnrollmentsQuery {
   return {
     limit: MY_COURSES_PAGE_SIZE,
     page: clampNumber(searchParams.get("page"), 1, 1),
@@ -416,11 +423,11 @@ function getSortDirectionParam(
 function hasMyCoursesFilters(query: MyEnrollmentsQuery) {
   return Boolean(
     query.search ||
-      query.level ||
-      query.status ||
-      query.progress ||
-      query.sortField ||
-      query.sortDirection,
+    query.level ||
+    query.status ||
+    query.progress ||
+    query.sortField ||
+    query.sortDirection,
   );
 }
 
@@ -436,6 +443,8 @@ function setParam(
   }
 }
 
-function formatEnrollmentStatus(status: Extract<EnrollmentStatus, "ACTIVE" | "COMPLETED">) {
+function formatEnrollmentStatus(
+  status: Extract<EnrollmentStatus, "ACTIVE" | "COMPLETED">,
+) {
   return status.charAt(0) + status.slice(1).toLowerCase();
 }

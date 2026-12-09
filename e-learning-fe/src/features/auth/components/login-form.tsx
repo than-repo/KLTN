@@ -6,44 +6,37 @@ import { useState, type FormEvent } from "react";
 
 import { GoogleAuthButton } from "./google-auth-button";
 import { useAuth } from "../hooks/use-auth";
+import { ApiError } from "@/lib/api/client";
 
 const inputClasses =
   "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20";
 
-function getSafeNextHref() {
-  const nextHref = new URLSearchParams(window.location.search).get("next");
-
-  if (nextHref?.startsWith("/") && !nextHref.startsWith("//")) {
-    return nextHref;
-  }
-
-  return "/courses";
-}
+const invalidCredentials = "Incorrect email or password.";
 
 function validateLogin(email: string, password: string): string | null {
   if (!email.trim()) {
-    return "Email is required.";
+    return invalidCredentials;
   }
 
   if (!/^\S+@\S+\.\S+$/.test(email)) {
-    return "Please enter a valid email address.";
+    return invalidCredentials;
   }
 
   if (!password.trim()) {
-    return "Password is required.";
+    return invalidCredentials;
   }
 
   const passwordRegex =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
   if (!passwordRegex.test(password)) {
-    return "Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character (@$!%*?&).";
+    return invalidCredentials;
   }
 
   return null;
 }
 
-export function LoginForm() {
+export function LoginForm({ destination }: { destination: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login } = useAuth();
@@ -73,10 +66,13 @@ export function LoginForm() {
 
     try {
       await login({ email: normalizedEmail, password });
-      router.replace(getSafeNextHref());
+      router.replace(destination);
     } catch (error) {
       setFormError(
-        error instanceof Error ? error.message : "Unable to sign in.",
+        error instanceof ApiError &&
+          [400, 401, 403, 422].includes(error.statusCode)
+          ? invalidCredentials
+          : "Unable to sign in right now. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -84,15 +80,12 @@ export function LoginForm() {
   }
 
   return (
-    <form className="space-y-5" onSubmit={handleSubmit}>
-      <div>
-        <p className="text-sm font-semibold text-primary">Welcome back</p>
-        <h2 className="mt-2 text-3xl font-semibold leading-tight">Sign in</h2>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Continue with your learning workspace.
-        </p>
-      </div>
-
+    <form
+      aria-label="Sign in"
+      className="space-y-4"
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <div>
         <label className="text-sm font-semibold" htmlFor="email">
           Email
@@ -122,14 +115,20 @@ export function LoginForm() {
           value={password}
         />
         <div className="mt-2 flex justify-end">
-          <Link className="text-sm text-primary" href="/forgot-password">
+          <Link
+            className="inline-flex min-h-11 items-center text-sm text-primary"
+            href="/forgot-password"
+          >
             Forgot password?
           </Link>
         </div>
       </div>
 
       {visibleError ? (
-        <p className="rounded-md border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
+        <p
+          className="rounded-md border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger"
+          role="alert"
+        >
           {visibleError}
         </p>
       ) : null}
@@ -149,13 +148,6 @@ export function LoginForm() {
       </div>
 
       <GoogleAuthButton />
-
-      <p className="text-center text-sm text-muted-foreground">
-        New to the platform?{" "}
-        <Link className="text-primary" href="/register">
-          Create an account
-        </Link>
-      </p>
     </form>
   );
 }

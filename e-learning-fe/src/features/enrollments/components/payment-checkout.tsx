@@ -58,7 +58,7 @@ function PaymentCheckoutContent({ course }: PaymentCheckoutProps) {
 
         if (statusError instanceof ApiError && statusError.statusCode === 401) {
           router.replace(
-            `/login?next=${encodeURIComponent(`/courses/${course.slug}/payment`)}`,
+            `/auth?next=${encodeURIComponent(`/courses/${course.slug}/payment`)}`,
           );
           return;
         }
@@ -79,7 +79,7 @@ function PaymentCheckoutContent({ course }: PaymentCheckoutProps) {
   async function handlePayment() {
     if (!accessToken) {
       router.replace(
-        `/login?next=${encodeURIComponent(`/courses/${course.slug}/payment`)}`,
+        `/auth?next=${encodeURIComponent(`/courses/${course.slug}/payment`)}`,
       );
       return;
     }
@@ -93,7 +93,7 @@ function PaymentCheckoutContent({ course }: PaymentCheckoutProps) {
     } catch (paymentError) {
       if (paymentError instanceof ApiError && paymentError.statusCode === 401) {
         router.replace(
-          `/login?next=${encodeURIComponent(`/courses/${course.slug}/payment`)}`,
+          `/auth?next=${encodeURIComponent(`/courses/${course.slug}/payment`)}`,
         );
         return;
       }

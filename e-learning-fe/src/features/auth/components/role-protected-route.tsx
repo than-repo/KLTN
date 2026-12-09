@@ -24,7 +24,7 @@ export function RoleProtectedRoute({
 
   useEffect(() => {
     if (status === "guest") {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
       return;
     }
 

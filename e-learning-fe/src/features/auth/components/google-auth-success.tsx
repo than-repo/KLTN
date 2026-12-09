@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { useAuth } from "../hooks/use-auth";
+import { getSafeAuthNext } from "../utils/auth-links";
 
 export function GoogleAuthSuccess() {
   const router = useRouter();
@@ -17,7 +18,7 @@ export function GoogleAuthSuccess() {
     router.replace(
       status === "authenticated"
         ? consumeGoogleAuthNextHref()
-        : "/login?error=google-auth-failed",
+        : "/auth?error=google-auth-failed",
     );
   }, [router, status]);
 
@@ -30,10 +31,12 @@ export function GoogleAuthSuccess() {
 
 function consumeGoogleAuthNextHref() {
   try {
-    const nextHref = sessionStorage.getItem("googleAuthNextHref");
+    const nextHref = getSafeAuthNext(
+      sessionStorage.getItem("googleAuthNextHref"),
+    );
     sessionStorage.removeItem("googleAuthNextHref");
 
-    if (nextHref?.startsWith("/") && !nextHref.startsWith("//")) {
+    if (nextHref) {
       return nextHref;
     }
   } catch {

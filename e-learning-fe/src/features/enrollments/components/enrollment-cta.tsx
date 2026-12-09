@@ -24,9 +24,11 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
     useState<EnrollmentStatusResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const paymentHref = `/courses/${course.slug}/payment`;
-  const loginHref = `/login?next=${encodeURIComponent(paymentHref)}`;
+  const loginHref = `/auth?next=${encodeURIComponent(paymentHref)}`;
   const shouldCheckEnrollment =
-    status === "authenticated" && Boolean(accessToken) && user?.role === "LEARNER";
+    status === "authenticated" &&
+    Boolean(accessToken) &&
+    user?.role === "LEARNER";
   const isChecking = shouldCheckEnrollment && !enrollmentStatus && !error;
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
         }
 
         if (statusError instanceof ApiError && statusError.statusCode === 401) {
-          router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+          router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
           return;
         }
 

@@ -137,14 +137,17 @@ export function InstructorCoursesContent() {
         setResult(nextResult);
         setError(null);
 
-        const reviews = await loadLatestReviews(nextResult.data ?? [], accessToken);
+        const reviews = await loadLatestReviews(
+          nextResult.data ?? [],
+          accessToken,
+        );
         if (isMounted) setLatestReviewByCourse(reviews);
       })
       .catch((loadError) => {
         if (!isMounted) return;
 
         if (loadError instanceof ApiError && loadError.statusCode === 401) {
-          router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+          router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
           return;
         }
 
@@ -227,13 +230,18 @@ export function InstructorCoursesContent() {
 
   async function confirmSubmit() {
     if (!submitTarget || !accessToken || submittingCourseId) return;
-    const currentCourse = result?.data.find((course) => course.id === submitTarget.id);
+    const currentCourse = result?.data.find(
+      (course) => course.id === submitTarget.id,
+    );
     if (!currentCourse || !canSubmitCourse(currentCourse.status)) return;
 
     try {
       setSubmittingCourseId(submitTarget.id);
 
-      const submitted = await submitInstructorCourseForReview(submitTarget.id, accessToken);
+      const submitted = await submitInstructorCourseForReview(
+        submitTarget.id,
+        accessToken,
+      );
 
       setAlertState({
         message: "Course submitted for review.",
@@ -572,9 +580,7 @@ export function InstructorCoursesContent() {
             </div>
 
             <div className="rounded-md border border-border bg-muted/50 p-4">
-              <p className="text-sm font-semibold">
-                Reviewer note
-              </p>
+              <p className="text-sm font-semibold">Reviewer note</p>
               <p className="mt-2 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm leading-6">
                 {reviewDetail.reviewNote?.trim() ||
                   "Reviewer did not leave a note."}

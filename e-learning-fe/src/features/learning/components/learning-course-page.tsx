@@ -861,7 +861,7 @@ function AssessmentAuthRequired() {
 
       <Link
         className="mt-6 inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-        href="/login"
+        href="/auth"
       >
         Go to login
       </Link>

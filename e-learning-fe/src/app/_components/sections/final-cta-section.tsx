@@ -18,7 +18,7 @@ export function FinalCtaSection() {
         </ButtonLink>
         <ButtonLink
           className={styles.secondary}
-          href="/register"
+          href="/auth?mode=register"
           variant="secondary"
         >
           Create account

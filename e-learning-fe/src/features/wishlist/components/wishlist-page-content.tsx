@@ -101,7 +101,7 @@ export function WishlistPageContent() {
           </p>
           <a
             className="mt-6 inline-flex min-h-10 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-            href="/login"
+            href="/auth"
           >
             Sign in
           </a>

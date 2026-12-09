@@ -17,13 +17,13 @@ export const footerContent = {
         { href: "/courses", label: "Courses" },
         { href: "#categories", label: "Categories" },
         { href: "/my-courses", label: "My Courses" },
-        { href: "/register", label: "Register" },
+        { href: "/auth?mode=register", label: "Register" },
       ],
     },
     {
       title: "Account",
       links: [
-        { href: "/login", label: "Login" },
+        { href: "/auth", label: "Login" },
         { href: "/profile", label: "Edit profile" },
         { href: "/forgot-password", label: "Forgot password" },
       ],

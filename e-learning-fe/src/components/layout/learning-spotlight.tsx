@@ -2,7 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import "./cursor-spotlight/moment.css";
+import "./cursor-spotlight.css";
 
 declare global {
   interface Window {
@@ -14,7 +14,7 @@ declare global {
   }
 }
 
-export function HeroStage({
+export function LearningSpotlight({
   children,
   className,
 }: {
