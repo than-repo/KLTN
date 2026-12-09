@@ -283,39 +283,42 @@ describe('CoursesService', () => {
       ['backend', ['backend', 'node']],
       ['node', ['node']],
       ['missing', []],
-    ])('filters public courses by category %s and its active descendants', async (id, categoryIds) => {
-      const categories = [
-        { id: 'programming', parentId: null },
-        { id: 'backend', parentId: 'programming' },
-        { id: 'node', parentId: 'backend' },
-        { id: 'design', parentId: null },
-        { id: 'frontend', parentId: 'hidden-parent' },
-      ].map(({ id, parentId }) => ({
-        id,
-        parentId,
-        name: id,
-        slug: id,
-        isActive: true,
-        order: 0,
-        description: null,
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null,
-      }));
-      categoryRepo.findAllActive.mockResolvedValue(categories);
+    ])(
+      'filters public courses by category %s and its active descendants',
+      async (id, categoryIds) => {
+        const categories = [
+          { id: 'programming', parentId: null },
+          { id: 'backend', parentId: 'programming' },
+          { id: 'node', parentId: 'backend' },
+          { id: 'design', parentId: null },
+          { id: 'frontend', parentId: 'hidden-parent' },
+        ].map(({ id, parentId }) => ({
+          id,
+          parentId,
+          name: id,
+          slug: id,
+          isActive: true,
+          order: 0,
+          description: null,
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+        }));
+        categoryRepo.findAllActive.mockResolvedValue(categories);
 
-      await service.findAllPublic({ categoryId: id });
+        await service.findAllPublic({ categoryId: id });
 
-      const where = {
-        categoryId: categoryIds,
-        isActive: true,
-        status: CourseStatus.PUBLISHED,
-      };
-      expect(courseRepo.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where }),
-      );
-      expect(courseRepo.count).toHaveBeenCalledWith(where);
-    });
+        const where = {
+          categoryId: categoryIds,
+          isActive: true,
+          status: CourseStatus.PUBLISHED,
+        };
+        expect(courseRepo.findMany).toHaveBeenCalledWith(
+          expect.objectContaining({ where }),
+        );
+        expect(courseRepo.count).toHaveBeenCalledWith(where);
+      },
+    );
 
     it.each([
       [{ minPrice: 50, maxPrice: 10 }, 'MIN_PRICE_CANNOT_EXCEED_MAX_PRICE'],

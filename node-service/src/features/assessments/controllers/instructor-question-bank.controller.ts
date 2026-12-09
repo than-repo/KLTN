@@ -14,7 +14,6 @@ import { JwtAuthGuard } from 'src/features/auth/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/features/auth/guards/roles.guard';
 import {
   ApiBadRequestResponse,
-  ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,

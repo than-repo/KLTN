@@ -9,7 +9,6 @@ jest.mock(
 
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
