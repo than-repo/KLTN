@@ -8,6 +8,8 @@ import { plainToInstance } from 'class-transformer';
 import { EnrollmentsService } from '../../enrollments/services/enrollments.service';
 import { EnrollmentResponseDto } from '../../enrollments/dtos/enrollment-response.dto';
 import {
+  LESSON_COMPLETION_GROUP,
+  LearnerLessonCompletionDto,
   LearningCourseOverviewResponseDto,
   LearningLessonDetailResponseDto,
   PaginatedLearningLessonsResponseDto,
@@ -207,5 +209,26 @@ export class LearningCoursesV2Service {
       },
       { excludeExtraneousValues: true },
     );
+  }
+
+  async recordLessonCompletion(
+    learnerId: string,
+    courseId: string,
+    lessonId: string,
+  ): Promise<LearnerLessonCompletionDto> {
+    await this.assertCanLearn(learnerId, courseId);
+    const completion =
+      await this.learningCourseRepository.recordLessonCompletion(
+        learnerId,
+        courseId,
+        lessonId,
+        new Date(),
+      );
+    if (!completion) throw new NotFoundException('Lesson not found');
+
+    return plainToInstance(LearnerLessonCompletionDto, completion, {
+      groups: [LESSON_COMPLETION_GROUP],
+      excludeExtraneousValues: true,
+    });
   }
 }

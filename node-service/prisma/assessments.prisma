@@ -164,6 +164,7 @@ model AssessmentAttempt {
   questions AssessmentAttemptQuestion[]
   answers           AssessmentAttemptAnswer[]
   projectSubmission ProjectSubmission?
+  masteryJob        MasteryJob?
 
   @@unique([assessmentId, learnerId, attemptNumber])
   @@index([assessmentId])

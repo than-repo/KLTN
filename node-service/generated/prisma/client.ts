@@ -29,8 +29,8 @@ export * from "./enums.js"
  * const prisma = new PrismaClient({
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
- * // Fetch zero or more Assessments
- * const assessments = await prisma.assessment.findMany()
+ * // Fetch zero or more MasteryQueues
+ * const masteryQueues = await prisma.masteryQueue.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -39,6 +39,36 @@ export const PrismaClient = $Class.getPrismaClientClass()
 export type PrismaClient<LogOpts extends Prisma.LogLevel = never, OmitOpts extends Prisma.PrismaClientOptions["omit"] = Prisma.PrismaClientOptions["omit"], ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = $Class.PrismaClient<LogOpts, OmitOpts, ExtArgs>
 export { Prisma }
 
+/**
+ * Model MasteryQueue
+ * 
+ */
+export type MasteryQueue = Prisma.MasteryQueueModel
+/**
+ * Model MasteryJob
+ * 
+ */
+export type MasteryJob = Prisma.MasteryJobModel
+/**
+ * Model LearnerSkillMastery
+ * 
+ */
+export type LearnerSkillMastery = Prisma.LearnerSkillMasteryModel
+/**
+ * Model LearnerSkillMasteryHistory
+ * 
+ */
+export type LearnerSkillMasteryHistory = Prisma.LearnerSkillMasteryHistoryModel
+/**
+ * Model LearnerSkillAdaptiveList
+ * 
+ */
+export type LearnerSkillAdaptiveList = Prisma.LearnerSkillAdaptiveListModel
+/**
+ * Model LearnerLessonCompletion
+ * 
+ */
+export type LearnerLessonCompletion = Prisma.LearnerLessonCompletionModel
 /**
  * Model Assessment
  * 

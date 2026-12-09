@@ -289,6 +289,8 @@ export type SkillWhereInput = {
   children?: Prisma.SkillListRelationFilter
   lessons?: Prisma.LessonListRelationFilter
   assessmentQuestions?: Prisma.AssessmentQuestionListRelationFilter
+  learnerMastery?: Prisma.LearnerSkillMasteryListRelationFilter
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListListRelationFilter
 }
 
 export type SkillOrderByWithRelationInput = {
@@ -311,11 +313,14 @@ export type SkillOrderByWithRelationInput = {
   children?: Prisma.SkillOrderByRelationAggregateInput
   lessons?: Prisma.LessonOrderByRelationAggregateInput
   assessmentQuestions?: Prisma.AssessmentQuestionOrderByRelationAggregateInput
+  learnerMastery?: Prisma.LearnerSkillMasteryOrderByRelationAggregateInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListOrderByRelationAggregateInput
   _relevance?: Prisma.SkillOrderByRelevanceInput
 }
 
 export type SkillWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  courseId_id?: Prisma.SkillCourseIdIdCompoundUniqueInput
   courseId_canonicalName?: Prisma.SkillCourseIdCanonicalNameCompoundUniqueInput
   AND?: Prisma.SkillWhereInput | Prisma.SkillWhereInput[]
   OR?: Prisma.SkillWhereInput[]
@@ -338,7 +343,9 @@ export type SkillWhereUniqueInput = Prisma.AtLeast<{
   children?: Prisma.SkillListRelationFilter
   lessons?: Prisma.LessonListRelationFilter
   assessmentQuestions?: Prisma.AssessmentQuestionListRelationFilter
-}, "id" | "courseId_canonicalName">
+  learnerMastery?: Prisma.LearnerSkillMasteryListRelationFilter
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListListRelationFilter
+}, "id" | "courseId_id" | "courseId_canonicalName">
 
 export type SkillOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -400,6 +407,8 @@ export type SkillCreateInput = {
   children?: Prisma.SkillCreateNestedManyWithoutParentInput
   lessons?: Prisma.LessonCreateNestedManyWithoutSkillsInput
   assessmentQuestions?: Prisma.AssessmentQuestionCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutSkillInput
 }
 
 export type SkillUncheckedCreateInput = {
@@ -420,6 +429,8 @@ export type SkillUncheckedCreateInput = {
   children?: Prisma.SkillUncheckedCreateNestedManyWithoutParentInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutSkillsInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutSkillInput
 }
 
 export type SkillUpdateInput = {
@@ -440,6 +451,8 @@ export type SkillUpdateInput = {
   children?: Prisma.SkillUpdateManyWithoutParentNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutSkillsNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateInput = {
@@ -460,6 +473,8 @@ export type SkillUncheckedUpdateInput = {
   children?: Prisma.SkillUncheckedUpdateManyWithoutParentNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutSkillsNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillCreateManyInput = {
@@ -511,6 +526,11 @@ export type SkillUncheckedUpdateManyInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+export type SkillScalarRelationFilter = {
+  is?: Prisma.SkillWhereInput
+  isNot?: Prisma.SkillWhereInput
+}
+
 export type SkillListRelationFilter = {
   every?: Prisma.SkillWhereInput
   some?: Prisma.SkillWhereInput
@@ -530,6 +550,11 @@ export type SkillOrderByRelevanceInput = {
   fields: Prisma.SkillOrderByRelevanceFieldEnum | Prisma.SkillOrderByRelevanceFieldEnum[]
   sort: Prisma.SortOrder
   search: string
+}
+
+export type SkillCourseIdIdCompoundUniqueInput = {
+  courseId: string
+  id: string
 }
 
 export type SkillCourseIdCanonicalNameCompoundUniqueInput = {
@@ -592,6 +617,34 @@ export type SkillMinOrderByAggregateInput = {
 export type SkillSumOrderByAggregateInput = {
   level?: Prisma.SortOrder
   version?: Prisma.SortOrder
+}
+
+export type SkillCreateNestedOneWithoutLearnerMasteryInput = {
+  create?: Prisma.XOR<Prisma.SkillCreateWithoutLearnerMasteryInput, Prisma.SkillUncheckedCreateWithoutLearnerMasteryInput>
+  connectOrCreate?: Prisma.SkillCreateOrConnectWithoutLearnerMasteryInput
+  connect?: Prisma.SkillWhereUniqueInput
+}
+
+export type SkillUpdateOneRequiredWithoutLearnerMasteryNestedInput = {
+  create?: Prisma.XOR<Prisma.SkillCreateWithoutLearnerMasteryInput, Prisma.SkillUncheckedCreateWithoutLearnerMasteryInput>
+  connectOrCreate?: Prisma.SkillCreateOrConnectWithoutLearnerMasteryInput
+  upsert?: Prisma.SkillUpsertWithoutLearnerMasteryInput
+  connect?: Prisma.SkillWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SkillUpdateToOneWithWhereWithoutLearnerMasteryInput, Prisma.SkillUpdateWithoutLearnerMasteryInput>, Prisma.SkillUncheckedUpdateWithoutLearnerMasteryInput>
+}
+
+export type SkillCreateNestedOneWithoutLearnerAdaptiveListsInput = {
+  create?: Prisma.XOR<Prisma.SkillCreateWithoutLearnerAdaptiveListsInput, Prisma.SkillUncheckedCreateWithoutLearnerAdaptiveListsInput>
+  connectOrCreate?: Prisma.SkillCreateOrConnectWithoutLearnerAdaptiveListsInput
+  connect?: Prisma.SkillWhereUniqueInput
+}
+
+export type SkillUpdateOneRequiredWithoutLearnerAdaptiveListsNestedInput = {
+  create?: Prisma.XOR<Prisma.SkillCreateWithoutLearnerAdaptiveListsInput, Prisma.SkillUncheckedCreateWithoutLearnerAdaptiveListsInput>
+  connectOrCreate?: Prisma.SkillCreateOrConnectWithoutLearnerAdaptiveListsInput
+  upsert?: Prisma.SkillUpsertWithoutLearnerAdaptiveListsInput
+  connect?: Prisma.SkillWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SkillUpdateToOneWithWhereWithoutLearnerAdaptiveListsInput, Prisma.SkillUpdateWithoutLearnerAdaptiveListsInput>, Prisma.SkillUncheckedUpdateWithoutLearnerAdaptiveListsInput>
 }
 
 export type SkillCreateNestedManyWithoutAssessmentQuestionsInput = {
@@ -774,6 +827,206 @@ export type SkillUncheckedUpdateManyWithoutParentNestedInput = {
   deleteMany?: Prisma.SkillScalarWhereInput | Prisma.SkillScalarWhereInput[]
 }
 
+export type SkillCreateWithoutLearnerMasteryInput = {
+  id?: string
+  canonicalName: string
+  description?: string | null
+  aliases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  level?: number
+  difficulty?: $Enums.Difficulty
+  isActive?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  course: Prisma.CourseCreateNestedOneWithoutSkillsInput
+  parent?: Prisma.SkillCreateNestedOneWithoutChildrenInput
+  children?: Prisma.SkillCreateNestedManyWithoutParentInput
+  lessons?: Prisma.LessonCreateNestedManyWithoutSkillsInput
+  assessmentQuestions?: Prisma.AssessmentQuestionCreateNestedManyWithoutSkillsInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutSkillInput
+}
+
+export type SkillUncheckedCreateWithoutLearnerMasteryInput = {
+  id?: string
+  courseId: string
+  canonicalName: string
+  description?: string | null
+  aliases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  parentId?: string | null
+  level?: number
+  difficulty?: $Enums.Difficulty
+  isActive?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  children?: Prisma.SkillUncheckedCreateNestedManyWithoutParentInput
+  lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutSkillsInput
+  assessmentQuestions?: Prisma.AssessmentQuestionUncheckedCreateNestedManyWithoutSkillsInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutSkillInput
+}
+
+export type SkillCreateOrConnectWithoutLearnerMasteryInput = {
+  where: Prisma.SkillWhereUniqueInput
+  create: Prisma.XOR<Prisma.SkillCreateWithoutLearnerMasteryInput, Prisma.SkillUncheckedCreateWithoutLearnerMasteryInput>
+}
+
+export type SkillUpsertWithoutLearnerMasteryInput = {
+  update: Prisma.XOR<Prisma.SkillUpdateWithoutLearnerMasteryInput, Prisma.SkillUncheckedUpdateWithoutLearnerMasteryInput>
+  create: Prisma.XOR<Prisma.SkillCreateWithoutLearnerMasteryInput, Prisma.SkillUncheckedCreateWithoutLearnerMasteryInput>
+  where?: Prisma.SkillWhereInput
+}
+
+export type SkillUpdateToOneWithWhereWithoutLearnerMasteryInput = {
+  where?: Prisma.SkillWhereInput
+  data: Prisma.XOR<Prisma.SkillUpdateWithoutLearnerMasteryInput, Prisma.SkillUncheckedUpdateWithoutLearnerMasteryInput>
+}
+
+export type SkillUpdateWithoutLearnerMasteryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  canonicalName?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  level?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  course?: Prisma.CourseUpdateOneRequiredWithoutSkillsNestedInput
+  parent?: Prisma.SkillUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.SkillUpdateManyWithoutParentNestedInput
+  lessons?: Prisma.LessonUpdateManyWithoutSkillsNestedInput
+  assessmentQuestions?: Prisma.AssessmentQuestionUpdateManyWithoutSkillsNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutSkillNestedInput
+}
+
+export type SkillUncheckedUpdateWithoutLearnerMasteryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  canonicalName?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  children?: Prisma.SkillUncheckedUpdateManyWithoutParentNestedInput
+  lessons?: Prisma.LessonUncheckedUpdateManyWithoutSkillsNestedInput
+  assessmentQuestions?: Prisma.AssessmentQuestionUncheckedUpdateManyWithoutSkillsNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutSkillNestedInput
+}
+
+export type SkillCreateWithoutLearnerAdaptiveListsInput = {
+  id?: string
+  canonicalName: string
+  description?: string | null
+  aliases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  level?: number
+  difficulty?: $Enums.Difficulty
+  isActive?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  course: Prisma.CourseCreateNestedOneWithoutSkillsInput
+  parent?: Prisma.SkillCreateNestedOneWithoutChildrenInput
+  children?: Prisma.SkillCreateNestedManyWithoutParentInput
+  lessons?: Prisma.LessonCreateNestedManyWithoutSkillsInput
+  assessmentQuestions?: Prisma.AssessmentQuestionCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutSkillInput
+}
+
+export type SkillUncheckedCreateWithoutLearnerAdaptiveListsInput = {
+  id?: string
+  courseId: string
+  canonicalName: string
+  description?: string | null
+  aliases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  parentId?: string | null
+  level?: number
+  difficulty?: $Enums.Difficulty
+  isActive?: boolean
+  version?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  children?: Prisma.SkillUncheckedCreateNestedManyWithoutParentInput
+  lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutSkillsInput
+  assessmentQuestions?: Prisma.AssessmentQuestionUncheckedCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutSkillInput
+}
+
+export type SkillCreateOrConnectWithoutLearnerAdaptiveListsInput = {
+  where: Prisma.SkillWhereUniqueInput
+  create: Prisma.XOR<Prisma.SkillCreateWithoutLearnerAdaptiveListsInput, Prisma.SkillUncheckedCreateWithoutLearnerAdaptiveListsInput>
+}
+
+export type SkillUpsertWithoutLearnerAdaptiveListsInput = {
+  update: Prisma.XOR<Prisma.SkillUpdateWithoutLearnerAdaptiveListsInput, Prisma.SkillUncheckedUpdateWithoutLearnerAdaptiveListsInput>
+  create: Prisma.XOR<Prisma.SkillCreateWithoutLearnerAdaptiveListsInput, Prisma.SkillUncheckedCreateWithoutLearnerAdaptiveListsInput>
+  where?: Prisma.SkillWhereInput
+}
+
+export type SkillUpdateToOneWithWhereWithoutLearnerAdaptiveListsInput = {
+  where?: Prisma.SkillWhereInput
+  data: Prisma.XOR<Prisma.SkillUpdateWithoutLearnerAdaptiveListsInput, Prisma.SkillUncheckedUpdateWithoutLearnerAdaptiveListsInput>
+}
+
+export type SkillUpdateWithoutLearnerAdaptiveListsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  canonicalName?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  level?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  course?: Prisma.CourseUpdateOneRequiredWithoutSkillsNestedInput
+  parent?: Prisma.SkillUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.SkillUpdateManyWithoutParentNestedInput
+  lessons?: Prisma.LessonUpdateManyWithoutSkillsNestedInput
+  assessmentQuestions?: Prisma.AssessmentQuestionUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutSkillNestedInput
+}
+
+export type SkillUncheckedUpdateWithoutLearnerAdaptiveListsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  canonicalName?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aliases?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  embedding?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.IntFieldUpdateOperationsInput | number
+  difficulty?: Prisma.EnumDifficultyFieldUpdateOperationsInput | $Enums.Difficulty
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  children?: Prisma.SkillUncheckedUpdateManyWithoutParentNestedInput
+  lessons?: Prisma.LessonUncheckedUpdateManyWithoutSkillsNestedInput
+  assessmentQuestions?: Prisma.AssessmentQuestionUncheckedUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutSkillNestedInput
+}
+
 export type SkillCreateWithoutAssessmentQuestionsInput = {
   id?: string
   canonicalName: string
@@ -791,6 +1044,8 @@ export type SkillCreateWithoutAssessmentQuestionsInput = {
   parent?: Prisma.SkillCreateNestedOneWithoutChildrenInput
   children?: Prisma.SkillCreateNestedManyWithoutParentInput
   lessons?: Prisma.LessonCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutSkillInput
 }
 
 export type SkillUncheckedCreateWithoutAssessmentQuestionsInput = {
@@ -810,6 +1065,8 @@ export type SkillUncheckedCreateWithoutAssessmentQuestionsInput = {
   deletedAt?: Date | string | null
   children?: Prisma.SkillUncheckedCreateNestedManyWithoutParentInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutSkillInput
 }
 
 export type SkillCreateOrConnectWithoutAssessmentQuestionsInput = {
@@ -870,6 +1127,8 @@ export type SkillCreateWithoutCourseInput = {
   children?: Prisma.SkillCreateNestedManyWithoutParentInput
   lessons?: Prisma.LessonCreateNestedManyWithoutSkillsInput
   assessmentQuestions?: Prisma.AssessmentQuestionCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutSkillInput
 }
 
 export type SkillUncheckedCreateWithoutCourseInput = {
@@ -889,6 +1148,8 @@ export type SkillUncheckedCreateWithoutCourseInput = {
   children?: Prisma.SkillUncheckedCreateNestedManyWithoutParentInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutSkillsInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutSkillInput
 }
 
 export type SkillCreateOrConnectWithoutCourseInput = {
@@ -934,6 +1195,8 @@ export type SkillCreateWithoutLessonsInput = {
   parent?: Prisma.SkillCreateNestedOneWithoutChildrenInput
   children?: Prisma.SkillCreateNestedManyWithoutParentInput
   assessmentQuestions?: Prisma.AssessmentQuestionCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutSkillInput
 }
 
 export type SkillUncheckedCreateWithoutLessonsInput = {
@@ -953,6 +1216,8 @@ export type SkillUncheckedCreateWithoutLessonsInput = {
   deletedAt?: Date | string | null
   children?: Prisma.SkillUncheckedCreateNestedManyWithoutParentInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutSkillInput
 }
 
 export type SkillCreateOrConnectWithoutLessonsInput = {
@@ -993,6 +1258,8 @@ export type SkillCreateWithoutChildrenInput = {
   parent?: Prisma.SkillCreateNestedOneWithoutChildrenInput
   lessons?: Prisma.LessonCreateNestedManyWithoutSkillsInput
   assessmentQuestions?: Prisma.AssessmentQuestionCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutSkillInput
 }
 
 export type SkillUncheckedCreateWithoutChildrenInput = {
@@ -1012,6 +1279,8 @@ export type SkillUncheckedCreateWithoutChildrenInput = {
   deletedAt?: Date | string | null
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutSkillsInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutSkillInput
 }
 
 export type SkillCreateOrConnectWithoutChildrenInput = {
@@ -1036,6 +1305,8 @@ export type SkillCreateWithoutParentInput = {
   children?: Prisma.SkillCreateNestedManyWithoutParentInput
   lessons?: Prisma.LessonCreateNestedManyWithoutSkillsInput
   assessmentQuestions?: Prisma.AssessmentQuestionCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutSkillInput
 }
 
 export type SkillUncheckedCreateWithoutParentInput = {
@@ -1055,6 +1326,8 @@ export type SkillUncheckedCreateWithoutParentInput = {
   children?: Prisma.SkillUncheckedCreateNestedManyWithoutParentInput
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutSkillsInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedCreateNestedManyWithoutSkillsInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutSkillInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutSkillInput
 }
 
 export type SkillCreateOrConnectWithoutParentInput = {
@@ -1095,6 +1368,8 @@ export type SkillUpdateWithoutChildrenInput = {
   parent?: Prisma.SkillUpdateOneWithoutChildrenNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutSkillsNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateWithoutChildrenInput = {
@@ -1114,6 +1389,8 @@ export type SkillUncheckedUpdateWithoutChildrenInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutSkillsNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUpsertWithWhereUniqueWithoutParentInput = {
@@ -1149,6 +1426,8 @@ export type SkillUpdateWithoutAssessmentQuestionsInput = {
   parent?: Prisma.SkillUpdateOneWithoutChildrenNestedInput
   children?: Prisma.SkillUpdateManyWithoutParentNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateWithoutAssessmentQuestionsInput = {
@@ -1168,6 +1447,8 @@ export type SkillUncheckedUpdateWithoutAssessmentQuestionsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   children?: Prisma.SkillUncheckedUpdateManyWithoutParentNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateManyWithoutAssessmentQuestionsInput = {
@@ -1220,6 +1501,8 @@ export type SkillUpdateWithoutCourseInput = {
   children?: Prisma.SkillUpdateManyWithoutParentNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutSkillsNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateWithoutCourseInput = {
@@ -1239,6 +1522,8 @@ export type SkillUncheckedUpdateWithoutCourseInput = {
   children?: Prisma.SkillUncheckedUpdateManyWithoutParentNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutSkillsNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateManyWithoutCourseInput = {
@@ -1274,6 +1559,8 @@ export type SkillUpdateWithoutLessonsInput = {
   parent?: Prisma.SkillUpdateOneWithoutChildrenNestedInput
   children?: Prisma.SkillUpdateManyWithoutParentNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateWithoutLessonsInput = {
@@ -1293,6 +1580,8 @@ export type SkillUncheckedUpdateWithoutLessonsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   children?: Prisma.SkillUncheckedUpdateManyWithoutParentNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateManyWithoutLessonsInput = {
@@ -1345,6 +1634,8 @@ export type SkillUpdateWithoutParentInput = {
   children?: Prisma.SkillUpdateManyWithoutParentNestedInput
   lessons?: Prisma.LessonUpdateManyWithoutSkillsNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateWithoutParentInput = {
@@ -1364,6 +1655,8 @@ export type SkillUncheckedUpdateWithoutParentInput = {
   children?: Prisma.SkillUncheckedUpdateManyWithoutParentNestedInput
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutSkillsNestedInput
   assessmentQuestions?: Prisma.AssessmentQuestionUncheckedUpdateManyWithoutSkillsNestedInput
+  learnerMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutSkillNestedInput
+  learnerAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutSkillNestedInput
 }
 
 export type SkillUncheckedUpdateManyWithoutParentInput = {
@@ -1391,12 +1684,16 @@ export type SkillCountOutputType = {
   children: number
   lessons: number
   assessmentQuestions: number
+  learnerMastery: number
+  learnerAdaptiveLists: number
 }
 
 export type SkillCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   children?: boolean | SkillCountOutputTypeCountChildrenArgs
   lessons?: boolean | SkillCountOutputTypeCountLessonsArgs
   assessmentQuestions?: boolean | SkillCountOutputTypeCountAssessmentQuestionsArgs
+  learnerMastery?: boolean | SkillCountOutputTypeCountLearnerMasteryArgs
+  learnerAdaptiveLists?: boolean | SkillCountOutputTypeCountLearnerAdaptiveListsArgs
 }
 
 /**
@@ -1430,6 +1727,20 @@ export type SkillCountOutputTypeCountAssessmentQuestionsArgs<ExtArgs extends run
   where?: Prisma.AssessmentQuestionWhereInput
 }
 
+/**
+ * SkillCountOutputType without action
+ */
+export type SkillCountOutputTypeCountLearnerMasteryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LearnerSkillMasteryWhereInput
+}
+
+/**
+ * SkillCountOutputType without action
+ */
+export type SkillCountOutputTypeCountLearnerAdaptiveListsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LearnerSkillAdaptiveListWhereInput
+}
+
 
 export type SkillSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1451,6 +1762,8 @@ export type SkillSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   children?: boolean | Prisma.Skill$childrenArgs<ExtArgs>
   lessons?: boolean | Prisma.Skill$lessonsArgs<ExtArgs>
   assessmentQuestions?: boolean | Prisma.Skill$assessmentQuestionsArgs<ExtArgs>
+  learnerMastery?: boolean | Prisma.Skill$learnerMasteryArgs<ExtArgs>
+  learnerAdaptiveLists?: boolean | Prisma.Skill$learnerAdaptiveListsArgs<ExtArgs>
   _count?: boolean | Prisma.SkillCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["skill"]>
 
@@ -1480,6 +1793,8 @@ export type SkillInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   children?: boolean | Prisma.Skill$childrenArgs<ExtArgs>
   lessons?: boolean | Prisma.Skill$lessonsArgs<ExtArgs>
   assessmentQuestions?: boolean | Prisma.Skill$assessmentQuestionsArgs<ExtArgs>
+  learnerMastery?: boolean | Prisma.Skill$learnerMasteryArgs<ExtArgs>
+  learnerAdaptiveLists?: boolean | Prisma.Skill$learnerAdaptiveListsArgs<ExtArgs>
   _count?: boolean | Prisma.SkillCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1491,6 +1806,8 @@ export type $SkillPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     children: Prisma.$SkillPayload<ExtArgs>[]
     lessons: Prisma.$LessonPayload<ExtArgs>[]
     assessmentQuestions: Prisma.$AssessmentQuestionPayload<ExtArgs>[]
+    learnerMastery: Prisma.$LearnerSkillMasteryPayload<ExtArgs>[]
+    learnerAdaptiveLists: Prisma.$LearnerSkillAdaptiveListPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1852,6 +2169,8 @@ export interface Prisma__SkillClient<T, Null = never, ExtArgs extends runtime.Ty
   children<T extends Prisma.Skill$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Skill$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lessons<T extends Prisma.Skill$lessonsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Skill$lessonsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assessmentQuestions<T extends Prisma.Skill$assessmentQuestionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Skill$assessmentQuestionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentQuestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  learnerMastery<T extends Prisma.Skill$learnerMasteryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Skill$learnerMasteryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerSkillMasteryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  learnerAdaptiveLists<T extends Prisma.Skill$learnerAdaptiveListsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Skill$learnerAdaptiveListsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerSkillAdaptiveListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2331,6 +2650,54 @@ export type Skill$assessmentQuestionsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.AssessmentQuestionScalarFieldEnum | Prisma.AssessmentQuestionScalarFieldEnum[]
+}
+
+/**
+ * Skill.learnerMastery
+ */
+export type Skill$learnerMasteryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LearnerSkillMastery
+   */
+  select?: Prisma.LearnerSkillMasterySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LearnerSkillMastery
+   */
+  omit?: Prisma.LearnerSkillMasteryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LearnerSkillMasteryInclude<ExtArgs> | null
+  where?: Prisma.LearnerSkillMasteryWhereInput
+  orderBy?: Prisma.LearnerSkillMasteryOrderByWithRelationInput | Prisma.LearnerSkillMasteryOrderByWithRelationInput[]
+  cursor?: Prisma.LearnerSkillMasteryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LearnerSkillMasteryScalarFieldEnum | Prisma.LearnerSkillMasteryScalarFieldEnum[]
+}
+
+/**
+ * Skill.learnerAdaptiveLists
+ */
+export type Skill$learnerAdaptiveListsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LearnerSkillAdaptiveList
+   */
+  select?: Prisma.LearnerSkillAdaptiveListSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LearnerSkillAdaptiveList
+   */
+  omit?: Prisma.LearnerSkillAdaptiveListOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LearnerSkillAdaptiveListInclude<ExtArgs> | null
+  where?: Prisma.LearnerSkillAdaptiveListWhereInput
+  orderBy?: Prisma.LearnerSkillAdaptiveListOrderByWithRelationInput | Prisma.LearnerSkillAdaptiveListOrderByWithRelationInput[]
+  cursor?: Prisma.LearnerSkillAdaptiveListWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LearnerSkillAdaptiveListScalarFieldEnum | Prisma.LearnerSkillAdaptiveListScalarFieldEnum[]
 }
 
 /**

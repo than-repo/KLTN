@@ -1,0 +1,131 @@
+enum MasteryJobStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+
+
+model MasteryQueue {
+  learnerId   String
+  courseId    String
+  maxSequence Int    @default(0)
+  classificationPolicy String? @db.VarChar(64)
+
+  jobs MasteryJob[]
+
+  @@id([learnerId, courseId])
+  @@map("mastery_queues")
+}
+
+model MasteryJob {
+  attemptId String           @id
+  learnerId String
+  courseId  String
+  sequence  Int
+  status    MasteryJobStatus @default(PENDING)
+  evidence  Json
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  attempt AssessmentAttempt            @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  queue   MasteryQueue                 @relation(fields: [learnerId, courseId], references: [learnerId, courseId], onDelete: Restrict)
+  history LearnerSkillMasteryHistory[]
+
+  @@unique([learnerId, courseId, sequence])
+  @@index([status, createdAt])
+  @@map("mastery_jobs")
+}
+
+model LearnerSkillMastery {
+  learnerId            String
+  courseId             String
+  skillId              String
+  prior                Float
+  learns               Float
+  guesses              Float
+  slips                Float
+  /// Per-answer values are from the final graded answer for this skill.
+  masteryBefore        Float?
+  predictedCorrect     Float?
+  masteryAfterAnswer   Float?
+  masteryAfterLearning Float
+  rollingAccuracy      Float?
+  updatedAt            DateTime @updatedAt
+
+  learner User                         @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  skill   Skill                        @relation(fields: [courseId, skillId], references: [courseId, id], onDelete: Restrict)
+  history LearnerSkillMasteryHistory[]
+
+  @@id([learnerId, courseId, skillId])
+  @@index([courseId, skillId])
+  @@map("learner_skill_mastery")
+}
+
+model LearnerSkillMasteryHistory {
+  learnerId        String
+  courseId         String
+  skillId          String
+  jobSequence      Int
+  prior            Float
+  learns           Float
+  guesses          Float
+  slips            Float
+  masteryAfter     Float
+  rollingAccuracy Float?
+  usedFallback     Boolean
+  predictions      Json
+  createdAt        DateTime @default(now())
+
+  mastery LearnerSkillMastery @relation(fields: [learnerId, courseId, skillId], references: [learnerId, courseId, skillId], onDelete: Cascade)
+  job     MasteryJob          @relation(fields: [learnerId, courseId, jobSequence], references: [learnerId, courseId, sequence], onDelete: Cascade, map: "learner_skill_mastery_history_job_fkey")
+
+  @@id([learnerId, courseId, skillId, jobSequence])
+  @@index([learnerId, courseId, jobSequence])
+  @@map("learner_skill_mastery_history")
+}
+
+
+enum AdaptiveSkillListStatus {
+  UNASSESSED
+  WEAK
+  OKAY
+  REVIEW
+}
+
+model LearnerSkillAdaptiveList {
+  learnerId String
+  courseId  String
+  skillId   String
+  status    AdaptiveSkillListStatus @default(UNASSESSED)
+
+  pendingAnswerCount   Int       @default(0)
+  evaluatedAnswerCount Int       @default(0)
+  evaluatedMastery     Float?
+  evaluatedAt          DateTime?
+  lastOkayMastery      Float?
+  lastOkayAt           DateTime?
+  updatedAt            DateTime  @updatedAt
+
+  learner User  @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  skill   Skill @relation(fields: [courseId, skillId], references: [courseId, id], onDelete: Restrict)
+
+  @@id([learnerId, courseId, skillId])
+  @@index([learnerId, courseId, status])
+  @@index([courseId, skillId])
+  @@map("learner_skill_adaptive_lists")
+}
+
+model LearnerLessonCompletion {
+  learnerId        String
+  lessonId         String
+  firstCompletedAt DateTime
+  lastCompletedAt  DateTime
+
+  learner User   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  lesson  Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([learnerId, lessonId])
+  @@index([lessonId])
+  @@map("learner_lesson_completions")
+}

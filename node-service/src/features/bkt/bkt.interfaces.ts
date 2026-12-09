@@ -52,10 +52,3 @@ export interface BktAssessmentResult {
   usedFallback: boolean;
   adaptiveMastery?: BktAdaptiveMasteryState;
 }
-
-export interface BktAssessmentReplay {
-  parameters: BktParameters;
-  masteryBefore: number;
-  masteryAfter: number;
-  predictions: BktPrediction[];
-}

@@ -1,25 +1,30 @@
 //src\features\assessments\services\attempt-finalization.service.ts
 
-import { ForbiddenException, Inject } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
+import { MasteryJobAssignmentService } from '../../adaptive-learning/services/mastery-job-assignment.service';
 import {
   AssessmentAttemptStatus,
   AssessmentStatus,
   AssessmentType,
 } from 'generated/prisma/enums';
 import type {
+  AttemptFinalizationCallback,
   FinalizedAttemptRecord,
+  GradedAttemptAnswerWrite,
   IAttemptRepository,
+  SubmitQuizAttemptRecord,
 } from '../interfaces/attempt.repository.interface';
 import type { SubmitAttemptInput } from '../interfaces/learner-assessment-service-input.interface';
 import { ATTEMPT_REPOSITORY } from '../repositories/attempt.repository.token';
 import { getAttemptDeadline, isAttemptExpired } from '../utils/attempt-timing';
 
-import { BadRequestException, Injectable } from '@nestjs/common';
 import { AssessmentQuestionType } from '../interfaces/assessment-questions.repository.interface';
-import type {
-  GradedAttemptAnswerWrite,
-  SubmitQuizAttemptRecord,
-} from '../interfaces/attempt.repository.interface';
 
 export interface QuizGrade {
   score: number;
@@ -30,75 +35,76 @@ export interface QuizGrade {
 
 @Injectable()
 export class AttemptFinalizationService {
+  private readonly logger = new Logger(AttemptFinalizationService.name);
+
   constructor(
     @Inject(ATTEMPT_REPOSITORY) private readonly repository: IAttemptRepository,
+    @Inject(MasteryJobAssignmentService)
+    private readonly masteryJobs: Pick<MasteryJobAssignmentService, 'assign'>,
   ) {}
 
   submitQuiz(
     input: SubmitAttemptInput,
   ): Promise<FinalizedAttemptRecord | null> {
-    return this.repository.finalizeAttemptTransaction(
-      input.attemptId,
-      (attempt) => {
-        if (attempt.learnerId !== input.learnerId)
-          throw new ForbiddenException(
-            'You are not allowed to submit this attempt.',
-          );
-        if (
-          attempt.assessmentId !== input.assessmentId ||
-          attempt.assessment.courseId !== input.courseId
-        ) {
-          throw new BadRequestException(
-            'Attempt does not belong to this assessment or course.',
-          );
-        }
-        const assessment = attempt.assessment;
-        if (assessment.type !== AssessmentType.QUIZ)
-          throw new BadRequestException(
-            'Only quiz attempts can be submitted here.',
-          );
-        if (
-          assessment.status !== AssessmentStatus.PUBLISHED ||
-          !assessment.isActive ||
-          assessment.deletedAt
-        ) {
-          throw new ForbiddenException('Assessment is not available.');
-        }
-        const now = new Date();
-        if (
-          (assessment.availableFrom && now < assessment.availableFrom) ||
-          (assessment.availableUntil && now >= assessment.availableUntil)
-        ) {
-          throw new ForbiddenException(
-            'Assessment is outside the available time window.',
-          );
-        }
-        if (
-          isAttemptExpired({
-            startedAt: attempt.startedAt,
-            timeLimitMinutes: assessment.timeLimitMinutes,
-            availableUntil: assessment.availableUntil,
-            now,
-          })
-        ) {
-          throw new ForbiddenException(
-            'Attempt has expired. Finalization is pending.',
-          );
-        }
-        const grade = this.grade(attempt);
-        return {
-          ...grade,
-          status: grade.passed
-            ? AssessmentAttemptStatus.PASSED
-            : AssessmentAttemptStatus.FAILED,
-          submittedAt: now,
-        };
-      },
-    );
+    return this.finalizeAndAssign(input.attemptId, (attempt) => {
+      if (attempt.learnerId !== input.learnerId)
+        throw new ForbiddenException(
+          'You are not allowed to submit this attempt.',
+        );
+      if (
+        attempt.assessmentId !== input.assessmentId ||
+        attempt.assessment.courseId !== input.courseId
+      ) {
+        throw new BadRequestException(
+          'Attempt does not belong to this assessment or course.',
+        );
+      }
+      const assessment = attempt.assessment;
+      if (assessment.type !== AssessmentType.QUIZ)
+        throw new BadRequestException(
+          'Only quiz attempts can be submitted here.',
+        );
+      if (
+        assessment.status !== AssessmentStatus.PUBLISHED ||
+        !assessment.isActive ||
+        assessment.deletedAt
+      ) {
+        throw new ForbiddenException('Assessment is not available.');
+      }
+      const now = new Date();
+      if (
+        (assessment.availableFrom && now < assessment.availableFrom) ||
+        (assessment.availableUntil && now >= assessment.availableUntil)
+      ) {
+        throw new ForbiddenException(
+          'Assessment is outside the available time window.',
+        );
+      }
+      if (
+        isAttemptExpired({
+          startedAt: attempt.startedAt,
+          timeLimitMinutes: assessment.timeLimitMinutes,
+          availableUntil: assessment.availableUntil,
+          now,
+        })
+      ) {
+        throw new ForbiddenException(
+          'Attempt has expired. Finalization is pending.',
+        );
+      }
+      const grade = this.grade(attempt);
+      return {
+        ...grade,
+        status: grade.passed
+          ? AssessmentAttemptStatus.PASSED
+          : AssessmentAttemptStatus.FAILED,
+        submittedAt: now,
+      };
+    });
   }
 
   finalizeExpired(attemptId: string): Promise<FinalizedAttemptRecord | null> {
-    return this.repository.finalizeAttemptTransaction(attemptId, (attempt) => {
+    return this.finalizeAndAssign(attemptId, (attempt) => {
       const timeLimitMinutes = attempt.assessment.timeLimitMinutes;
       const availableUntil = attempt.assessment.availableUntil;
       if (
@@ -135,6 +141,27 @@ export class AttemptFinalizationService {
         submittedAt,
       };
     });
+  }
+
+  private async finalizeAndAssign(
+    attemptId: string,
+    decide: AttemptFinalizationCallback,
+  ): Promise<FinalizedAttemptRecord | null> {
+    const finalized = await this.repository.finalizeAttemptTransaction(
+      attemptId,
+      decide,
+    );
+    if (finalized?.snapshot.assessment.type === AssessmentType.QUIZ) {
+      try {
+        await this.masteryJobs.assign(finalized.attempt.id);
+      } catch (error) {
+        this.logger.error(
+          `Could not assign mastery job for attempt ${attemptId}.`,
+          error instanceof Error ? error.stack : undefined,
+        );
+      }
+    }
+    return finalized;
   }
 
   grade(attempt: SubmitQuizAttemptRecord): QuizGrade {

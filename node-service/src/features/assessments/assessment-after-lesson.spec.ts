@@ -54,7 +54,6 @@ import { AssessmentAccessService } from './services/assessment-access.service';
 import { AssessmentsService } from './services/assessments.service';
 import { LearnerAssessmentsService } from './services/learner-assessments.service';
 import { AttemptFinalizationService } from './services/attempt-finalization.service';
-import { QuizGradingService } from './services/quiz-grading.service';
 
 const lessonId = '33cecf62-021f-4277-a2ea-86b0d7a00e30';
 const otherLessonId = '657978f1-5c14-414f-8baf-7445057740d2';
@@ -637,7 +636,7 @@ describe('Learner assessment placement', () => {
         repository as unknown as ConstructorParameters<
           typeof AttemptFinalizationService
         >[0],
-        new QuizGradingService(),
+        { assign: jest.fn() },
       ),
     );
     const response = await service.getLearnerCourseAssessments({
