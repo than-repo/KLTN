@@ -68,7 +68,7 @@ function ToastNotification({
         <button
           type="button"
           aria-label="Dismiss notification"
-          className="inline-flex shrink-0 items-center justify-center rounded-md p-1.5 text-current opacity-80 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-current"
+          className="inline-flex shrink-0 items-center justify-center rounded-md p-1.5 text-current opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-current"
           onClick={() => setDismissed(true)}
         >
           <svg

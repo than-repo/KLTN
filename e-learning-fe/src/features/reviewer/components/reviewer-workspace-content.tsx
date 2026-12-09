@@ -312,7 +312,7 @@ export function ReviewerWorkspaceContent() {
               }}
               placeholder="Enter your review note..."
               rows={5}
-              className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary"
             />
             {noteRequired && noteError && (
               <p id="review-note-error" role="alert" className="mt-2 text-sm text-red-700">

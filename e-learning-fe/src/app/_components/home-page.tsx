@@ -9,24 +9,11 @@ import type {
   PublicCourseQuery,
 } from "@/features/courses/types/course";
 
-import {
-  benefits,
-  brandLabel,
-  finalCta,
-  footerContent,
-  heroContent,
-  learnerOutcomes,
-  navLinks,
-  stats,
-  trustCards,
-} from "./home-content";
-import { CategorySection } from "./sections/category-section";
+import { brandLabel, footerContent, navLinks } from "./home-content";
+import styles from "./home-page.module.css";
 import { FeaturedCoursesSection } from "./sections/featured-courses-section";
-import { FinalCtaSection } from "./sections/final-cta-section";
 import { FooterSection } from "./sections/footer-section";
 import { HeroSection } from "./sections/hero-section";
-import { RoleSection } from "./sections/role-section";
-import { StatsSection } from "./sections/stats-section";
 
 const featuredCourseQuery: PublicCourseQuery = {
   limit: 6,
@@ -40,36 +27,37 @@ export async function HomePage() {
   const topCategories = categories.slice(0, 10);
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <PublicNavbar brandLabel={brandLabel} links={navLinks} />
-      <HeroSection
-        benefits={benefits}
-        description={heroContent.description}
-        eyebrow={heroContent.eyebrow}
-        image={heroContent.image}
-        primaryAction={heroContent.primaryAction}
-        searchPlaceholder={heroContent.searchPlaceholder}
-        secondaryAction={heroContent.secondaryAction}
-        title={heroContent.title}
+    <>
+      <PublicNavbar
+        brandLabel={brandLabel}
+        className={`nav ${styles.navbar}`}
+        leading={
+          <a className={styles.skip} href="#home-main">
+            Skip to content
+          </a>
+        }
+        links={navLinks}
+        showSearchLabel
       />
-      <CategorySection categories={topCategories} isUnavailable={error} />
-      <StatsSection stats={stats} />
-      <FeaturedCoursesSection
-        courses={courses?.data ?? []}
-        isUnavailable={error}
-      />
-      <RoleSection outcomes={learnerOutcomes} trustCards={trustCards} />
-      <FinalCtaSection
-        description={finalCta.description}
-        primaryAction={finalCta.primaryAction}
-        secondaryAction={finalCta.secondaryAction}
-        title={finalCta.title}
-      />
+      <main
+        className={styles.page}
+        data-type="software"
+        id="home-main"
+        tabIndex={-1}
+      >
+        <HeroSection publishedCount={courses?.meta.total} />
+        <FeaturedCoursesSection
+          categories={topCategories}
+          courses={courses?.data ?? []}
+          isUnavailable={error}
+        />
+      </main>
       <FooterSection
         brand={footerContent.brand}
         groups={footerContent.groups}
+        showRoles={(courses?.data.length ?? 0) <= 3}
       />
-    </main>
+    </>
   );
 }
 

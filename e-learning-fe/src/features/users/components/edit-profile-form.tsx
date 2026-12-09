@@ -25,7 +25,7 @@ import type {
 import { ProfileAvatar } from "./profile-avatar";
 
 const inputClasses =
-  "block h-11 w-full min-w-0 max-w-full rounded-lg border border-input bg-card px-3 text-base font-normal text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none aria-invalid:border-danger motion-reduce:transition-none";
+  "block h-11 w-full min-w-0 max-w-full rounded-lg border border-input bg-card px-3 text-base font-normal text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-danger motion-reduce:transition-none";
 
 const labelClasses = "grid min-w-0 gap-2 text-sm font-medium text-foreground";
 

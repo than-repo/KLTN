@@ -1,72 +1,100 @@
-import { ButtonLink } from "@/components/ui/button-link";
-import { SectionHeader } from "@/components/ui/section-header";
+import Link from "next/link";
+import { ArrowUpRight, LibraryBig } from "lucide-react";
 import { CourseCard } from "@/features/courses/components/course-card";
-import type { PublicCourse } from "@/features/courses/types/course";
+import type {
+  CategoryTreeNode,
+  PublicCourse,
+} from "@/features/courses/types/course";
+import { CategorySection } from "./category-section";
+import { RoleSection } from "./role-section";
+import styles from "../home-page.module.css";
 
 type FeaturedCoursesSectionProps = {
+  categories: CategoryTreeNode[];
   courses: PublicCourse[];
   isUnavailable: boolean;
 };
 
 export function FeaturedCoursesSection({
+  categories,
   courses,
   isUnavailable,
 }: FeaturedCoursesSectionProps) {
-  return (
-    <section id="featured-courses" className="scroll-mt-24 bg-muted">
-      <div className="mx-auto w-full max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
-        <SectionHeader
-          action={
-            <ButtonLink href="/courses" size="sm" variant="ghost">
-              View all courses
-            </ButtonLink>
-          }
-          className="mb-10"
-          description="Compare levels, instructors and prices across the latest published courses."
-          eyebrow="Featured courses"
-          title="Explore the latest courses"
-        />
+  const hasCourses = !isUnavailable && courses.length > 0;
+  const firstRow = courses.slice(0, 3);
+  const secondRow = courses.slice(3);
 
-        {isUnavailable ? (
-          <FeaturedCoursesState
-            description="The catalog could not be loaded. You can still open the courses page and try again."
-            title="Featured courses are unavailable"
-          />
-        ) : courses.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {courses.map((course) => (
-              <CourseCard course={course} key={course.id} />
-            ))}
+  return (
+    <>
+      <section
+        aria-labelledby="featured-courses-title"
+        className={styles.featured}
+        data-has-courses={hasCourses}
+        id="featured-courses"
+      >
+        <div className={`wrap ${styles.wrap}`}>
+          <div className={styles.sectionHead}>
+            <div>
+              <h2 id="featured-courses-title">Latest courses</h2>
+              <p>Compare course levels, instructors, and prices.</p>
+            </div>
+            <Link className={styles.textLink} href="/courses">
+              View all courses <ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
           </div>
-        ) : (
-          <FeaturedCoursesState
-            description="No published courses were returned for the homepage yet."
-            title="No featured courses yet"
+          <CategorySection
+            categories={categories}
+            isUnavailable={isUnavailable}
           />
-        )}
-      </div>
-    </section>
+          {hasCourses ? (
+            <CourseRow courses={firstRow} />
+          ) : (
+            <div className={styles.courseState}>
+              <LibraryBig aria-hidden="true" size={30} strokeWidth={1.5} />
+              <h3>
+                {isUnavailable
+                  ? "Courses are temporarily unavailable"
+                  : "No published courses yet"}
+              </h3>
+              <p>
+                {isUnavailable
+                  ? "Open the catalog to try loading courses again."
+                  : "New courses will appear here when they’re published."}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+      {hasCourses && secondRow.length > 0 && (
+        <section
+          aria-labelledby="more-courses-title"
+          className={`${styles.featured} ${styles.moreCourses}`}
+          data-has-courses="true"
+        >
+          <div className={`wrap ${styles.wrap}`}>
+            <h2 id="more-courses-title">More recent courses</h2>
+            <CourseRow courses={secondRow} />
+            <div className={styles.catalogRoles}>
+              <RoleSection />
+            </div>
+          </div>
+        </section>
+      )}
+    </>
   );
 }
 
-type FeaturedCoursesStateProps = {
-  description: string;
-  title: string;
-};
-
-function FeaturedCoursesState({
-  description,
-  title,
-}: FeaturedCoursesStateProps) {
+function CourseRow({ courses }: { courses: PublicCourse[] }) {
   return (
-    <div className="rounded-lg border border-border bg-card px-5 py-14 text-center">
-      <p className="text-lg font-semibold">{title}</p>
-      <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-        {description}
-      </p>
-      <ButtonLink className="mt-5" href="/courses" size="sm">
-        Browse all courses
-      </ButtonLink>
+    <div className={`grid ${styles.courseGrid}`} data-count={courses.length}>
+      {courses.map((course) => (
+        <CourseCard
+          compact
+          course={course}
+          key={course.id}
+          thumbnailPolicy="uploaded"
+        />
+      ))}
     </div>
   );
 }

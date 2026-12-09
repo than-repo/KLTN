@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -15,16 +16,22 @@ import type { PublicNavbarUser } from "./user-menu";
 
 type PublicNavbarProps = {
   brandLabel: string;
+  className?: string;
   links: PublicNavLink[];
   currentUser?: PublicNavbarUser | null;
+  leading?: ReactNode;
   showSearch?: boolean;
+  showSearchLabel?: boolean;
 };
 
 export function PublicNavbar({
   brandLabel,
+  className = "",
   currentUser = null,
+  leading,
   links,
   showSearch = true,
+  showSearchLabel = false,
 }: PublicNavbarProps) {
   const router = useRouter();
   const { logout, status, user } = useAuth();
@@ -42,8 +49,11 @@ export function PublicNavbar({
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card/95 text-foreground shadow-[0_8px_28px_rgb(0_0_0_/_6%)] backdrop-blur">
-      <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
+    <header
+      className={`sticky top-0 z-50 border-b border-border bg-card/95 text-foreground shadow-[0_8px_28px_rgb(0_0_0_/_6%)] backdrop-blur ${className}`}
+    >
+      <div className="wrap mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        {leading}
         <div className="flex min-h-16 items-center gap-4">
           <div className="flex min-w-0 flex-1 items-center gap-4 md:flex-none">
             <BrandLink label={brandLabel} />
@@ -54,6 +64,7 @@ export function PublicNavbar({
             <NavbarSearch
               className="hidden max-w-2xl flex-1 md:flex"
               id="navbar-course-search"
+              visibleLabel={showSearchLabel}
             />
           ) : null}
 
@@ -64,7 +75,10 @@ export function PublicNavbar({
 
         <div className="grid gap-3 pb-4 md:hidden">
           {showSearch ? (
-            <NavbarSearch id="navbar-mobile-course-search" />
+            <NavbarSearch
+              id="navbar-mobile-course-search"
+              visibleLabel={showSearchLabel}
+            />
           ) : null}
           {resolvedLinks.length > 0 ? (
             <nav

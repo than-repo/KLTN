@@ -1,38 +1,29 @@
+import { ArrowUpRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
+import styles from "../home-page.module.css";
 
-import type { HomeAction } from "../home-content";
-
-type FinalCtaSectionProps = {
-  description: string;
-  primaryAction: HomeAction;
-  secondaryAction: HomeAction;
-  title: string;
-};
-
-export function FinalCtaSection({
-  description,
-  primaryAction,
-  secondaryAction,
-  title,
-}: FinalCtaSectionProps) {
+export function FinalCtaSection() {
   return (
-    <section className="bg-surface-dark-3 text-white">
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center px-5 py-16 text-center sm:px-8 lg:px-12 lg:py-24">
-        <h2 className="max-w-4xl text-3xl font-semibold leading-tight sm:text-4xl">
-          {title}
-        </h2>
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-white/70 sm:text-lg">
-          {description}
+    <div className={styles.closeGrid}>
+      <div>
+        <h2 id="next-course-title">Your next course</h2>
+        <p>
+          Compare published courses in the catalog, or create an account when
+          you’re ready to enroll.
         </p>
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <ButtonLink href={primaryAction.href}>
-            {primaryAction.label}
-          </ButtonLink>
-          <ButtonLink href={secondaryAction.href} variant="ghostOnDark">
-            {secondaryAction.label}
-          </ButtonLink>
-        </div>
       </div>
-    </section>
+      <div className={`btn-row ${styles.actions}`}>
+        <ButtonLink className={styles.primary} href="/courses">
+          Browse courses <ArrowUpRight aria-hidden="true" size={17} />
+        </ButtonLink>
+        <ButtonLink
+          className={styles.secondary}
+          href="/register"
+          variant="secondary"
+        >
+          Create account
+        </ButtonLink>
+      </div>
+    </div>
   );
 }

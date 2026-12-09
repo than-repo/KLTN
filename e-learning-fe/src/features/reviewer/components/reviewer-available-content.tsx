@@ -136,7 +136,7 @@ export function ReviewerAvailableContent() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-border bg-white px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            className="rounded-lg border border-border bg-white px-4 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary"
           />
         </div>
       </div>
