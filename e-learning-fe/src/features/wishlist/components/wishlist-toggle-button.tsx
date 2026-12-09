@@ -1,9 +1,7 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback } from "react";
+import { useState } from "react";
 
-import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useWishlist } from "@/features/wishlist/hooks/use-wishlist";
 import type { PublicCourse } from "@/features/courses/types/course";
 
@@ -55,40 +53,39 @@ export function WishlistToggleButton({
   size = "md",
   showLabel = false,
 }: WishlistToggleButtonProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { status, user } = useAuth();
-  const { isWishlisted, loading, addToWishlist, removeFromWishlist } =
-    useWishlist();
-
-  const isLoggedIn = status === "authenticated" && Boolean(user);
-  const wishlisted = isLoggedIn && isWishlisted(course.id);
-  const isLoading = loading;
-
-  const handleClick = useCallback(async () => {
-    if (!isLoggedIn) {
-      router.push(`/login?next=${encodeURIComponent(pathname)}`);
-      return;
-    }
-
-    if (wishlisted) {
-      await removeFromWishlist(course.id);
-    } else {
-      await addToWishlist(course.id);
-    }
-  }, [
+  const {
+    canManageWishlist,
+    isWishlisted,
+    loading,
     addToWishlist,
-    isLoggedIn,
     removeFromWishlist,
-    router,
-    wishlisted,
-    course.id,
-    pathname,
-  ]);
+  } = useWishlist();
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  if (!canManageWishlist) {
+    return null;
+  }
+
+  const wishlisted = isWishlisted(course.id);
+  const actionLabel = wishlisted ? "Remove from wishlist" : "Save to wishlist";
+
+  async function handleClick() {
+    setActionError(null);
+    const result = wishlisted
+      ? await removeFromWishlist(course.id)
+      : await addToWishlist(course.id);
+
+    if (result === null) {
+      setActionError("Couldn't update your wishlist. Please try again.");
+    }
+  }
 
   const variantClasses = wishlisted
-    ? "border-rose-200 bg-white text-rose-600 hover:bg-rose-50"
-    : "border-white/80 bg-white/95 text-slate-600 hover:bg-white hover:text-rose-500";
+    ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+    : showLabel
+      ? "border-border bg-card text-foreground hover:bg-muted"
+      : "border-white/80 bg-white/95 text-slate-600 hover:bg-white hover:text-rose-600";
+  const buttonText = wishlisted ? "Saved to wishlist" : "Save to wishlist";
 
   return (
     <div
@@ -96,62 +93,62 @@ export function WishlistToggleButton({
         " ",
       )}
     >
-      <span
+      <button
+        type="button"
+        aria-pressed={wishlisted}
+        aria-label={
+          showLabel && wishlisted
+            ? `${buttonText}. ${actionLabel}`
+            : actionLabel
+        }
+        aria-busy={loading}
+        title={actionLabel}
+        disabled={loading}
+        onClick={handleClick}
         className={[
-          "group relative",
-          showLabel ? "block w-full" : "inline-flex",
+          "inline-flex items-center justify-center gap-2 border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait",
+          showLabel
+            ? "min-h-11 w-full rounded-md px-4 text-sm font-semibold"
+            : ["rounded-full shadow-sm", sizeClasses[size]].join(" "),
+          variantClasses,
         ].join(" ")}
       >
-        <button
-          type="button"
-          aria-pressed={wishlisted}
-          aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          disabled={isLoading || status === "loading"}
-          onClick={handleClick}
-          className={[
-            "inline-flex items-center justify-center gap-2 border shadow-sm transition-colors duration-200 active:scale-95 disabled:cursor-wait disabled:opacity-70",
-            showLabel
-              ? "min-h-11 w-full rounded-lg px-4 text-sm font-semibold"
-              : ["rounded-full", sizeClasses[size]].join(" "),
-            variantClasses,
-          ].join(" ")}
-        >
-          {isLoading ? (
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4 animate-spin"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-                fill="none"
-              ></circle>
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              ></path>
-            </svg>
-          ) : wishlisted ? (
-            filledHeartSvg
-          ) : (
-            outlineHeartSvg
-          )}
-          {showLabel ? (
-            <span>{wishlisted ? "Saved to wishlist" : "Add to wishlist"}</span>
-          ) : null}
-        </button>
-        {!isLoggedIn && size === "md" && (
-          <span className="invisible absolute -top-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-ink-muted opacity-0 shadow-md transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-            Sign in to save
-          </span>
+        {loading && !wishlisted ? (
+          <svg
+            aria-hidden="true"
+            className="h-4 w-4 animate-spin"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+              fill="none"
+            ></circle>
+            <path
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+        ) : wishlisted ? (
+          filledHeartSvg
+        ) : (
+          outlineHeartSvg
         )}
-      </span>
+        {showLabel ? <span>{buttonText}</span> : null}
+      </button>
+      {actionError ? (
+        <p
+          role="alert"
+          className={showLabel ? "mt-2 text-sm text-danger" : "sr-only"}
+        >
+          {actionError}
+        </p>
+      ) : null}
     </div>
   );
 }

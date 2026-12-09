@@ -66,7 +66,9 @@ export default async function CourseDetailPage({
         <CourseDetail
           course={course}
           enrollmentPanel={<EnrollmentCta course={course} />}
-          wishlistPanel={<WishlistToggleButton course={course} showLabel />}
+          wishlistPanel={
+            <WishlistToggleButton className="mt-3" course={course} showLabel />
+          }
         />
       </section>
       <FooterSection

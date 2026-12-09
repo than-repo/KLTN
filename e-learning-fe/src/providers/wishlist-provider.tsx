@@ -1,10 +1,12 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,7 +14,6 @@ import {
 } from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import type { UserRole } from "@/features/auth/types/auth";
 import {
   addToWishlist,
   getWishlist,
@@ -21,6 +22,7 @@ import {
 import type { WishlistItem } from "@/features/wishlist/types/wishlist";
 
 type WishlistContextValue = {
+  canManageWishlist: boolean;
   items: WishlistItem[];
   loading: boolean;
   error: string | null;
@@ -38,45 +40,58 @@ type WishlistContextValue = {
 
 const WishlistContext = createContext<WishlistContextValue | null>(null);
 
-/**
- * Check if user has LEARNER role
- */
-function isLearner(role: UserRole | undefined): boolean {
-  return role === "LEARNER";
-}
+const emptyItems: WishlistItem[] = [];
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const { accessToken, status, user } = useAuth();
+  const pathname = usePathname();
+  const learnerId =
+    status === "authenticated" && accessToken && user?.role === "LEARNER"
+      ? user.id
+      : null;
+  const [wishlistOwner, setWishlistOwner] = useState(learnerId);
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const requestId = useRef(0);
+  const sessionVersion = useRef(0);
+  const requestPending = useRef(false);
+  const listLoaded = useRef(false);
+  const canManageWishlist = learnerId !== null;
 
-  const isLearnerUser = isLearner(user?.role);
+  if (wishlistOwner !== learnerId) {
+    setWishlistOwner(learnerId);
+    setItems(emptyItems);
+    setLoading(true);
+    setError(null);
+    setSuccessMessage(null);
+  }
+
+  useLayoutEffect(() => {
+    return () => {
+      sessionVersion.current += 1;
+      requestPending.current = false;
+      listLoaded.current = false;
+    };
+  }, [learnerId]);
 
   const loadWishlist = useCallback(async () => {
-    // Only fetch wishlist for authenticated LEARNER users
-    if (status !== "authenticated" || !accessToken || !isLearnerUser) {
-      if (!isLearnerUser && status === "authenticated") {
-        // Clear wishlist for non-LEARNER users
-        setItems([]);
-        setLoading(false);
-        setError(null);
-      }
+    if (!learnerId || !accessToken || requestPending.current) {
       return;
     }
 
-    const currentRequestId = ++requestId.current;
+    const version = sessionVersion.current;
+    requestPending.current = true;
     setLoading(true);
     setError(null);
     try {
       const response = await getWishlist(accessToken);
-      if (currentRequestId === requestId.current) {
-        setItems(response ?? []);
+      if (version === sessionVersion.current) {
+        listLoaded.current = true;
+        setItems(response ?? emptyItems);
       }
     } catch (loadError) {
-      if (currentRequestId === requestId.current) {
+      if (version === sessionVersion.current) {
         setError(
           loadError instanceof Error
             ? loadError.message
@@ -84,114 +99,120 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         );
       }
     } finally {
-      if (currentRequestId === requestId.current) {
+      if (version === sessionVersion.current) {
+        requestPending.current = false;
         setLoading(false);
       }
     }
-  }, [accessToken, status, isLearnerUser]);
+  }, [accessToken, learnerId]);
 
   useEffect(() => {
-    let active = true;
-    if (status === "authenticated") {
-      const timer = window.setTimeout(() => {
-        if (active) {
-          void loadWishlist();
-        }
-      }, 0);
-      return () => {
-        active = false;
-        window.clearTimeout(timer);
-      };
-    } else if (status === "guest") {
-      const timer = window.setTimeout(() => {
-        requestId.current += 1;
-        setItems([]);
-        setLoading(false);
-        setError(null);
-      }, 0);
-      return () => {
-        active = false;
-        window.clearTimeout(timer);
-      };
+    const needsWishlist =
+      pathname === "/" ||
+      pathname === "/courses" ||
+      pathname === "/wishlist" ||
+      /^\/courses\/[^/]+$/.test(pathname);
+
+    if (!canManageWishlist || !needsWishlist || listLoaded.current) {
+      return;
     }
-    return () => {
-      active = false;
-    };
-  }, [loadWishlist, status]);
+
+    const timer = window.setTimeout(() => void loadWishlist(), 0);
+    return () => window.clearTimeout(timer);
+  }, [canManageWishlist, loadWishlist, pathname]);
 
   const addCourse = useCallback(
     async (courseId: string) => {
-      // Only allow LEARNER users to add to wishlist
-      if (!accessToken || !isLearnerUser) {
-        setError("Only learners can add courses to wishlist.");
+      if (!learnerId || !accessToken || requestPending.current) {
         return null;
       }
 
+      const version = sessionVersion.current;
+      requestPending.current = true;
       setError(null);
       setLoading(true);
       try {
-        const response = await addToWishlist(courseId, accessToken);
-        const result = response;
-        if (result.added) {
-          setItems((current) =>
-            current.some((item) => item.courseId === courseId)
-              ? current
-              : [...current, { courseId, createdAt: new Date().toISOString() }],
-          );
-          setSuccessMessage("Course added to your wishlist.");
-        } else {
-          setSuccessMessage("This course is already in your wishlist.");
-          await loadWishlist();
+        const result = await addToWishlist(courseId, accessToken);
+        if (version !== sessionVersion.current) {
+          return null;
         }
+        setItems((current) =>
+          current.some((item) => item.courseId === result.courseId)
+            ? current
+            : [
+                ...current,
+                {
+                  courseId: result.courseId,
+                  createdAt: new Date().toISOString(),
+                },
+              ],
+        );
+        setSuccessMessage(
+          result.added
+            ? "Course added to your wishlist."
+            : "This course is already in your wishlist.",
+        );
         return result;
       } catch (addError) {
-        setError(
-          addError instanceof Error
-            ? addError.message
-            : "Failed to add course to your wishlist.",
-        );
+        if (version === sessionVersion.current) {
+          setError(
+            addError instanceof Error
+              ? addError.message
+              : "Failed to add course to your wishlist.",
+          );
+        }
         return null;
       } finally {
-        setLoading(false);
+        if (version === sessionVersion.current) {
+          requestPending.current = false;
+          setLoading(false);
+        }
       }
     },
-    [accessToken, loadWishlist, isLearnerUser],
+    [accessToken, learnerId],
   );
 
   const removeCourse = useCallback(
     async (courseId: string) => {
-      // Only allow LEARNER users to remove from wishlist
-      if (!accessToken || !isLearnerUser) {
-        setError("Only learners can remove courses from wishlist.");
+      if (!learnerId || !accessToken || requestPending.current) {
         return null;
       }
 
+      const version = sessionVersion.current;
+      requestPending.current = true;
       setError(null);
       setLoading(true);
       try {
-        const response = await removeFromWishlist(courseId, accessToken);
-        const result = response;
-        if (result.removed) {
-          setItems((current) =>
-            current.filter((item) => item.courseId !== courseId),
-          );
-          setSuccessMessage("Course removed from your wishlist.");
-        } else {
-          setSuccessMessage("This course was not in your wishlist.");
+        const result = await removeFromWishlist(courseId, accessToken);
+        if (version !== sessionVersion.current) {
+          return null;
         }
+        setItems((current) =>
+          current.filter((item) => item.courseId !== result.courseId),
+        );
+        setSuccessMessage(
+          result.removed
+            ? "Course removed from your wishlist."
+            : "This course was not in your wishlist.",
+        );
         return result;
       } catch (removeError) {
-        setError(
-          removeError instanceof Error
-            ? removeError.message
-            : "Failed to remove course from your wishlist.",
-        );
+        if (version === sessionVersion.current) {
+          setError(
+            removeError instanceof Error
+              ? removeError.message
+              : "Failed to remove course from your wishlist.",
+          );
+        }
         return null;
       } finally {
-        setLoading(false);
+        if (version === sessionVersion.current) {
+          requestPending.current = false;
+          setLoading(false);
+        }
       }
     },
-    [accessToken, isLearnerUser],
+    [accessToken, learnerId],
   );
 
   const isWishlisted = useCallback(
@@ -201,8 +222,9 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<WishlistContextValue>(
     () => ({
+      canManageWishlist,
       items,
-      loading,
+      loading: canManageWishlist && loading,
       error,
       successMessage,
       errorMessage: error,
@@ -213,6 +235,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     }),
     [
       addCourse,
+      canManageWishlist,
       error,
       isWishlisted,
       items,

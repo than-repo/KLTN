@@ -71,8 +71,8 @@ export function CourseDetail({
         <aside className="rounded-lg border border-border bg-card p-5 shadow-sm lg:hidden">
           <CourseImage course={course} />
           <CourseFacts course={course} />
-          {wishlistPanel}
           {enrollmentPanel}
+          {wishlistPanel}
         </aside>
 
         <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
@@ -201,8 +201,8 @@ export function CourseDetail({
         <CourseImage course={course} />
         <div className="p-5">
           <CourseFacts course={course} />
-          {wishlistPanel}
           {enrollmentPanel}
+          {wishlistPanel}
         </div>
       </aside>
     </div>
