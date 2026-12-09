@@ -82,7 +82,7 @@ function getStateLabel(assessment: LearnerAssessment) {
 function getPrimaryButtonLabel(assessment: LearnerAssessment) {
   switch (assessment.state) {
     case "CAN_START":
-      return "Prepare for quiz";
+      return assessment.maxAttempts === 1 ? "Prepare for quiz" : "Open quiz";
     case "CAN_CONTINUE":
       return "Continue attempt";
     case "FINALIZING":

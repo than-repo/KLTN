@@ -58,9 +58,11 @@ export function updateInstructorSkill(
   skillId: string,
   accessToken: string,
 ) {
+  const { courseId, ...body } = payload;
+
   return apiRequest<Skill>(
-    `/skill/course/${payload.courseId}/skill/${skillId}`,
-    { accessToken, body: payload, method: "PATCH" },
+    `/skill/course/${courseId}/skill/${skillId}`,
+    { accessToken, body, method: "PATCH" },
   );
 }
 

@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { CameraPrecheck } from "@/features/proctoring/components/camera-precheck";
 
-import { createOrResumeAttempt } from "../api/assessment-api";
+import {
+  createOrResumeAttempt,
+  getLearnerAssessment,
+} from "../api/assessment-api";
+import { useAssessmentResource } from "../hooks/use-assessment-resource";
 import { getAttemptHref, NEW_ATTEMPT_ID } from "../utils/assessment-navigation";
 import { AssessmentAttemptPage } from "./assessment-attempt-page";
 
@@ -18,6 +22,70 @@ type AssessmentAttemptPageV2Props = {
 };
 
 export function AssessmentAttemptPageV2(props: AssessmentAttemptPageV2Props) {
+  const { accessToken, assessmentId, courseId, courseSlug } = props;
+  const request = useMemo(
+    () => () => getLearnerAssessment(accessToken, courseId, assessmentId),
+    [accessToken, courseId, assessmentId],
+  );
+  const {
+    data: assessment,
+    error,
+    isLoading,
+    refetch,
+  } = useAssessmentResource(request, "Unable to load quiz settings.");
+  const assessmentHref = `/courses/${courseSlug}/learn?assessment=${encodeURIComponent(assessmentId)}`;
+
+  if (!assessment || isLoading) {
+    return (
+      <section className="mx-auto max-w-4xl rounded-2xl border border-border bg-card p-6 shadow-sm">
+        {isLoading ? (
+          <p role="status">Loading quiz settings...</p>
+        ) : (
+          <>
+            <p role="alert">{error ?? "Quiz settings are unavailable."}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-4">
+              <button
+                className="font-semibold text-primary underline"
+                onClick={() => void refetch()}
+                type="button"
+              >
+                Try again
+              </button>
+              <Link
+                className="font-semibold text-primary underline"
+                href={assessmentHref}
+              >
+                Back to assessment
+              </Link>
+            </div>
+          </>
+        )}
+      </section>
+    );
+  }
+
+  const requiresCamera = assessment.maxAttempts === 1;
+  if (!requiresCamera && props.attemptId !== NEW_ATTEMPT_ID) {
+    return <AssessmentAttemptPage key={props.attemptId} {...props} />;
+  }
+
+  return (
+    <QuizPreparation
+      {...props}
+      assessmentHref={assessmentHref}
+      requiresCamera={requiresCamera}
+    />
+  );
+}
+
+function QuizPreparation({
+  assessmentHref,
+  requiresCamera,
+  ...props
+}: AssessmentAttemptPageV2Props & {
+  assessmentHref: string;
+  requiresCamera: boolean;
+}) {
   const [activeAttemptId, setActiveAttemptId] = useState<string | null>(null);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
@@ -25,10 +93,10 @@ export function AssessmentAttemptPageV2(props: AssessmentAttemptPageV2Props) {
   const starting = useRef(false);
   const isNewAttempt = props.attemptId === NEW_ATTEMPT_ID;
   const isTakingQuiz = activeAttemptId !== null;
-  const assessmentHref = `/courses/${props.courseSlug}/learn?assessment=${encodeURIComponent(props.assessmentId)}`;
+  const canOpenQuiz = !requiresCamera || isCameraReady;
 
   async function openQuiz() {
-    if (!isCameraReady || starting.current) return;
+    if (!canOpenQuiz || starting.current) return;
 
     if (!isNewAttempt) {
       setActiveAttemptId(props.attemptId);
@@ -66,6 +134,16 @@ export function AssessmentAttemptPageV2(props: AssessmentAttemptPageV2Props) {
     }
   }
 
+  if (activeAttemptId && !requiresCamera) {
+    return (
+      <AssessmentAttemptPage
+        key={activeAttemptId}
+        {...props}
+        attemptId={activeAttemptId}
+      />
+    );
+  }
+
   return (
     <div className={isTakingQuiz ? "space-y-6" : "mx-auto max-w-4xl py-10"}>
       <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
@@ -73,16 +151,20 @@ export function AssessmentAttemptPageV2(props: AssessmentAttemptPageV2Props) {
           <>
             <h1 className="text-2xl font-bold">Quiz preparation</h1>
             <p className="mt-3 text-sm text-muted-foreground">
-              {isNewAttempt
-                ? "Check your camera first. For a new attempt, the timer starts when you select Start quiz."
-                : "Check your camera to reopen your quiz. The timer for an existing attempt continues during this check."}
+              {requiresCamera
+                ? isNewAttempt
+                  ? "Check your camera first. For a new attempt, the timer starts when you select Start quiz."
+                  : "Check your camera to reopen your quiz. The timer for an existing attempt continues during this check."
+                : "Select Start quiz when you are ready to begin."}
             </p>
           </>
         )}
-        <CameraPrecheck
-          locked={isTakingQuiz || isStarting}
-          onReadyChange={setIsCameraReady}
-        />
+        {requiresCamera ? (
+          <CameraPrecheck
+            locked={isTakingQuiz || isStarting}
+            onReadyChange={setIsCameraReady}
+          />
+        ) : null}
         {isTakingQuiz ? null : (
           <>
             {startError ? (
@@ -93,7 +175,7 @@ export function AssessmentAttemptPageV2(props: AssessmentAttemptPageV2Props) {
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <button
                 className="min-h-11 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={!isCameraReady || isStarting}
+                disabled={!canOpenQuiz || isStarting}
                 onClick={() => void openQuiz()}
                 type="button"
               >
