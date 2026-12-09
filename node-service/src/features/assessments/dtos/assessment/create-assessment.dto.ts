@@ -3,6 +3,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsEnum,
   IsInt,
   IsISO8601,
@@ -15,6 +16,7 @@ import {
   Min,
   MinLength,
   Validate,
+  ValidateIf,
   ValidationArguments,
   ValidationOptions,
   ValidatorConstraint,
@@ -101,6 +103,17 @@ class TimeLimitAllowedForAssessmentTypeConstraint implements ValidatorConstraint
 }
 
 export class CreateAssessmentDto {
+  @ApiPropertyOptional({
+    description: 'Designates this assessment as a capstone.',
+    default: false,
+  })
+  @Transform(({ obj, key }) => (obj as Record<string, unknown>)[key], {
+    toClassOnly: true,
+  })
+  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
+  @IsBoolean()
+  isCapstone?: boolean;
+
   @ApiProperty({
     example: 'JavaScript Fundamentals Quiz',
     maxLength: TITLE_MAX_LENGTH,

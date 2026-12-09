@@ -16,6 +16,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNoContentResponse,
@@ -118,6 +119,9 @@ export class InstructorAssessmentsController {
   @ApiOperation({ summary: 'Update Draft Assessment' })
   @ApiOkResponse({ type: AssessmentResponseDto })
   @ApiBadRequestResponse()
+  @ApiConflictResponse({
+    description: 'The assessment changed after editing began.',
+  })
   @ApiUnauthorizedResponse()
   @ApiForbiddenResponse()
   @ApiNotFoundResponse()

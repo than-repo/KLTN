@@ -13,6 +13,10 @@ import {
   SortDirection,
 } from '../dtos/course/reviewer-course-query.dto';
 import { LessonSkillSummary } from './lesson.repository.interface';
+import type {
+  AssessmentStatus,
+  AssessmentType,
+} from '../../assessments/interfaces/assessment.repository.interface';
 
 export type DecidedCourseReviewStatus =
   | (typeof CourseReviewStatus)['APPROVED']
@@ -133,6 +137,13 @@ export interface CourseReviewWorkspaceModel extends CourseReviewCourseModel {
   isReviewerAuthorized: boolean;
 
   course: CourseReviewCourseModel['course'] & {
+    assessments: {
+      id: string;
+      title: string;
+      type: AssessmentType;
+      status: AssessmentStatus;
+      isCapstone: boolean;
+    }[];
     sections: {
       id: string;
       courseId: string;

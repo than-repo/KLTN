@@ -40,6 +40,10 @@ export class AssessmentResponseDto {
 
   @ApiProperty()
   @Expose({ groups: ALL_ASSESSMENT_GROUPS })
+  isCapstone!: boolean;
+
+  @ApiProperty()
+  @Expose({ groups: ALL_ASSESSMENT_GROUPS })
   order!: number;
 
   @ApiProperty()

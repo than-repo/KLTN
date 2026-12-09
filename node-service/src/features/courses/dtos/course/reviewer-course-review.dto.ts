@@ -3,6 +3,8 @@ import { Transform, Type } from 'class-transformer';
 import { Expose } from 'class-transformer';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import {
+  AssessmentStatus,
+  AssessmentType,
   CourseLevel,
   CourseReviewStatus,
   CourseStatus,
@@ -200,6 +202,28 @@ export class ReviewerCourseReviewInstructorDto {
   fullName!: string;
 }
 
+export class ReviewerCourseReviewAssessmentDto {
+  @ApiProperty()
+  @Expose()
+  id!: string;
+
+  @ApiProperty()
+  @Expose()
+  title!: string;
+
+  @ApiProperty({ enum: AssessmentType })
+  @Expose()
+  type!: AssessmentType;
+
+  @ApiProperty({ enum: AssessmentStatus })
+  @Expose()
+  status!: AssessmentStatus;
+
+  @ApiProperty()
+  @Expose()
+  isCapstone!: boolean;
+}
+
 export class ReviewerCourseReviewCourseDto {
   @ApiProperty()
   @Expose()
@@ -286,6 +310,11 @@ export class ReviewerCourseReviewCourseDto {
   @Expose()
   @Type(() => ReviewerCourseReviewInstructorDto)
   instructors!: ReviewerCourseReviewInstructorDto[];
+
+  @ApiProperty({ type: () => [ReviewerCourseReviewAssessmentDto] })
+  @Expose()
+  @Type(() => ReviewerCourseReviewAssessmentDto)
+  assessments!: ReviewerCourseReviewAssessmentDto[];
 
   @ApiProperty({ type: () => [ReviewerCourseReviewSectionDto] })
   @Expose()

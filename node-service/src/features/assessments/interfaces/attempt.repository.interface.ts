@@ -29,6 +29,7 @@ export interface LearnerCourseAssessmentListRecord {
   title: string;
   description: string | null;
   type: AssessmentType;
+  isCapstone: boolean;
 
   order: number;
   totalPoints: number;
@@ -48,6 +49,7 @@ export interface LearnerAssessmentEntryRecord {
   title: string;
   description: string | null;
   type: AssessmentType;
+  isCapstone: boolean;
   status: AssessmentStatus;
 
   totalPoints: number;

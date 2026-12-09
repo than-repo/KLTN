@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  AssessmentDraftChangedError,
   AssessmentStatus,
   AssessmentType,
   InvalidAfterLessonError,
@@ -85,6 +86,7 @@ export class AssessmentsService {
       title: dto.title,
       description: dto.description,
       type: dto.type,
+      isCapstone: dto.isCapstone,
       status: AssessmentStatus.DRAFT,
       order,
 
@@ -165,6 +167,7 @@ export class AssessmentsService {
       afterLesson: dto.afterLesson,
       description: dto.description,
       type: dto.type,
+      isCapstone: dto.isCapstone,
 
       order: dto.order,
 
@@ -497,6 +500,9 @@ export class AssessmentsService {
     try {
       return await write();
     } catch (error: unknown) {
+      if (error instanceof AssessmentDraftChangedError) {
+        throw new ConflictException(error.message);
+      }
       if (error instanceof InvalidAfterLessonError) {
         throw new BadRequestException(
           'afterLesson must reference an active lesson in an active section of this course.',

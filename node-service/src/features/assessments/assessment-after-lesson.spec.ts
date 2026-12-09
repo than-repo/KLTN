@@ -22,7 +22,12 @@ jest.mock(
   { virtual: true },
 );
 
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  ValidationPipe,
+} from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import type { Prisma } from 'generated/prisma/client';
@@ -37,6 +42,7 @@ import { UpdateAssessmentDto } from './dtos/assessment/update-assessment.dto';
 import { UpdatePublishedAssessmentDto } from './dtos/assessment/update-published-assessment.dto';
 import { DetailedAssessmentDto } from './dtos/assessment/detailed-assessment.dto';
 import {
+  AssessmentDraftChangedError,
   AssessmentStatus,
   AssessmentType,
   InvalidAfterLessonError,
@@ -67,6 +73,7 @@ const storedAssessment: Prisma.AssessmentModel = {
   title: 'Lesson quiz',
   description: null,
   type: AssessmentType.QUIZ,
+  isCapstone: true,
   status: AssessmentStatus.DRAFT,
   order: 0,
   totalPoints: 0,
@@ -88,6 +95,43 @@ const dtoClasses: Array<new () => { afterLesson?: string | null }> = [
   UpdateAssessmentDto,
   UpdatePublishedAssessmentDto,
 ];
+
+describe('Capstone request validation', () => {
+  const pipe = new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+    transformOptions: { enableImplicitConversion: true },
+  });
+
+  describe.each([CreateAssessmentDto, UpdateAssessmentDto])('%p', (metatype) => {
+    it.each([undefined, true, false])('accepts %p', async (isCapstone) => {
+      const dto = await pipe.transform(
+        { title: 'Assessment', type: AssessmentType.QUIZ, isCapstone },
+        { type: 'body', metatype },
+      );
+      expect(dto).toHaveProperty('isCapstone', isCapstone);
+    });
+
+    it.each([null, 'false', 'true', 0, 1])('rejects %p', async (isCapstone) => {
+      await expect(
+        pipe.transform(
+          { title: 'Assessment', type: AssessmentType.QUIZ, isCapstone },
+          { type: 'body', metatype },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
+
+  it('rejects the flag on the published settings route', async () => {
+    await expect(
+      pipe.transform(
+        { isCapstone: true },
+        { type: 'body', metatype: UpdatePublishedAssessmentDto },
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
 
 describe.each(dtoClasses)('%p lesson input', (Dto) => {
   it.each([undefined, null, lessonId])('accepts %p', (afterLesson) => {
@@ -346,6 +390,45 @@ describe('Assessment lesson placement services', () => {
     );
     expect(list.data[0].afterLesson).toBe(lessonId);
     expect(detail.afterLesson).toBe(lessonId);
+    expect(list.data[0].isCapstone).toBe(true);
+    expect(detail.isCapstone).toBe(true);
+  });
+
+  it('passes a capstone designation through draft creation', async () => {
+    const response = await service.createDraftAssessment('instructor', courseId, {
+      title: 'Capstone quiz',
+      type: AssessmentType.QUIZ,
+      isCapstone: true,
+    });
+    expect(repository.createDraftAssessment).toHaveBeenCalledWith(
+      expect.objectContaining({ isCapstone: true }),
+    );
+    expect(response.isCapstone).toBe(true);
+  });
+
+  it('keeps a published assessment from becoming a capstone', async () => {
+    repository.findAssessmentById.mockResolvedValue({
+      ...assessment,
+      status: AssessmentStatus.PUBLISHED,
+      isCapstone: false,
+    });
+    await expect(
+      service.updateDraftAssessment('instructor', courseId, assessmentId, {
+        isCapstone: true,
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(repository.updateDraftAssessment).not.toHaveBeenCalled();
+  });
+
+  it('returns a conflict when publishing wins against a capstone edit', async () => {
+    repository.updateDraftAssessment.mockRejectedValue(
+      new AssessmentDraftChangedError(),
+    );
+    await expect(
+      service.updateDraftAssessment('instructor', courseId, assessmentId, {
+        isCapstone: true,
+      }),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it.each(['create', 'draft', 'published', 'publish'] as const)(
@@ -455,6 +538,42 @@ describe('Assessment lesson persistence', () => {
       lessonId,
     );
     expect(response.afterLesson).toBe(lessonId);
+  });
+
+  it('locks the draft before clearing its capstone designation', async () => {
+    const { tx, repository } = setup();
+    tx.assessment.update.mockResolvedValue({
+      ...storedAssessment,
+      isCapstone: false,
+    });
+    const assessment = await repository.updateDraftAssessment(
+      assessmentId,
+      { isCapstone: false },
+      courseId,
+    );
+    expect(tx.$queryRaw.mock.calls[0][0].join('?')).toContain('FOR UPDATE');
+    expect(tx.$queryRaw.mock.calls[0].slice(1)).toEqual([
+      assessmentId,
+      AssessmentStatus.DRAFT,
+    ]);
+    expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.assessment.update.mock.invocationCallOrder[0],
+    );
+    expect(tx.assessment.update.mock.calls[0][0].data.isCapstone).toBe(false);
+    expect(assessment.isCapstone).toBe(false);
+  });
+
+  it('does not write a capstone edit when no draft row can be locked', async () => {
+    const { tx, repository } = setup();
+    tx.$queryRaw.mockResolvedValue([]);
+    await expect(
+      repository.updateDraftAssessment(
+        assessmentId,
+        { isCapstone: true },
+        courseId,
+      ),
+    ).rejects.toBeInstanceOf(AssessmentDraftChangedError);
+    expect(tx.assessment.update).not.toHaveBeenCalled();
   });
 
   it.each(['create', 'draft', 'published'] as const)(
@@ -582,6 +701,7 @@ describe('Learner assessment placement', () => {
     title: 'Lesson quiz',
     description: null,
     type: AssessmentType.QUIZ,
+    isCapstone: true,
     order: 0,
     totalPoints: 0,
     passingScore: null,
@@ -644,6 +764,7 @@ describe('Learner assessment placement', () => {
       learnerId: 'learner',
     });
     expect(response.assessments).toHaveLength(1);
+    expect(response.assessments[0].isCapstone).toBe(true);
     expect(response.assessments[0].afterLesson).toBe(expected);
     expect(response.assessments[0]).not.toHaveProperty('afterLessonContext');
     expect(response.assessments[0]).not.toHaveProperty('afterLessonId');

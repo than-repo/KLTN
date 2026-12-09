@@ -55,6 +55,7 @@ export type AssessmentMinAggregateOutputType = {
   description: string | null
   type: $Enums.AssessmentType | null
   status: $Enums.AssessmentStatus | null
+  isCapstone: boolean | null
   order: number | null
   totalPoints: number | null
   passingScore: number | null
@@ -81,6 +82,7 @@ export type AssessmentMaxAggregateOutputType = {
   description: string | null
   type: $Enums.AssessmentType | null
   status: $Enums.AssessmentStatus | null
+  isCapstone: boolean | null
   order: number | null
   totalPoints: number | null
   passingScore: number | null
@@ -107,6 +109,7 @@ export type AssessmentCountAggregateOutputType = {
   description: number
   type: number
   status: number
+  isCapstone: number
   order: number
   totalPoints: number
   passingScore: number
@@ -157,6 +160,7 @@ export type AssessmentMinAggregateInputType = {
   description?: true
   type?: true
   status?: true
+  isCapstone?: true
   order?: true
   totalPoints?: true
   passingScore?: true
@@ -183,6 +187,7 @@ export type AssessmentMaxAggregateInputType = {
   description?: true
   type?: true
   status?: true
+  isCapstone?: true
   order?: true
   totalPoints?: true
   passingScore?: true
@@ -209,6 +214,7 @@ export type AssessmentCountAggregateInputType = {
   description?: true
   type?: true
   status?: true
+  isCapstone?: true
   order?: true
   totalPoints?: true
   passingScore?: true
@@ -322,6 +328,7 @@ export type AssessmentGroupByOutputType = {
   description: string | null
   type: $Enums.AssessmentType
   status: $Enums.AssessmentStatus
+  isCapstone: boolean
   order: number
   totalPoints: number
   passingScore: number | null
@@ -371,6 +378,7 @@ export type AssessmentWhereInput = {
   description?: Prisma.StringNullableFilter<"Assessment"> | string | null
   type?: Prisma.EnumAssessmentTypeFilter<"Assessment"> | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFilter<"Assessment"> | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFilter<"Assessment"> | boolean
   order?: Prisma.IntFilter<"Assessment"> | number
   totalPoints?: Prisma.IntFilter<"Assessment"> | number
   passingScore?: Prisma.IntNullableFilter<"Assessment"> | number | null
@@ -401,6 +409,7 @@ export type AssessmentOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  isCapstone?: Prisma.SortOrder
   order?: Prisma.SortOrder
   totalPoints?: Prisma.SortOrder
   passingScore?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -435,6 +444,7 @@ export type AssessmentWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Assessment"> | string | null
   type?: Prisma.EnumAssessmentTypeFilter<"Assessment"> | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFilter<"Assessment"> | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFilter<"Assessment"> | boolean
   order?: Prisma.IntFilter<"Assessment"> | number
   totalPoints?: Prisma.IntFilter<"Assessment"> | number
   passingScore?: Prisma.IntNullableFilter<"Assessment"> | number | null
@@ -465,6 +475,7 @@ export type AssessmentOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  isCapstone?: Prisma.SortOrder
   order?: Prisma.SortOrder
   totalPoints?: Prisma.SortOrder
   passingScore?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -499,6 +510,7 @@ export type AssessmentScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Assessment"> | string | null
   type?: Prisma.EnumAssessmentTypeWithAggregatesFilter<"Assessment"> | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusWithAggregatesFilter<"Assessment"> | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolWithAggregatesFilter<"Assessment"> | boolean
   order?: Prisma.IntWithAggregatesFilter<"Assessment"> | number
   totalPoints?: Prisma.IntWithAggregatesFilter<"Assessment"> | number
   passingScore?: Prisma.IntNullableWithAggregatesFilter<"Assessment"> | number | null
@@ -524,6 +536,7 @@ export type AssessmentCreateInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -553,6 +566,7 @@ export type AssessmentUncheckedCreateInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -580,6 +594,7 @@ export type AssessmentUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -609,6 +624,7 @@ export type AssessmentUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -637,6 +653,7 @@ export type AssessmentCreateManyInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -662,6 +679,7 @@ export type AssessmentUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -687,6 +705,7 @@ export type AssessmentUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -719,6 +738,7 @@ export type AssessmentCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  isCapstone?: Prisma.SortOrder
   order?: Prisma.SortOrder
   totalPoints?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
@@ -756,6 +776,7 @@ export type AssessmentMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  isCapstone?: Prisma.SortOrder
   order?: Prisma.SortOrder
   totalPoints?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
@@ -782,6 +803,7 @@ export type AssessmentMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  isCapstone?: Prisma.SortOrder
   order?: Prisma.SortOrder
   totalPoints?: Prisma.SortOrder
   passingScore?: Prisma.SortOrder
@@ -969,6 +991,7 @@ export type AssessmentCreateWithoutQuestionsInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -997,6 +1020,7 @@ export type AssessmentUncheckedCreateWithoutQuestionsInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -1039,6 +1063,7 @@ export type AssessmentUpdateWithoutQuestionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1067,6 +1092,7 @@ export type AssessmentUncheckedUpdateWithoutQuestionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1093,6 +1119,7 @@ export type AssessmentCreateWithoutAttemptsInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -1121,6 +1148,7 @@ export type AssessmentUncheckedCreateWithoutAttemptsInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -1163,6 +1191,7 @@ export type AssessmentUpdateWithoutAttemptsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1191,6 +1220,7 @@ export type AssessmentUncheckedUpdateWithoutAttemptsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1217,6 +1247,7 @@ export type AssessmentCreateWithoutCourseInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -1244,6 +1275,7 @@ export type AssessmentUncheckedCreateWithoutCourseInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -1301,6 +1333,7 @@ export type AssessmentScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Assessment"> | string | null
   type?: Prisma.EnumAssessmentTypeFilter<"Assessment"> | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFilter<"Assessment"> | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFilter<"Assessment"> | boolean
   order?: Prisma.IntFilter<"Assessment"> | number
   totalPoints?: Prisma.IntFilter<"Assessment"> | number
   passingScore?: Prisma.IntNullableFilter<"Assessment"> | number | null
@@ -1326,6 +1359,7 @@ export type AssessmentCreateWithoutAfterLessonInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -1354,6 +1388,7 @@ export type AssessmentUncheckedCreateWithoutAfterLessonInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -1406,6 +1441,7 @@ export type AssessmentCreateManyCourseInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -1431,6 +1467,7 @@ export type AssessmentUpdateWithoutCourseInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1458,6 +1495,7 @@ export type AssessmentUncheckedUpdateWithoutCourseInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1485,6 +1523,7 @@ export type AssessmentUncheckedUpdateManyWithoutCourseInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1511,6 +1550,7 @@ export type AssessmentCreateManyAfterLessonInput = {
   description?: string | null
   type: $Enums.AssessmentType
   status?: $Enums.AssessmentStatus
+  isCapstone?: boolean
   order?: number
   totalPoints?: number
   passingScore?: number | null
@@ -1535,6 +1575,7 @@ export type AssessmentUpdateWithoutAfterLessonInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1563,6 +1604,7 @@ export type AssessmentUncheckedUpdateWithoutAfterLessonInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1590,6 +1632,7 @@ export type AssessmentUncheckedUpdateManyWithoutAfterLessonInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumAssessmentTypeFieldUpdateOperationsInput | $Enums.AssessmentType
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  isCapstone?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   totalPoints?: Prisma.IntFieldUpdateOperationsInput | number
   passingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1655,6 +1698,7 @@ export type AssessmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   description?: boolean
   type?: boolean
   status?: boolean
+  isCapstone?: boolean
   order?: boolean
   totalPoints?: boolean
   passingScore?: boolean
@@ -1688,6 +1732,7 @@ export type AssessmentSelectScalar = {
   description?: boolean
   type?: boolean
   status?: boolean
+  isCapstone?: boolean
   order?: boolean
   totalPoints?: boolean
   passingScore?: boolean
@@ -1707,7 +1752,7 @@ export type AssessmentSelectScalar = {
   deletedAt?: boolean
 }
 
-export type AssessmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "title" | "description" | "type" | "status" | "order" | "totalPoints" | "passingScore" | "maxAttempts" | "timeLimitMinutes" | "availableFrom" | "availableUntil" | "reviewTiming" | "reviewContent" | "afterLessonId" | "easyQuestionCount" | "mediumQuestionCount" | "hardQuestionCount" | "isActive" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["assessment"]>
+export type AssessmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "courseId" | "title" | "description" | "type" | "status" | "isCapstone" | "order" | "totalPoints" | "passingScore" | "maxAttempts" | "timeLimitMinutes" | "availableFrom" | "availableUntil" | "reviewTiming" | "reviewContent" | "afterLessonId" | "easyQuestionCount" | "mediumQuestionCount" | "hardQuestionCount" | "isActive" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["assessment"]>
 export type AssessmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   afterLesson?: boolean | Prisma.Assessment$afterLessonArgs<ExtArgs>
@@ -1731,6 +1776,7 @@ export type $AssessmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     description: string | null
     type: $Enums.AssessmentType
     status: $Enums.AssessmentStatus
+    isCapstone: boolean
     order: number
     totalPoints: number
     passingScore: number | null
@@ -2127,6 +2173,7 @@ export interface AssessmentFieldRefs {
   readonly description: Prisma.FieldRef<"Assessment", 'String'>
   readonly type: Prisma.FieldRef<"Assessment", 'AssessmentType'>
   readonly status: Prisma.FieldRef<"Assessment", 'AssessmentStatus'>
+  readonly isCapstone: Prisma.FieldRef<"Assessment", 'Boolean'>
   readonly order: Prisma.FieldRef<"Assessment", 'Int'>
   readonly totalPoints: Prisma.FieldRef<"Assessment", 'Int'>
   readonly passingScore: Prisma.FieldRef<"Assessment", 'Int'>

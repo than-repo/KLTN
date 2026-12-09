@@ -80,6 +80,15 @@ describe('ReviewerCoursesService', () => {
       ...availableCourse,
       categories: [{ id: 'cat-1', name: 'Backend', slug: 'backend' }],
       instructors: [{ id: 'inst-1', fullName: 'Jane Doe' }],
+      assessments: [
+        {
+          id: 'assessment-1',
+          title: 'Final project',
+          type: 'PROJECT',
+          status: 'DRAFT',
+          isCapstone: true,
+        },
+      ],
       sections: [
         {
           id: 'sec-1',
@@ -250,6 +259,7 @@ describe('ReviewerCoursesService', () => {
       const result = await service.getReviewWorkspace(reviewerId, reviewId);
 
       expect(result.reviewId).toBe(reviewId);
+      expect(result.course.assessments).toEqual(workspaceModel.course.assessments);
       expect(result.course.sections).toHaveLength(1);
       expect(result.course.sections[0].lessons[0].files).toHaveLength(1);
       expect(result).not.toHaveProperty('isReviewerAuthorized');
