@@ -9,10 +9,13 @@ import { EnrollmentsService } from '../../enrollments/services/enrollments.servi
 import {
   ADAPTIVE_PATH_GROUP,
   AdaptiveLearningPathDto,
+  type AdaptiveNextLessonDto,
   type AdaptiveRecommendationReasonDto,
+  type AdaptiveRelatedLessonDto,
   type AdaptiveSkillDto,
 } from '../dtos/adaptive-learning-path.dto';
 import type {
+  AdaptiveCourseRecord,
   IAdaptiveLearningReadRepository,
   LinkedLessonRecord,
 } from '../interfaces/adaptive-learning-read.repository.interface';
@@ -29,6 +32,11 @@ type FlaggedSkill = AdaptiveSkillDto & {
   evaluatedMastery: number;
   evaluatedAt: Date;
 };
+
+type Recommendations = Pick<
+  AdaptiveLearningPathDto,
+  'recommendations' | 'recommendationGaps'
+>;
 
 function hasRecommendationNeed(skill: AdaptiveSkillDto): skill is FlaggedSkill {
   return (
@@ -73,6 +81,11 @@ export class AdaptiveLearningQueryService {
         ...(classification ?? UNASSESSED_SKILL),
       }),
     );
+    const mode = masteryMap.some(
+      (skill) => skill.evaluatedMastery !== null && skill.evaluatedAt !== null,
+    )
+      ? 'ADAPTIVE'
+      : 'INITIAL';
     // All skills use the same threshold, so the lowest evaluated mastery has the largest gap.
     const flagged = masteryMap
       .filter(hasRecommendationNeed)
@@ -82,26 +95,98 @@ export class AdaptiveLearningQueryService {
           right.evaluatedAt.getTime() - left.evaluatedAt.getTime() ||
           left.skillId.localeCompare(right.skillId),
       );
+    const weakness = flagged.filter(({ status }) => status === 'WEAK');
+    const review = flagged.filter(({ status }) => status === 'REVIEW');
     return plainToInstance(
       AdaptiveLearningPathDto,
       {
+        mode,
+        nextLessons: this.nextLessons(
+          course,
+          masteryMap,
+          mode,
+          weakness.length > 0,
+        ),
         masteryMap,
-        weakness: flagged.filter(({ status }) => status === 'WEAK'),
-        review: flagged.filter(({ status }) => status === 'REVIEW'),
-        ...this.recommend(flagged, course.lessons),
+        weakness,
+        review,
+        ...this.recommend(weakness, review, course.lessons),
       },
       { groups: [ADAPTIVE_PATH_GROUP], excludeExtraneousValues: true },
     );
   }
 
+  private nextLessons(
+    course: AdaptiveCourseRecord,
+    masteryMap: AdaptiveSkillDto[],
+    mode: AdaptiveLearningPathDto['mode'],
+    hasWeakness: boolean,
+  ): AdaptiveNextLessonDto[] {
+    if (mode === 'INITIAL') {
+      return course.lessons.slice(0, 5).map(({ id, title }) => ({
+        lessonId: id,
+        title,
+        relatedLessons: [],
+      }));
+    }
+    if (hasWeakness) return [];
+
+    const mastered = new Set(
+      masteryMap
+        .filter(({ lastOkayAt }) => lastOkayAt !== null)
+        .map(({ skillId }) => skillId),
+    );
+    const nextIndex = course.lessons.findIndex(({ skillIds }) =>
+      skillIds.some((skillId) => !mastered.has(skillId)),
+    );
+    if (nextIndex < 0) return [];
+
+    const next = course.lessons[nextIndex];
+    const parents = new Map(
+      course.skills.map(({ id, parentId }) => [id, parentId]),
+    );
+    const relatedLessons: AdaptiveRelatedLessonDto[] = [];
+    for (const lesson of course.lessons.slice(0, nextIndex)) {
+      if (
+        lesson.skillIds.length === 0 ||
+        !lesson.skillIds.every((skillId) => mastered.has(skillId))
+      ) {
+        continue;
+      }
+      const skillLinks: AdaptiveRelatedLessonDto['skillLinks'] = [];
+      for (const nextSkillId of next.skillIds) {
+        for (const relatedSkillId of lesson.skillIds) {
+          if (parents.get(nextSkillId) === relatedSkillId) {
+            skillLinks.push({
+              nextSkillId,
+              relatedSkillId,
+              relationship: 'PARENT',
+            });
+          } else if (parents.get(relatedSkillId) === nextSkillId) {
+            skillLinks.push({
+              nextSkillId,
+              relatedSkillId,
+              relationship: 'CHILD',
+            });
+          }
+        }
+      }
+      if (skillLinks.length > 0) {
+        relatedLessons.push({
+          lessonId: lesson.id,
+          title: lesson.title,
+          skillLinks,
+        });
+      }
+    }
+    return [{ lessonId: next.id, title: next.title, relatedLessons }];
+  }
+
   private recommend(
-    flagged: FlaggedSkill[],
+    weakness: FlaggedSkill[],
+    review: FlaggedSkill[],
     lessons: LinkedLessonRecord[],
-  ): Pick<AdaptiveLearningPathDto, 'recommendations' | 'recommendationGaps'> {
-    const remaining = new Map(flagged.map((skill) => [skill.skillId, skill]));
-    const recommendations: AdaptiveLearningPathDto['recommendations'] = [];
-    const recommendationGaps: AdaptiveLearningPathDto['recommendationGaps'] =
-      [];
+  ): Recommendations {
     const lessonsBySkill = new Map<string, LinkedLessonRecord[]>();
     for (const lesson of lessons) {
       for (const skillId of lesson.skillIds) {
@@ -110,6 +195,33 @@ export class AdaptiveLearningQueryService {
         lessonsBySkill.set(skillId, linked);
       }
     }
+
+    const weakPicks = this.recommendForSkills(weakness, lessonsBySkill);
+    const reviewPicks = this.recommendForSkills(review, lessonsBySkill);
+    const recommendations = new Map(
+      weakPicks.recommendations.map((lesson) => [lesson.lessonId, lesson]),
+    );
+    for (const lesson of reviewPicks.recommendations) {
+      const existing = recommendations.get(lesson.lessonId);
+      if (existing) existing.reasons.push(...lesson.reasons);
+      else recommendations.set(lesson.lessonId, lesson);
+    }
+    return {
+      recommendations: [...recommendations.values()],
+      recommendationGaps: [
+        ...weakPicks.recommendationGaps,
+        ...reviewPicks.recommendationGaps,
+      ],
+    };
+  }
+
+  private recommendForSkills(
+    flagged: FlaggedSkill[],
+    lessonsBySkill: Map<string, LinkedLessonRecord[]>,
+  ): Recommendations {
+    const remaining = new Map(flagged.map((skill) => [skill.skillId, skill]));
+    const recommendations: Recommendations['recommendations'] = [];
+    const recommendationGaps: Recommendations['recommendationGaps'] = [];
 
     for (const skill of flagged) {
       if (!remaining.has(skill.skillId)) continue;
@@ -171,7 +283,9 @@ export class AdaptiveLearningQueryService {
     skill: FlaggedSkill,
   ): boolean {
     return (
-      !lesson.lastCompletedAt || lesson.lastCompletedAt <= skill.evaluatedAt
+      skill.status === 'WEAK' ||
+      !lesson.lastCompletedAt ||
+      lesson.lastCompletedAt <= skill.evaluatedAt
     );
   }
 
@@ -179,7 +293,7 @@ export class AdaptiveLearningQueryService {
     lesson: LinkedLessonRecord,
     skill: FlaggedSkill,
   ): number {
-    if (skill.status === 'WEAK') return lesson.firstCompletedAt ? 1 : 0;
+    if (skill.status === 'WEAK') return 0;
     if (!lesson.firstCompletedAt) return 2;
     return skill.lastOkayAt && lesson.firstCompletedAt <= skill.lastOkayAt
       ? 0

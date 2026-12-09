@@ -179,7 +179,9 @@ export class CourseRepository implements ICourseRepository {
     if (categoryId) {
       prismaWhere.courseCategories = {
         some: {
-          categoryId: Array.isArray(categoryId) ? { in: categoryId } : categoryId,
+          categoryId: Array.isArray(categoryId)
+            ? { in: categoryId }
+            : categoryId,
           category: {
             deletedAt: null,
             isActive: true,

@@ -6,6 +6,7 @@ import type {
 export interface AdaptiveSkillRecord {
   id: string;
   canonicalName: string;
+  parentId: string | null;
   classification: SkillClassification | null;
 }
 
@@ -21,9 +22,20 @@ export interface LinkedLessonRecord {
 
 export interface AdaptiveCourseRecord {
   skills: AdaptiveSkillRecord[];
+  /** Visible lessons in curriculum order. */
   lessons: LinkedLessonRecord[];
 }
 
 export interface IAdaptiveLearningReadRepository {
   findCoursePath(queue: MasteryQueueKey): Promise<AdaptiveCourseRecord | null>;
+}
+
+export type AdaptiveAttemptMasteryStatus =
+  'PENDING' | 'COMPLETED' | 'FAILED' | 'NOT_QUEUED' | 'INELIGIBLE';
+
+export interface IAdaptiveAttemptReadRepository {
+  findAttemptMasteryStatus(
+    queue: MasteryQueueKey,
+    attemptId: string,
+  ): Promise<AdaptiveAttemptMasteryStatus | null>;
 }

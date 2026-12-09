@@ -20,19 +20,15 @@ import {
 import type {
   AttemptQuestionCandidate,
   AttemptWriteContext,
-  CreateAttemptWithQuestionsInput,
   CreateOrResumeSessionResult,
   IAttemptRepository,
 } from '../interfaces/attempt.repository.interface';
 import { ATTEMPT_REPOSITORY } from '../repositories/attempt.repository.token';
 
 import {
-  LearnerAssessmentAvailableActionDto,
   LearnerAssessmentDto,
   LearnerAssessmentState,
-  LearnerLatestAttemptDto,
 } from '../dtos/attempts/learner-assessment.dto';
-import { LearnerAssessmentAction } from '../dtos/attempts/learner-assessment.dto';
 import {
   CreateAttemptAction,
   CreateAttemptResponseDto,

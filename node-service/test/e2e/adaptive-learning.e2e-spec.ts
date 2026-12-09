@@ -10,9 +10,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import type { Server } from 'node:http';
 import { dirname, resolve } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import request, { type Response } from 'supertest';
 import type { PrismaService } from '../../src/core/database/prisma.service';
+import type { AdaptiveAttemptPathResultDto } from '../../src/features/adaptive-learning/dtos/adaptive-attempt-path.dto';
 import type { AdaptiveLearningPathDto } from '../../src/features/adaptive-learning/dtos/adaptive-learning-path.dto';
 import type { AttemptResultDto } from '../../src/features/assessments/dtos/attempts/attempt-result.dto';
 import type { EmbeddingBatchItem } from '../../src/features/skill/interfaces/embedding.interfaces';
@@ -346,33 +346,37 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
     return `Bearer ${login.accessToken}`;
   }
 
-  async function readEvaluatedPath(
-    url: string,
+  async function readPathAfterAttempt(
+    pathUrl: string,
     token: string,
-    skillId: string,
-    submittedAt: string,
+    attemptId: string,
   ): Promise<LearnerPathResponse> {
-    for (let poll = 0; poll < 80; poll++) {
-      const response = await http().get(url).set('Authorization', token);
-      const path = responseData<AdaptiveLearningPathDto>(
+    for (let poll = 0; poll < 3; poll++) {
+      const response = await http()
+        .get(`${pathUrl}/attempts/${attemptId}`)
+        .set('Authorization', token);
+      expect(response.headers['cache-control']).toBe('no-store');
+      if (response.status === 202) {
+        expect(responseData(response, 202, 'pending adaptive path')).toEqual({
+          attemptId,
+          status: 'PENDING',
+        });
+        continue;
+      }
+      const result = responseData<AdaptiveAttemptPathResultDto>(
         response,
         200,
-        'get adaptive path',
+        'get adaptive path after quiz',
       );
-      if (
-        path.masteryMap.some(
-          (skill) =>
-            skill.skillId === skillId &&
-            String(skill.evaluatedAt) === submittedAt,
-        )
-      ) {
-        return response.body as LearnerPathResponse;
+      if (result.status !== 'COMPLETED' || !result.path) {
+        throw new Error(
+          `Expected a completed mastery job, got ${result.status}.`,
+        );
       }
-      await delay(125);
+      expect(result.attemptId).toBe(attemptId);
+      return { success: true, data: result.path };
     }
-    throw new Error(
-      `Adaptive path did not evaluate the attempt submitted at ${submittedAt}.`,
-    );
+    throw new Error(`Adaptive path is still pending for attempt ${attemptId}.`);
   }
 
   it('publishes a reviewed course and records each day of the learner’s adaptive path', async () => {
@@ -405,23 +409,38 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
       201,
       'create section',
     );
-    const skill = responseData<{ id: string }>(
-      await http().post('/api/v1/skill').set('Authorization', instructor).send({
-        courseId: course.id,
-        canonicalName: 'Practice skill',
-        difficulty: 'EASY',
-      }),
-      201,
-      'create skill',
-    );
-    const lesson = responseData<{ id: string; skills: { id: string }[] }>(
-      await http()
-        .post(`${courseUrl}/sections/${section.id}/lessons`)
-        .set('Authorization', instructor)
-        .send({ title: 'Practice lesson', skillIds: [skill.id] }),
-      201,
-      'create tagged lesson',
-    );
+    const createSkill = async (canonicalName: string, parentId?: string) =>
+      responseData<{ id: string }>(
+        await http()
+          .post('/api/v1/skill')
+          .set('Authorization', instructor)
+          .send({
+            courseId: course.id,
+            canonicalName,
+            difficulty: 'EASY',
+            parentId,
+          }),
+        201,
+        `create ${canonicalName}`,
+      );
+    const createLesson = async (title: string, skillIds: string[]) =>
+      responseData<{ id: string; skills: { id: string }[] }>(
+        await http()
+          .post(`${courseUrl}/sections/${section.id}/lessons`)
+          .set('Authorization', instructor)
+          .send({ title, skillIds }),
+        201,
+        `create ${title}`,
+      );
+    const parent = await createSkill('Parent skill');
+    const skill = await createSkill('Practice skill', parent.id);
+    const child = await createSkill('Child skill', skill.id);
+    const lesson = await createLesson('Practice lesson', [skill.id]);
+    const alternate = await createLesson('Alternate practice', [skill.id]);
+    const nextLesson = await createLesson('Related topic', [
+      parent.id,
+      child.id,
+    ]);
     expect(lesson.skills.map(({ id }) => id)).toEqual([skill.id]);
 
     const submittedCourse = responseData<{ status: string }>(
@@ -458,69 +477,88 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
     });
 
     const instructorAssessments = `/api/v1/instructor/course/${course.id}/assessments`;
-    const assessment = responseData<{ id: string }>(
-      await http()
-        .post(`${instructorAssessments}/draft`)
-        .set('Authorization', instructor)
-        .send({
-          title: 'Five-day practice quiz',
-          type: 'QUIZ',
-          passingScore: 70,
-          maxAttempts: DAILY_ATTEMPTS.length,
-          timeLimitMinutes: 20,
-          afterLesson: lesson.id,
-        }),
-      201,
-      'create quiz',
-    );
-    const instructorAssessment = `${instructorAssessments}/${assessment.id}`;
-    for (let position = 1; position <= BANK_SIZE; position++) {
-      // The first three attempts draw unseen questions. Keep authoring batches below the API limit.
-      if (position > 1 && (position - 1) % QUESTIONS === 0) await restartApp();
-      const question = responseData<{ id: string }>(
+    async function createPublishedQuiz(
+      title: string,
+      author: string,
+      skillId: string,
+      questionCount: number,
+      maxAttempts: number,
+    ): Promise<{ id: string }> {
+      const assessment = responseData<{ id: string }>(
         await http()
-          .post(`${instructorAssessment}/questions`)
-          .set('Authorization', instructor)
+          .post(`${instructorAssessments}/draft`)
+          .set('Authorization', author)
           .send({
-            questionText: `Practice question ${position}`,
-            type: 'TRUE_FALSE',
-            points: 1,
-            skillIds: [skill.id],
+            title,
+            type: 'QUIZ',
+            passingScore: 70,
+            maxAttempts,
+            timeLimitMinutes: 20,
+            afterLesson: lesson.id,
           }),
         201,
-        `create question ${position}`,
+        'create quiz',
       );
+      const instructorAssessment = `${instructorAssessments}/${assessment.id}`;
+      const bankSize = questionCount * ATTEMPTS_WITH_FRESH_QUESTIONS;
+      for (let position = 1; position <= bankSize; position++) {
+        // Keep large authoring batches below the API limit.
+        if (position > 1 && (position - 1) % QUESTIONS === 0)
+          await restartApp();
+        const question = responseData<{ id: string }>(
+          await http()
+            .post(`${instructorAssessment}/questions`)
+            .set('Authorization', author)
+            .send({
+              questionText: `Practice question ${position}`,
+              type: 'TRUE_FALSE',
+              points: 1,
+              skillIds: [skillId],
+            }),
+          201,
+          `create question ${position}`,
+        );
+        responseData(
+          await http()
+            .patch(`${instructorAssessment}/questions/${question.id}/answer`)
+            .set('Authorization', author)
+            .send({ correctOptionAnswer: 'true' }),
+          200,
+          `set answer ${position}`,
+        );
+      }
       responseData(
         await http()
-          .patch(`${instructorAssessment}/questions/${question.id}/answer`)
-          .set('Authorization', instructor)
-          .send({ correctOptionAnswer: 'true' }),
+          .patch(
+            `/api/v1/instuctor/course/${course.id}/assessment/${assessment.id}/blueprint`,
+          )
+          .set('Authorization', author)
+          .send({
+            easyQuestionCount: questionCount,
+            mediumQuestionCount: 0,
+            hardQuestionCount: 0,
+          }),
         200,
-        `set answer ${position}`,
+        'configure quiz blueprint',
       );
+      const published = responseData<{ status: string }>(
+        await http()
+          .patch(`${instructorAssessment}/publish`)
+          .set('Authorization', author),
+        200,
+        'publish quiz',
+      );
+      expect(published.status).toBe('PUBLISHED');
+      return assessment;
     }
-    responseData(
-      await http()
-        .patch(
-          `/api/v1/instuctor/course/${course.id}/assessment/${assessment.id}/blueprint`,
-        )
-        .set('Authorization', instructor)
-        .send({
-          easyQuestionCount: QUESTIONS,
-          mediumQuestionCount: 0,
-          hardQuestionCount: 0,
-        }),
-      200,
-      'configure quiz blueprint',
+
+    const assessment = await createPublishedQuiz(
+      'Five-day practice quiz',
+      instructor,
+      skill.id,
+      QUESTIONS,
+      DAILY_ATTEMPTS.length,
     );
-    const published = responseData<{ status: string }>(
-      await http()
-        .patch(`${instructorAssessment}/publish`)
-        .set('Authorization', instructor),
-      200,
-      'publish quiz',
-    );
-    expect(published.status).toBe('PUBLISHED');
 
     let learner = await login('learner');
     responseData(
@@ -538,9 +576,45 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
       200,
       'initial adaptive path',
     );
-    expect(initialPath.masteryMap).toEqual([
-      expect.objectContaining({ skillId: skill.id, status: 'UNASSESSED' }),
+    expect(initialPath.mode).toBe('INITIAL');
+    expect(initialPath.masteryMap.map(({ status }) => status)).toEqual([
+      'UNASSESSED',
+      'UNASSESSED',
+      'UNASSESSED',
     ]);
+    expect(initialPath.nextLessons).toEqual(
+      [lesson.id, alternate.id, nextLesson.id].map((lessonId) =>
+        expect.objectContaining({ lessonId, relatedLessons: [] }),
+      ),
+    );
+
+    const relatedSkillLinks = expect.arrayContaining([
+      {
+        nextSkillId: child.id,
+        relatedSkillId: skill.id,
+        relationship: 'PARENT',
+      },
+      {
+        nextSkillId: parent.id,
+        relatedSkillId: skill.id,
+        relationship: 'CHILD',
+      },
+    ]);
+    const relatedLesson = (lessonId: string) =>
+      expect.objectContaining({
+        lessonId,
+        skillLinks: relatedSkillLinks,
+      });
+    const recordCompletion = async (lessonId: string) =>
+      responseData<{ lastCompletedAt: string }>(
+        await http()
+          .post(
+            `/api/v2/learning/courses/${course.id}/lessons/${lessonId}/completion`,
+          )
+          .set('Authorization', learner),
+        200,
+        'record lesson completion',
+      );
 
     const assignedQuestionIds = new Set<string>();
     for (const [index, expected] of DAILY_ATTEMPTS.entries()) {
@@ -603,11 +677,10 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
         maxScore: QUESTIONS,
         submittedAt: dayStart.toISOString(),
       });
-      const body = await readEvaluatedPath(
+      const body = await readPathAfterAttempt(
         pathUrl,
         learner,
-        skill.id,
-        dayStart.toISOString(),
+        started.attemptId,
       );
       results.push({
         day,
@@ -624,8 +697,25 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
         skillId: skill.id,
         status: expected.state,
         evaluatedAnswerCount: QUESTIONS,
+        evaluatedAt: dayStart.toISOString(),
       };
-      expect(path.masteryMap).toEqual([expect.objectContaining(skillState)]);
+      expect(path.mode).toBe('ADAPTIVE');
+      expect(
+        path.masteryMap.find(({ skillId }) => skillId === skill.id),
+      ).toEqual(expect.objectContaining(skillState));
+      expect(path.nextLessons).toEqual(
+        expected.state === 'WEAK'
+          ? []
+          : [
+              expect.objectContaining({
+                lessonId: nextLesson.id,
+                relatedLessons: [
+                  relatedLesson(lesson.id),
+                  relatedLesson(alternate.id),
+                ],
+              }),
+            ],
+      );
       expect(path.weakness).toEqual(
         expected.state === 'WEAK' ? [expect.objectContaining(skillState)] : [],
       );
@@ -660,10 +750,51 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
       );
       if (expected.state === 'REVIEW') {
         expect(path.review[0].lastOkayMastery).toBe(
-          results[2].adaptivePath.data.masteryMap[0].evaluatedMastery,
+          results[2].adaptivePath.data.masteryMap.find(
+            ({ skillId }) => skillId === skill.id,
+          )?.evaluatedMastery,
         );
       }
+
+      if (day === 1 || expected.state === 'REVIEW') {
+        jest.setSystemTime(dayStart.getTime() + 1000);
+        await recordCompletion(lesson.id);
+        const afterCompletion = responseData<AdaptiveLearningPathDto>(
+          await http().get(pathUrl).set('Authorization', learner),
+          200,
+          'adaptive path after completion',
+        );
+        expect(afterCompletion.recommendations[0]?.lessonId).toBe(
+          day === 1 ? lesson.id : alternate.id,
+        );
+        expect(afterCompletion.nextLessons).toEqual(path.nextLessons);
+        expect(afterCompletion.review).toEqual(path.review);
+      }
     }
+
+    const currentInstructor = await login('instructor');
+    expect(
+      responseData<boolean>(
+        await http()
+          .delete(
+            `/api/v1/skill/${skill.id}/course/${course.id}/section/${section.id}/lesson/${alternate.id}/skill-detachment`,
+          )
+          .set('Authorization', currentInstructor),
+        200,
+        'detach refresher skill',
+      ),
+    ).toBe(true);
+    const afterDetach = responseData<AdaptiveLearningPathDto>(
+      await http().get(pathUrl).set('Authorization', learner),
+      200,
+      'adaptive path after detachment',
+    );
+    expect(afterDetach.nextLessons).toEqual([
+      expect.objectContaining({
+        lessonId: nextLesson.id,
+        relatedLessons: [relatedLesson(lesson.id)],
+      }),
+    ]);
 
     expect(assignedQuestionIds.size).toBe(BANK_SIZE);
     const jobs = await prisma?.masteryJob.findMany({
@@ -678,6 +809,62 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
         sequence: day,
       })),
     );
+
+    const warmup = await createPublishedQuiz(
+      'Single-answer quiz',
+      currentInstructor,
+      child.id,
+      1,
+      1,
+    );
+    const warmupAttempts = `${learnerCourse}/assessments/${warmup.id}/attempts`;
+    const startedWarmup = responseData<{ attemptId: string }>(
+      await http().post(warmupAttempts).set('Authorization', learner),
+      201,
+      'start single-answer quiz',
+    );
+    const warmupAttempt = `${warmupAttempts}/${startedWarmup.attemptId}`;
+    await http()
+      .get(`${pathUrl}/attempts/${startedWarmup.attemptId}`)
+      .set('Authorization', learner)
+      .expect(409);
+    const activeWarmup = responseData<{ questions: { questionId: string }[] }>(
+      await http().get(warmupAttempt).set('Authorization', learner),
+      200,
+      'read single-answer quiz',
+    );
+    responseData(
+      await http()
+        .patch(
+          `${warmupAttempt}/answers/${activeWarmup.questions[0].questionId}`,
+        )
+        .set('Authorization', learner)
+        .send({ answer: 'true', expectedSavedAt: null }),
+      200,
+      'save single-answer quiz',
+    );
+    responseData(
+      await http()
+        .post(`${warmupAttempt}/submit`)
+        .set('Authorization', learner),
+      200,
+      'submit single-answer quiz',
+    );
+    const afterWarmup = await readPathAfterAttempt(
+      pathUrl,
+      learner,
+      startedWarmup.attemptId,
+    );
+    expect(afterWarmup.data.masteryMap).toContainEqual(
+      expect.objectContaining({
+        skillId: child.id,
+        status: 'UNASSESSED',
+        pendingAnswerCount: 1,
+        evaluatedAt: null,
+      }),
+    );
+    expect(afterWarmup.data.nextLessons).toEqual(afterDetach.nextLessons);
+
     console.log(`Adaptive learning responses saved to ${REPORT_PATH}`);
   });
 });

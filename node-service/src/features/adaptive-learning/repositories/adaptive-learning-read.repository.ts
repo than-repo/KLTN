@@ -2,14 +2,49 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from 'generated/prisma/client';
 import { PrismaService } from 'src/core/database/prisma.service';
 import type {
+  AdaptiveAttemptMasteryStatus,
   AdaptiveCourseRecord,
+  IAdaptiveAttemptReadRepository,
   IAdaptiveLearningReadRepository,
 } from '../interfaces/adaptive-learning-read.repository.interface';
 import type { MasteryQueueKey } from '../interfaces/mastery-job.repository.interface';
 
 @Injectable()
-export class AdaptiveLearningReadRepository implements IAdaptiveLearningReadRepository {
+export class AdaptiveLearningReadRepository
+  implements IAdaptiveLearningReadRepository, IAdaptiveAttemptReadRepository
+{
   constructor(private readonly prisma: PrismaService) {}
+
+  async findAttemptMasteryStatus(
+    { learnerId, courseId }: MasteryQueueKey,
+    attemptId: string,
+  ): Promise<AdaptiveAttemptMasteryStatus | null> {
+    const attempt = await this.prisma.assessmentAttempt.findFirst({
+      where: {
+        id: attemptId,
+        learnerId,
+        assessment: {
+          courseId,
+          course: { status: 'PUBLISHED', isActive: true, deletedAt: null },
+        },
+      },
+      select: {
+        status: true,
+        submittedAt: true,
+        assessment: { select: { type: true } },
+        masteryJob: { select: { status: true } },
+      },
+    });
+    if (!attempt) return null;
+    if (
+      attempt.assessment.type !== 'QUIZ' ||
+      attempt.submittedAt === null ||
+      (attempt.status !== 'PASSED' && attempt.status !== 'FAILED')
+    ) {
+      return 'INELIGIBLE';
+    }
+    return attempt.masteryJob?.status ?? 'NOT_QUEUED';
+  }
 
   findCoursePath({
     learnerId,
@@ -31,6 +66,7 @@ export class AdaptiveLearningReadRepository implements IAdaptiveLearningReadRepo
               select: {
                 id: true,
                 canonicalName: true,
+                parentId: true,
                 learnerAdaptiveLists: {
                   where: { learnerId, courseId },
                   select: {
@@ -50,34 +86,35 @@ export class AdaptiveLearningReadRepository implements IAdaptiveLearningReadRepo
         if (!course) return null;
 
         const skills = course.skills.map(
-          ({ id, canonicalName, learnerAdaptiveLists }) => ({
+          ({ id, canonicalName, parentId, learnerAdaptiveLists }) => ({
             id,
             canonicalName,
+            parentId,
             classification: learnerAdaptiveLists[0] ?? null,
           }),
         );
-        const flaggedIds = skills
-          .filter(
-            ({ classification }) =>
-              classification?.status === 'WEAK' ||
-              classification?.status === 'REVIEW',
-          )
-          .map(({ id }) => id);
-        if (flaggedIds.length === 0) return { skills, lessons: [] };
 
         const lessons = await tx.lesson.findMany({
           where: {
             isActive: true,
             deletedAt: null,
             section: { courseId, isActive: true, deletedAt: null },
-            skills: { some: { id: { in: flaggedIds } } },
           },
+          orderBy: [
+            { section: { sectionIndex: 'asc' } },
+            { lessonIndex: 'asc' },
+            { id: 'asc' },
+          ],
           select: {
             id: true,
             title: true,
             lessonIndex: true,
             section: { select: { sectionIndex: true } },
-            skills: { where: { id: { in: flaggedIds } }, select: { id: true } },
+            skills: {
+              where: { courseId, isActive: true, deletedAt: null },
+              orderBy: { id: 'asc' },
+              select: { id: true },
+            },
             learnerCompletions: {
               where: { learnerId },
               select: { firstCompletedAt: true, lastCompletedAt: true },

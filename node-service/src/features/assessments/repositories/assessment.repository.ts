@@ -4,7 +4,6 @@ import {
   AssessmentPublishSession,
   AssessmentPublishValidationRecord,
   AssessmentType,
-  AssessmmentBlueprint,
   CreateAssessmentInput,
   IAssessmentRepository,
   InvalidAfterLessonError,

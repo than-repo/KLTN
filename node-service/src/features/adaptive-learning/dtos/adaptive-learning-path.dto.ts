@@ -97,7 +97,64 @@ export class AdaptiveRecommendationGapDto {
   reason!: 'AWAITING_EVIDENCE' | 'NO_LINKED_LESSON';
 }
 
+export class AdaptiveRelatedSkillLinkDto {
+  @ApiProperty()
+  @Expose({ groups })
+  nextSkillId!: string;
+
+  @ApiProperty()
+  @Expose({ groups })
+  relatedSkillId!: string;
+
+  @ApiProperty({
+    enum: ['PARENT', 'CHILD'],
+    description:
+      'How the related lesson skill relates to the next lesson skill.',
+  })
+  @Expose({ groups })
+  relationship!: 'PARENT' | 'CHILD';
+}
+
+export class AdaptiveRelatedLessonDto {
+  @ApiProperty()
+  @Expose({ groups })
+  lessonId!: string;
+
+  @ApiProperty()
+  @Expose({ groups })
+  title!: string;
+
+  @ApiProperty({ type: [AdaptiveRelatedSkillLinkDto] })
+  @Type(() => AdaptiveRelatedSkillLinkDto)
+  @Expose({ groups })
+  skillLinks!: AdaptiveRelatedSkillLinkDto[];
+}
+
+export class AdaptiveNextLessonDto {
+  @ApiProperty()
+  @Expose({ groups })
+  lessonId!: string;
+
+  @ApiProperty()
+  @Expose({ groups })
+  title!: string;
+
+  @ApiProperty({ type: [AdaptiveRelatedLessonDto] })
+  @Type(() => AdaptiveRelatedLessonDto)
+  @Expose({ groups })
+  relatedLessons!: AdaptiveRelatedLessonDto[];
+}
+
 export class AdaptiveLearningPathDto {
+  @ApiProperty({ enum: ['INITIAL', 'ADAPTIVE'] })
+  @Expose({ groups })
+  mode!: 'INITIAL' | 'ADAPTIVE';
+
+  @ApiProperty({ type: [AdaptiveNextLessonDto] })
+  @Type(() => AdaptiveNextLessonDto)
+  @Expose({ groups })
+  nextLessons!: AdaptiveNextLessonDto[];
+
   @ApiProperty({ type: [AdaptiveSkillDto] })
   @Type(() => AdaptiveSkillDto)
   @Expose({ groups })
