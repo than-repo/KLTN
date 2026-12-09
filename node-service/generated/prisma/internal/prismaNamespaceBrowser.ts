@@ -78,6 +78,7 @@ export const ModelName = {
   Lesson: 'Lesson',
   FileMedia: 'FileMedia',
   Enrollment: 'Enrollment',
+  LessonProgress: 'LessonProgress',
   Payment: 'Payment',
   wishlist: 'wishlist',
   flyway_schema_history: 'flyway_schema_history',
@@ -316,6 +317,8 @@ export const UserScalarFieldEnum = {
   dateOfBirth: 'dateOfBirth',
   gender: 'gender',
   avatarUrl: 'avatarUrl',
+  headline: 'headline',
+  bio: 'bio',
   role: 'role',
   isActive: 'isActive',
   emailVerified: 'emailVerified',
@@ -524,6 +527,20 @@ export const EnrollmentScalarFieldEnum = {
 } as const
 
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
+
+
+export const LessonProgressScalarFieldEnum = {
+  enrollmentId: 'enrollmentId',
+  lessonId: 'lessonId',
+  lastOpenedAt: 'lastOpenedAt',
+  completedAt: 'completedAt',
+  playbackMediaId: 'playbackMediaId',
+  playbackMediaVersion: 'playbackMediaVersion',
+  playbackPositionSeconds: 'playbackPositionSeconds',
+  playbackRevision: 'playbackRevision'
+} as const
+
+export type LessonProgressScalarFieldEnum = (typeof LessonProgressScalarFieldEnum)[keyof typeof LessonProgressScalarFieldEnum]
 
 
 export const PaymentScalarFieldEnum = {
@@ -774,7 +791,9 @@ export const UserOrderByRelevanceFieldEnum = {
   email: 'email',
   passwordHash: 'passwordHash',
   phoneNumber: 'phoneNumber',
-  avatarUrl: 'avatarUrl'
+  avatarUrl: 'avatarUrl',
+  headline: 'headline',
+  bio: 'bio'
 } as const
 
 export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
@@ -912,6 +931,15 @@ export const EnrollmentOrderByRelevanceFieldEnum = {
 } as const
 
 export type EnrollmentOrderByRelevanceFieldEnum = (typeof EnrollmentOrderByRelevanceFieldEnum)[keyof typeof EnrollmentOrderByRelevanceFieldEnum]
+
+
+export const LessonProgressOrderByRelevanceFieldEnum = {
+  enrollmentId: 'enrollmentId',
+  lessonId: 'lessonId',
+  playbackMediaId: 'playbackMediaId'
+} as const
+
+export type LessonProgressOrderByRelevanceFieldEnum = (typeof LessonProgressOrderByRelevanceFieldEnum)[keyof typeof LessonProgressOrderByRelevanceFieldEnum]
 
 
 export const PaymentOrderByRelevanceFieldEnum = {

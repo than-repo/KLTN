@@ -313,7 +313,7 @@ function AttemptSidebar({
 
         <div
           className={cn(
-            "rounded-xl border p-4",
+            "hidden rounded-xl border p-4 lg:block",
             isTimeLow
               ? "border-danger/20 bg-danger/5"
               : "border-border bg-background",
@@ -349,7 +349,7 @@ function AttemptSidebar({
         ) : null}
       </div>
 
-      <div className="mt-5 space-y-3">
+      <div className="mt-5 hidden space-y-3 lg:block">
         <button
           className="inline-flex min-h-11 w-full items-center justify-center rounded-pill border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
           disabled={isSubmitting}
@@ -585,7 +585,7 @@ export function AssessmentAttemptPage({
   const isLocked = activeAttempt.status !== "IN_PROGRESS" || isSubmitting;
 
   return (
-    <section className={cn("space-y-6", className)}>
+    <section className={cn("space-y-6 pb-24 lg:pb-0", className)}>
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
@@ -657,6 +657,35 @@ export function AssessmentAttemptPage({
           remainingSeconds={remainingSeconds}
           totalQuestions={sortedQuestions.length}
         />
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-border bg-card px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden">
+        <div>
+          <p className="text-xs font-semibold text-muted-foreground">
+            Time remaining
+          </p>
+          <p
+            className={cn(
+              "font-bold tabular-nums",
+              remainingSeconds !== null &&
+                remainingSeconds <= 300 &&
+                "text-danger",
+            )}
+            role="timer"
+          >
+            {formatDuration(remainingSeconds)}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {answeredCount} / {sortedQuestions.length} answered
+          </p>
+        </div>
+        <button
+          className="min-h-11 rounded-pill bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          disabled={isSubmitting}
+          onClick={() => void handleSubmit()}
+          type="button"
+        >
+          {isSubmitting ? "Submitting..." : "Submit attempt"}
+        </button>
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import { formatQuestionType } from "../utils/assessment-labels";
 import { useRouter } from "next/navigation";
 
 import { useAttemptResult } from "../hooks/use-attempt-result";
+import { getAttemptHref } from "../utils/assessment-navigation";
 
 import type {
   AssessmentAttemptResultAnswer,
@@ -18,7 +19,6 @@ type AttemptResultProps = {
   attemptId: string;
   courseSlug: string;
   className?: string;
-  onRetakeReady?: (attemptId: string) => void;
 };
 
 function cn(...classes: Array<string | false | null | undefined>) {
@@ -267,37 +267,18 @@ export function AttemptResult({
   className,
   courseId,
   courseSlug,
-  onRetakeReady,
 }: AttemptResultProps) {
   const assessmentEntryHref = `/courses/${courseSlug}/learn?assessment=${encodeURIComponent(
     assessmentId,
   )}`;
   const router = useRouter();
 
-  const { error, isLoading, isRetaking, refetch, result, retake } =
-    useAttemptResult({
-      accessToken,
-      assessmentId,
-      attemptId,
-      courseId,
-    });
-
-  async function handleRetake() {
-    try {
-      const response = await retake();
-
-      if (onRetakeReady) {
-        onRetakeReady(response.attemptId);
-        return;
-      }
-
-      router.push(
-        `/courses/${courseSlug}/learn/assessments/${assessmentId}/attempts/${response.attemptId}`,
-      );
-    } catch {
-      // The hook already exposes the error.
-    }
-  }
+  const { error, isLoading, refetch, result } = useAttemptResult({
+    accessToken,
+    assessmentId,
+    attemptId,
+    courseId,
+  });
 
   function navigateBackToAssessment() {
     router.push(assessmentEntryHref);
@@ -345,7 +326,7 @@ export function AttemptResult({
   }
 
   const scorePercent = getScorePercent(result.score, result.maxScore);
-  const hasAnswers = Boolean(result.answers && result.answers.length > 0);
+  const reviewAnswers = result.canReview ? (result.answers ?? []) : [];
 
   return (
     <section className={cn("space-y-6", className)}>
@@ -385,11 +366,12 @@ export function AttemptResult({
             {result.canRetake ? (
               <button
                 className="inline-flex min-h-10 items-center justify-center rounded-pill border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={isRetaking}
-                onClick={() => void handleRetake()}
+                onClick={() =>
+                  router.push(getAttemptHref(courseSlug, assessmentId))
+                }
                 type="button"
               >
-                {isRetaking ? "Starting..." : "Retake"}
+                Retake quiz
               </button>
             ) : null}
 
@@ -426,40 +408,30 @@ export function AttemptResult({
         />
       </div>
 
-      {!result.canReview ? (
-        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <p className="text-sm font-semibold text-foreground">
-            Review is not available yet
-          </p>
+      <section aria-labelledby="answer-review-heading" className="space-y-4">
+        <h2
+          className="text-lg font-semibold text-foreground"
+          id="answer-review-heading"
+        >
+          Answer review
+        </h2>
 
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Your score may be visible, but detailed answers or feedback are not
-            available for this assessment yet.
-          </p>
-        </div>
-      ) : null}
-
-      {result.canReview && hasAnswers ? (
-        <div className="space-y-4">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">
-              Answer review
-            </h2>
-
-            <p className="mt-1 text-sm text-muted-foreground">
-              Check your submitted answers and feedback.
-            </p>
-          </div>
-
-          {result.answers?.map((answer, index) => (
+        {reviewAnswers.length > 0 ? (
+          reviewAnswers.map((answer, index) => (
             <ResultAnswerCard
               answer={answer}
               index={index}
               key={answer.questionId}
             />
-          ))}
-        </div>
-      ) : null}
+          ))
+        ) : (
+          <p className="rounded-2xl border border-border bg-card p-6 text-sm leading-6 text-muted-foreground shadow-sm">
+            {result.canReview
+              ? "This result only includes a score summary. Question-by-question review is unavailable."
+              : "Question-by-question review is unavailable under this quiz's review settings."}
+          </p>
+        )}
+      </section>
     </section>
   );
 }

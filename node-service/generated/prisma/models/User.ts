@@ -33,6 +33,8 @@ export type UserMinAggregateOutputType = {
   dateOfBirth: Date | null
   gender: $Enums.GenderEnum | null
   avatarUrl: string | null
+  headline: string | null
+  bio: string | null
   role: $Enums.UserRole | null
   isActive: boolean | null
   emailVerified: boolean | null
@@ -50,6 +52,8 @@ export type UserMaxAggregateOutputType = {
   dateOfBirth: Date | null
   gender: $Enums.GenderEnum | null
   avatarUrl: string | null
+  headline: string | null
+  bio: string | null
   role: $Enums.UserRole | null
   isActive: boolean | null
   emailVerified: boolean | null
@@ -67,6 +71,8 @@ export type UserCountAggregateOutputType = {
   dateOfBirth: number
   gender: number
   avatarUrl: number
+  headline: number
+  bio: number
   role: number
   isActive: number
   emailVerified: number
@@ -86,6 +92,8 @@ export type UserMinAggregateInputType = {
   dateOfBirth?: true
   gender?: true
   avatarUrl?: true
+  headline?: true
+  bio?: true
   role?: true
   isActive?: true
   emailVerified?: true
@@ -103,6 +111,8 @@ export type UserMaxAggregateInputType = {
   dateOfBirth?: true
   gender?: true
   avatarUrl?: true
+  headline?: true
+  bio?: true
   role?: true
   isActive?: true
   emailVerified?: true
@@ -120,6 +130,8 @@ export type UserCountAggregateInputType = {
   dateOfBirth?: true
   gender?: true
   avatarUrl?: true
+  headline?: true
+  bio?: true
   role?: true
   isActive?: true
   emailVerified?: true
@@ -210,6 +222,8 @@ export type UserGroupByOutputType = {
   dateOfBirth: Date | null
   gender: $Enums.GenderEnum | null
   avatarUrl: string | null
+  headline: string | null
+  bio: string | null
   role: $Enums.UserRole
   isActive: boolean
   emailVerified: boolean
@@ -248,6 +262,8 @@ export type UserWhereInput = {
   dateOfBirth?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   gender?: Prisma.EnumGenderEnumNullableFilter<"User"> | $Enums.GenderEnum | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
+  headline?: Prisma.StringNullableFilter<"User"> | string | null
+  bio?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   isActive?: Prisma.BoolFilter<"User"> | boolean
   emailVerified?: Prisma.BoolFilter<"User"> | boolean
@@ -279,6 +295,8 @@ export type UserOrderByWithRelationInput = {
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  headline?: Prisma.SortOrderInput | Prisma.SortOrder
+  bio?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -314,6 +332,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   dateOfBirth?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   gender?: Prisma.EnumGenderEnumNullableFilter<"User"> | $Enums.GenderEnum | null
   avatarUrl?: Prisma.StringNullableFilter<"User"> | string | null
+  headline?: Prisma.StringNullableFilter<"User"> | string | null
+  bio?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleFilter<"User"> | $Enums.UserRole
   isActive?: Prisma.BoolFilter<"User"> | boolean
   emailVerified?: Prisma.BoolFilter<"User"> | boolean
@@ -345,6 +365,8 @@ export type UserOrderByWithAggregationInput = {
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  headline?: Prisma.SortOrderInput | Prisma.SortOrder
+  bio?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -368,6 +390,8 @@ export type UserScalarWhereWithAggregatesInput = {
   dateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   gender?: Prisma.EnumGenderEnumNullableWithAggregatesFilter<"User"> | $Enums.GenderEnum | null
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  headline?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  bio?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
   isActive?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   emailVerified?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
@@ -385,6 +409,8 @@ export type UserCreateInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -416,6 +442,8 @@ export type UserUncheckedCreateInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -447,6 +475,8 @@ export type UserUpdateInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -478,6 +508,8 @@ export type UserUncheckedUpdateInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -509,6 +541,8 @@ export type UserCreateManyInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -526,6 +560,8 @@ export type UserUpdateManyMutationInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -543,6 +579,8 @@ export type UserUncheckedUpdateManyInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -571,6 +609,8 @@ export type UserCountOrderByAggregateInput = {
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  headline?: Prisma.SortOrder
+  bio?: Prisma.SortOrder
   role?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -588,6 +628,8 @@ export type UserMaxOrderByAggregateInput = {
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  headline?: Prisma.SortOrder
+  bio?: Prisma.SortOrder
   role?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -605,6 +647,8 @@ export type UserMinOrderByAggregateInput = {
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  headline?: Prisma.SortOrder
+  bio?: Prisma.SortOrder
   role?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   emailVerified?: Prisma.SortOrder
@@ -833,6 +877,8 @@ export type UserCreateWithoutSkillMasteryInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -863,6 +909,8 @@ export type UserUncheckedCreateWithoutSkillMasteryInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -909,6 +957,8 @@ export type UserUpdateWithoutSkillMasteryInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -939,6 +989,8 @@ export type UserUncheckedUpdateWithoutSkillMasteryInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -969,6 +1021,8 @@ export type UserCreateWithoutSkillAdaptiveListsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -999,6 +1053,8 @@ export type UserUncheckedCreateWithoutSkillAdaptiveListsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1045,6 +1101,8 @@ export type UserUpdateWithoutSkillAdaptiveListsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1075,6 +1133,8 @@ export type UserUncheckedUpdateWithoutSkillAdaptiveListsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1105,6 +1165,8 @@ export type UserCreateWithoutLessonCompletionsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1135,6 +1197,8 @@ export type UserUncheckedCreateWithoutLessonCompletionsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1181,6 +1245,8 @@ export type UserUpdateWithoutLessonCompletionsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1211,6 +1277,8 @@ export type UserUncheckedUpdateWithoutLessonCompletionsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1241,6 +1309,8 @@ export type UserCreateWithoutAssessmentAttemptsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1271,6 +1341,8 @@ export type UserUncheckedCreateWithoutAssessmentAttemptsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1317,6 +1389,8 @@ export type UserUpdateWithoutAssessmentAttemptsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1347,6 +1421,8 @@ export type UserUncheckedUpdateWithoutAssessmentAttemptsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1377,6 +1453,8 @@ export type UserCreateWithoutIdentitiesInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1407,6 +1485,8 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1453,6 +1533,8 @@ export type UserUpdateWithoutIdentitiesInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1483,6 +1565,8 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1513,6 +1597,8 @@ export type UserCreateWithoutRefreshTokensInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1543,6 +1629,8 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1589,6 +1677,8 @@ export type UserUpdateWithoutRefreshTokensInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1619,6 +1709,8 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1649,6 +1741,8 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1679,6 +1773,8 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1725,6 +1821,8 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1755,6 +1853,8 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1785,6 +1885,8 @@ export type UserCreateWithoutCourseReviewsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1815,6 +1917,8 @@ export type UserUncheckedCreateWithoutCourseReviewsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1861,6 +1965,8 @@ export type UserUpdateWithoutCourseReviewsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1891,6 +1997,8 @@ export type UserUncheckedUpdateWithoutCourseReviewsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1921,6 +2029,8 @@ export type UserCreateWithoutAssignedReviewCategoriesInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1951,6 +2061,8 @@ export type UserUncheckedCreateWithoutAssignedReviewCategoriesInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -1997,6 +2109,8 @@ export type UserUpdateWithoutAssignedReviewCategoriesInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2027,6 +2141,8 @@ export type UserUncheckedUpdateWithoutAssignedReviewCategoriesInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2057,6 +2173,8 @@ export type UserCreateWithoutCourseInstructorsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2087,6 +2205,8 @@ export type UserUncheckedCreateWithoutCourseInstructorsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2133,6 +2253,8 @@ export type UserUpdateWithoutCourseInstructorsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2163,6 +2285,8 @@ export type UserUncheckedUpdateWithoutCourseInstructorsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2193,6 +2317,8 @@ export type UserCreateWithoutClaimedReviewCoursesInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2223,6 +2349,8 @@ export type UserUncheckedCreateWithoutClaimedReviewCoursesInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2269,6 +2397,8 @@ export type UserUpdateWithoutClaimedReviewCoursesInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2299,6 +2429,8 @@ export type UserUncheckedUpdateWithoutClaimedReviewCoursesInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2329,6 +2461,8 @@ export type UserCreateWithoutEnrollmentsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2359,6 +2493,8 @@ export type UserUncheckedCreateWithoutEnrollmentsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2405,6 +2541,8 @@ export type UserUpdateWithoutEnrollmentsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2435,6 +2573,8 @@ export type UserUncheckedUpdateWithoutEnrollmentsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2465,6 +2605,8 @@ export type UserCreateWithoutPaymentsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2495,6 +2637,8 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2541,6 +2685,8 @@ export type UserUpdateWithoutPaymentsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2571,6 +2717,8 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2601,6 +2749,8 @@ export type UserCreateWithoutWishlistEntriesInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2631,6 +2781,8 @@ export type UserUncheckedCreateWithoutWishlistEntriesInput = {
   dateOfBirth?: Date | string | null
   gender?: $Enums.GenderEnum | null
   avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
   role?: $Enums.UserRole
   isActive?: boolean
   emailVerified?: boolean
@@ -2677,6 +2829,8 @@ export type UserUpdateWithoutWishlistEntriesInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2707,6 +2861,8 @@ export type UserUncheckedUpdateWithoutWishlistEntriesInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2885,6 +3041,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   dateOfBirth?: boolean
   gender?: boolean
   avatarUrl?: boolean
+  headline?: boolean
+  bio?: boolean
   role?: boolean
   isActive?: boolean
   emailVerified?: boolean
@@ -2919,6 +3077,8 @@ export type UserSelectScalar = {
   dateOfBirth?: boolean
   gender?: boolean
   avatarUrl?: boolean
+  headline?: boolean
+  bio?: boolean
   role?: boolean
   isActive?: boolean
   emailVerified?: boolean
@@ -2927,7 +3087,7 @@ export type UserSelectScalar = {
   lastLoginAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "passwordHash" | "phoneNumber" | "dateOfBirth" | "gender" | "avatarUrl" | "role" | "isActive" | "emailVerified" | "createdAt" | "updatedAt" | "lastLoginAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "email" | "passwordHash" | "phoneNumber" | "dateOfBirth" | "gender" | "avatarUrl" | "headline" | "bio" | "role" | "isActive" | "emailVerified" | "createdAt" | "updatedAt" | "lastLoginAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   identities?: boolean | Prisma.User$identitiesArgs<ExtArgs>
   refreshTokens?: boolean | Prisma.User$refreshTokensArgs<ExtArgs>
@@ -2973,6 +3133,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     dateOfBirth: Date | null
     gender: $Enums.GenderEnum | null
     avatarUrl: string | null
+    headline: string | null
+    bio: string | null
     role: $Enums.UserRole
     isActive: boolean
     emailVerified: boolean
@@ -3370,6 +3532,8 @@ export interface UserFieldRefs {
   readonly dateOfBirth: Prisma.FieldRef<"User", 'DateTime'>
   readonly gender: Prisma.FieldRef<"User", 'GenderEnum'>
   readonly avatarUrl: Prisma.FieldRef<"User", 'String'>
+  readonly headline: Prisma.FieldRef<"User", 'String'>
+  readonly bio: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'UserRole'>
   readonly isActive: Prisma.FieldRef<"User", 'Boolean'>
   readonly emailVerified: Prisma.FieldRef<"User", 'Boolean'>

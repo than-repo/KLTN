@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { X } from "lucide-react";
 
@@ -29,33 +29,52 @@ export function InstructorModal({
   title,
   size = "md",
 }: InstructorModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+
+    const trigger = document.activeElement;
+    dialog.showModal();
+
+    return () => {
+      dialog.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+      }
+    };
+  }, [open]);
+
   if (!open) {
     return null;
   }
 
   return (
-    <div
-      aria-label={title}
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
-      role="dialog"
+    <dialog
+      aria-labelledby={titleId}
+      ref={dialogRef}
+      className={`fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-6 text-foreground shadow-xl backdrop:bg-black/50 ${sizeClasses[size]}`}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
     >
-      <div className={`w-full ${sizeClasses[size]} rounded-lg border border-border bg-card p-6 shadow-xl relative`}>
-        <button
-          type="button"
-          className="absolute top-4 right-4 inline-flex items-center justify-center rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
-          onClick={onClose}
-          aria-label="Close modal"
-        >
-          <X className="size-5" />
-        </button>
-        <h2 className="text-lg font-semibold">{title}</h2>
+      <button
+        type="button"
+        className="absolute top-4 right-4 inline-flex items-center justify-center rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+        onClick={onClose}
+        aria-label="Close modal"
+      >
+        <X className="size-5" />
+      </button>
+      <h2 className="pr-8 text-lg font-semibold" id={titleId}>
+        {title}
+      </h2>
 
-        <div className="mt-3 text-sm leading-6 text-foreground">
-          {children}
-        </div>
-      </div>
-    </div>
+      <div className="mt-3 text-sm leading-6 text-foreground">{children}</div>
+    </dialog>
   );
 }
 

@@ -20,7 +20,7 @@ import { SectionList } from "./SectionList";
 import {
   createInstructorCourseSection,
   deleteInstructorCourseSection,
-  getInstructorCourses,
+  getInstructorCourse,
   getInstructorCourseSections,
   reorderInstructorCourseSections,
   updateInstructorCourseSection,
@@ -280,14 +280,16 @@ export function LazyCurriculumBuilder() {
 
     let active = true;
     Promise.allSettled([
-      getInstructorCourses({ limit: 100 }, accessToken),
+      getInstructorCourse(courseId, accessToken),
       getInstructorCourseSections(courseId, { limit: 100 }, accessToken),
       getInstructorCourseSkills(courseId, accessToken),
     ]).then(([coursesResult, sectionsResult, skillsResult]) => {
       if (!active) return;
 
       if (coursesResult.status === "fulfilled") {
-        setCourse(coursesResult.value.data?.find((item) => item.id === courseId) ?? null);
+        setCourse(coursesResult.value);
+      } else {
+        setCourse(null);
       }
       if (sectionsResult.status === "fulfilled") {
         applySections(sectionsResult.value);

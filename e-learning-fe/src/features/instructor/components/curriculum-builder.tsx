@@ -17,7 +17,7 @@ import {
   createInstructorCourseSection,
   deleteInstructorCourseSection,
   getInstructorCourseSections,
-  getInstructorCourses,
+  getInstructorCourse,
   reorderInstructorCourseSections,
   updateInstructorCourseSection,
   updateInstructorCourseSectionStatus,
@@ -329,23 +329,10 @@ export function CurriculumBuilder() {
 
     async function bootstrap() {
       try {
-        const coursesResponse = await getInstructorCourses(
-          { limit: 100 },
-          token,
-        );
-
+        const found = await getInstructorCourse(courseId, token);
         if (!isMounted) return;
 
-        const found =
-          (coursesResponse.data ?? []).find((item) => item.id === courseId) ??
-          null;
-
         setCourse(found);
-
-        if (!found) {
-          showError("Course not found or no longer available.");
-          return;
-        }
 
         await fetchSectionsAndLessons();
       } catch (loadError) {

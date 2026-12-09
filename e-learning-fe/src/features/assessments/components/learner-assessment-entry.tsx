@@ -1,9 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
 
-import { createOrResumeAttempt } from "../api/assessment-api";
+import { getAttemptHref } from "../utils/assessment-navigation";
 import { useLearnerAssessment } from "../hooks/use-learner-assessment";
 
 import type {
@@ -19,7 +18,6 @@ type LearnerAssessmentEntryProps = {
   courseSlug: string;
   className?: string;
   includeHistory?: boolean;
-  onAttemptReady?: (attemptId: string) => void;
   onViewResult?: (attemptId: string) => void;
 };
 
@@ -84,7 +82,7 @@ function getStateLabel(assessment: LearnerAssessment) {
 function getPrimaryButtonLabel(assessment: LearnerAssessment) {
   switch (assessment.state) {
     case "CAN_START":
-      return "Start quiz";
+      return "Prepare for quiz";
     case "CAN_CONTINUE":
       return "Continue attempt";
     case "FINALIZING":
@@ -250,11 +248,9 @@ export function LearnerAssessmentEntry({
   courseId,
   courseSlug,
   includeHistory = true,
-  onAttemptReady,
   onViewResult,
 }: LearnerAssessmentEntryProps) {
   const router = useRouter();
-  const [actionError, setActionError] = useState<string | null>(null);
 
   const {
     assessment,
@@ -271,23 +267,13 @@ export function LearnerAssessmentEntry({
     includeHistory,
   });
 
-  const [isStarting, setIsStarting] = useState(false);
-  const startingRef = useRef(false);
   const latestAttemptId = assessment?.latestAttempt?.attemptId ?? null;
   const primaryDisabled =
-    isStarting ||
-    (assessment?.state !== "CAN_START" &&
-      !(assessment?.state === "CAN_CONTINUE" && latestAttemptId));
+    assessment?.state !== "CAN_START" &&
+    !(assessment?.state === "CAN_CONTINUE" && latestAttemptId);
 
-  function navigateToAttempt(nextAttemptId: string) {
-    if (onAttemptReady) {
-      onAttemptReady(nextAttemptId);
-      return;
-    }
-
-    router.push(
-      `/courses/${courseSlug}/learn/assessments/${assessmentId}/attempts/${nextAttemptId}`,
-    );
+  function navigateToAttempt(nextAttemptId?: string) {
+    router.push(getAttemptHref(courseSlug, assessmentId, nextAttemptId));
   }
 
   function navigateToResult(nextAttemptId: string) {
@@ -299,38 +285,6 @@ export function LearnerAssessmentEntry({
     router.push(
       `/courses/${courseSlug}/learn/assessments/${assessmentId}/attempts/${nextAttemptId}/result`,
     );
-  }
-
-  async function handlePrimaryAction() {
-    if (!assessment || primaryDisabled || startingRef.current) {
-      return;
-    }
-
-    if (assessment.state === "CAN_CONTINUE" && latestAttemptId) {
-      navigateToAttempt(latestAttemptId);
-      return;
-    }
-
-    startingRef.current = true;
-    setIsStarting(true);
-    setActionError(null);
-
-    try {
-      const response = await createOrResumeAttempt(
-        accessToken,
-        courseId,
-        assessmentId,
-      );
-      navigateToAttempt(response.attemptId);
-    } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : "Unable to open assessment.",
-      );
-      void refetch();
-    } finally {
-      startingRef.current = false;
-      setIsStarting(false);
-    }
   }
 
   if (isLoading) {
@@ -362,7 +316,6 @@ export function LearnerAssessmentEntry({
     );
   }
 
-  const visibleError = actionError;
   const attempts = history?.attempts ?? [];
   const latestAttemptFinished = isFinishedAttemptStatus(
     assessment.latestAttempt?.status,
@@ -413,10 +366,16 @@ export function LearnerAssessmentEntry({
             <button
               className="inline-flex min-h-11 items-center justify-center rounded-pill border border-primary bg-primary px-6 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
               disabled={primaryDisabled}
-              onClick={() => void handlePrimaryAction()}
+              onClick={() =>
+                navigateToAttempt(
+                  assessment.state === "CAN_CONTINUE"
+                    ? (latestAttemptId ?? undefined)
+                    : undefined,
+                )
+              }
               type="button"
             >
-              {isStarting ? "Opening..." : getPrimaryButtonLabel(assessment)}
+              {getPrimaryButtonLabel(assessment)}
             </button>
 
             {latestAttemptId && latestAttemptFinished ? (
@@ -430,12 +389,6 @@ export function LearnerAssessmentEntry({
             ) : null}
           </div>
         </div>
-
-        {visibleError ? (
-          <p className="mt-5 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
-            {visibleError}
-          </p>
-        ) : null}
       </div>
 
       <div className="space-y-6 p-6">

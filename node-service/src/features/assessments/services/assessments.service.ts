@@ -139,15 +139,21 @@ export class AssessmentsService {
         );
       }
     }
-    const availableFrom = dto.availableFrom
+    const availableFrom = typeof dto.availableFrom === 'string'
       ? new Date(dto.availableFrom)
-      : (assessment.availableFrom ?? undefined);
+      : dto.availableFrom;
 
-    const availableUntil = dto.availableUntil
+    const availableUntil = typeof dto.availableUntil === 'string'
       ? new Date(dto.availableUntil)
-      : (assessment.availableUntil ?? undefined);
+      : dto.availableUntil;
 
-    this.validateAvailabilityWindow(availableFrom, availableUntil);
+    this.validateAvailabilityWindow(
+      (availableFrom === undefined ? assessment.availableFrom : availableFrom) ??
+        undefined,
+      (availableUntil === undefined
+        ? assessment.availableUntil
+        : availableUntil) ?? undefined,
+    );
 
     const nextType = dto.type ?? assessment.type;
 
@@ -165,11 +171,8 @@ export class AssessmentsService {
       timeLimitMinutes:
         nextType === AssessmentType.QUIZ ? dto.timeLimitMinutes : null,
 
-      availableFrom:
-        dto.availableFrom !== undefined ? availableFrom : undefined,
-
-      availableUntil:
-        dto.availableUntil !== undefined ? availableUntil : undefined,
+      availableFrom,
+      availableUntil,
 
       isActive: dto.isActive,
     } satisfies UpdateAssessmentInput;

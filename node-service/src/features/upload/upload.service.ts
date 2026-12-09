@@ -27,9 +27,11 @@ export class UploadService {
     raw: 'elearning_documents',
   };
 
-  async getUploadSignature(
-    dto: GetUploadSignatureDto,
-  ): Promise<SignatureResponseDto> {
+  getUploadSignature(dto: GetUploadSignatureDto): SignatureResponseDto {
+    if (dto.entityType === 'user') {
+      throw new BadRequestException('Use the profile photo upload endpoint');
+    }
+
     const uploadPreset = this.uploadPresets[dto.resourceType];
     if (!uploadPreset) {
       throw new BadRequestException(
@@ -64,5 +66,13 @@ export class UploadService {
       folder,
       resourceType: dto.resourceType,
     };
+  }
+
+  async uploadAvatar(userId: string, buffer: Buffer) {
+    const avatarUrl = await this.cloudinaryService.uploadImage(
+      buffer,
+      `elearning/users/${userId}/avatar`,
+    );
+    return { avatarUrl };
   }
 }

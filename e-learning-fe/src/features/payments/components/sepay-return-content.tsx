@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { formatEnumLabel } from "@/lib/format-enum-label";
 import { formatPaymentMethod } from "@/features/payments/utils/payment-labels";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { getPublicCoursesByIds } from "@/features/courses/api/course-api";
 import { getCourseEnrollmentStatus } from "@/features/enrollments/api/enrollment-api";
 
 import { verifySepayReturn } from "../api/payment-api";
@@ -27,6 +28,12 @@ export function SepayReturnContent() {
     status: "loading",
   });
   const [accessState, setAccessState] = useState<EnrollmentAccessState>("idle");
+  const [verificationRun, setVerificationRun] = useState(0);
+  const [linkedCourse, setLinkedCourse] = useState<{
+    id: string;
+    slug: string;
+    title: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!queryString) return;
@@ -49,7 +56,10 @@ export function SepayReturnContent() {
         if (!isMounted) return;
         if (!receivedStatus) {
           setReturnState({
-            message: error instanceof Error ? error.message : "Payment verification failed.",
+            message:
+              error instanceof Error
+                ? error.message
+                : "Payment verification failed.",
             queryString,
             status: "error",
           });
@@ -66,7 +76,7 @@ export function SepayReturnContent() {
       isMounted = false;
       window.clearTimeout(timer);
     };
-  }, [queryString]);
+  }, [queryString, verificationRun]);
 
   const isCurrentReturnState =
     returnState.status !== "loading" && returnState.queryString === queryString;
@@ -77,6 +87,29 @@ export function SepayReturnContent() {
   const isPaidResult =
     verifiedResult?.status === "success" ||
     verifiedResult?.status === "already_paid";
+  const courseId = verifiedResult?.payment.courseId;
+  const course = linkedCourse?.id === courseId ? linkedCourse : null;
+  const courseHref = course
+    ? `/courses/${encodeURIComponent(course.slug)}`
+    : null;
+
+  useEffect(() => {
+    if (!courseId) return;
+
+    let active = true;
+    void getPublicCoursesByIds([courseId])
+      .then((courses) => {
+        if (active)
+          setLinkedCourse(courses.find(({ id }) => id === courseId) ?? null);
+      })
+      .catch(() => {
+        if (active) setLinkedCourse(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [courseId]);
 
   useEffect(() => {
     if (!isPaidResult || !verifiedResult) {
@@ -172,9 +205,16 @@ export function SepayReturnContent() {
       >
         <p className="leading-7 text-muted-foreground">{returnState.message}</p>
         <ReturnActions>
-          <ActionLink href="/payments/sepay/return" variant="secondary">
+          <button
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-5 text-sm font-semibold hover:border-primary hover:text-primary"
+            onClick={() => {
+              setReturnState({ status: "loading" });
+              setVerificationRun((run) => run + 1);
+            }}
+            type="button"
+          >
             Retry
-          </ActionLink>
+          </button>
           <ActionLink href="/courses">Back to courses</ActionLink>
         </ReturnActions>
       </ReturnShell>
@@ -201,15 +241,16 @@ export function SepayReturnContent() {
         </p>
         <PaymentSummary result={result} />
         <ReturnActions>
-          <ActionLink href={`/courses/${result.payment.courseId}/payment`}>
-            Try again
-          </ActionLink>
-          <ActionLink
-            href={`/courses/${result.payment.courseId}`}
-            variant="secondary"
-          >
-            Back to course
-          </ActionLink>
+          {courseHref ? (
+            <>
+              <ActionLink href={`${courseHref}/payment`}>Try again</ActionLink>
+              <ActionLink href={courseHref} variant="secondary">
+                Back to course
+              </ActionLink>
+            </>
+          ) : (
+            <ActionLink href="/courses">Back to courses</ActionLink>
+          )}
         </ReturnActions>
       </ReturnShell>
     );
@@ -224,17 +265,16 @@ export function SepayReturnContent() {
           callback. If you did not complete payment, return to checkout and
           cancel the pending order before creating a replacement.
         </p>
-        <p className="mt-3 rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
-          Course: {result.payment.courseId}
-        </p>
+        {course ? (
+          <p className="mt-3 text-sm font-semibold">{course.title}</p>
+        ) : null}
         <PaymentSummary result={result} />
         <ReturnActions>
-          <ActionLink
-            href={`/courses/${result.payment.courseId}/payment`}
-            variant="secondary"
-          >
-            Back to checkout
-          </ActionLink>
+          {courseHref ? (
+            <ActionLink href={`${courseHref}/payment`} variant="secondary">
+              Back to checkout
+            </ActionLink>
+          ) : null}
           <ActionLink href="/my-courses">Go to My Courses</ActionLink>
         </ReturnActions>
       </ReturnShell>
@@ -255,9 +295,9 @@ export function SepayReturnContent() {
           This course was already purchased. Course access is granted after the
           backend receives and settles the SePay IPN callback.
         </p>
-        <p className="mt-3 rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
-          Course: {result.payment.courseId}
-        </p>
+        {course ? (
+          <p className="mt-3 text-sm font-semibold">{course.title}</p>
+        ) : null}
         {accessState === "checking" ? (
           <p className="mt-3 rounded-md border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
             Checking whether your course access is active...
@@ -265,19 +305,18 @@ export function SepayReturnContent() {
         ) : null}
         <PaymentSummary result={result} />
         <ReturnActions>
-          {accessState === "ready" ? (
-            <ActionLink href={`/courses/${result.payment.courseId}/learn`}>
+          {accessState === "ready" && courseHref ? (
+            <ActionLink href={`${courseHref}/learn`}>
               Continue learning
             </ActionLink>
           ) : (
             <ActionLink href="/my-courses">Go to My Courses</ActionLink>
           )}
-          <ActionLink
-            href={`/courses/${result.payment.courseId}`}
-            variant="secondary"
-          >
-            View course
-          </ActionLink>
+          {courseHref ? (
+            <ActionLink href={courseHref} variant="secondary">
+              View course
+            </ActionLink>
+          ) : null}
         </ReturnActions>
       </ReturnShell>
     );
@@ -297,9 +336,9 @@ export function SepayReturnContent() {
         SePay confirmed this payment. Course access is granted after the backend
         receives and settles the SePay IPN callback.
       </p>
-      <p className="mt-3 rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-primary">
-        Course: {result.payment.courseId}
-      </p>
+      {course ? (
+        <p className="mt-3 text-sm font-semibold">{course.title}</p>
+      ) : null}
       {accessState === "checking" ? (
         <p className="mt-3 rounded-md border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
           Checking whether your course access is active...
@@ -307,19 +346,18 @@ export function SepayReturnContent() {
       ) : null}
       <PaymentSummary result={result} />
       <ReturnActions>
-        {accessState === "ready" ? (
-          <ActionLink href={`/courses/${result.payment.courseId}/learn`}>
+        {accessState === "ready" && courseHref ? (
+          <ActionLink href={`${courseHref}/learn`}>
             Continue learning
           </ActionLink>
         ) : (
           <ActionLink href="/my-courses">Go to My Courses</ActionLink>
         )}
-        <ActionLink
-          href={`/courses/${result.payment.courseId}`}
-          variant="secondary"
-        >
-          View course
-        </ActionLink>
+        {courseHref ? (
+          <ActionLink href={courseHref} variant="secondary">
+            View course
+          </ActionLink>
+        ) : null}
       </ReturnActions>
     </ReturnShell>
   );

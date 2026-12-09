@@ -104,6 +104,20 @@ export class InstructorCoursesController {
     return this.coursesService.findInstructorCourses(instructorId, dto);
   }
 
+  @Get(':courseId')
+  @ApiOperation({ summary: 'Get own course details - Instructor' })
+  @ApiOkResponse({ type: CourseResponseDto })
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
+  @ApiForbiddenResponse()
+  @ApiNotFoundResponse()
+  async findMyCourse(
+    @CurrentUser('sub') instructorId: string,
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+  ): Promise<CourseResponseDto> {
+    return this.coursesService.findInstructorCourseById(instructorId, courseId);
+  }
+
   @Post()
   @ApiOperation({ summary: 'Create draft course - instructor' })
   @ApiCreatedResponse({ type: CourseResponseDto })

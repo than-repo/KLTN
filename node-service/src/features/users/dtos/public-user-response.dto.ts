@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import { UserRole, GenderEnum } from 'generated/prisma/enums';
+import { UserRole } from 'generated/prisma/enums';
 
 export class PublicUserResponseDto {
   @ApiProperty({ description: 'User ID (UUID)' })
@@ -15,9 +15,13 @@ export class PublicUserResponseDto {
   @Expose()
   avatarUrl?: string | null;
 
-  @ApiPropertyOptional({ enum: GenderEnum })
+  @ApiPropertyOptional({ type: String, nullable: true })
   @Expose()
-  gender?: GenderEnum | null;
+  headline?: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @Expose()
+  bio?: string | null;
 
   @ApiProperty({ enum: UserRole })
   @Expose()

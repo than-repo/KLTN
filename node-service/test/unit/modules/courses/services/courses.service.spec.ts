@@ -200,6 +200,32 @@ describe('CoursesService', () => {
     );
   });
 
+  describe('findInstructorCourseById', () => {
+    it('returns instructor details for the requested course', async () => {
+      const result = await service.findInstructorCourseById(
+        instructorId,
+        courseId,
+      );
+
+      expect(courseRepo.findById).toHaveBeenCalledWith(courseId);
+      expect(
+        courseAccessService.ensureInstructorCanManageCourse,
+      ).toHaveBeenCalledWith(courseId, instructorId);
+      expect(result.id).toBe(courseId);
+      expect(result.status).toBe(baseCourse.status);
+    });
+
+    it('rejects a signed-in instructor who cannot manage the course', async () => {
+      courseAccessService.ensureInstructorCanManageCourse.mockRejectedValueOnce(
+        new ForbiddenException(),
+      );
+
+      await expect(
+        service.findInstructorCourseById(instructorId, courseId),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+  });
+
   describe('getLatestReviewForInstructorCourse', () => {
     it('returns the latest completed review for an owned course', async () => {
       const result = await service.getLatestReviewForInstructorCourse(

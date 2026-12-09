@@ -27,6 +27,7 @@ import {
   toIsoOrUndefined,
 } from "../utils/assessment-datetime";
 import { getErrorMessage } from "../utils/instructor-format";
+import { AssessmentLessonSelect } from "./assessment-lesson-select";
 import { InstructorModal } from "./instructor-modal";
 
 const fieldClasses =
@@ -286,32 +287,6 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
     return () => { active = false; };
   }, [courseId, accessToken]);
 
-  function getLessonOptions() {
-    const lessonOptions: {
-      value: string;
-      label: string;
-      sectionTitle?: string;
-    }[] = [
-      { value: "", label: "No lesson (assessment appears at course start)" },
-    ];
-
-    for (const section of sections) {
-      if (section.lessons && section.lessons.length > 0) {
-        for (const lesson of section.lessons) {
-          if (lesson.isActive) {
-            lessonOptions.push({
-              value: lesson.id,
-              label: `${lesson.title} (Lesson ${lesson.lessonIndex})`,
-              sectionTitle: section.title,
-            });
-          }
-        }
-      }
-    }
-
-    return lessonOptions;
-  }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -413,51 +388,13 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <label
-              className="text-sm font-medium"
-              htmlFor="assessment-after-lesson"
-            >
-              Position after lesson (optional)
-            </label>
-            <select
-              className={fieldClasses}
-              id="assessment-after-lesson"
-              onChange={(event) => update("afterLessonId", event.target.value)}
-              value={form.afterLessonId}
-              disabled={loadingLessons}
-            >
-              <option value="">
-                No lesson (assessment appears at course start)
-              </option>
-              {(() => {
-                const lessonOptions = getLessonOptions();
-                const sectionsMap = new Map<string, typeof lessonOptions>();
-                for (const opt of lessonOptions) {
-                  const sectionTitle = opt.sectionTitle ?? "Other";
-                  if (!sectionsMap.has(sectionTitle)) {
-                    sectionsMap.set(sectionTitle, []);
-                  }
-                  sectionsMap.get(sectionTitle)!.push(opt);
-                }
-                return Array.from(sectionsMap.entries()).map(
-                  ([sectionTitle, lessons]) => (
-                    <optgroup key={sectionTitle} label={sectionTitle}>
-                      {lessons.map((lesson) => (
-                        <option key={lesson.value} value={lesson.value}>
-                          {lesson.label}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ),
-                );
-              })()}
-            </select>
-            <p className="mt-1 text-xs text-muted-foreground">
-              The assessment will appear after the selected lesson in the course
-              curriculum. Leave empty to place at the start of the course.
-            </p>
-          </div>
+          <AssessmentLessonSelect
+            id="assessment-after-lesson"
+            sections={sections}
+            value={form.afterLessonId}
+            onChange={(lessonId) => update("afterLessonId", lessonId)}
+            loading={loadingLessons}
+          />
 
           <div>
             <label className="text-sm font-medium" htmlFor="assessment-pass">

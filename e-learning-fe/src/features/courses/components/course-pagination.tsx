@@ -5,10 +5,15 @@ import { buildCourseHref } from "../utils/course-data";
 
 type CoursePaginationProps = {
   meta: PaginationMeta;
+  pathname?: string;
   query: PublicCourseQuery;
 };
 
-export function CoursePagination({ meta, query }: CoursePaginationProps) {
+export function CoursePagination({
+  meta,
+  pathname = "/courses",
+  query,
+}: CoursePaginationProps) {
   if (meta.totalPages <= 1) {
     return null;
   }
@@ -26,7 +31,7 @@ export function CoursePagination({ meta, query }: CoursePaginationProps) {
       <div className="flex flex-wrap items-center justify-center gap-2">
         <PaginationLink
           disabled={!meta.hasPreviousPage}
-          href={buildCourseHref("/courses", query, { page: meta.page - 1 })}
+          href={buildCourseHref(pathname, query, { page: meta.page - 1 })}
           label="Previous"
         />
         <div className="hidden items-center gap-2 sm:flex">
@@ -39,7 +44,7 @@ export function CoursePagination({ meta, query }: CoursePaginationProps) {
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border text-foreground hover:border-primary hover:text-primary",
               ].join(" ")}
-              href={buildCourseHref("/courses", query, { page })}
+              href={buildCourseHref(pathname, query, { page })}
               key={page}
             >
               {page}
@@ -48,7 +53,7 @@ export function CoursePagination({ meta, query }: CoursePaginationProps) {
         </div>
         <PaginationLink
           disabled={!meta.hasNextPage}
-          href={buildCourseHref("/courses", query, { page: meta.page + 1 })}
+          href={buildCourseHref(pathname, query, { page: meta.page + 1 })}
           label="Next"
         />
       </div>

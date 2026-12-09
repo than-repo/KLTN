@@ -265,6 +265,7 @@ export type FileMediaWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"FileMedia"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"FileMedia"> | Date | string | null
   lesson?: Prisma.XOR<Prisma.LessonScalarRelationFilter, Prisma.LessonWhereInput>
+  playbackProgress?: Prisma.LessonProgressListRelationFilter
 }
 
 export type FileMediaOrderByWithRelationInput = {
@@ -280,6 +281,7 @@ export type FileMediaOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lesson?: Prisma.LessonOrderByWithRelationInput
+  playbackProgress?: Prisma.LessonProgressOrderByRelationAggregateInput
   _relevance?: Prisma.FileMediaOrderByRelevanceInput
 }
 
@@ -299,6 +301,7 @@ export type FileMediaWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"FileMedia"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"FileMedia"> | Date | string | null
   lesson?: Prisma.XOR<Prisma.LessonScalarRelationFilter, Prisma.LessonWhereInput>
+  playbackProgress?: Prisma.LessonProgressListRelationFilter
 }, "id" | "cloudinaryPublicId">
 
 export type FileMediaOrderByWithAggregationInput = {
@@ -349,6 +352,7 @@ export type FileMediaCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   lesson: Prisma.LessonCreateNestedOneWithoutFilesInput
+  playbackProgress?: Prisma.LessonProgressCreateNestedManyWithoutPlaybackMediaInput
 }
 
 export type FileMediaUncheckedCreateInput = {
@@ -363,6 +367,7 @@ export type FileMediaUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  playbackProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutPlaybackMediaInput
 }
 
 export type FileMediaUpdateInput = {
@@ -377,6 +382,7 @@ export type FileMediaUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lesson?: Prisma.LessonUpdateOneRequiredWithoutFilesNestedInput
+  playbackProgress?: Prisma.LessonProgressUpdateManyWithoutPlaybackMediaNestedInput
 }
 
 export type FileMediaUncheckedUpdateInput = {
@@ -391,6 +397,7 @@ export type FileMediaUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  playbackProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutPlaybackMediaNestedInput
 }
 
 export type FileMediaCreateManyInput = {
@@ -500,6 +507,11 @@ export type FileMediaSumOrderByAggregateInput = {
   sizeInBytes?: Prisma.SortOrder
 }
 
+export type FileMediaNullableScalarRelationFilter = {
+  is?: Prisma.FileMediaWhereInput | null
+  isNot?: Prisma.FileMediaWhereInput | null
+}
+
 export type FileMediaCreateNestedManyWithoutLessonInput = {
   create?: Prisma.XOR<Prisma.FileMediaCreateWithoutLessonInput, Prisma.FileMediaUncheckedCreateWithoutLessonInput> | Prisma.FileMediaCreateWithoutLessonInput[] | Prisma.FileMediaUncheckedCreateWithoutLessonInput[]
   connectOrCreate?: Prisma.FileMediaCreateOrConnectWithoutLessonInput | Prisma.FileMediaCreateOrConnectWithoutLessonInput[]
@@ -546,6 +558,22 @@ export type EnumMediaTypeEnumFieldUpdateOperationsInput = {
   set?: $Enums.MediaTypeEnum
 }
 
+export type FileMediaCreateNestedOneWithoutPlaybackProgressInput = {
+  create?: Prisma.XOR<Prisma.FileMediaCreateWithoutPlaybackProgressInput, Prisma.FileMediaUncheckedCreateWithoutPlaybackProgressInput>
+  connectOrCreate?: Prisma.FileMediaCreateOrConnectWithoutPlaybackProgressInput
+  connect?: Prisma.FileMediaWhereUniqueInput
+}
+
+export type FileMediaUpdateOneWithoutPlaybackProgressNestedInput = {
+  create?: Prisma.XOR<Prisma.FileMediaCreateWithoutPlaybackProgressInput, Prisma.FileMediaUncheckedCreateWithoutPlaybackProgressInput>
+  connectOrCreate?: Prisma.FileMediaCreateOrConnectWithoutPlaybackProgressInput
+  upsert?: Prisma.FileMediaUpsertWithoutPlaybackProgressInput
+  disconnect?: Prisma.FileMediaWhereInput | boolean
+  delete?: Prisma.FileMediaWhereInput | boolean
+  connect?: Prisma.FileMediaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FileMediaUpdateToOneWithWhereWithoutPlaybackProgressInput, Prisma.FileMediaUpdateWithoutPlaybackProgressInput>, Prisma.FileMediaUncheckedUpdateWithoutPlaybackProgressInput>
+}
+
 export type FileMediaCreateWithoutLessonInput = {
   id?: string
   cloudinaryPublicId?: string | null
@@ -557,6 +585,7 @@ export type FileMediaCreateWithoutLessonInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  playbackProgress?: Prisma.LessonProgressCreateNestedManyWithoutPlaybackMediaInput
 }
 
 export type FileMediaUncheckedCreateWithoutLessonInput = {
@@ -570,6 +599,7 @@ export type FileMediaUncheckedCreateWithoutLessonInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  playbackProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutPlaybackMediaInput
 }
 
 export type FileMediaCreateOrConnectWithoutLessonInput = {
@@ -615,6 +645,78 @@ export type FileMediaScalarWhereInput = {
   deletedAt?: Prisma.DateTimeNullableFilter<"FileMedia"> | Date | string | null
 }
 
+export type FileMediaCreateWithoutPlaybackProgressInput = {
+  id?: string
+  cloudinaryPublicId?: string | null
+  url: string
+  type: $Enums.MediaTypeEnum
+  filename?: string | null
+  mimeType?: string | null
+  sizeInBytes?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  lesson: Prisma.LessonCreateNestedOneWithoutFilesInput
+}
+
+export type FileMediaUncheckedCreateWithoutPlaybackProgressInput = {
+  id?: string
+  lessonId: string
+  cloudinaryPublicId?: string | null
+  url: string
+  type: $Enums.MediaTypeEnum
+  filename?: string | null
+  mimeType?: string | null
+  sizeInBytes?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+}
+
+export type FileMediaCreateOrConnectWithoutPlaybackProgressInput = {
+  where: Prisma.FileMediaWhereUniqueInput
+  create: Prisma.XOR<Prisma.FileMediaCreateWithoutPlaybackProgressInput, Prisma.FileMediaUncheckedCreateWithoutPlaybackProgressInput>
+}
+
+export type FileMediaUpsertWithoutPlaybackProgressInput = {
+  update: Prisma.XOR<Prisma.FileMediaUpdateWithoutPlaybackProgressInput, Prisma.FileMediaUncheckedUpdateWithoutPlaybackProgressInput>
+  create: Prisma.XOR<Prisma.FileMediaCreateWithoutPlaybackProgressInput, Prisma.FileMediaUncheckedCreateWithoutPlaybackProgressInput>
+  where?: Prisma.FileMediaWhereInput
+}
+
+export type FileMediaUpdateToOneWithWhereWithoutPlaybackProgressInput = {
+  where?: Prisma.FileMediaWhereInput
+  data: Prisma.XOR<Prisma.FileMediaUpdateWithoutPlaybackProgressInput, Prisma.FileMediaUncheckedUpdateWithoutPlaybackProgressInput>
+}
+
+export type FileMediaUpdateWithoutPlaybackProgressInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
+  filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sizeInBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lesson?: Prisma.LessonUpdateOneRequiredWithoutFilesNestedInput
+}
+
+export type FileMediaUncheckedUpdateWithoutPlaybackProgressInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  lessonId?: Prisma.StringFieldUpdateOperationsInput | string
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
+  filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mimeType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sizeInBytes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type FileMediaCreateManyLessonInput = {
   id?: string
   cloudinaryPublicId?: string | null
@@ -639,6 +741,7 @@ export type FileMediaUpdateWithoutLessonInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  playbackProgress?: Prisma.LessonProgressUpdateManyWithoutPlaybackMediaNestedInput
 }
 
 export type FileMediaUncheckedUpdateWithoutLessonInput = {
@@ -652,6 +755,7 @@ export type FileMediaUncheckedUpdateWithoutLessonInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  playbackProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutPlaybackMediaNestedInput
 }
 
 export type FileMediaUncheckedUpdateManyWithoutLessonInput = {
@@ -668,6 +772,35 @@ export type FileMediaUncheckedUpdateManyWithoutLessonInput = {
 }
 
 
+/**
+ * Count Type FileMediaCountOutputType
+ */
+
+export type FileMediaCountOutputType = {
+  playbackProgress: number
+}
+
+export type FileMediaCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  playbackProgress?: boolean | FileMediaCountOutputTypeCountPlaybackProgressArgs
+}
+
+/**
+ * FileMediaCountOutputType without action
+ */
+export type FileMediaCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FileMediaCountOutputType
+   */
+  select?: Prisma.FileMediaCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * FileMediaCountOutputType without action
+ */
+export type FileMediaCountOutputTypeCountPlaybackProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LessonProgressWhereInput
+}
+
 
 export type FileMediaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -682,6 +815,8 @@ export type FileMediaSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   updatedAt?: boolean
   deletedAt?: boolean
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
+  playbackProgress?: boolean | Prisma.FileMedia$playbackProgressArgs<ExtArgs>
+  _count?: boolean | Prisma.FileMediaCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fileMedia"]>
 
 
@@ -703,12 +838,15 @@ export type FileMediaSelectScalar = {
 export type FileMediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lessonId" | "cloudinaryPublicId" | "url" | "type" | "filename" | "mimeType" | "sizeInBytes" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["fileMedia"]>
 export type FileMediaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
+  playbackProgress?: boolean | Prisma.FileMedia$playbackProgressArgs<ExtArgs>
+  _count?: boolean | Prisma.FileMediaCountOutputTypeDefaultArgs<ExtArgs>
 }
 
 export type $FileMediaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "FileMedia"
   objects: {
     lesson: Prisma.$LessonPayload<ExtArgs>
+    playbackProgress: Prisma.$LessonProgressPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1063,6 +1201,7 @@ readonly fields: FileMediaFieldRefs;
 export interface Prisma__FileMediaClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   lesson<T extends Prisma.LessonDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LessonDefaultArgs<ExtArgs>>): Prisma.Prisma__LessonClient<runtime.Types.Result.GetResult<Prisma.$LessonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  playbackProgress<T extends Prisma.FileMedia$playbackProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FileMedia$playbackProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1448,6 +1587,30 @@ export type FileMediaDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many FileMedias to delete.
    */
   limit?: number
+}
+
+/**
+ * FileMedia.playbackProgress
+ */
+export type FileMedia$playbackProgressArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LessonProgress
+   */
+  select?: Prisma.LessonProgressSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LessonProgress
+   */
+  omit?: Prisma.LessonProgressOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LessonProgressInclude<ExtArgs> | null
+  where?: Prisma.LessonProgressWhereInput
+  orderBy?: Prisma.LessonProgressOrderByWithRelationInput | Prisma.LessonProgressOrderByWithRelationInput[]
+  cursor?: Prisma.LessonProgressWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LessonProgressScalarFieldEnum | Prisma.LessonProgressScalarFieldEnum[]
 }
 
 /**

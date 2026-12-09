@@ -11,19 +11,84 @@ import type {
 } from "../types/instructor-course";
 import {
   canDeleteCourse,
+  canSubmitCourse,
   formatCourseStatusLabel,
   formatLevelLabel,
-  getCourseStatusBadgeVariant,
   getDeleteDisabledReason,
   normalizeCourseStatus,
-  shouldHighlightReview,
 } from "../utils/course-status";
 import { formatDateTime } from "../utils/instructor-format";
 
+const cardStatusStyles = {
+  published: {
+    label: "Published",
+    variant: "success",
+    card: "border-success/35 bg-success/5",
+  },
+  approved: {
+    label: "Approved",
+    variant: "success",
+    card: "border-success/35 bg-success/5",
+  },
+  rejected: {
+    label: "Rejected",
+    variant: "danger",
+    card: "border-danger/35 bg-danger/5",
+  },
+  changes: {
+    label: "Changes requested",
+    variant: "warning",
+    card: "border-warning/45 bg-warning/5",
+  },
+  inReview: {
+    label: "In review",
+    variant: "action",
+    card: "border-primary/30 bg-primary/5",
+  },
+  draft: {
+    label: "Draft",
+    variant: "neutral",
+    card: "border-border bg-muted/45",
+  },
+} as const;
+
+function getCardStatus(
+  course: InstructorCourse,
+  review?: InstructorCourseLatestReview,
+) {
+  const status = normalizeCourseStatus(course.status);
+
+  switch (status) {
+    case "PUBLISHED":
+      return cardStatusStyles.published;
+    case "APPROVED":
+      return cardStatusStyles.approved;
+    case "ARCHIVED":
+      if (normalizeCourseStatus(review?.reviewStatus) === "REJECTED") {
+        return cardStatusStyles.rejected;
+      }
+      break;
+    case "REJECTED":
+      return cardStatusStyles.rejected;
+    case "CHANGES_REQUESTED":
+      return cardStatusStyles.changes;
+    case "IN_REVIEW":
+    case "PENDING_REVIEW":
+      return cardStatusStyles.inReview;
+    case "DRAFT":
+      return cardStatusStyles.draft;
+  }
+
+  return {
+    label: formatCourseStatusLabel(status),
+    variant: "neutral" as const,
+    card: "border-border bg-card",
+  };
+}
+
 type InstructorCourseCardProps = {
   course: InstructorCourse;
-  highlightReview: boolean;
-  latestReviewByCourse: Record<string, InstructorCourseLatestReview>;
+  latestReview?: InstructorCourseLatestReview;
   onDelete: (course: InstructorCourse) => void;
   onSubmitForReview: (course: InstructorCourse) => void;
   onViewReview: (course: InstructorCourse) => void;
@@ -32,72 +97,61 @@ type InstructorCourseCardProps = {
 
 export function InstructorCourseCard({
   course,
-  highlightReview,
-  latestReviewByCourse,
+  latestReview,
   onDelete,
   onSubmitForReview,
   onViewReview,
   submittingCourseId,
 }: InstructorCourseCardProps) {
-  const latestReview = latestReviewByCourse[course.id];
-  const statusVariant = getCourseStatusBadgeVariant(course.status);
-  const highlighted = highlightReview || shouldHighlightReview(course);
+  const statusStyle = getCardStatus(course, latestReview);
   const deleteAllowed = canDeleteCourse(course);
   const deleteReason = getDeleteDisabledReason(course);
   const isSubmitting = submittingCourseId === course.id;
 
   return (
     <article
-      className={`flex h-full flex-col rounded-lg border bg-card p-4 shadow-sm ${
-        highlighted ? "border-warning/60" : "border-border"
-      }`}
+      className={`flex h-full min-w-0 flex-col rounded-lg border p-4 shadow-sm ${statusStyle.card}`}
     >
-      <div className="flex min-h-8 flex-wrap items-start justify-between gap-2">
-        <div className="flex flex-wrap gap-2">
-          <Badge variant={statusVariant}>
-            {formatCourseStatusLabel(course.status)}
-          </Badge>
-          <Badge>{formatLevelLabel(course.level)}</Badge>
-          {course.language ? <Badge>{formatCourseLanguage(course.language)}</Badge> : null}
-        </div>
-
-        <span className="text-sm font-semibold">
+      <div className="flex min-h-8 items-start justify-between gap-2">
+        <Badge variant={statusStyle.variant}>{statusStyle.label}</Badge>
+        <span className="shrink-0 pt-1 text-sm font-semibold">
           {course.price !== undefined && course.price !== null
             ? `${Number(course.price).toLocaleString("vi-VN")} VND`
             : "Free"}
         </span>
       </div>
 
+      <div className="mt-2 flex min-h-8 flex-wrap gap-2">
+        <Badge>{formatLevelLabel(course.level)}</Badge>
+        {course.language ? (
+          <Badge>{formatCourseLanguage(course.language)}</Badge>
+        ) : null}
+      </div>
+
       <h2 className="mt-3 min-h-12 line-clamp-2 text-lg font-semibold leading-6">
         {course.title}
       </h2>
-      <p className="mt-2 min-h-12 line-clamp-2 text-sm leading-6 text-muted-foreground">
-        {course.shortDescription}
-      </p>
+      <div className="mt-2 h-[3.625rem] overflow-hidden rounded-md border border-border bg-card/70 px-2 py-1">
+        <p className="line-clamp-2 break-words text-sm leading-6 text-muted-foreground">
+          {course.shortDescription}
+        </p>
+      </div>
 
       <p className="mt-3 text-xs text-muted-foreground">
         Updated {formatDateTime(course.updatedAt ?? course.createdAt)}
       </p>
 
-      {highlighted ? (
-        <div className="mt-3 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm leading-6 text-warning">
-          Reviewer requested changes.
-          {latestReview ? (
-            <button
-              className="ml-1 font-semibold underline"
-              onClick={() => onViewReview(course)}
-              type="button"
-            >
-              View feedback
-            </button>
-          ) : null}
-        </div>
-      ) : latestReview &&
-        normalizeCourseStatus(latestReview.reviewStatus) === "APPROVED" ? (
-        <div className="mt-3 rounded-md border border-success/40 bg-success/10 p-3 text-sm leading-6 text-success">
-          Reviewer approved the course.
-        </div>
-      ) : null}
+      <div className="mt-1 flex h-11 items-center">
+        {latestReview ? (
+          <button
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
+            onClick={() => onViewReview(course)}
+            type="button"
+          >
+            View feedback
+          </button>
+        ) : null}
+      </div>
 
       <dl className="mt-4 grid gap-1 border-t border-border pt-3 text-sm text-muted-foreground">
         <div className="grid h-10 grid-cols-[6rem_minmax(0,1fr)] items-center gap-3">
@@ -116,75 +170,62 @@ export function InstructorCourseCard({
         </div>
       </dl>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <CardAction href={`/instructor/courses/${course.id}/edit`}>
-          Edit
-        </CardAction>
-        <CardAction href={`/instructor/courses/${course.id}/curriculum`}>
-          Curriculum
-        </CardAction>
-        <CardAction href={`/instructor/courses/${course.id}/assessments`}>
-          Assessments
-        </CardAction>
-        <CardAction href={`/instructor/courses/${course.id}/preview`}>
-          Preview
-        </CardAction>
-      </div>
+      <div className="mt-auto pt-3">
+        <div className="grid grid-cols-2 gap-2">
+          <CardAction href={`/instructor/courses/${course.id}/edit`}>
+            Edit
+          </CardAction>
+          <CardAction href={`/instructor/courses/${course.id}/curriculum`}>
+            Curriculum
+          </CardAction>
+          <CardAction href={`/instructor/courses/${course.id}/assessments`}>
+            Assessments
+          </CardAction>
+          <CardAction href={`/instructor/courses/${course.id}/preview`}>
+            Preview
+          </CardAction>
+        </div>
 
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
-        {deleteAllowed ? (
-          <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground transition-colors hover:bg-danger/90"
-            onClick={() => onDelete(course)}
-            type="button"
-          >
-            Delete Draft
-          </button>
-        ) : (
-          <button
-            className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-md border border-border bg-muted px-5 text-sm font-semibold text-muted-foreground"
-            disabled
-            title={deleteReason}
-            type="button"
-          >
-            Delete Draft
-          </button>
-        )}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {deleteAllowed ? (
+            <button
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-2 text-center text-sm font-semibold text-danger-foreground transition-colors hover:bg-danger/90"
+              onClick={() => onDelete(course)}
+              type="button"
+            >
+              Delete Draft
+            </button>
+          ) : (
+            <button
+              className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-md border border-border bg-muted px-2 text-center text-sm font-semibold text-muted-foreground"
+              disabled
+              title={deleteReason}
+              type="button"
+            >
+              Delete Draft
+            </button>
+          )}
 
-        {canSubmitForReviewStatus(course.status) ? (
-          <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={isSubmitting}
-            onClick={() => onSubmitForReview(course)}
-            type="button"
-          >
-            {isSubmitting ? "Submitting..." : "Submit for Review"}
-          </button>
-        ) : null}
+          {canSubmitCourse(course.status) ? (
+            <button
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-2 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={isSubmitting}
+              onClick={() => onSubmitForReview(course)}
+              type="button"
+            >
+              {isSubmitting ? "Submitting..." : "Submit for Review"}
+            </button>
+          ) : null}
+        </div>
       </div>
     </article>
   );
 }
 
-function canSubmitForReviewStatus(status?: string) {
-  const normalizedStatus = normalizeCourseStatus(status);
-
-  if (!normalizedStatus) return true;
-
-  return [
-    "DRAFT",
-    "CHANGES_REQUESTED",
-    "REJECTED",
-    "NEEDS_CHANGES",
-    "NEEDS_REVISION",
-    "REVISION_REQUIRED",
-  ].includes(normalizedStatus);
-}
-
 function CardAction({ children, href }: { children: string; href: string }) {
   return (
     <Link
-      className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
+      className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-card px-2 text-center text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
       href={href}
     >
       {children}

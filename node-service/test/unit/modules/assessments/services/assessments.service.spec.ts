@@ -289,6 +289,37 @@ describe('AssessmentsService', () => {
   });
 
   describe('updateDraftAssessment', () => {
+    it('persists cleared draft dates and limits as null', async () => {
+      assessmentRepo.findAssessmentById.mockResolvedValue({
+        ...baseAssessment,
+        availableFrom: new Date('2030-01-01T12:00:00Z'),
+        availableUntil: new Date('2030-01-02T12:00:00Z'),
+        maxAttempts: 5,
+        passingScore: 70,
+        timeLimitMinutes: 30,
+      });
+      const cleared = {
+        availableFrom: null,
+        availableUntil: null,
+        maxAttempts: null,
+        passingScore: null,
+        timeLimitMinutes: null,
+      };
+
+      await service.updateDraftAssessment(
+        instructorId,
+        courseId,
+        assessmentId,
+        cleared,
+      );
+
+      expect(assessmentRepo.updateDraftAssessment).toHaveBeenCalledWith(
+        assessmentId,
+        expect.objectContaining(cleared),
+        courseId,
+      );
+    });
+
     it('updates a draft assessment', async () => {
       const result = await service.updateDraftAssessment(
         instructorId,

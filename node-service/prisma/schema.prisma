@@ -83,6 +83,8 @@ model User {
   dateOfBirth   DateTime?   @db.Date
   gender        GenderEnum?
   avatarUrl     String?
+  headline      String?     @db.VarChar(100)
+  bio           String?     @db.Text
   role          UserRole    @default(LEARNER)
   isActive      Boolean     @default(true)
   emailVerified Boolean     @default(false)
@@ -353,6 +355,7 @@ model Lesson {
   section CourseSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   files   FileMedia[]
   skills  Skill[]       @relation("LessonSkills")
+  progress LessonProgress[]
 
   @@unique([sectionId, lessonIndex])
   @@map("lessons")
@@ -372,6 +375,7 @@ model FileMedia {
   deletedAt          DateTime?
 
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  playbackProgress LessonProgress[]
 
   @@index([lessonId])
   @@index([type])
@@ -397,12 +401,34 @@ model Enrollment {
   course  Course   @relation(fields: [courseId], references: [id], onDelete: Restrict)
   payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   user    User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  lessonProgress LessonProgress[]
 
   @@unique([userId, courseId])
   @@index([userId])
   @@index([courseId])
   @@index([status])
   @@map("enrollments")
+}
+
+model LessonProgress {
+  enrollmentId            String    @map("enrollment_id") @db.VarChar(191)
+  lessonId                String    @map("lesson_id") @db.VarChar(191)
+  lastOpenedAt            DateTime? @map("last_opened_at") @db.DateTime(3)
+  completedAt             DateTime? @map("completed_at") @db.DateTime(3)
+  playbackMediaId         String?   @map("playback_media_id") @db.VarChar(191)
+  playbackMediaVersion    DateTime? @map("playback_media_version") @db.DateTime(3)
+  playbackPositionSeconds Int?      @map("playback_position_seconds") @db.UnsignedInt
+  playbackRevision        Int       @default(0) @map("playback_revision") @db.UnsignedInt
+
+  enrollment    Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson        Lesson      @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  playbackMedia FileMedia?  @relation(fields: [playbackMediaId], references: [id], onDelete: SetNull)
+
+  @@id([enrollmentId, lessonId])
+  @@index([enrollmentId, lastOpenedAt])
+  @@index([lessonId])
+  @@index([playbackMediaId])
+  @@map("lesson_progress")
 }
 
 enum PaymentMethod {

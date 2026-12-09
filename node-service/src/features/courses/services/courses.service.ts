@@ -54,6 +54,26 @@ export class CoursesService {
     private readonly iCourseReviewRepository: ICourseReviewRepository,
   ) {}
 
+  async findInstructorCourseById(
+    instructorId: string,
+    courseId: string,
+  ): Promise<CourseResponseDto> {
+    const course = await this.iCourseRepository.findById(courseId);
+    if (!course) {
+      throw new NotFoundException('COURSE_NOT_FOUND');
+    }
+
+    await this.courseAccessService.ensureInstructorCanManageCourse(
+      courseId,
+      instructorId,
+    );
+
+    return plainToInstance(CourseResponseDto, course, {
+      excludeExtraneousValues: true,
+      groups: [COURSE_VIEW_GROUPS.INSTRUCTOR],
+    });
+  }
+
   async getLatestReviewForInstructorCourse(
     instructorId: string,
     courseId: string,

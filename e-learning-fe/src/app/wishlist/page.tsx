@@ -22,7 +22,6 @@ export default function WishlistPage() {
       <WishlistPageContent />
       <FooterSection
         brand={footerContent.brand}
-        demoNote={footerContent.demoNote}
         groups={footerContent.groups}
       />
     </main>

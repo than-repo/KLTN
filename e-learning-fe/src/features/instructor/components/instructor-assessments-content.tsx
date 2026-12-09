@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { formatEnumLabel } from "@/lib/format-enum-label";
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
@@ -47,7 +47,10 @@ export function InstructorAssessmentsContent({
     variant: "error" | "success";
   } | null>(null);
 
-  const assessments = useMemo(() => data?.data ?? [], [data]);
+  const requestVersion = useRef(0);
+  const assessments = data?.data ?? [];
+  const page = data?.meta.page ?? 1;
+  const totalPages = data?.meta.totalPages ?? 0;
 
   function showError(text: string) {
     setMessage({ text, variant: "error" });
@@ -58,15 +61,17 @@ export function InstructorAssessmentsContent({
   }
 
   async function loadAssessments(options?: {
+    page?: number;
     nextStatus?: string;
     nextType?: string;
   }) {
     if (!accessToken) return;
+    const version = ++requestVersion.current;
 
     try {
       const requestParams: Record<string, string | number> = {
         limit: 20,
-        page: 1,
+        page: options?.page ?? page,
       };
 
       const selectedType = options?.nextType ?? type;
@@ -75,18 +80,29 @@ export function InstructorAssessmentsContent({
       if (selectedType) requestParams.type = selectedType;
       if (selectedStatus) requestParams.status = selectedStatus;
 
-      const result = await getInstructorAssessments(
-        courseId,
-        requestParams,
-        accessToken,
-      );
-
-      setData(result);
+      let result = await getInstructorAssessments(courseId, requestParams, accessToken);
+      const lastPage = Math.max(result.meta.totalPages, 1);
+      if (Number(requestParams.page) > lastPage && version === requestVersion.current) {
+        result = await getInstructorAssessments(
+          courseId,
+          { ...requestParams, page: lastPage },
+          accessToken,
+        );
+      }
+      if (version === requestVersion.current) {
+        setData(result);
+        setType(selectedType);
+        setAssessmentStatus(selectedStatus);
+      }
     } catch (loadError) {
-      showError(getErrorMessage(loadError, "Could not load assessments."));
+      if (version === requestVersion.current) {
+        showError(getErrorMessage(loadError, "Could not load assessments."));
+      }
     } finally {
-      setLoading(false);
-      setFiltering(false);
+      if (version === requestVersion.current) {
+        setLoading(false);
+        setFiltering(false);
+      }
     }
   }
 
@@ -96,20 +112,27 @@ export function InstructorAssessmentsContent({
     }
 
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loader manages its own async loading state
-    void loadAssessments();
+    void loadAssessments({ page: 1 });
+    return () => { requestVersion.current += 1; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken, courseId, status]);
 
   async function handleTypeChange(value: string) {
-    setType(value);
     setFiltering(true);
-    await loadAssessments({ nextType: value });
+    setMessage(null);
+    await loadAssessments({ page: 1, nextType: value });
   }
 
   async function handleStatusChange(value: string) {
-    setAssessmentStatus(value);
     setFiltering(true);
-    await loadAssessments({ nextStatus: value });
+    setMessage(null);
+    await loadAssessments({ page: 1, nextStatus: value });
+  }
+
+  function changePage(nextPage: number) {
+    setFiltering(true);
+    setMessage(null);
+    void loadAssessments({ page: nextPage });
   }
 
   async function confirmDeleteAssessment() {
@@ -125,8 +148,8 @@ export function InstructorAssessmentsContent({
       );
 
       setAssessmentToDelete(null);
-      await loadAssessments();
       showSuccess("Assessment deleted successfully.");
+      await loadAssessments();
     } catch (deleteError) {
       showError(getErrorMessage(deleteError, "Could not delete assessment."));
     } finally {
@@ -147,8 +170,8 @@ export function InstructorAssessmentsContent({
       );
 
       setAssessmentToPublish(null);
-      await loadAssessments();
       showSuccess("Assessment published successfully.");
+      await loadAssessments();
     } catch (publishError) {
       showError(getErrorMessage(publishError, "Could not publish assessment."));
     } finally {
@@ -166,7 +189,8 @@ export function InstructorAssessmentsContent({
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <select
               className="min-h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-primary disabled:opacity-50"
-              disabled={filtering}
+              aria-label="Assessment type"
+              disabled={loading || filtering || deleting || publishing}
               onChange={(event) => handleTypeChange(event.target.value)}
               value={type}
             >
@@ -175,7 +199,8 @@ export function InstructorAssessmentsContent({
             </select>
             <select
               className="min-h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-primary disabled:opacity-50"
-              disabled={filtering}
+              aria-label="Assessment status"
+              disabled={loading || filtering || deleting || publishing}
               onChange={(event) => handleStatusChange(event.target.value)}
               value={assessmentStatus}
             >
@@ -362,6 +387,27 @@ export function InstructorAssessmentsContent({
           })}
         </div>
       )}
+      {totalPages > 1 ? (
+        <nav aria-label="Assessment pages" className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            disabled={page <= 1 || filtering || deleting || publishing}
+            onClick={() => changePage(page - 1)}
+            className="min-h-11 rounded-md border border-border bg-card px-4 text-sm font-semibold disabled:opacity-50"
+          >
+            Previous
+          </button>
+          <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+          <button
+            type="button"
+            disabled={page >= totalPages || filtering || deleting || publishing}
+            onClick={() => changePage(page + 1)}
+            className="min-h-11 rounded-md border border-border bg-card px-4 text-sm font-semibold disabled:opacity-50"
+          >
+            Next
+          </button>
+        </nav>
+      ) : null}
       <InstructorModal
         onClose={() => setAssessmentToPublish(null)}
         open={assessmentToPublish !== null}

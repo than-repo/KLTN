@@ -1,7 +1,6 @@
-import Image from "next/image";
-
 import type { UserRole } from "@/features/auth/types/auth";
 import type { PublicUserProfile } from "../types/public-user";
+import { ProfileAvatar } from "./profile-avatar";
 
 type PublicUserProfileProps = {
   profile: PublicUserProfile;
@@ -14,102 +13,49 @@ const roleLabels: Record<UserRole, string> = {
   REVIEWER: "Course reviewer",
 };
 
-const genderLabels: Record<NonNullable<PublicUserProfile["gender"]>, string> = {
-  FEMALE: "Female",
-  MALE: "Male",
-  OTHER: "Other",
-  PREFER_NOT_TO_SAY: "Prefer not to say",
-};
-
 export function PublicUserProfileView({ profile }: PublicUserProfileProps) {
   const memberSince = formatDate(profile.createdAt);
-  const initial = profile.fullName.trim().charAt(0).toUpperCase() || "U";
-
   return (
-    <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div
-        aria-hidden="true"
-        className="h-36 bg-gradient-to-r from-[#172554] via-[#1d4ed8] to-[#38bdf8] sm:h-48"
-      />
-
-      <div className="px-5 pb-8 sm:px-8 sm:pb-10">
-        <div className="-mt-14 flex flex-col gap-5 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-            {profile.avatarUrl ? (
-              <Image
-                alt={`${profile.fullName}'s profile picture`}
-                className="size-28 rounded-full border-4 border-card bg-muted object-cover sm:size-32"
-                height={128}
-                src={profile.avatarUrl}
-                unoptimized
-                width={128}
-              />
-            ) : (
-              <div
-                aria-label={`${profile.fullName}'s profile picture`}
-                className="grid size-28 place-items-center rounded-full border-4 border-card bg-primary text-4xl font-semibold text-primary-foreground sm:size-32"
-                role="img"
-              >
-                {initial}
-              </div>
+    <article className="rounded-xl border border-border bg-card">
+      <header className="flex flex-wrap gap-x-8 gap-y-6 p-5 sm:items-center sm:justify-between sm:p-8">
+        <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
+          <ProfileAvatar name={profile.fullName} src={profile.avatarUrl} />
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-primary">
+              {roleLabels[profile.role]}
+            </p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">
+              {profile.fullName}
+            </h1>
+            {profile.headline && (
+              <p className="mt-2 text-base leading-6 text-ink-muted [overflow-wrap:anywhere]">
+                {profile.headline}
+              </p>
             )}
-
-            <div className="pb-1">
-              <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                {profile.fullName}
-              </h1>
-            </div>
           </div>
-
-          <span className="w-fit rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary">
-            {roleLabels[profile.role]}
-          </span>
         </div>
+        <dl className="w-full border-t border-border pt-4 text-sm sm:flex sm:w-auto sm:flex-col sm:justify-center sm:self-stretch sm:border-t-0 sm:border-l sm:py-2 sm:pl-6">
+          <dt className="text-ink-muted">Member since</dt>
+          <dd className="mt-1 font-medium tabular-nums">
+            <time dateTime={profile.createdAt}>{memberSince}</time>
+          </dd>
+        </dl>
+      </header>
 
+      {profile.bio && (
         <section
           aria-labelledby="profile-details-heading"
-          className="mt-9 border-t border-border pt-7"
+          className="grid gap-3 border-t border-border px-5 py-6 sm:grid-cols-[6.25rem_minmax(0,1fr)] sm:gap-0 sm:px-8 sm:py-7"
         >
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2
-                className="text-xl font-semibold"
-                id="profile-details-heading"
-              >
-                About
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Public information shared by this member.
-              </p>
-            </div>
-          </div>
-
-          <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            <ProfileDetail
-              label="Gender"
-              value={
-                profile.gender ? genderLabels[profile.gender] : "Not provided"
-              }
-            />
-            <div className="rounded-xl border border-border bg-surface-pearl p-4">
-              <dt className="text-sm text-muted-foreground">Member since</dt>
-              <dd className="mt-1 font-medium">
-                <time dateTime={profile.createdAt}>{memberSince}</time>
-              </dd>
-            </div>
-          </dl>
+          <h2 className="text-base font-semibold" id="profile-details-heading">
+            About
+          </h2>
+          <p className="max-w-[68ch] whitespace-pre-wrap text-base leading-7 text-ink-muted [overflow-wrap:anywhere]">
+            {profile.bio}
+          </p>
         </section>
-      </div>
+      )}
     </article>
-  );
-}
-
-function ProfileDetail({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-border bg-surface-pearl p-4">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-1 font-medium">{value}</dd>
-    </div>
   );
 }
 

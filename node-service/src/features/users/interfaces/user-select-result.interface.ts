@@ -8,6 +8,8 @@ export interface UserSelectResult {
   dateOfBirth: Date | null;
   gender: GenderEnum | null;
   avatarUrl: string | null;
+  headline: string | null;
+  bio: string | null;
   role: UserRole;
   isActive: boolean;
   emailVerified: boolean;

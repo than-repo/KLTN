@@ -3,9 +3,10 @@ import { CourseCard } from "./course-card";
 
 type CourseGridProps = {
   courses: PublicCourse[];
+  compact?: boolean;
 };
 
-export function CourseGrid({ courses }: CourseGridProps) {
+export function CourseGrid({ courses, compact }: CourseGridProps) {
   if (courses.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-card px-5 py-14 text-center">
@@ -21,7 +22,7 @@ export function CourseGrid({ courses }: CourseGridProps) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
       {courses.map((course) => (
-        <CourseCard course={course} key={course.id} />
+        <CourseCard compact={compact} course={course} key={course.id} />
       ))}
     </div>
   );

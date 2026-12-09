@@ -120,7 +120,6 @@ export const finalCta = {
 
 export const footerContent = {
   brand: brandLabel,
-  demoNote: "Demo for learning",
   groups: [
     {
       title: "Explore",
@@ -139,7 +138,7 @@ export const footerContent = {
       ],
     },
     {
-      title: "Learning demo",
+      title: "Learning",
       links: [
         { href: "#", label: "Categories" },
         { href: "#", label: "Instructors" },
@@ -157,6 +156,5 @@ export const footerContent = {
   ],
 } satisfies {
   brand: string;
-  demoNote: string;
   groups: HomeFooterGroup[];
 };
