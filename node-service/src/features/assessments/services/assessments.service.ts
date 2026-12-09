@@ -139,17 +139,20 @@ export class AssessmentsService {
         );
       }
     }
-    const availableFrom = typeof dto.availableFrom === 'string'
-      ? new Date(dto.availableFrom)
-      : dto.availableFrom;
+    const availableFrom =
+      typeof dto.availableFrom === 'string'
+        ? new Date(dto.availableFrom)
+        : dto.availableFrom;
 
-    const availableUntil = typeof dto.availableUntil === 'string'
-      ? new Date(dto.availableUntil)
-      : dto.availableUntil;
+    const availableUntil =
+      typeof dto.availableUntil === 'string'
+        ? new Date(dto.availableUntil)
+        : dto.availableUntil;
 
     this.validateAvailabilityWindow(
-      (availableFrom === undefined ? assessment.availableFrom : availableFrom) ??
-        undefined,
+      (availableFrom === undefined
+        ? assessment.availableFrom
+        : availableFrom) ?? undefined,
       (availableUntil === undefined
         ? assessment.availableUntil
         : availableUntil) ?? undefined,
@@ -349,6 +352,13 @@ export class AssessmentsService {
 
           if (questionNumber <= 0) {
             throw new BadRequestException('Invalid difficulty distribution');
+          }
+
+          const totalQuestions = assessment.questions.length;
+          if (totalQuestions < questionNumber * 3) {
+            throw new BadRequestException(
+              `This quiz has ${totalQuestions} active questions. To publish with ${questionNumber} questions per attempt, you need at least ${questionNumber * 3} active questions.`,
+            );
           }
           const { totalPoints } = this.validateAssessmentContent(assessment);
           const published = await session.publish(totalPoints);
