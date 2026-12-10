@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
@@ -8,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { CourseLevel } from "@/features/courses/types/course";
 import { formatCourseLevel } from "@/features/courses/utils/course-data";
+import styles from "@/features/courses/components/catalog.module.css";
 import { ApiError } from "@/lib/api/client";
 import { getMyEnrollments } from "../api/enrollment-api";
 import type {
@@ -69,7 +71,7 @@ const SORT_OPTIONS: Array<{
 ];
 
 const inputClasses =
-  "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary";
+  "mt-1 min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
 
 export function MyCoursesContent() {
   const pathname = usePathname();
@@ -147,28 +149,20 @@ export function MyCoursesContent() {
 
     const queryString = params.toString();
 
-    router.push(queryString ? `${pathname}?${queryString}` : pathname);
+    router.push(queryString ? `${pathname}?${queryString}` : pathname, {
+      scroll: false,
+    });
   }
 
-  if (isLoading) {
+  if (isLoading && !result) {
     return (
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div
-            className="min-h-[320px] rounded-lg border border-border bg-card p-4"
-            key={index}
-          >
-            <div className="aspect-[16/9] rounded-md bg-muted" />
-            <div className="mt-5 h-5 w-2/3 rounded-md bg-muted" />
-            <div className="mt-3 h-4 w-full rounded-md bg-muted" />
-            <div className="mt-2 h-4 w-5/6 rounded-md bg-muted" />
-          </div>
-        ))}
-      </div>
+      <p role="status" className="py-6 text-muted-foreground">
+        Loading your courses…
+      </p>
     );
   }
 
-  if (error) {
+  if (error && !isLoading) {
     return (
       <div className="rounded-lg border border-border bg-card px-5 py-14 text-center">
         <p className="text-lg font-semibold">Courses unavailable</p>
@@ -187,7 +181,7 @@ export function MyCoursesContent() {
           Browse the catalog and enroll in a course to see it here.
         </p>
         <Link
-          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
+          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           href="/courses"
         >
           Browse courses
@@ -199,36 +193,16 @@ export function MyCoursesContent() {
   return (
     <div className="grid gap-5">
       <form
-        className="rounded-lg border border-border bg-card p-4 shadow-sm"
+        aria-label="Find enrolled courses"
+        className="grid gap-3 rounded-xl border border-border bg-card p-3 sm:p-4"
         key={queryKey}
         onSubmit={handleSubmit}
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-lg font-semibold">Find enrolled courses</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Search, filter, and sort across all your enrolled courses.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <Link
-              className="inline-flex min-h-10 items-center justify-center rounded-md border border-border px-4 text-sm font-semibold transition-colors hover:bg-muted"
-              href="/my-courses"
-            >
-              Reset
-            </Link>
-            <button
-              className="inline-flex min-h-10 items-center justify-center rounded-md border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-              type="submit"
-            >
-              Apply
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-          <label className="text-sm font-semibold" htmlFor="myCoursesSearch">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
+          <label
+            className="col-span-full text-sm font-semibold lg:col-span-1"
+            htmlFor="myCoursesSearch"
+          >
             Search
             <input
               className={inputClasses}
@@ -312,7 +286,34 @@ export function MyCoursesContent() {
             </select>
           </label>
         </div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {hasActiveFilters ? (
+            <Link
+              className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              href="/my-courses"
+              scroll={false}
+            >
+              Reset filters
+            </Link>
+          ) : null}
+          <button
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            type="submit"
+          >
+            <Search aria-hidden="true" size={16} />
+            Find courses
+          </button>
+        </div>
       </form>
+
+      <div className={styles.resultsHeading}>
+        <h2 className={styles.resultsTitle}>Enrolled courses</h2>
+        <span role="status">
+          {isLoading
+            ? "Loading courses…"
+            : `${result.meta.total.toLocaleString("en")} ${result.meta.total === 1 ? "course" : "courses"}`}
+        </span>
+      </div>
 
       {result.data.length === 0 ? (
         <div className="rounded-lg border border-border bg-card px-5 py-14 text-center">
@@ -322,14 +323,16 @@ export function MyCoursesContent() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div aria-busy={isLoading} className="min-w-0 border-t border-border">
           {result.data.map((enrollment) => (
             <MyCourseCard enrollment={enrollment} key={enrollment.id} />
           ))}
         </div>
       )}
 
-      <MyCoursesPagination meta={result.meta} query={query} />
+      <div inert={isLoading}>
+        <MyCoursesPagination meta={result.meta} query={query} />
+      </div>
     </div>
   );
 }

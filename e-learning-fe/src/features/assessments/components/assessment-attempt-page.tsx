@@ -142,7 +142,7 @@ function QuizQuestionCard({
   const questionName = `question-${question.questionId}`;
 
   return (
-    <article className="min-w-0 py-4 sm:py-6">
+    <article className="card min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
       <fieldset className="min-w-0">
         <legend className="w-full">
           <span className="flex items-baseline justify-between gap-3 text-sm">
@@ -458,7 +458,7 @@ export function AssessmentAttemptPage({
   const isTimeLow = remainingSeconds !== null && remainingSeconds <= 300;
 
   return (
-    <div className={cn("hero-text", styles.activeQuiz, className)}>
+    <div className={cn("hero-text pb-10", className)}>
       <header className={styles.heading}>
         <a
           className="sr-only z-30 rounded-md bg-card px-4 py-3 font-semibold text-primary focus:not-sr-only focus:absolute focus:top-2 focus:outline-2 focus:outline-ring"
@@ -485,10 +485,10 @@ export function AssessmentAttemptPage({
         </TextContent>
       </header>
 
-      <div className={styles.quizBody}>
+      <div className="grid gap-4">
         <aside className={styles.status} aria-label="Quiz progress">
           <div className="rounded-xl border border-border bg-muted px-3 py-2.5 sm:px-5">
-            <div className="flex items-center justify-between gap-x-2 gap-y-2 max-[359px]:flex-wrap sm:gap-x-5 min-[960px]:grid min-[960px]:grid-cols-2 min-[960px]:gap-4">
+            <div className="flex items-center justify-between gap-x-2 gap-y-2 max-[359px]:flex-wrap sm:gap-x-5">
               <div className="flex shrink-0 items-center gap-2">
                 <Clock3
                   aria-hidden="true"
@@ -538,7 +538,7 @@ export function AssessmentAttemptPage({
                 ) : null}
               </div>
               <button
-                className="min-h-11 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 sm:px-5 min-[960px]:col-span-2"
+                className="min-h-11 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 sm:px-5"
                 disabled={isLocked}
                 onClick={() => void handleSubmit()}
                 type="button"
@@ -557,12 +557,11 @@ export function AssessmentAttemptPage({
           </div>
         </aside>
 
-        <div
+        <section
           aria-label="Quiz questions"
-          className={cn("app-frame", styles.questionPane)}
+          className="grid min-w-0 scroll-mt-28 gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           id="quiz-questions"
-          role="region"
-          tabIndex={0}
+          tabIndex={-1}
         >
           {sortedQuestions.map((question) => (
             <QuizQuestionCard
@@ -585,7 +584,7 @@ export function AssessmentAttemptPage({
               saveError={saveErrors[question.questionId]}
             />
           ))}
-        </div>
+        </section>
       </div>
     </div>
   );

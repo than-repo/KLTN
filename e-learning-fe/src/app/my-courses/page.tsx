@@ -3,48 +3,83 @@ import { Suspense } from "react";
 
 import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
 import { RoleProtectedRoute } from "@/features/auth/components/role-protected-route";
+import styles from "@/features/courses/components/catalog.module.css";
 import { MyCoursesContent } from "@/features/enrollments/components/my-courses-content";
+import { footerContent } from "../_components/home-content";
+import { FooterSection } from "../_components/sections/footer-section";
 
 export const metadata: Metadata = {
   title: "My Courses | E-Learning System",
   description: "View courses you are enrolled in.",
+  other: { "page-type": "software", "site-kind": "software" },
 };
 
 const navLinks = [
   { href: "/courses", label: "Courses" },
   { href: "/my-courses", label: "My Courses" },
 ];
+const libraryFooterGroups = footerContent.groups.map((group) => ({
+  ...group,
+  links: group.links.map((link) =>
+    link.href === "#categories"
+      ? { ...link, href: "/courses#categories" }
+      : link,
+  ),
+}));
 
 export default function MyCoursesPage() {
   return (
-    <main className="min-h-screen bg-surface-pearl text-foreground">
-      <PublicNavbar brandLabel="E-Learning System" links={navLinks} />
-      <RoleProtectedRoute allowedRoles={["LEARNER"]} fallbackHref="/courses">
-        <section className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-          <div className="mb-6 rounded-lg border border-border bg-card p-6 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-              Learner dashboard
-            </p>
-            <h1 className="mt-2 text-4xl font-semibold leading-tight sm:text-5xl">
-              My Courses
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-              Keep track of your active enrollments and return to course details
-              whenever you are ready to continue.
-            </p>
+    <>
+      <PublicNavbar
+        brandLabel="E-Learning System"
+        className={`nav ${styles.navbar} sticky!`}
+        leading={
+          <a className={styles.skip} href="#my-courses-main">
+            Skip to content
+          </a>
+        }
+        links={navLinks}
+        showSearch={false}
+      />
+      <main
+        className={`${styles.catalog} flex-1 scroll-mt-48`}
+        data-learning-library
+        id="my-courses-main"
+        tabIndex={-1}
+      >
+        <section
+          aria-labelledby="my-courses-heading"
+          className={`${styles.banner} py-6! sm:py-8!`}
+        >
+          <div className="wrap learning-wrap">
+            <h1 id="my-courses-heading">My Courses</h1>
           </div>
-          <Suspense fallback={<MyCoursesLoading />}>
-            <MyCoursesContent />
-          </Suspense>
         </section>
-      </RoleProtectedRoute>
-    </main>
+        <RoleProtectedRoute allowedRoles={["LEARNER"]} fallbackHref="/courses">
+          <section aria-label="Your enrollments">
+            <div className={`wrap learning-wrap ${styles.resultsLayout}`}>
+              <Suspense fallback={<MyCoursesLoading />}>
+                <MyCoursesContent />
+              </Suspense>
+            </div>
+          </section>
+        </RoleProtectedRoute>
+      </main>
+      <FooterSection
+        brand={footerContent.brand}
+        className={`closing ${styles.footer}`}
+        groups={libraryFooterGroups}
+      />
+    </>
   );
 }
 
 function MyCoursesLoading() {
   return (
-    <div className="rounded-lg border border-border bg-card px-5 py-14 text-center text-muted-foreground">
+    <div
+      className="rounded-xl border border-border bg-card p-5 text-muted-foreground"
+      role="status"
+    >
       Loading your courses...
     </div>
   );

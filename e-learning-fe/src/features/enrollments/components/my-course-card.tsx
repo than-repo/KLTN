@@ -18,72 +18,60 @@ export function MyCourseCard({ enrollment }: MyCourseCardProps) {
   }
 
   return (
-    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-colors hover:border-primary/30 focus-within:border-primary/50">
-      <CourseImage course={course} />
+    <article className="card grid min-w-0 gap-4 border-b border-border py-4 sm:grid-cols-[minmax(9rem,23%)_minmax(0,1fr)] sm:items-start sm:gap-6">
+      <div className="overflow-hidden rounded-lg">
+        <CourseImage course={course} uploadedOnly />
+      </div>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex flex-wrap gap-2">
-          <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-            {formatEnumLabel(enrollment.status)}
-          </span>
-          {enrollment.payment ? (
-            <span className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground">
-              {formatEnumLabel(enrollment.payment.status)}
-            </span>
-          ) : null}
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(8rem,20%)_auto] lg:items-center lg:gap-6">
+        <div className="min-w-0">
+          <h3 className="line-clamp-2 text-lg font-semibold leading-snug [overflow-wrap:anywhere]">
+            {course.title}
+          </h3>
+          <p className="mt-1 line-clamp-2 text-base leading-snug text-muted-foreground [overflow-wrap:anywhere]">
+            {course.shortDescription}
+          </p>
+          <ul
+            className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground"
+            aria-label="Enrollment details"
+          >
+            <li className="font-semibold text-primary">
+              {formatEnumLabel(enrollment.status)}
+            </li>
+            <li>{formatCourseLevel(course.level)}</li>
+            {enrollment.payment ? (
+              <li>{formatEnumLabel(enrollment.payment.status)}</li>
+            ) : null}
+            <li>
+              Enrolled{" "}
+              {formatDate(enrollment.enrolledAt ?? enrollment.createdAt)}
+            </li>
+          </ul>
         </div>
 
-        <h2 className="mt-3 line-clamp-2 text-lg font-semibold leading-6 [overflow-wrap:anywhere] sm:min-h-12">
-          {course.title}
-        </h2>
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere] sm:min-h-12">
-          {course.shortDescription}
-        </p>
-
-        <div className="mt-4">
+        <div className="min-w-0">
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="text-muted-foreground">Progress</span>
             <span className="font-semibold tabular-nums">
               {Math.round(enrollment.progressPercentage)}%
             </span>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-md bg-muted">
-            <div
-              className="h-full rounded-md bg-primary"
-              style={{
-                width: `${Math.min(Math.max(enrollment.progressPercentage, 0), 100)}%`,
-              }}
-            />
-          </div>
-        </div>
-
-        <dl className="mt-4 grid gap-2 border-t border-border pt-4 text-sm text-muted-foreground">
-          <CardRow
-            label="Enrolled"
-            value={formatDate(enrollment.enrolledAt ?? enrollment.createdAt)}
+          <progress
+            aria-label={`Progress for ${course.title}`}
+            className="mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+            max={100}
+            value={Math.min(Math.max(enrollment.progressPercentage, 0), 100)}
           />
-          <CardRow label="Level" value={formatCourseLevel(course.level)} />
-        </dl>
-
-        <div className="mt-auto pt-4">
-          <Link
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-            href={`/courses/${course.slug}/learn`}
-          >
-            Continue learning
-          </Link>
         </div>
+
+        <Link
+          className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:justify-self-start"
+          href={`/courses/${course.slug}/learn`}
+        >
+          Continue learning
+        </Link>
       </div>
     </article>
-  );
-}
-
-function CardRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <dt>{label}</dt>
-      <dd className="text-right text-foreground">{value}</dd>
-    </div>
   );
 }
 

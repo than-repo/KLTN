@@ -16,7 +16,8 @@ body:has(
     [data-learning-account],
     [data-learning-catalog],
     [data-learning-course],
-    [data-learning-assessment]
+    [data-learning-assessment],
+    [data-learning-library]
   )
 ) {
   --paper: var(--learning-paper);

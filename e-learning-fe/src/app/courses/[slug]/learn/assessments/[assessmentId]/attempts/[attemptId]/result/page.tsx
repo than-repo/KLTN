@@ -36,9 +36,11 @@ export default async function AttemptResultRoute({
 
 async function getCourseOrNotFound(slug: string) {
   try {
+
     return await getPublicCourseBySlug(slug);
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 404) {
+      console.error(`Course with slug "${slug}" not found.`);
       notFound();
     }
 
