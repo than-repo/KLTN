@@ -3,6 +3,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from 'generated/prisma/client';
 import {
+  AssessmentStatus,
   CourseLevel,
   CourseReviewStatus,
   CourseStatus,
@@ -87,6 +88,21 @@ type PrismaCourseReviewWithCourse = Prisma.CourseReviewGetPayload<{
 const courseReviewWorkspaceInclude = {
   course: {
     include: {
+      assessments: {
+        where: {
+          deletedAt: null,
+          isActive: true,
+          status: { not: AssessmentStatus.ARCHIVED },
+        },
+        orderBy: [{ order: 'asc' }, { id: 'asc' }],
+        select: {
+          id: true,
+          title: true,
+          type: true,
+          status: true,
+          isCapstone: true,
+        },
+      },
       courseCategories: {
         where: {
           category: {
@@ -829,6 +845,7 @@ export class CourseReviewRepository implements ICourseReviewRepository {
       ),
       course: {
         ...courseModel.course,
+        assessments: reviewTask.course.assessments,
         sections: reviewTask.course.sections.map((section) => ({
           id: section.id,
           courseId: section.courseId,

@@ -132,6 +132,10 @@ export class DetailedAssessmentDto {
   @Expose()
   type!: AssessmentType;
 
+  @ApiProperty()
+  @Expose()
+  isCapstone!: boolean;
+
   @ApiProperty({
     enum: AssessmentStatus,
     enumName: 'AssessmentStatus',

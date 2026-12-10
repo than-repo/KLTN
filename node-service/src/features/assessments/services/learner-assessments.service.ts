@@ -119,6 +119,7 @@ export class LearnerAssessmentsService {
         title: assessment.title,
         description: assessment.description,
         type: assessment.type,
+        isCapstone: assessment.isCapstone,
 
         order: assessment.order,
         totalPoints: assessment.totalPoints,
@@ -219,6 +220,7 @@ export class LearnerAssessmentsService {
       title: assessment.title,
       description: assessment.description,
       type: assessment.type,
+      isCapstone: assessment.isCapstone,
 
       totalPoints: assessment.totalPoints,
       passingScore: assessment.passingScore,

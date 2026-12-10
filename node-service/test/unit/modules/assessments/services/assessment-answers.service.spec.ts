@@ -56,6 +56,7 @@ describe('AssessmentAnswersService', () => {
     title: 'Quiz',
     description: null,
     type: AssessmentType.QUIZ,
+    isCapstone: false,
     status: AssessmentStatus.DRAFT,
     order: 1,
     totalPoints: 10,

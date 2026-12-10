@@ -13,6 +13,8 @@ export class LearnerCourseAssessmentItemDto {
   readonly description?: string | null;
   @ApiProperty({ enum: AssessmentType })
   readonly type!: AssessmentType;
+  @ApiProperty()
+  readonly isCapstone!: boolean;
 
   @ApiProperty()
   readonly order!: number;

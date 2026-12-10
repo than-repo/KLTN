@@ -283,6 +283,7 @@ describe('Learner assessment access policy', () => {
       title: 'Quiz',
       description: null,
       type: AssessmentType.QUIZ,
+      isCapstone: true,
       order: 0,
       totalPoints: 10,
       passingScore: null,
@@ -293,7 +294,12 @@ describe('Learner assessment access policy', () => {
     };
     attempts.findPublishedAssessmentsForLearnerCourse.mockResolvedValue([
       { ...record, id: 'upcoming', availableFrom: new Date('2099-01-01') },
-      { ...record, id: 'closed', availableUntil: new Date('2000-01-01') },
+      {
+        ...record,
+        id: 'closed',
+        isCapstone: false,
+        availableUntil: new Date('2000-01-01'),
+      },
     ]);
     const response = await createLearnerService(
       attempts,
@@ -303,9 +309,38 @@ describe('Learner assessment access policy', () => {
       'upcoming',
       'closed',
     ]);
+    expect(response.assessments.map((item) => item.isCapstone)).toEqual([
+      true,
+      false,
+    ]);
     expect(
       response.assessments.every((item) => item.afterLesson === 'lesson'),
     ).toBe(true);
+  });
+
+  it('shows the capstone designation on the learner assessment entry', async () => {
+    const attempts = createAttemptRepository();
+    attempts.findAssessmentForLearnerEntry.mockResolvedValue({
+      ...assessment,
+      id: assessmentId,
+      courseId,
+      title: 'Capstone quiz',
+      description: null,
+      type: AssessmentType.QUIZ,
+      isCapstone: true,
+      totalPoints: 10,
+      passingScore: null,
+      maxAttempts: null,
+      timeLimitMinutes: null,
+      availableFrom: null,
+      availableUntil: null,
+    });
+    attempts.findLearnerAttempts.mockResolvedValue([]);
+    const response = await createLearnerService(
+      attempts,
+      access,
+    ).getLearnerAssessment(input);
+    expect(response.isCapstone).toBe(true);
   });
 
   it('still rejects starting an assessment outside its availability window', async () => {
@@ -317,6 +352,7 @@ describe('Learner assessment access policy', () => {
       title: 'Quiz',
       description: null,
       type: AssessmentType.QUIZ,
+      isCapstone: false,
       totalPoints: 10,
       passingScore: null,
       maxAttempts: null,

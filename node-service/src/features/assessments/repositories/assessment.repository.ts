@@ -1,6 +1,7 @@
 import { PrismaService } from 'src/core/database/prisma.service';
 import {
   Assessment,
+  AssessmentDraftChangedError,
   AssessmentPublishSession,
   AssessmentPublishValidationRecord,
   AssessmentType,
@@ -181,6 +182,7 @@ export class AssessmentRepository
             title: input.title,
             description: input.description,
             type: input.type,
+            isCapstone: input.isCapstone,
             status: input.status,
             order: input.order,
 
@@ -232,11 +234,26 @@ export class AssessmentRepository
     const assessment = await this.withValidAfterLesson(
       afterLesson,
       courseId,
-      (tx) =>
-        tx.assessment.update({
+      async (tx) => {
+        if (fields.isCapstone !== undefined) {
+          const drafts = await tx.$queryRaw<{ id: string }[]>`
+            SELECT id
+            FROM assessments
+            WHERE id = ${assessmentId}
+              AND status = ${AssessmentStatus.DRAFT}
+              AND deletedAt IS NULL
+            FOR UPDATE
+          `;
+          if (drafts.length === 0) {
+            throw new AssessmentDraftChangedError();
+          }
+        }
+
+        return tx.assessment.update({
           where: { id: assessmentId, courseId },
           data: { ...fields, afterLessonId: afterLesson },
-        }),
+        });
+      },
     );
 
     return AssessmentMapper.toAssessment(assessment);

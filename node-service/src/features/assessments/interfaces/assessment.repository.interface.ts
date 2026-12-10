@@ -7,6 +7,13 @@ export class InvalidAfterLessonError extends Error {
   }
 }
 
+export class AssessmentDraftChangedError extends Error {
+  constructor() {
+    super('The assessment is no longer available as a draft.');
+    this.name = 'AssessmentDraftChangedError';
+  }
+}
+
 export interface IAssessmentRepository {
   createDraftAssessment(input: CreateAssessmentInput): Promise<Assessment>;
 
@@ -110,6 +117,7 @@ export interface CreateAssessmentInput {
   title: string;
   description?: string | null;
   type: AssessmentType;
+  isCapstone?: boolean;
 
   status?: AssessmentStatus;
 
@@ -133,6 +141,7 @@ export interface UpdateAssessmentInput {
   title?: string;
   description?: string | null;
   type?: AssessmentType;
+  isCapstone?: boolean;
   status?: AssessmentStatus;
 
   order?: number;
@@ -187,6 +196,7 @@ export interface Assessment {
   title: string;
   description: string | null;
   type: AssessmentType;
+  isCapstone: boolean;
   status: AssessmentStatus;
 
   order: number;

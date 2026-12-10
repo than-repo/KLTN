@@ -2682,6 +2682,7 @@ export const AssessmentScalarFieldEnum = {
   description: 'description',
   type: 'type',
   status: 'status',
+  isCapstone: 'isCapstone',
   order: 'order',
   totalPoints: 'totalPoints',
   passingScore: 'passingScore',

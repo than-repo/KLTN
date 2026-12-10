@@ -59,6 +59,8 @@ export class LearnerAssessmentDto {
   readonly title!: string;
   readonly description?: string | null;
   readonly type!: string;
+  @ApiProperty()
+  readonly isCapstone!: boolean;
 
   readonly totalPoints!: number;
   readonly passingScore?: number | null;
