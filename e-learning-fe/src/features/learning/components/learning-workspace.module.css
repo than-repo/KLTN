@@ -1,0 +1,483 @@
+.workspace {
+  --background: var(--learning-paper);
+  --foreground: var(--learning-ink);
+  --muted: var(--learning-tint);
+  --muted-foreground: var(--learning-quiet);
+  --border: var(--learning-line);
+  --input: var(--learning-line);
+  --primary: var(--learning-accent);
+  --primary-focus: var(--learning-hover);
+  --ring: var(--learning-ring);
+  --surface-pearl: var(--learning-paper);
+  --ink: var(--learning-ink);
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.workspace :is(a, button, summary, [role="tabpanel"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+
+.topBarInner {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 12px;
+  padding-block: 8px;
+}
+
+.courseTitle {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  padding-bottom: 3px;
+  font-size: 0.975rem;
+  font-weight: 660;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.backLink,
+.utilityButton,
+.completionButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.backLink {
+  justify-self: start;
+  padding-inline: 0;
+  color: var(--primary);
+  text-underline-offset: 4px;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+.utilityButton {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--primary);
+}
+
+.utilityButton:hover {
+  border-color: var(--primary);
+  background: var(--muted);
+}
+
+.outlineToggle {
+  justify-self: end;
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.courseProgress {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  gap: 4px;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.courseProgress progress {
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--primary);
+  accent-color: var(--primary);
+}
+
+.courseProgress progress::-webkit-progress-bar {
+  background: var(--muted);
+}
+
+.courseProgress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.courseProgress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.skipLink {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  z-index: 2;
+  transform: translateY(-160%);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: var(--primary);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.skipLink:focus {
+  transform: none;
+}
+
+.layout {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+  padding-block: clamp(16px, 3vw, 36px) 40px;
+}
+
+.main {
+  min-width: 0;
+  scroll-margin-top: 170px;
+}
+
+.lesson {
+  --lesson-inset: clamp(14px, 2vw, 22px);
+  display: grid;
+  gap: 16px;
+}
+
+.lessonHeadingInner {
+  --mo-light: #e4f1e9;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 18px var(--lesson-inset);
+  background: var(--muted);
+}
+
+.lessonPosition {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.lessonHeading h2 {
+  margin-top: 7px;
+  font-size: clamp(1.65rem, 3.5vw, 2.75rem);
+  font-weight: 680;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.viewer,
+.tabCard {
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.viewerToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 10px var(--lesson-inset);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.visualMedia {
+  display: grid;
+  place-items: center;
+  background: #111c1c;
+  color: #fff;
+}
+
+.resourceMedia {
+  display: grid;
+  place-items: center;
+  background: var(--background);
+}
+
+.completion {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.completion p {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.completion p[role="alert"] {
+  color: var(--danger);
+}
+
+.completionButton {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: white;
+}
+
+.completionButton[aria-pressed="true"] {
+  border-color: var(--border);
+  background: var(--muted);
+  color: var(--primary);
+}
+
+.completionButton:enabled:hover {
+  border-color: var(--primary-focus);
+  background: var(--primary-focus);
+  color: white;
+}
+
+.completionButton:disabled {
+  opacity: 0.7;
+}
+
+.lessonNavigation {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 10px;
+}
+
+.lessonNavigation a {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 0.9rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.lessonNavigation a[rel="next"] {
+  justify-content: space-between;
+}
+
+.lessonNavigation a:hover {
+  border-color: var(--primary);
+}
+
+.lessonNavigation svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.lessonNavigation small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+
+.tabList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-inline: var(--lesson-inset);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabList button {
+  min-height: 44px;
+  border-block: 2px solid transparent;
+  padding-inline: 6px;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.tabList button[aria-selected="true"] {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+}
+
+.tabList button:hover {
+  color: var(--primary);
+}
+
+.tabPanel {
+  padding: var(--lesson-inset);
+}
+
+.workspace :is(.tabList button, .tabPanel):focus-visible {
+  outline-offset: -2px;
+}
+
+.sidebar {
+  display: none;
+  min-width: 0;
+}
+
+.outline {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.outlineGroup {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+
+.outlineSummary {
+  min-height: 44px;
+  padding: 6px 4px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 7px;
+}
+
+.outlineSummary::-webkit-details-marker {
+  display: none;
+}
+
+.outlineSummary:hover {
+  background: var(--muted);
+}
+
+.outlineChevron {
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+.outlineGroup[open] .outlineChevron {
+  transform: rotate(180deg);
+}
+
+.outlineLesson {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  min-height: 50px;
+  align-items: start;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.outlineLesson:hover {
+  background: var(--muted);
+}
+
+.outlineLesson[aria-current="page"] {
+  border-color: var(--primary);
+  background: var(--muted);
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 24px), 560px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog::backdrop {
+  background: rgb(12 25 24 / 65%);
+}
+
+.dialogHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 64rem) {
+  .topBarInner {
+    grid-template-columns: auto minmax(0, 1fr) minmax(125px, 16%);
+    gap: 24px;
+    padding-block: 9px;
+  }
+
+  .courseTitle,
+  .courseProgress {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .courseTitle {
+    padding: 0;
+    font-size: 1.125rem;
+  }
+
+  .outlineToggle {
+    display: none;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 31%);
+  }
+
+  .main {
+    scroll-margin-top: 83px;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 81px;
+    display: block;
+    max-height: calc(100svh - 96px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html.m-enter) .lessonHeadingInner {
+    animation: lesson-enter 260ms ease-out both;
+  }
+
+  @keyframes lesson-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}

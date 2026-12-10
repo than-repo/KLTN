@@ -1,7 +1,9 @@
+import { Check, ChevronDown, ClipboardList } from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import type { SectionLessonsState } from "./learning-course-page";
+import styles from "./learning-workspace.module.css";
 import type {
   LearningAssessment,
   LearningLessonSummary,
@@ -24,6 +26,8 @@ type CourseCurriculumSidebarProps = {
   sections: LearningSectionSummary[];
   sectionsError: boolean;
   sectionsMeta: LearningPaginationMeta | null;
+  sectionCount: number;
+  lessonCount: number;
 };
 
 function getOrderedAssessments(assessments: LearningAssessment[]) {
@@ -66,26 +70,24 @@ export function CourseCurriculumSidebar({
   sections,
   sectionsError,
   sectionsMeta,
+  sectionCount,
+  lessonCount,
 }: CourseCurriculumSidebarProps) {
   const orderedAssessments = getOrderedAssessments(assessments);
   const hasAssessments = orderedAssessments.length > 0;
 
   return (
-    <section className="rounded-lg border border-border bg-card p-4 shadow-sm">
+    <section className={styles.outline}>
       <div className="hidden items-start justify-between gap-4 lg:flex">
         <div className="min-w-0">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-            Course content
-          </p>
-
-          <h2 className="mt-1 text-xl font-semibold leading-tight">
-            Curriculum
+          <h2 className="text-xl font-semibold leading-tight">
+            Course outline
           </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {sectionCount} {sectionCount === 1 ? "section" : "sections"} ·{" "}
+            {lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}
+          </p>
         </div>
-
-        <span className="shrink-0 rounded-md border border-border bg-surface-pearl px-3 py-1 text-sm font-semibold">
-          {sections.length + (hasAssessments ? 1 : 0)}
-        </span>
       </div>
 
       {sectionsError ? (
@@ -110,7 +112,7 @@ export function CourseCurriculumSidebar({
 
           return (
             <details
-              className="rounded-md border border-border bg-background p-3 open:border-primary/40"
+              className={styles.outlineGroup}
               key={section.id}
               open={hasActiveLesson || sectionIndex === 0}
               onToggle={(event) => {
@@ -119,7 +121,7 @@ export function CourseCurriculumSidebar({
                 }
               }}
             >
-              <summary className="cursor-pointer list-none">
+              <summary className={styles.outlineSummary}>
                 <div className="flex items-start gap-3">
                   <span className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-surface-pearl text-sm font-semibold">
                     {sectionIndex + 1}
@@ -131,9 +133,15 @@ export function CourseCurriculumSidebar({
                     </h3>
 
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {section.lessonCount} lessons
+                      {section.lessonCount}{" "}
+                      {section.lessonCount === 1 ? "lesson" : "lessons"}
                     </p>
                   </div>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={styles.outlineChevron}
+                    size={16}
+                  />
                 </div>
               </summary>
 
@@ -167,16 +175,7 @@ export function CourseCurriculumSidebar({
                   return (
                     <Link
                       aria-current={isActive ? "page" : undefined}
-                      className={[
-                        "grid grid-cols-[32px_minmax(0,1fr)] gap-3 rounded-md border p-3 text-left transition-colors",
-                        isCompleted
-                          ? isActive
-                            ? "border-emerald-700 bg-emerald-100 text-emerald-950"
-                            : "border-emerald-300 bg-emerald-50 text-emerald-950 hover:border-emerald-600"
-                          : isActive
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-card hover:border-primary/50",
-                      ].join(" ")}
+                      className={styles.outlineLesson}
                       href={`/courses/${courseSlug}/learn?lesson=${encodeURIComponent(
                         lesson.id,
                       )}`}
@@ -184,20 +183,22 @@ export function CourseCurriculumSidebar({
                       onClick={onLessonClick}
                     >
                       <span className="grid size-8 place-items-center rounded-md border border-border bg-surface-pearl text-xs font-semibold text-foreground">
-                        {lessonIndex + 1}
+                        {isCompleted ? (
+                          <Check aria-hidden="true" size={16} />
+                        ) : (
+                          lessonIndex + 1
+                        )}
                       </span>
 
                       <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-ink-muted">
-                          Lesson {lessonIndex + 1}
-                        </span>
-
-                        <span className="mt-1 block break-words text-sm font-semibold leading-snug">
+                        <span className="block break-words text-sm font-semibold leading-snug">
                           {lesson.title}
                         </span>
 
                         <span className="mt-1 block text-xs text-muted-foreground">
-                          {lesson.fileCount} files
+                          {isActive && "Current lesson · "}
+                          {lesson.fileCount}{" "}
+                          {lesson.fileCount === 1 ? "file" : "files"}
                           {isCompleted && (
                             <span className="font-semibold text-emerald-800">
                               {" · Completed"}
@@ -277,13 +278,13 @@ export function CourseCurriculumSidebar({
 
         {hasAssessments ? (
           <details
-            className="rounded-md border border-border bg-background p-3 open:border-primary/40"
+            className={styles.outlineGroup}
             open={Boolean(activeAssessmentId)}
           >
-            <summary className="cursor-pointer list-none">
+            <summary className={styles.outlineSummary}>
               <div className="flex items-start gap-3">
                 <span className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-surface-pearl text-sm font-semibold">
-                  A
+                  <ClipboardList aria-hidden="true" size={16} />
                 </span>
 
                 <div className="min-w-0 flex-1">
@@ -292,9 +293,17 @@ export function CourseCurriculumSidebar({
                   </h3>
 
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {orderedAssessments.length} assessments
+                    {orderedAssessments.length}{" "}
+                    {orderedAssessments.length === 1
+                      ? "assessment"
+                      : "assessments"}
                   </p>
                 </div>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={styles.outlineChevron}
+                  size={16}
+                />
               </div>
             </summary>
 

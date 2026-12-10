@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { PublicCourse } from "@/features/courses/types/course";
-import { formatCoursePrice } from "@/features/courses/utils/course-data";
 import { ApiError } from "@/lib/api/client";
 
 import { getCourseEnrollmentStatus } from "../api/enrollment-api";
@@ -64,22 +63,12 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
   }, [accessToken, course.id, pathname, router, shouldCheckEnrollment]);
 
   if (status === "loading" || isChecking) {
-    return (
-      <CtaShell
-        course={course}
-        eyebrow="Enrollment"
-        message="Checking your enrollment..."
-      />
-    );
+    return <CtaShell message="Checking your enrollment..." />;
   }
 
   if (status === "guest") {
     return (
-      <CtaShell
-        course={course}
-        eyebrow="Start learning"
-        message="Sign in to enroll in this course."
-      >
+      <CtaShell message="Sign in to enroll in this course.">
         <Link className={primaryButtonClasses} href={loginHref}>
           Enroll now
         </Link>
@@ -88,22 +77,12 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
   }
 
   if (user?.role !== "LEARNER") {
-    return (
-      <CtaShell
-        course={course}
-        eyebrow="Unavailable"
-        message="Only learner accounts can enroll in courses."
-      />
-    );
+    return <CtaShell message="Only learner accounts can enroll in courses." />;
   }
 
   if (enrollmentStatus?.enrolled) {
     return (
-      <CtaShell
-        course={course}
-        eyebrow="Enrolled"
-        message="You are enrolled in this course."
-      >
+      <CtaShell message="You are enrolled in this course.">
         <Link
           className={secondaryButtonClasses}
           href={`/courses/${course.slug}/learn`}
@@ -116,11 +95,11 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
 
   return (
     <CtaShell
-      course={course}
-      eyebrow="Enrollment"
       message={
         error ??
-        "Continue to a simulated checkout. Your enrollment is created after payment succeeds."
+        (course.price && course.price > 0
+          ? "Your course is available once the simulated payment is confirmed."
+          : null)
       }
     >
       <Link className={primaryButtonClasses} href={paymentHref}>
@@ -131,31 +110,23 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
 }
 
 const primaryButtonClasses =
-  "inline-flex min-h-11 w-full items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus";
+  "inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus";
 const secondaryButtonClasses =
-  "inline-flex min-h-11 w-full items-center justify-center rounded-md border border-border bg-background px-6 text-base font-semibold text-foreground transition-colors hover:border-primary hover:text-primary";
+  "inline-flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-background px-6 text-base font-semibold text-foreground transition-colors hover:border-primary hover:text-primary";
 
 function CtaShell({
   children,
-  course,
-  eyebrow,
   message,
 }: {
   children?: React.ReactNode;
-  course: PublicCourse;
-  eyebrow: string;
-  message: string;
+  message: string | null;
 }) {
   return (
-    <section className="mt-5 border-t border-border pt-5">
-      <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-        {eyebrow}
-      </p>
-      <p className="mt-2 text-3xl font-semibold">
-        {formatCoursePrice(course.price)}
-      </p>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">{message}</p>
-      {children ? <div className="mt-4">{children}</div> : null}
-    </section>
+    <div className="grid gap-3">
+      {message && (
+        <p className="text-sm leading-6 text-muted-foreground">{message}</p>
+      )}
+      {children}
+    </div>
   );
 }

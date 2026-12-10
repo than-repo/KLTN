@@ -17,6 +17,7 @@ type CourseLearnRouteProps = {
 export const metadata: Metadata = {
   title: "Learning | E-Learning System",
   description: "Continue a course with sections, lessons, and learning files.",
+  other: { "page-type": "software", "site-kind": "software" },
 };
 
 export default async function CourseLearnRoute({

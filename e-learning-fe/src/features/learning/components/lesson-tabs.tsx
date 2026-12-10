@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
-import type { LearningFile, LearningLessonDetail } from "../types/learning-course";
-import {
-  mediaTypeClasses,
-  mediaTypeLabels,
-  mediaTypeMarks,
-} from "../utils/learning-course";
+import type {
+  LearningFile,
+  LearningLessonDetail,
+} from "../types/learning-course";
+import { mediaTypeLabels, mediaTypeMarks } from "../utils/learning-course";
+import styles from "./learning-workspace.module.css";
 
-type LearningTab = "overview" | "resources";
+const tabs = ["overview", "resources"] as const;
+type LearningTab = (typeof tabs)[number];
 
 type LessonTabsProps = {
   lesson: LearningLessonDetail;
@@ -18,61 +19,67 @@ type LessonTabsProps = {
 
 export function LessonTabs({ lesson }: LessonTabsProps) {
   const [activeTab, setActiveTab] = useState<LearningTab>("overview");
+  const tabId = useId();
+
+  function handleTabKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const nextTab =
+      event.key === "Home"
+        ? "overview"
+        : event.key === "End" || activeTab === "overview"
+          ? "resources"
+          : "overview";
+    setActiveTab(nextTab);
+    event.currentTarget
+      .querySelectorAll<HTMLButtonElement>("button")
+      [tabs.indexOf(nextTab)]?.focus();
+  }
 
   return (
-    <section className="mb-20 rounded-lg border border-border bg-card shadow-sm lg:mb-0">
+    <section aria-label="Lesson details" className={`panel ${styles.tabCard}`}>
       <div
         aria-label="Lesson details"
-        className="flex gap-2 border-b border-border bg-background p-3"
+        className={styles.tabList}
+        onKeyDown={handleTabKey}
         role="tablist"
       >
-        <TabButton
-          isActive={activeTab === "overview"}
-          label="Overview"
-          onClick={() => setActiveTab("overview")}
-        />
-        <TabButton
-          isActive={activeTab === "resources"}
-          label="Resources"
-          onClick={() => setActiveTab("resources")}
-        />
+        {tabs.map((tab) => (
+          <button
+            key={tab}
+            aria-controls={`${tabId}-${tab}-panel`}
+            aria-selected={activeTab === tab}
+            id={`${tabId}-${tab}`}
+            onClick={() => setActiveTab(tab)}
+            role="tab"
+            tabIndex={activeTab === tab ? 0 : -1}
+            type="button"
+          >
+            {tab === "overview"
+              ? "Overview"
+              : `Resources (${lesson.files.length})`}
+          </button>
+        ))}
       </div>
 
-      <div className="p-4 sm:p-5">
-        {activeTab === "overview" ? (
-          <LessonOverview lesson={lesson} />
-        ) : (
-          <LessonResources files={lesson.files} />
-        )}
-      </div>
+      {tabs.map((tab) => (
+        <div
+          key={tab}
+          aria-labelledby={`${tabId}-${tab}`}
+          className={styles.tabPanel}
+          hidden={activeTab !== tab}
+          id={`${tabId}-${tab}-panel`}
+          role="tabpanel"
+          tabIndex={0}
+        >
+          {tab === "overview" ? (
+            <LessonOverview lesson={lesson} />
+          ) : (
+            <LessonResources files={lesson.files} />
+          )}
+        </div>
+      ))}
     </section>
-  );
-}
-
-function TabButton({
-  isActive,
-  label,
-  onClick,
-}: {
-  isActive: boolean;
-  label: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      aria-selected={isActive}
-      className={[
-        "min-h-10 rounded-md border px-4 text-sm font-semibold transition-colors",
-        isActive
-          ? "border-primary bg-primary text-primary-foreground"
-          : "border-border bg-card hover:border-primary hover:text-primary",
-      ].join(" ")}
-      onClick={onClick}
-      role="tab"
-      type="button"
-    >
-      {label}
-    </button>
   );
 }
 
@@ -82,27 +89,16 @@ function LessonOverview({ lesson }: { lesson: LearningLessonDetail }) {
   return (
     <div className="grid gap-5">
       <div>
-        <h3 className="text-xl font-semibold leading-tight">Lesson overview</h3>
+        <h3 className="text-lg font-semibold leading-tight">Lesson overview</h3>
         <p className="mt-3 whitespace-pre-line break-words text-base leading-7 text-muted-foreground">
           {lesson.description ??
             "Use the lesson viewer above and the resources tab to access the files for this lesson."}
         </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <OverviewFact label="Attached files" value={`${lesson.files.length}`} />
-        <OverviewFact
-          label="Primary content"
-          value={
-            lesson.files[0] ? mediaTypeLabels[lesson.files[0].type] : "None"
-          }
-        />
-        <OverviewFact label="Skills" value={`${skills.length}`} />
-      </div>
-
       {skills.length > 0 && (
         <div>
-          <h4 className="text-sm font-semibold uppercase tracking-wide text-ink-muted">
+          <h4 className="text-sm font-semibold text-ink-muted">
             Skills taught in this lesson
           </h4>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -122,20 +118,11 @@ function LessonOverview({ lesson }: { lesson: LearningLessonDetail }) {
   );
 }
 
-function OverviewFact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border border-border bg-surface-pearl p-4">
-      <p className="text-sm font-semibold text-muted-foreground">{label}</p>
-      <p className="mt-1 break-words text-xl font-semibold">{value}</p>
-    </div>
-  );
-}
-
 function LessonResources({ files }: { files: LearningFile[] }) {
   if (files.length === 0) {
     return (
       <div className="rounded-md border border-border bg-surface-pearl px-4 py-8 text-center">
-        <h3 className="text-xl font-semibold leading-tight">No resources</h3>
+        <h3 className="text-lg font-semibold leading-tight">No resources</h3>
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
           No resources have been added for this lesson.
         </p>
@@ -145,7 +132,7 @@ function LessonResources({ files }: { files: LearningFile[] }) {
 
   return (
     <div>
-      <h3 className="text-xl font-semibold leading-tight">Lesson resources</h3>
+      <h3 className="text-lg font-semibold leading-tight">Lesson resources</h3>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {files.map((file, index) => (
           <ResourceCard file={file} index={index} key={file.id} />
@@ -164,10 +151,8 @@ function ResourceCard({ file, index }: { file: LearningFile; index: number }) {
       target="_blank"
     >
       <span
-        className={[
-          "grid size-10 place-items-center rounded-md border text-sm font-semibold",
-          mediaTypeClasses[file.type],
-        ].join(" ")}
+        aria-hidden="true"
+        className="grid size-10 place-items-center rounded-md border bg-muted text-sm font-semibold text-primary"
       >
         {mediaTypeMarks[file.type]}
       </span>
@@ -176,7 +161,7 @@ function ResourceCard({ file, index }: { file: LearningFile; index: number }) {
           {mediaTypeLabels[file.type]} {index + 1}
         </span>
         <span className="mt-1 block text-sm text-muted-foreground">
-          Open resource
+          Opens in a new tab
         </span>
       </span>
     </a>

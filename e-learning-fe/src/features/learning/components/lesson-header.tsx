@@ -1,123 +1,79 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
+import { LearningSpotlight } from "@/components/layout/learning-spotlight";
+
 import type {
   LearningLessonDetail,
   LearningLessonSummary,
 } from "../types/learning-course";
+import styles from "./learning-workspace.module.css";
 
 type LessonHeaderProps = {
-  courseSlug: string;
   lesson: LearningLessonDetail;
   lessonNumber: number;
-  nextLesson: Pick<LearningLessonSummary, "id" | "title"> | null;
-  previousLesson: Pick<LearningLessonSummary, "id" | "title"> | null;
   sectionNumber?: number;
   sectionTitle: string;
 };
 
+type LessonNavigationProps = {
+  courseSlug: string;
+  nextLesson: Pick<LearningLessonSummary, "id" | "title"> | null;
+  previousLesson: Pick<LearningLessonSummary, "id" | "title"> | null;
+};
+
 export function LessonHeader({
-  courseSlug,
   lesson,
   lessonNumber,
-  nextLesson,
-  previousLesson,
   sectionNumber,
   sectionTitle,
 }: LessonHeaderProps) {
-  const skills = lesson.skills ?? [];
-
   return (
-    <section className="rounded-lg border border-border bg-card p-4 shadow-sm sm:p-5">
-      <div className="flex flex-wrap gap-2 text-sm font-semibold">
-        {sectionNumber ? (
-          <span className="rounded-md border border-border bg-surface-pearl px-3 py-1">
-            Section {sectionNumber}
-          </span>
-        ) : null}
-
-        <span className="rounded-md border border-border bg-background px-3 py-1">
-          Lesson {lessonNumber}
-        </span>
-      </div>
-
-      <h2 className="mt-4 break-words text-2xl font-semibold leading-tight sm:text-3xl">
-        {lesson.title}
-      </h2>
-
-      <p className="mt-2 break-words text-sm font-semibold text-ink-muted">
-        {sectionTitle}
-      </p>
-
-      {lesson.description ? (
-        <p className="mt-3 max-w-3xl whitespace-pre-line break-words text-base leading-7 text-muted-foreground">
-          {lesson.description}
+    <section
+      aria-labelledby="current-lesson-title"
+      className={`hero ${styles.lessonHeading}`}
+      data-enter
+    >
+      <LearningSpotlight className={styles.lessonHeadingInner}>
+        <p className={styles.lessonPosition}>
+          {sectionNumber ? `Section ${sectionNumber} · ` : ""}Lesson{" "}
+          {lessonNumber}
+          {sectionNumber ? ` · ${sectionTitle}` : ""}
         </p>
-      ) : null}
-
-      {skills.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2" aria-label="Lesson skills">
-          {skills.map((skill) => (
-            <SkillDifficultyBadge
-              key={skill.id}
-              difficulty={skill.difficulty}
-              title={skill.description ?? undefined}
-            >
-              {skill.canonicalName}
-            </SkillDifficultyBadge>
-          ))}
-        </div>
-      )}
-
-      {(previousLesson || nextLesson) && (
-        <nav
-          aria-label="Lesson navigation"
-          className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-        >
-          {previousLesson && (
-            <LessonNavigationLink
-              href={getLessonHref(courseSlug, previousLesson.id)}
-              label="Previous"
-              title={previousLesson.title}
-            />
-          )}
-
-          {nextLesson && (
-            <LessonNavigationLink
-              align="right"
-              href={getLessonHref(courseSlug, nextLesson.id)}
-              label="Next"
-              title={nextLesson.title}
-            />
-          )}
-        </nav>
-      )}
+        <h2 id="current-lesson-title">{lesson.title}</h2>
+      </LearningSpotlight>
     </section>
   );
 }
 
-function LessonNavigationLink({
-  align = "left",
-  href,
-  label,
-  title,
-}: {
-  align?: "left" | "right";
-  href: string;
-  label: string;
-  title: string;
-}) {
+export function LessonNavigation({
+  courseSlug,
+  nextLesson,
+  previousLesson,
+}: LessonNavigationProps) {
+  if (!previousLesson && !nextLesson) return null;
+
   return (
-    <Link
-      className={[
-        "min-h-14 rounded-md border border-border bg-background px-4 py-2 text-sm font-semibold transition-colors hover:border-primary hover:text-primary sm:max-w-[48%]",
-        align === "right" ? "text-left sm:ml-auto sm:text-right" : "text-left",
-      ].join(" ")}
-      href={href}
-    >
-      <span className="block text-xs uppercase text-ink-muted">{label}</span>
-      <span className="mt-1 block truncate">{title}</span>
-    </Link>
+    <nav aria-label="Lesson navigation" className={styles.lessonNavigation}>
+      {previousLesson && (
+        <Link href={getLessonHref(courseSlug, previousLesson.id)} rel="prev">
+          <ArrowLeft aria-hidden="true" size={18} />
+          <span>
+            <small>Previous lesson</small>
+            {previousLesson.title}
+          </span>
+        </Link>
+      )}
+      {nextLesson && (
+        <Link href={getLessonHref(courseSlug, nextLesson.id)} rel="next">
+          <span>
+            <small>Next lesson</small>
+            {nextLesson.title}
+          </span>
+          <ArrowRight aria-hidden="true" size={18} />
+        </Link>
+      )}
+    </nav>
   );
 }
 

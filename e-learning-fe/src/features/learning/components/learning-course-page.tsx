@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft, Check, List, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -47,8 +48,9 @@ import {
 import { getYoutubeEmbedUrl } from "../utils/media-url";
 import { CourseCurriculumSidebar } from "./course-curriculum-sidebar";
 import { LessonContentViewer } from "./lesson-content-viewer";
-import { LessonHeader } from "./lesson-header";
+import { LessonHeader, LessonNavigation } from "./lesson-header";
 import { LessonTabs } from "./lesson-tabs";
+import styles from "./learning-workspace.module.css";
 
 const SECTION_PAGE_LIMIT = 20;
 const LESSON_PAGE_LIMIT = 20;
@@ -436,11 +438,13 @@ export function LearningCoursePage({
         completedLessonIds={completedLessonIds}
         courseSlug={course.slug}
         isLoadingSections={isSectionsLoading}
+        lessonCount={course.contentSummary.lessonCount}
         onLessonClick={() => setIsCurriculumOpen(false)}
         onLoadSectionLessons={loadSectionLessons}
         onLoadSections={loadNextSectionsPage}
         sectionLessonsById={sectionLessonsById}
         sections={sections}
+        sectionCount={course.contentSummary.sectionCount}
         sectionsError={sectionsError}
         sectionsMeta={sectionsMeta}
       />
@@ -453,7 +457,7 @@ export function LearningCoursePage({
   );
 
   return (
-    <div className="min-h-screen bg-surface-pearl text-foreground">
+    <div className={styles.workspace}>
       <LearningTopBar
         course={course}
         progressPercentage={
@@ -467,8 +471,8 @@ export function LearningCoursePage({
         onOpenCurriculum={() => setIsCurriculumOpen(true)}
       />
 
-      <div className="mx-auto grid w-full max-w-[1500px] gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
-        <main className="min-w-0">
+      <div className={`wrap learning-wrap ${styles.layout}`}>
+        <main className={styles.main} id="learning-content" tabIndex={-1}>
           {shouldShowLesson &&
           activeLesson &&
           sectionsError &&
@@ -549,10 +553,7 @@ export function LearningCoursePage({
           )}
         </main>
 
-        <aside
-          aria-label="Course curriculum"
-          className="hidden min-w-0 lg:sticky lg:top-[88px] lg:block lg:max-h-[calc(100vh-110px)] lg:self-start lg:overflow-y-auto"
-        >
+        <aside aria-label="Course curriculum" className={styles.sidebar}>
           {!isCurriculumOpen ? sidebar : null}
         </aside>
       </div>
@@ -560,7 +561,7 @@ export function LearningCoursePage({
       {isCurriculumOpen ? (
         <dialog
           aria-labelledby={`${curriculumId}-title`}
-          className="fixed inset-0 m-auto h-[calc(100dvh-1.5rem)] max-h-none w-[calc(100%-1.5rem)] max-w-none flex-col overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl backdrop:bg-black/50 open:flex lg:open:hidden"
+          className={styles.dialog}
           id={curriculumId}
           ref={curriculumDialog}
           onCancel={(event) => {
@@ -568,22 +569,22 @@ export function LearningCoursePage({
             setIsCurriculumOpen(false);
           }}
         >
-          <div className="flex items-center justify-between gap-4 border-b border-border bg-background px-4 py-3">
+          <div className={styles.dialogHeader}>
             <div className="min-w-0">
               <h2
                 className="text-sm font-semibold text-primary"
                 id={`${curriculumId}-title`}
               >
-                Course curriculum
+                Course outline
               </h2>
               <p className="truncate text-sm">{course.title}</p>
             </div>
             <button
-              className="min-h-11 shrink-0 rounded-md border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+              className={styles.utilityButton}
               onClick={() => setIsCurriculumOpen(false)}
               type="button"
             >
-              Close
+              <X aria-hidden="true" size={18} /> Close
             </button>
           </div>
           <div className="min-h-0 overflow-y-auto overscroll-contain p-4">
@@ -659,29 +660,34 @@ function LearningLessonPanel({
   }
 
   return (
-    <div className="grid gap-5">
+    <div className={styles.lesson}>
+      <LessonHeader
+        lesson={activeLesson}
+        lessonNumber={
+          lessonContext?.lessonNumber ?? activeLesson.lessonIndex + 1
+        }
+        sectionNumber={lessonContext?.sectionNumber}
+        sectionTitle={lessonContext?.section.title ?? "Current lesson"}
+      />
+
       <LessonContentViewer
         accessToken={accessToken}
         courseId={courseId}
         lesson={activeLesson}
         progress={progress}
-        sectionTitle={lessonContext?.section.title ?? "Current lesson"}
       />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className={styles.completion}>
         <button
           aria-busy={completionPending}
-          className={[
-            "rounded-md border px-4 py-2 text-sm font-semibold disabled:opacity-70",
-            completed
-              ? "border-emerald-700 bg-emerald-700 text-white enabled:hover:bg-emerald-800"
-              : "border-border bg-card enabled:hover:border-primary",
-          ].join(" ")}
+          aria-pressed={completed}
+          className={styles.completionButton}
           disabled={completionPending}
           onClick={() => void onCompletionChange(activeLesson.id, !completed)}
           type="button"
         >
-          {completed ? "Completed" : "Mark as Complete"}
+          <Check aria-hidden="true" size={18} />
+          {completed ? "Lesson complete" : "Mark as complete"}
         </button>
         {completionError && (
           <p role="alert">Could not save completion. Try again.</p>
@@ -694,16 +700,10 @@ function LearningLessonPanel({
         )}
       </div>
 
-      <LessonHeader
+      <LessonNavigation
         courseSlug={courseSlug}
-        lesson={activeLesson}
-        lessonNumber={
-          lessonContext?.lessonNumber ?? activeLesson.lessonIndex + 1
-        }
         nextLesson={lessonContext?.nextLesson ?? null}
         previousLesson={lessonContext?.previousLesson ?? null}
-        sectionNumber={lessonContext?.sectionNumber}
-        sectionTitle={lessonContext?.section.title ?? "Current lesson"}
       />
 
       {navigationUnavailable ? (
@@ -745,38 +745,23 @@ function LearningTopBar({
     : Math.min(99, Math.round(progressPercentage));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card/95 text-foreground shadow-sm backdrop-blur">
-      <div className="mx-auto flex w-full max-w-[1500px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <Link
-          className="shrink-0 rounded-md border border-border bg-background px-4 py-2 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
-          href="/my-courses"
-        >
-          Back
+    <header className={`nav ${styles.topBar}`}>
+      <div className={`wrap learning-wrap ${styles.topBarInner}`}>
+        <a className={styles.skipLink} href="#learning-content">
+          Skip to lesson
+        </a>
+        <Link className={styles.backLink} href="/my-courses">
+          <ArrowLeft aria-hidden="true" size={18} /> My courses
         </Link>
 
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-            Learning workspace
-          </p>
+        <h1 className={styles.courseTitle}>{course.title}</h1>
 
-          <h1 className="truncate text-base font-semibold leading-tight sm:text-lg">
-            {course.title}
-          </h1>
-        </div>
-
-        <div className="hidden shrink-0 items-center gap-2 text-xs font-semibold sm:flex">
-          <TopBarStat
-            label="Sections"
-            value={course.contentSummary.sectionCount}
-          />
-          <TopBarStat
-            label="Lessons"
-            value={course.contentSummary.lessonCount}
-          />
-          <TopBarStat
-            completed={courseCompleted}
-            label="Progress"
-            value={`${displayedProgress}%`}
+        <div className={styles.courseProgress}>
+          <span>{displayedProgress}% complete</span>
+          <progress
+            aria-label="Course progress"
+            max={100}
+            value={displayedProgress}
           />
         </div>
 
@@ -784,38 +769,15 @@ function LearningTopBar({
           aria-controls={curriculumOpen ? curriculumId : undefined}
           aria-expanded={curriculumOpen}
           aria-haspopup="dialog"
-          className="min-h-11 shrink-0 rounded-md border border-border bg-background px-3 text-sm font-semibold transition-colors hover:border-primary hover:text-primary lg:hidden"
+          className={`${styles.utilityButton} ${styles.outlineToggle}`}
           onClick={onOpenCurriculum}
           ref={curriculumTrigger}
           type="button"
         >
-          Curriculum
+          <List aria-hidden="true" size={18} /> Course outline
         </button>
       </div>
     </header>
-  );
-}
-
-function TopBarStat({
-  completed = false,
-  label,
-  value,
-}: {
-  completed?: boolean;
-  label: string;
-  value: number | string;
-}) {
-  return (
-    <span
-      className={[
-        "rounded-md border px-3 py-1",
-        completed
-          ? "border-emerald-700 bg-emerald-700 text-white"
-          : "border-border bg-background",
-      ].join(" ")}
-    >
-      {value} {label}
-    </span>
   );
 }
 

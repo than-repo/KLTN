@@ -11,7 +11,12 @@
 }
 
 body:has(
-  > :is([data-learning-home], [data-learning-account], [data-learning-catalog])
+  > :is(
+    [data-learning-home],
+    [data-learning-account],
+    [data-learning-catalog],
+    [data-learning-course]
+  )
 ) {
   --paper: var(--learning-paper);
   --tint: var(--learning-tint);
