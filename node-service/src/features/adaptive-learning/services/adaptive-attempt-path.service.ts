@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Inject,
@@ -55,7 +56,7 @@ export class AdaptiveAttemptPathService {
 
       if (status === null) throw new NotFoundException('Attempt not found');
       if (status === 'INELIGIBLE') {
-        throw new ConflictException(
+        throw new BadRequestException(
           'Mastery updates require a graded quiz attempt',
         );
       }

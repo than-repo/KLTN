@@ -117,7 +117,7 @@ export interface CreateAssessmentInput {
   title: string;
   description?: string | null;
   type: AssessmentType;
-  isCapstone?: boolean;
+  isCertificateQuiz?: boolean;
 
   status?: AssessmentStatus;
 
@@ -141,7 +141,7 @@ export interface UpdateAssessmentInput {
   title?: string;
   description?: string | null;
   type?: AssessmentType;
-  isCapstone?: boolean;
+  isCertificateQuiz?: boolean;
   status?: AssessmentStatus;
 
   order?: number;
@@ -196,7 +196,7 @@ export interface Assessment {
   title: string;
   description: string | null;
   type: AssessmentType;
-  isCapstone: boolean;
+  isCertificateQuiz: boolean;
   status: AssessmentStatus;
 
   order: number;

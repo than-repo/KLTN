@@ -60,7 +60,7 @@ export class LearnerAssessmentDto {
   readonly description?: string | null;
   readonly type!: string;
   @ApiProperty()
-  readonly isCapstone!: boolean;
+  readonly isCertificateQuiz!: boolean;
 
   readonly totalPoints!: number;
   readonly passingScore?: number | null;

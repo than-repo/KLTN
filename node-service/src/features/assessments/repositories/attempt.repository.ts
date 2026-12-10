@@ -74,7 +74,7 @@ export class AttemptRepository implements IAttemptRepository {
         title: true,
         description: true,
         type: true,
-        isCapstone: true,
+        isCertificateQuiz: true,
 
         order: true,
         totalPoints: true,
@@ -123,7 +123,7 @@ export class AttemptRepository implements IAttemptRepository {
         title: true,
         description: true,
         type: true,
-        isCapstone: true,
+        isCertificateQuiz: true,
         status: true,
 
         totalPoints: true,
@@ -408,7 +408,7 @@ export class AttemptRepository implements IAttemptRepository {
             title: true,
             description: true,
             type: true,
-            isCapstone: true,
+            isCertificateQuiz: true,
             status: true,
             totalPoints: true,
             passingScore: true,

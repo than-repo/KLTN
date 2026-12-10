@@ -83,10 +83,10 @@ describe('ReviewerCoursesService', () => {
       assessments: [
         {
           id: 'assessment-1',
-          title: 'Final project',
-          type: 'PROJECT',
+          title: 'Certificate quiz',
+          type: 'QUIZ',
           status: 'DRAFT',
-          isCapstone: true,
+          isCertificateQuiz: true,
         },
       ],
       sections: [

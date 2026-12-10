@@ -182,7 +182,7 @@ export class AssessmentRepository
             title: input.title,
             description: input.description,
             type: input.type,
-            isCapstone: input.isCapstone,
+            isCertificateQuiz: input.isCertificateQuiz,
             status: input.status,
             order: input.order,
 
@@ -235,7 +235,7 @@ export class AssessmentRepository
       afterLesson,
       courseId,
       async (tx) => {
-        if (fields.isCapstone !== undefined) {
+        if (fields.isCertificateQuiz !== undefined) {
           const drafts = await tx.$queryRaw<{ id: string }[]>`
             SELECT id
             FROM assessments

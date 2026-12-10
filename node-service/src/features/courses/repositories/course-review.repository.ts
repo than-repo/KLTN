@@ -100,7 +100,7 @@ const courseReviewWorkspaceInclude = {
           title: true,
           type: true,
           status: true,
-          isCapstone: true,
+          isCertificateQuiz: true,
         },
       },
       courseCategories: {

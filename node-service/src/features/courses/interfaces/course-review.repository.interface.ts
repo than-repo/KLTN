@@ -142,7 +142,7 @@ export interface CourseReviewWorkspaceModel extends CourseReviewCourseModel {
       title: string;
       type: AssessmentType;
       status: AssessmentStatus;
-      isCapstone: boolean;
+      isCertificateQuiz: boolean;
     }[];
     sections: {
       id: string;

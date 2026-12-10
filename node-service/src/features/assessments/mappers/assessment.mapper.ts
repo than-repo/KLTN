@@ -15,7 +15,7 @@ export class AssessmentMapper {
       description: assessmentPrisma.description,
 
       type: AssessmentMapper.toAssessmentType(assessmentPrisma.type),
-      isCapstone: assessmentPrisma.isCapstone,
+      isCertificateQuiz: assessmentPrisma.isCertificateQuiz,
       status: AssessmentMapper.toAssessmentStatus(assessmentPrisma.status),
 
       order: assessmentPrisma.order,

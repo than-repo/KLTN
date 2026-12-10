@@ -104,7 +104,7 @@ class TimeLimitAllowedForAssessmentTypeConstraint implements ValidatorConstraint
 
 export class CreateAssessmentDto {
   @ApiPropertyOptional({
-    description: 'Designates this assessment as a capstone.',
+    description: 'Marks this quiz as counting toward the certificate level.',
     default: false,
   })
   @Transform(({ obj, key }) => (obj as Record<string, unknown>)[key], {
@@ -112,7 +112,7 @@ export class CreateAssessmentDto {
   })
   @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
   @IsBoolean()
-  isCapstone?: boolean;
+  isCertificateQuiz?: boolean;
 
   @ApiProperty({
     example: 'JavaScript Fundamentals Quiz',

@@ -283,7 +283,7 @@ describe('Learner assessment access policy', () => {
       title: 'Quiz',
       description: null,
       type: AssessmentType.QUIZ,
-      isCapstone: true,
+      isCertificateQuiz: true,
       order: 0,
       totalPoints: 10,
       passingScore: null,
@@ -297,7 +297,7 @@ describe('Learner assessment access policy', () => {
       {
         ...record,
         id: 'closed',
-        isCapstone: false,
+        isCertificateQuiz: false,
         availableUntil: new Date('2000-01-01'),
       },
     ]);
@@ -309,7 +309,7 @@ describe('Learner assessment access policy', () => {
       'upcoming',
       'closed',
     ]);
-    expect(response.assessments.map((item) => item.isCapstone)).toEqual([
+    expect(response.assessments.map((item) => item.isCertificateQuiz)).toEqual([
       true,
       false,
     ]);
@@ -318,16 +318,16 @@ describe('Learner assessment access policy', () => {
     ).toBe(true);
   });
 
-  it('shows the capstone designation on the learner assessment entry', async () => {
+  it('shows the certificate quiz flag on the learner assessment entry', async () => {
     const attempts = createAttemptRepository();
     attempts.findAssessmentForLearnerEntry.mockResolvedValue({
       ...assessment,
       id: assessmentId,
       courseId,
-      title: 'Capstone quiz',
+      title: 'Certificate quiz',
       description: null,
       type: AssessmentType.QUIZ,
-      isCapstone: true,
+      isCertificateQuiz: true,
       totalPoints: 10,
       passingScore: null,
       maxAttempts: null,
@@ -340,7 +340,7 @@ describe('Learner assessment access policy', () => {
       attempts,
       access,
     ).getLearnerAssessment(input);
-    expect(response.isCapstone).toBe(true);
+    expect(response.isCertificateQuiz).toBe(true);
   });
 
   it('still rejects starting an assessment outside its availability window', async () => {
@@ -352,7 +352,7 @@ describe('Learner assessment access policy', () => {
       title: 'Quiz',
       description: null,
       type: AssessmentType.QUIZ,
-      isCapstone: false,
+      isCertificateQuiz: false,
       totalPoints: 10,
       passingScore: null,
       maxAttempts: null,
