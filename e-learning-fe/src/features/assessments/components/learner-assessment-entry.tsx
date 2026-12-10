@@ -82,7 +82,7 @@ function getStateLabel(assessment: LearnerAssessment) {
 function getPrimaryButtonLabel(assessment: LearnerAssessment) {
   switch (assessment.state) {
     case "CAN_START":
-      return assessment.maxAttempts === 1 ? "Prepare for quiz" : "Open quiz";
+      return assessment.maxAttempts === 1 ? "Prepare for quiz" : "Start quiz";
     case "CAN_CONTINUE":
       return "Continue attempt";
     case "FINALIZING":
@@ -146,7 +146,7 @@ function AssessmentEntrySkeleton() {
           <div className="h-4 w-full rounded bg-muted" />
           <div className="h-4 w-4/5 rounded bg-muted" />
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-3">
           <div className="h-20 rounded-xl bg-muted" />
           <div className="h-20 rounded-xl bg-muted" />
           <div className="h-20 rounded-xl bg-muted" />
@@ -396,15 +396,6 @@ export function LearnerAssessmentEntry({
           <AssessmentMetaItem
             label="Total points"
             value={formatNumber(assessment.totalPoints)}
-          />
-          <AssessmentMetaItem
-            label="Passing score"
-            value={
-              assessment.passingScore === null ||
-              assessment.passingScore === undefined
-                ? "No minimum"
-                : String(assessment.passingScore)
-            }
           />
           <AssessmentMetaItem
             label="Time limit"

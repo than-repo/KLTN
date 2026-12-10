@@ -42,6 +42,7 @@ import type {
 } from "../types/learning-course";
 import {
   flattenLessons,
+  getAssessmentLessonId,
   pickPrimaryFile,
   type LessonBundle,
 } from "../utils/learning-course";
@@ -429,10 +430,21 @@ export function LearningCoursePage({
     enabled: Boolean(accessToken && course.id),
   });
 
+  const activeAssessment = assessments.find(
+    ({ id }) => id === activeAssessmentId,
+  );
+  const activeAssessmentLessonId = activeAssessment
+    ? getAssessmentLessonId(activeAssessment)
+    : null;
+  const activeAssessmentSectionId = lessonOrder?.find(
+    ({ lesson }) => lesson.id === activeAssessmentLessonId,
+  )?.section.id;
+
   const sidebar = (
     <>
       <CourseCurriculumSidebar
         activeAssessmentId={activeAssessmentId}
+        activeAssessmentSectionId={activeAssessmentSectionId}
         activeLessonId={isViewingAssessment ? undefined : activeLesson?.id}
         assessments={assessments}
         completedLessonIds={completedLessonIds}
@@ -503,6 +515,7 @@ export function LearningCoursePage({
           ) : isViewingAssessmentList ? (
             <CourseAssessmentList
               assessments={assessments}
+              lessonOrder={lessonOrder}
               courseSlug={course.slug}
               error={assessmentsError}
               isLoading={isAssessmentsLoading}
@@ -947,8 +960,10 @@ function CourseAssessmentList({
   courseSlug,
   error,
   isLoading,
+  lessonOrder,
 }: {
   assessments: LearningAssessment[];
+  lessonOrder?: LessonBundle[] | null;
   courseSlug: string;
   error?: string | null;
   isLoading: boolean;
@@ -983,6 +998,22 @@ function CourseAssessmentList({
     );
   }
 
+  const lessonPositions = new Map(
+    lessonOrder?.map(({ lesson }, index) => [lesson.id, index]),
+  );
+  const assessmentPosition = (assessment: LearningAssessment) => {
+    const lessonId = getAssessmentLessonId(assessment);
+    return lessonId === null ? -1 : (lessonPositions.get(lessonId) ?? Infinity);
+  };
+  const orderedAssessments = [...assessments].sort((first, second) => {
+    const firstPosition = assessmentPosition(first);
+    const secondPosition = assessmentPosition(second);
+    if (firstPosition !== secondPosition) return firstPosition - secondPosition;
+    return (
+      first.order - second.order || first.title.localeCompare(second.title)
+    );
+  });
+
   return (
     <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
       <div>
@@ -999,7 +1030,7 @@ function CourseAssessmentList({
       </div>
 
       <div className="mt-6 grid gap-4">
-        {assessments.map((assessment) => (
+        {orderedAssessments.map((assessment) => (
           <Link
             className="group rounded-xl border border-border bg-background p-5 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
             href={`/courses/${courseSlug}/learn?assessment=${encodeURIComponent(
@@ -1031,13 +1062,6 @@ function CourseAssessmentList({
               </div>
 
               <div className="grid shrink-0 gap-2 text-sm text-muted-foreground sm:text-right">
-                <span>
-                  Passing:{" "}
-                  <strong className="text-foreground">
-                    {assessment.passingScore ?? "No minimum"}
-                  </strong>
-                </span>
-
                 <span>
                   Time:{" "}
                   <strong className="text-foreground">

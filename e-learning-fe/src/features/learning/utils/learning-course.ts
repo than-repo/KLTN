@@ -5,6 +5,15 @@ import type {
   LearningSection,
 } from "../types/learning-course";
 
+export function getAssessmentLessonId(assessment: {
+  afterLesson?: string | null;
+  afterLessonId?: string | null;
+}) {
+  return assessment.afterLesson === undefined
+    ? (assessment.afterLessonId ?? null)
+    : assessment.afterLesson;
+}
+
 export type LessonBundle = {
   lesson: LearningLesson;
   lessonNumber: number;

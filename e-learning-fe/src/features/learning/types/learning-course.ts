@@ -137,6 +137,8 @@ export type LearningAssessmentStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export type LearningAssessment = {
   id: string;
+  afterLesson?: string | null;
+  afterLessonId?: string | null;
   title: string;
   description?: string | null;
   type: LearningAssessmentType;

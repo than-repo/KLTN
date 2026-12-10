@@ -1,16 +1,13 @@
 "use client";
 
-import { formatQuestionType } from "../utils/assessment-labels";
-
+import { ArrowLeft, Clock3 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAssessmentAttempt } from "../hooks/use-assessment-attempt";
 
-import type {
-  ActiveAttempt,
-  ActiveAttemptQuestion,
-} from "../types/assessment";
+import type { ActiveAttemptQuestion } from "../types/assessment";
+import styles from "./assessment-workspace.module.css";
 
 type AssessmentAttemptPageProps = {
   accessToken: string;
@@ -43,11 +40,7 @@ function TextContent({
   );
 }
 
-function formatDuration(seconds?: number | null) {
-  if (seconds === undefined || seconds === null) {
-    return "No time limit";
-  }
-
+function formatDuration(seconds: number) {
   const safeSeconds = Math.max(0, seconds);
   const minutes = Math.floor(safeSeconds / 60);
   const remainingSeconds = safeSeconds % 60;
@@ -57,30 +50,17 @@ function formatDuration(seconds?: number | null) {
   ).padStart(2, "0")}`;
 }
 
-function formatDateTime(value?: string | null) {
-  if (!value) {
-    return "—";
-  }
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
-
 function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
 function AttemptPageSkeleton() {
   return (
-    <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+    <section
+      aria-busy="true"
+      aria-label="Loading questions"
+      className="rounded-xl border border-border bg-card p-4 sm:p-6"
+    >
       <div className="animate-pulse space-y-6">
         <div className="h-5 w-28 rounded bg-muted" />
 
@@ -90,34 +70,13 @@ function AttemptPageSkeleton() {
           <div className="h-4 w-4/5 rounded bg-muted" />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-          <div className="space-y-4">
-            <div className="h-52 rounded-2xl bg-muted" />
-            <div className="h-52 rounded-2xl bg-muted" />
-          </div>
-
-          <div className="h-72 rounded-2xl bg-muted" />
+        <div className="grid gap-4">
+          <div className="h-14 rounded-lg bg-muted" />
+          <div className="h-52 rounded-lg bg-muted" />
+          <div className="h-52 rounded-lg bg-muted" />
         </div>
       </div>
     </section>
-  );
-}
-
-function AttemptMeta({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | number;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-background p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
-
-      <p className="mt-1 text-sm font-semibold text-foreground">{value}</p>
-    </div>
   );
 }
 
@@ -139,14 +98,16 @@ function QuestionOption({
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-4 text-sm transition",
-        checked && "border-primary bg-primary/5",
+        "flex min-h-13 cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-base transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary",
+        checked
+          ? "border-primary bg-primary/10"
+          : "border-border bg-background hover:border-primary/60",
         disabled && "cursor-not-allowed opacity-70",
       )}
     >
       <input
         checked={checked}
-        className="mt-1 h-4 w-4 accent-current"
+        className="mt-0.5 size-5 shrink-0 scroll-mt-28 accent-primary"
         disabled={disabled}
         name={name}
         onChange={() => onChange(value)}
@@ -181,83 +142,81 @@ function QuizQuestionCard({
   const questionName = `question-${question.questionId}`;
 
   return (
-    <article className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-pill border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+    <article className="min-w-0 py-4 sm:py-6">
+      <fieldset className="min-w-0">
+        <legend className="w-full">
+          <span className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="font-semibold text-primary">
               Question {question.order + 1}
             </span>
-
-            <span className="rounded-pill border border-border bg-background px-3 py-1 text-xs font-semibold text-muted-foreground">
-              {formatQuestionType(question.type)}
+            <span className="shrink-0 text-muted-foreground">
+              {question.points} {question.points === 1 ? "point" : "points"}
             </span>
-          </div>
+          </span>
+          <span
+            className="mt-2 block whitespace-pre-line break-words text-lg font-semibold leading-snug text-foreground"
+            id={questionName}
+          >
+            {question.questionText}
+          </span>
+        </legend>
 
-          <div className="mt-4 text-lg font-semibold leading-7 text-foreground">
-            <TextContent>{question.questionText}</TextContent>
-          </div>
-        </div>
+        <div className="mt-4 grid gap-2">
+          {question.type === "MULTIPLE_CHOICE" ? (
+            question.options && question.options.length > 0 ? (
+              question.options.map((option) => (
+                <QuestionOption
+                  checked={answer === option}
+                  disabled={disabled}
+                  key={option}
+                  label={option}
+                  name={questionName}
+                  onChange={onAnswerChange}
+                  value={option}
+                />
+              ))
+            ) : (
+              <p className="rounded-xl border border-danger/20 bg-danger/5 p-4 text-sm text-danger">
+                This question has no options configured.
+              </p>
+            )
+          ) : null}
 
-        <span className="shrink-0 rounded-pill border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
-          {question.points} {question.points === 1 ? "point" : "points"}
-        </span>
-      </div>
-
-      <div className="mt-5 space-y-3">
-        {question.type === "MULTIPLE_CHOICE" ? (
-          question.options && question.options.length > 0 ? (
-            question.options.map((option) => (
+          {question.type === "TRUE_FALSE" ? (
+            <>
               <QuestionOption
-                checked={answer === option}
+                checked={answer.toLowerCase() === "true"}
                 disabled={disabled}
-                key={option}
-                label={option}
+                label="True"
                 name={questionName}
                 onChange={onAnswerChange}
-                value={option}
+                value="true"
               />
-            ))
-          ) : (
-            <p className="rounded-xl border border-danger/20 bg-danger/5 p-4 text-sm text-danger">
-              This question has no options configured.
-            </p>
-          )
-        ) : null}
 
-        {question.type === "TRUE_FALSE" ? (
-          <>
-            <QuestionOption
-              checked={answer.toLowerCase() === "true"}
+              <QuestionOption
+                checked={answer.toLowerCase() === "false"}
+                disabled={disabled}
+                label="False"
+                name={questionName}
+                onChange={onAnswerChange}
+                value="false"
+              />
+            </>
+          ) : null}
+
+          {question.type === "FILL_IN_THE_BLANK" ? (
+            <textarea
+              aria-labelledby={questionName}
+              className="min-h-28 w-full scroll-mt-28 rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-70"
               disabled={disabled}
-              label="True"
-              name={questionName}
-              onChange={onAnswerChange}
-              value="true"
+              onChange={(event) => onAnswerChange(event.target.value)}
+              maxLength={5000}
+              placeholder="Type your answer..."
+              value={answer}
             />
-
-            <QuestionOption
-              checked={answer.toLowerCase() === "false"}
-              disabled={disabled}
-              label="False"
-              name={questionName}
-              onChange={onAnswerChange}
-              value="false"
-            />
-          </>
-        ) : null}
-
-        {question.type === "FILL_IN_THE_BLANK" ? (
-          <textarea
-            className="min-h-28 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-70"
-            disabled={disabled}
-            onChange={(event) => onAnswerChange(event.target.value)}
-            maxLength={5000}
-            placeholder="Type your answer..."
-            value={answer}
-          />
-        ) : null}
-      </div>
+          ) : null}
+        </div>
+      </fieldset>
 
       {saveError ? (
         <p className="mt-4 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
@@ -265,9 +224,9 @@ function QuizQuestionCard({
         </p>
       ) : null}
 
-      <div className="mt-5 flex justify-end">
+      <div className="mt-3 flex justify-end">
         <button
-          className="inline-flex min-h-10 items-center justify-center rounded-pill border border-border bg-background px-4 text-sm font-semibold transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 scroll-mt-28 items-center justify-center rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
           disabled={disabled || isSaving}
           onClick={onSave}
           type="button"
@@ -279,94 +238,6 @@ function QuizQuestionCard({
   );
 }
 
-function AttemptSidebar({
-  activeAttempt,
-  answeredCount,
-  isSubmitting,
-  onSubmit,
-  remainingSeconds,
-  totalQuestions,
-}: {
-  activeAttempt: ActiveAttempt;
-  answeredCount: number;
-  isSubmitting: boolean;
-  onSubmit: () => Promise<void>;
-  remainingSeconds: number | null;
-  totalQuestions: number;
-}) {
-  const isTimeLow = remainingSeconds !== null && remainingSeconds <= 300;
-
-  return (
-    <aside className="rounded-2xl border border-border bg-card p-5 shadow-sm lg:sticky lg:top-24">
-      <h3 className="text-base font-semibold">Attempt summary</h3>
-
-      <div className="mt-4 space-y-3">
-        <AttemptMeta
-          label="Attempt"
-          value={`#${activeAttempt.attemptNumber}`}
-        />
-
-        <AttemptMeta
-          label="Started"
-          value={formatDateTime(activeAttempt.startedAt)}
-        />
-
-        <div
-          className={cn(
-            "hidden rounded-xl border p-4 lg:block",
-            isTimeLow
-              ? "border-danger/20 bg-danger/5"
-              : "border-border bg-background",
-          )}
-        >
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Time remaining
-          </p>
-
-          <p
-            className={cn(
-              "mt-1 text-lg font-bold",
-              isTimeLow ? "text-danger" : "text-foreground",
-            )}
-          >
-            {formatDuration(remainingSeconds)}
-          </p>
-        </div>
-
-        <AttemptMeta
-          label="Answered"
-          value={`${answeredCount} / ${totalQuestions}`}
-        />
-
-        <AttemptMeta label="Total points" value={activeAttempt.totalPoints} />
-
-        {activeAttempt.passingScore !== null &&
-        activeAttempt.passingScore !== undefined ? (
-          <AttemptMeta
-            label="Passing score (%)"
-            value={activeAttempt.passingScore}
-          />
-        ) : null}
-      </div>
-
-      <div className="mt-5 hidden space-y-3 lg:block">
-        <button
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-pill border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={isSubmitting}
-          onClick={() => void onSubmit()}
-          type="button"
-        >
-          {isSubmitting ? "Submitting..." : "Submit attempt"}
-        </button>
-      </div>
-
-      <p className="mt-4 text-xs leading-5 text-muted-foreground">
-        Make sure your answers are saved before submitting. Submitted attempts
-        cannot be edited.
-      </p>
-    </aside>
-  );
-}
 export function AssessmentAttemptPage({
   accessToken,
   assessmentId,
@@ -584,48 +455,115 @@ export function AssessmentAttemptPage({
 
   const isLocked = activeAttempt.status !== "IN_PROGRESS" || isSubmitting;
 
+  const isTimeLow = remainingSeconds !== null && remainingSeconds <= 300;
+
   return (
-    <section className={cn("space-y-6 pb-24 lg:pb-0", className)}>
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-pill border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
-                Quiz
-              </span>
+    <div className={cn("hero-text", styles.activeQuiz, className)}>
+      <header className={styles.heading}>
+        <a
+          className="sr-only z-30 rounded-md bg-card px-4 py-3 font-semibold text-primary focus:not-sr-only focus:absolute focus:top-2 focus:outline-2 focus:outline-ring"
+          href="#quiz-questions"
+        >
+          Skip to quiz questions
+        </a>
+        <button
+          className="inline-flex min-h-11 items-center gap-2 rounded-md pr-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"
+          onClick={() => router.push(assessmentHref)}
+          type="button"
+        >
+          <ArrowLeft aria-hidden="true" size={16} />
+          Back to assessment
+        </button>
+        <p className="mt-2 text-sm font-medium text-muted-foreground">
+          Attempt {activeAttempt.attemptNumber}
+        </p>
+        <h1 className="mt-1 break-words text-3xl font-semibold leading-tight text-foreground sm:text-4xl">
+          {activeAttempt.assessmentTitle}
+        </h1>
+        <TextContent className="mt-2 text-base leading-relaxed text-foreground">
+          {activeAttempt.assessmentDescription}
+        </TextContent>
+      </header>
 
-              <span className="rounded-pill border border-border bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
-                Attempt #{activeAttempt.attemptNumber}
-              </span>
+      <div className={styles.quizBody}>
+        <aside className={styles.status} aria-label="Quiz progress">
+          <div className="rounded-xl border border-border bg-muted px-3 py-2.5 sm:px-5">
+            <div className="flex items-center justify-between gap-x-2 gap-y-2 max-[359px]:flex-wrap sm:gap-x-5 min-[960px]:grid min-[960px]:grid-cols-2 min-[960px]:gap-4">
+              <div className="flex shrink-0 items-center gap-2">
+                <Clock3
+                  aria-hidden="true"
+                  className="hidden text-primary sm:block"
+                  size={20}
+                />
+                {remainingSeconds === null ? (
+                  <p className="text-sm font-semibold">Untimed quiz</p>
+                ) : (
+                  <div>
+                    <p
+                      className="text-xs font-medium text-muted-foreground"
+                      id="time-remaining"
+                    >
+                      Time remaining
+                    </p>
+                    <p
+                      aria-labelledby="time-remaining"
+                      className={cn(
+                        "text-2xl leading-none font-semibold tabular-nums sm:text-3xl",
+                        isTimeLow && "text-danger",
+                      )}
+                      role="timer"
+                    >
+                      {formatDuration(remainingSeconds)}
+                    </p>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 sm:mr-auto">
+                <p
+                  aria-live="polite"
+                  className="text-xs leading-tight text-muted-foreground sm:text-sm"
+                >
+                  <strong className="block text-sm text-foreground sm:inline sm:text-base">
+                    {answeredCount} of {sortedQuestions.length}
+                  </strong>{" "}
+                  answered
+                </p>
+                {sortedQuestions.length > 0 ? (
+                  <progress
+                    aria-label="Questions answered"
+                    className="mt-1 hidden h-1.5 w-full appearance-none overflow-hidden rounded-full bg-card [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-card [&::-webkit-progress-value]:bg-primary sm:block"
+                    max={sortedQuestions.length}
+                    value={answeredCount}
+                  />
+                ) : null}
+              </div>
+              <button
+                className="min-h-11 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 sm:px-5 min-[960px]:col-span-2"
+                disabled={isLocked}
+                onClick={() => void handleSubmit()}
+                type="button"
+              >
+                {isSubmitting ? "Submitting…" : "Submit quiz"}
+              </button>
             </div>
-
-            <h1 className="mt-4 text-2xl font-bold leading-tight text-foreground">
-              {activeAttempt.assessmentTitle}
-            </h1>
-
-            <TextContent className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
-              {activeAttempt.assessmentDescription}
-            </TextContent>
+            {pageError ? (
+              <p
+                className="mt-2 rounded-lg border border-danger/20 bg-danger/5 px-3 py-2 text-sm text-danger"
+                role="alert"
+              >
+                {pageError}
+              </p>
+            ) : null}
           </div>
+        </aside>
 
-          <button
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-pill border border-border bg-background px-4 text-sm font-semibold transition hover:border-primary hover:text-primary"
-            onClick={() => router.push(assessmentHref)}
-            type="button"
-          >
-            Back to assessment
-          </button>
-        </div>
-
-        {pageError ? (
-          <p className="mt-5 rounded-xl border border-danger/20 bg-danger/5 px-4 py-3 text-sm text-danger">
-            {pageError}
-          </p>
-        ) : null}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-5">
+        <div
+          aria-label="Quiz questions"
+          className={cn("app-frame", styles.questionPane)}
+          id="quiz-questions"
+          role="region"
+          tabIndex={0}
+        >
           {sortedQuestions.map((question) => (
             <QuizQuestionCard
               answer={answers[question.questionId] ?? ""}
@@ -648,45 +586,7 @@ export function AssessmentAttemptPage({
             />
           ))}
         </div>
-
-        <AttemptSidebar
-          activeAttempt={activeAttempt}
-          answeredCount={answeredCount}
-          isSubmitting={isSubmitting}
-          onSubmit={() => handleSubmit()}
-          remainingSeconds={remainingSeconds}
-          totalQuestions={sortedQuestions.length}
-        />
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-border bg-card px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg lg:hidden">
-        <div>
-          <p className="text-xs font-semibold text-muted-foreground">
-            Time remaining
-          </p>
-          <p
-            className={cn(
-              "font-bold tabular-nums",
-              remainingSeconds !== null &&
-                remainingSeconds <= 300 &&
-                "text-danger",
-            )}
-            role="timer"
-          >
-            {formatDuration(remainingSeconds)}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {answeredCount} / {sortedQuestions.length} answered
-          </p>
-        </div>
-        <button
-          className="min-h-11 rounded-pill bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-          disabled={isSubmitting}
-          onClick={() => void handleSubmit()}
-          type="button"
-        >
-          {isSubmitting ? "Submitting..." : "Submit attempt"}
-        </button>
-      </div>
-    </section>
+    </div>
   );
 }

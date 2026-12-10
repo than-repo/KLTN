@@ -1,9 +1,11 @@
 import { Check, ChevronDown, ClipboardList } from "lucide-react";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import type { SectionLessonsState } from "./learning-course-page";
 import styles from "./learning-workspace.module.css";
+import { getAssessmentLessonId } from "../utils/learning-course";
 import type {
   LearningAssessment,
   LearningLessonSummary,
@@ -14,6 +16,7 @@ import type {
 
 type CourseCurriculumSidebarProps = {
   activeAssessmentId?: string;
+  activeAssessmentSectionId?: string;
   activeLessonId?: string;
   assessments?: LearningAssessment[];
   completedLessonIds: ReadonlySet<string>;
@@ -58,6 +61,7 @@ function getAssessmentMeta(assessment: LearningAssessment) {
 
 export function CourseCurriculumSidebar({
   activeAssessmentId,
+  activeAssessmentSectionId,
   activeLessonId,
   assessments = [],
   completedLessonIds,
@@ -74,7 +78,38 @@ export function CourseCurriculumSidebar({
   lessonCount,
 }: CourseCurriculumSidebarProps) {
   const orderedAssessments = getOrderedAssessments(assessments);
-  const hasAssessments = orderedAssessments.length > 0;
+  const assessmentsByLesson = new Map<string | null, LearningAssessment[]>();
+  for (const assessment of orderedAssessments) {
+    const lessonId = getAssessmentLessonId(assessment);
+    const group = assessmentsByLesson.get(lessonId);
+    if (group) group.push(assessment);
+    else assessmentsByLesson.set(lessonId, [assessment]);
+  }
+  const introductoryAssessments = assessmentsByLesson.get(null) ?? [];
+
+  function renderAssessment(assessment: LearningAssessment) {
+    return (
+      <Link
+        aria-current={assessment.id === activeAssessmentId ? "page" : undefined}
+        className={styles.outlineLesson}
+        href={`/courses/${courseSlug}/learn?assessment=${encodeURIComponent(assessment.id)}`}
+        key={assessment.id}
+        onClick={onLessonClick}
+      >
+        <span className="grid size-8 place-items-center rounded-md border border-border bg-surface-pearl text-primary">
+          <ClipboardList aria-hidden="true" size={16} />
+        </span>
+        <span className="min-w-0">
+          <span className="block break-words text-sm font-semibold leading-snug">
+            {assessment.title}
+          </span>
+          <span className="mt-1 block text-xs text-muted-foreground">
+            Quiz · {getAssessmentMeta(assessment)}
+          </span>
+        </span>
+      </Link>
+    );
+  }
 
   return (
     <section className={styles.outline}>
@@ -103,6 +138,26 @@ export function CourseCurriculumSidebar({
         aria-label="Course lessons and assessments"
         className="mt-4 grid gap-4"
       >
+        {orderedAssessments.length > 0 ? (
+          <div className={styles.outlineGroup}>
+            <Link
+              className="flex min-h-11 items-center justify-between gap-3 rounded-md px-2 text-sm font-semibold hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+              href={`/courses/${courseSlug}/learn?view=assessments`}
+              onClick={onLessonClick}
+            >
+              All assessments
+              <span className="text-xs text-muted-foreground">
+                {orderedAssessments.length}
+              </span>
+            </Link>
+            {introductoryAssessments.length > 0 ? (
+              <div className="mt-1 grid gap-2">
+                {introductoryAssessments.map(renderAssessment)}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
         {sections.map((section, sectionIndex) => {
           const lessonsState = sectionLessonsById[section.id];
           const lessons = lessonsState?.lessons ?? [];
@@ -114,7 +169,11 @@ export function CourseCurriculumSidebar({
             <details
               className={styles.outlineGroup}
               key={section.id}
-              open={hasActiveLesson || sectionIndex === 0}
+              open={
+                hasActiveLesson ||
+                section.id === activeAssessmentSectionId ||
+                sectionIndex === 0
+              }
               onToggle={(event) => {
                 if (event.currentTarget.open && !lessonsState) {
                   onLoadSectionLessons(section.id);
@@ -173,62 +232,66 @@ export function CourseCurriculumSidebar({
                   const skills: LearningSkill[] = lessonWithSkills.skills ?? [];
 
                   return (
-                    <Link
-                      aria-current={isActive ? "page" : undefined}
-                      className={styles.outlineLesson}
-                      href={`/courses/${courseSlug}/learn?lesson=${encodeURIComponent(
-                        lesson.id,
-                      )}`}
-                      key={lesson.id}
-                      onClick={onLessonClick}
-                    >
-                      <span className="grid size-8 place-items-center rounded-md border border-border bg-surface-pearl text-xs font-semibold text-foreground">
-                        {isCompleted ? (
-                          <Check aria-hidden="true" size={16} />
-                        ) : (
-                          lessonIndex + 1
-                        )}
-                      </span>
-
-                      <span className="min-w-0">
-                        <span className="block break-words text-sm font-semibold leading-snug">
-                          {lesson.title}
-                        </span>
-
-                        <span className="mt-1 block text-xs text-muted-foreground">
-                          {isActive && "Current lesson · "}
-                          {lesson.fileCount}{" "}
-                          {lesson.fileCount === 1 ? "file" : "files"}
-                          {isCompleted && (
-                            <span className="font-semibold text-emerald-800">
-                              {" · Completed"}
-                            </span>
+                    <Fragment key={lesson.id}>
+                      <Link
+                        aria-current={isActive ? "page" : undefined}
+                        className={styles.outlineLesson}
+                        href={`/courses/${courseSlug}/learn?lesson=${encodeURIComponent(
+                          lesson.id,
+                        )}`}
+                        onClick={onLessonClick}
+                      >
+                        <span className="grid size-8 place-items-center rounded-md border border-border bg-surface-pearl text-xs font-semibold text-foreground">
+                          {isCompleted ? (
+                            <Check aria-hidden="true" size={16} />
+                          ) : (
+                            lessonIndex + 1
                           )}
                         </span>
 
-                        {skills.length > 0 && (
-                          <div className="mt-1.5 flex flex-wrap gap-1">
-                            {skills.slice(0, 3).map((skill) => (
-                              <Badge
-                                key={skill.id}
-                                variant="action"
-                                className="text-[10px] px-1.5 py-0.5"
-                              >
-                                {skill.canonicalName}
-                              </Badge>
-                            ))}
-                            {skills.length > 3 && (
-                              <Badge
-                                variant="neutral"
-                                className="text-[10px] px-1.5 py-0.5"
-                              >
-                                +{skills.length - 3}
-                              </Badge>
+                        <span className="min-w-0">
+                          <span className="block break-words text-sm font-semibold leading-snug">
+                            {lesson.title}
+                          </span>
+
+                          <span className="mt-1 block text-xs text-muted-foreground">
+                            {isActive && "Current lesson · "}
+                            {lesson.fileCount}{" "}
+                            {lesson.fileCount === 1 ? "file" : "files"}
+                            {isCompleted && (
+                              <span className="font-semibold text-emerald-800">
+                                {" · Completed"}
+                              </span>
                             )}
-                          </div>
-                        )}
-                      </span>
-                    </Link>
+                          </span>
+
+                          {skills.length > 0 && (
+                            <div className="mt-1.5 flex flex-wrap gap-1">
+                              {skills.slice(0, 3).map((skill) => (
+                                <Badge
+                                  key={skill.id}
+                                  variant="action"
+                                  className="text-[10px] px-1.5 py-0.5"
+                                >
+                                  {skill.canonicalName}
+                                </Badge>
+                              ))}
+                              {skills.length > 3 && (
+                                <Badge
+                                  variant="neutral"
+                                  className="text-[10px] px-1.5 py-0.5"
+                                >
+                                  +{skills.length - 3}
+                                </Badge>
+                              )}
+                            </div>
+                          )}
+                        </span>
+                      </Link>
+                      {assessmentsByLesson
+                        .get(lesson.id)
+                        ?.map(renderAssessment)}
+                    </Fragment>
                   );
                 })}
 
@@ -274,93 +337,6 @@ export function CourseCurriculumSidebar({
                 ? "Retry loading sections"
                 : "Load more sections"}
           </button>
-        ) : null}
-
-        {hasAssessments ? (
-          <details
-            className={styles.outlineGroup}
-            open={Boolean(activeAssessmentId)}
-          >
-            <summary className={styles.outlineSummary}>
-              <div className="flex items-start gap-3">
-                <span className="grid size-8 shrink-0 place-items-center rounded-md border border-border bg-surface-pearl text-sm font-semibold">
-                  <ClipboardList aria-hidden="true" size={16} />
-                </span>
-
-                <div className="min-w-0 flex-1">
-                  <h3 className="break-words text-sm font-semibold leading-snug">
-                    Assessments
-                  </h3>
-
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {orderedAssessments.length}{" "}
-                    {orderedAssessments.length === 1
-                      ? "assessment"
-                      : "assessments"}
-                  </p>
-                </div>
-                <ChevronDown
-                  aria-hidden="true"
-                  className={styles.outlineChevron}
-                  size={16}
-                />
-              </div>
-            </summary>
-
-            <div className="mt-3">
-              <Link
-                className="flex items-center justify-between rounded-md border border-border bg-card px-3 py-2 text-sm font-semibold transition hover:border-primary/50 hover:text-primary"
-                href={`/courses/${courseSlug}/learn?view=assessments`}
-                onClick={onLessonClick}
-              >
-                <span>All assessments</span>
-                <span className="text-xs text-muted-foreground">
-                  {orderedAssessments.length}
-                </span>
-              </Link>
-            </div>
-
-            <div className="mt-3 grid gap-2">
-              {orderedAssessments.map((assessment, assessmentIndex) => {
-                const isActive = assessment.id === activeAssessmentId;
-
-                return (
-                  <Link
-                    aria-current={isActive ? "page" : undefined}
-                    className={[
-                      "grid grid-cols-[32px_minmax(0,1fr)] gap-3 rounded-md border p-3 text-left transition-colors",
-                      isActive
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-border bg-card hover:border-primary/50",
-                    ].join(" ")}
-                    href={`/courses/${courseSlug}/learn?assessment=${encodeURIComponent(
-                      assessment.id,
-                    )}`}
-                    key={assessment.id}
-                    onClick={onLessonClick}
-                  >
-                    <span className="grid size-8 place-items-center rounded-md border border-border bg-surface-pearl text-xs font-semibold text-foreground">
-                      Q
-                    </span>
-
-                    <span className="min-w-0">
-                      <span className="block text-xs font-semibold text-ink-muted">
-                        Quiz {assessmentIndex + 1}
-                      </span>
-
-                      <span className="mt-1 block break-words text-sm font-semibold leading-snug">
-                        {assessment.title}
-                      </span>
-
-                      <span className="mt-1 block text-xs text-muted-foreground">
-                        {getAssessmentMeta(assessment)}
-                      </span>
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </details>
         ) : null}
       </nav>
     </section>

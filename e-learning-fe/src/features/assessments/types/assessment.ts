@@ -255,6 +255,7 @@ export type DetailedAssessment = InstructorAssessment & {
 
 export type LearnerCourseAssessmentItem = {
   id: string;
+  afterLesson?: string | null;
   title: string;
   description?: string | null;
   type: AssessmentType;

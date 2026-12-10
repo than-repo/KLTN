@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
 import { AttemptResult } from "./attempt-result";
+import styles from "./assessment-workspace.module.css";
 
 type AttemptResultRouteClientProps = {
   assessmentId: string;
@@ -23,7 +24,10 @@ export function AttemptResultRouteClient({
 
   if (!accessToken) {
     return (
-      <main className="min-h-screen bg-surface-pearl px-4 py-10 text-foreground sm:px-6 lg:px-8">
+      <main
+        data-learning-assessment
+        className="min-h-screen bg-background px-4 py-10 text-foreground sm:px-6 lg:px-8"
+      >
         <section className="mx-auto max-w-3xl rounded-lg border border-border bg-card px-5 py-14 text-center shadow-sm">
           <p className="text-sm font-semibold text-primary">Result locked</p>
 
@@ -59,16 +63,21 @@ export function AttemptResultRouteClient({
   }
 
   return (
-    <main className="min-h-screen bg-surface-pearl px-4 py-6 text-foreground sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-[1500px]">
-        <AttemptResult
-          accessToken={accessToken}
-          assessmentId={assessmentId}
-          attemptId={attemptId}
-          courseId={courseId}
-          courseSlug={courseSlug}
-        />
-      </div>
+    <main
+      data-learning-assessment
+      className="min-h-dvh bg-background text-foreground"
+    >
+      <section aria-label="Quiz result">
+        <div className={`wrap learning-wrap ${styles.attemptWrap}`}>
+          <AttemptResult
+            accessToken={accessToken}
+            assessmentId={assessmentId}
+            attemptId={attemptId}
+            courseId={courseId}
+            courseSlug={courseSlug}
+          />
+        </div>
+      </section>
     </main>
   );
 }
