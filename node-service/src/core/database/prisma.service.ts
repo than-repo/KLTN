@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaClient } from 'generated/prisma/client';
 import { Global, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
+import { readFileSync } from 'node:fs';
 
 @Global()
 export class PrismaService
@@ -18,6 +19,14 @@ export class PrismaService
     }
 
     const url = new URL(databaseUrl);
+    const caPath = url.searchParams.get('sslcert');
+    const ssl = caPath
+      ? {
+          ca: readFileSync(caPath),
+          rejectUnauthorized: true,
+          servername: url.hostname,
+        }
+      : undefined;
 
     const adapter = new PrismaMariaDb({
       host: url.hostname,
@@ -26,6 +35,7 @@ export class PrismaService
       password: url.password,
       database: url.pathname.slice(1),
       connectionLimit: 10,
+      ssl,
       allowPublicKeyRetrieval: true, // fixes RSA error
     });
 
