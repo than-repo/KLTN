@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LessonMediaDisclosure } from "./curriculum-builder/lesson-media-preview";
 import { useEffect, useState } from "react";
 
 import { CourseImage } from "@/features/courses/components/course-image";
@@ -212,11 +213,6 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
             >
               {course.title}
             </h2>
-            {course.shortDescription ? (
-              <p className="mt-2 max-w-prose text-sm leading-6 text-muted-foreground">
-                {course.shortDescription}
-              </p>
-            ) : null}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Badge variant={getCourseStatusBadgeVariant(course.status)}>
                 {formatCourseStatusLabel(course.status)}
@@ -269,6 +265,12 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
           </div>
         </div>
 
+        {course.shortDescription ? (
+          <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]">
+            {course.shortDescription}
+          </p>
+        ) : null}
+
         {message ? (
           <p
             className={`mt-4 rounded-md px-4 py-3 text-sm leading-6 ${
@@ -300,7 +302,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
           </h2>
 
           {course.description ? (
-            <p className="mt-2 max-w-prose whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
               {course.description}
             </p>
           ) : null}
@@ -412,6 +414,11 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
                                   >
                                     {file.filename || "Open resource"}
                                   </a>
+                                  <LessonMediaDisclosure
+                                    label={file.filename || "Lesson media"}
+                                    type={file.type}
+                                    url={file.url}
+                                  />
                                 </li>
                               ))}
                             </ul>

@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo, useRef } from "react";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { CourseImage } from "@/features/courses/components/course-image";
@@ -19,12 +20,12 @@ import type {
   Skill,
 } from "../../types/instructor-course";
 import { SectionList } from "./SectionList";
+import { LessonMediaPreview } from "./lesson-media-preview";
 import {
   createInstructorCourseSection,
   deleteInstructorCourseSection,
   getInstructorCourse,
   getInstructorCourseSections,
-  reorderInstructorCourseSections,
   updateInstructorCourseSection,
   updateInstructorCourseSectionStatus,
 } from "../../api/instructor-course-api";
@@ -35,7 +36,11 @@ import {
   reorderInstructorCourseLessons,
   updateInstructorCourseLesson,
 } from "../../api/instructor-lesson-api";
-import { attachInstructorSkillToLesson, detachInstructorSkillFromLesson, getInstructorCourseSkills } from "../../api/instructor-skill-api";
+import {
+  attachInstructorSkillToLesson,
+  detachInstructorSkillFromLesson,
+  getInstructorCourseSkills,
+} from "../../api/instructor-skill-api";
 import {
   createInstructorLessonFile,
   deleteInstructorLessonFile,
@@ -128,15 +133,26 @@ export function LazyCurriculumBuilder() {
 
   const [course, setCourse] = useState<InstructorCourse | null>(null);
   const [sections, setSections] = useState<Section[]>([]);
-  const [uploadedFiles, setUploadedFiles] = useState<Record<string, LessonFileMedia[]>>({});
-  const [sectionLessonsLoading, setSectionLessonsLoading] = useState<Record<string, boolean>>({});
-  const [sectionLessonsError, setSectionLessonsError] = useState<Record<string, string>>({});
+  const [uploadedFiles, setUploadedFiles] = useState<
+    Record<string, LessonFileMedia[]>
+  >({});
+  const pendingSectionLoads = useRef(new Set<string>());
+  const [sectionLessonsLoading, setSectionLessonsLoading] = useState<
+    Record<string, boolean>
+  >({});
+  const [sectionLessonsError, setSectionLessonsError] = useState<
+    Record<string, string>
+  >({});
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState<UploadingState>(null);
   const [pendingUpload, setPendingUpload] = useState<PendingUpload>(null);
 
-  const [mediaLinkForms, setMediaLinkForms] = useState<Record<string, MediaLinkForm>>({});
-  const [savingMediaLinkLessonId, setSavingMediaLinkLessonId] = useState<string | null>(null);
+  const [mediaLinkForms, setMediaLinkForms] = useState<
+    Record<string, MediaLinkForm>
+  >({});
+  const [savingMediaLinkLessonId, setSavingMediaLinkLessonId] = useState<
+    string | null
+  >(null);
 
   const [editingFile, setEditingFile] = useState<FileEditState>(null);
   const [savingFileEdit, setSavingFileEdit] = useState(false);
@@ -151,33 +167,60 @@ export function LazyCurriculumBuilder() {
   const [sectionDescription, setSectionDescription] = useState("");
   const [creatingSection, setCreatingSection] = useState(false);
 
-  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  const [collapsedSections, setCollapsedSections] = useState<
+    Record<string, boolean>
+  >({});
 
   const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
   const [editSectionTitle, setEditSectionTitle] = useState("");
   const [editSectionDescription, setEditSectionDescription] = useState("");
 
-  const [lessonFormSectionId, setLessonFormSectionId] = useState<string | null>(null);
-  const [lessonDraftForm, setLessonDraftForm] = useState<LessonDraftForm>(getDefaultLessonDraftForm());
-  const [creatingLessonSectionId, setCreatingLessonSectionId] = useState<string | null>(null);
+  const [lessonFormSectionId, setLessonFormSectionId] = useState<string | null>(
+    null,
+  );
+  const [lessonDraftForm, setLessonDraftForm] = useState<LessonDraftForm>(
+    getDefaultLessonDraftForm(),
+  );
+  const [creatingLessonSectionId, setCreatingLessonSectionId] = useState<
+    string | null
+  >(null);
 
   const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
   const [editLessonTitle, setEditLessonTitle] = useState("");
   const [editLessonDescription, setEditLessonDescription] = useState("");
-  const [skillDialogLesson, setSkillDialogLesson] = useState<Lesson | null>(null);
+  const [skillDialogLesson, setSkillDialogLesson] = useState<Lesson | null>(
+    null,
+  );
   const [allCourseSkills, setAllCourseSkills] = useState<Skill[]>([]);
 
   const [sectionToDelete, setSectionToDelete] = useState<Section | null>(null);
-  const [lessonToDelete, setLessonToDelete] = useState<{ lesson: Lesson; sectionId: string } | null>(null);
+  const [lessonToDelete, setLessonToDelete] = useState<{
+    lesson: Lesson;
+    sectionId: string;
+  } | null>(null);
 
   const canEditCourse = isCourseEditable(course?.status);
-  const lockedMessage = "This course is locked because it is under review, approved, or published.";
+  const lockedMessage =
+    "This course is locked because it is under review, approved, or published.";
 
   const curriculumSummary = useMemo(() => {
     const totalSections = sections.length;
-    const totalLessons = sections.reduce((sum, section) => sum + (section.lessons?.length ?? 0), 0);
-    const activeSections = sections.filter((section) => section.isActive).length;
-    const totalMedia = Object.values(uploadedFiles).reduce((sum, files) => sum + files.length, 0);
+    const totalLessons = sections.reduce(
+      (sum, section) => sum + (section.lessons?.length ?? 0),
+      0,
+    );
+    const activeSections = sections.filter(
+      (section) => section.isActive,
+    ).length;
+    const totalMedia = sections.reduce(
+      (sum, section) =>
+        sum +
+        (section.lessons ?? []).reduce(
+          (count, lesson) => count + (uploadedFiles[lesson.id]?.length ?? 0),
+          0,
+        ),
+      0,
+    );
 
     return {
       activeSections,
@@ -206,21 +249,32 @@ export function LazyCurriculumBuilder() {
 
   function toggleSectionCollapse(sectionId: string) {
     const isCurrentlyCollapsed = collapsedSections[sectionId] ?? false;
-    setCollapsedSections((prev) => ({ ...prev, [sectionId]: !isCurrentlyCollapsed }));
+    setCollapsedSections((prev) => ({
+      ...prev,
+      [sectionId]: !isCurrentlyCollapsed,
+    }));
   }
 
   const applySections = useCallback((sectionList: Section[]) => {
-    setSections(sectionList.map((section) => ({ ...section, lessons: undefined })));
-    setCollapsedSections(Object.fromEntries(
-      sectionList.map((section, index) => [section.id, index > 0]),
-    ));
+    setSections(
+      sectionList.map((section) => ({ ...section, lessons: undefined })),
+    );
+    setCollapsedSections(
+      Object.fromEntries(
+        sectionList.map((section, index) => [section.id, index > 0]),
+      ),
+    );
   }, []);
 
   async function loadSections() {
     if (!accessToken) return;
 
     try {
-      const sectionList = await getInstructorCourseSections(courseId, { limit: 100 }, accessToken);
+      const sectionList = await getInstructorCourseSections(
+        courseId,
+        { limit: 100 },
+        accessToken,
+      );
       applySections(sectionList);
     } catch (loadError) {
       showError(getErrorMessage(loadError, "Failed to load curriculum."));
@@ -229,11 +283,12 @@ export function LazyCurriculumBuilder() {
 
   async function loadSectionLessons(sectionId: string, force = false) {
     if (!accessToken) return;
-    if (sectionLessonsLoading[sectionId]) return;
+    if (pendingSectionLoads.current.has(sectionId)) return;
 
     const section = sections.find((s) => s.id === sectionId);
     if (!force && section?.lessons) return;
 
+    pendingSectionLoads.current.add(sectionId);
     setSectionLessonsLoading((prev) => ({ ...prev, [sectionId]: true }));
     setSectionLessonsError((prev) => ({ ...prev, [sectionId]: "" }));
 
@@ -245,25 +300,37 @@ export function LazyCurriculumBuilder() {
         accessToken,
       );
 
-      // Fetch files for each lesson
-      const nextUploadedFiles: Record<string, LessonFileMedia[]> = { ...uploadedFiles };
-      await Promise.all(
-        lessons.map(async (lesson) => {
-          try {
-            nextUploadedFiles[lesson.id] = await getInstructorLessonFiles(
-              courseId,
-              sectionId,
-              lesson.id,
-              { limit: 100, page: 1, sortDirection: "desc", sortField: "createdAt" },
-              accessToken,
-            );
-          } catch {
-            nextUploadedFiles[lesson.id] = [];
-          }
-        }),
+      const files = await Promise.allSettled(
+        lessons.map(({ id }) =>
+          getInstructorLessonFiles(
+            courseId,
+            sectionId,
+            id,
+            {
+              limit: 100,
+              page: 1,
+              sortDirection: "desc",
+              sortField: "createdAt",
+            },
+            accessToken,
+          ),
+        ),
       );
+      const loadedFiles = Object.fromEntries(
+        files.flatMap((result, index) =>
+          result.status === "fulfilled"
+            ? [[lessons[index].id, result.value]]
+            : [],
+        ),
+      );
+      if (files.some((result) => result.status === "rejected")) {
+        setSectionLessonsError((prev) => ({
+          ...prev,
+          [sectionId]: "Some media could not be loaded.",
+        }));
+      }
 
-      setUploadedFiles(nextUploadedFiles);
+      setUploadedFiles((current) => ({ ...current, ...loadedFiles }));
       setSections((prev) =>
         prev.map((s) => (s.id === sectionId ? { ...s, lessons } : s)),
       );
@@ -273,6 +340,7 @@ export function LazyCurriculumBuilder() {
         [sectionId]: getErrorMessage(loadError, "Failed to load lessons."),
       }));
     } finally {
+      pendingSectionLoads.current.delete(sectionId);
       setSectionLessonsLoading((prev) => ({ ...prev, [sectionId]: false }));
     }
   }
@@ -297,7 +365,9 @@ export function LazyCurriculumBuilder() {
         applySections(sectionsResult.value);
       } else {
         setSuccessMessage("");
-        setError(getErrorMessage(sectionsResult.reason, "Failed to load curriculum."));
+        setError(
+          getErrorMessage(sectionsResult.reason, "Failed to load curriculum."),
+        );
       }
       if (skillsResult.status === "fulfilled") {
         setAllCourseSkills(skillsResult.value);
@@ -305,7 +375,9 @@ export function LazyCurriculumBuilder() {
       setLoading(false);
     });
 
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [accessToken, applySections, courseId, status]);
 
   async function handleCreateSection(event: React.FormEvent<HTMLFormElement>) {
@@ -324,7 +396,10 @@ export function LazyCurriculumBuilder() {
 
       const createdSection = await createInstructorCourseSection(
         courseId,
-        { description: sectionDescription.trim() || undefined, title: sectionTitle.trim() },
+        {
+          description: sectionDescription.trim() || undefined,
+          title: sectionTitle.trim(),
+        },
         accessToken,
       );
 
@@ -362,7 +437,10 @@ export function LazyCurriculumBuilder() {
       await updateInstructorCourseSection(
         courseId,
         sectionId,
-        { description: editSectionDescription || null, title: editSectionTitle },
+        {
+          description: editSectionDescription || null,
+          title: editSectionTitle,
+        },
         accessToken,
       );
 
@@ -382,7 +460,11 @@ export function LazyCurriculumBuilder() {
       setError("");
       setSuccessMessage("");
 
-      await deleteInstructorCourseSection(courseId, sectionToDelete.id, accessToken);
+      await deleteInstructorCourseSection(
+        courseId,
+        sectionToDelete.id,
+        accessToken,
+      );
 
       setSectionToDelete(null);
       showSuccess("Section deleted successfully.");
@@ -399,51 +481,21 @@ export function LazyCurriculumBuilder() {
       setError("");
       setSuccessMessage("");
 
-      await updateInstructorCourseSectionStatus(courseId, section.id, !section.isActive, accessToken);
+      await updateInstructorCourseSectionStatus(
+        courseId,
+        section.id,
+        !section.isActive,
+        accessToken,
+      );
 
-      showSuccess(section.isActive ? "Section disabled successfully." : "Section enabled successfully.");
+      showSuccess(
+        section.isActive
+          ? "Section disabled successfully."
+          : "Section enabled successfully.",
+      );
       await loadSections();
     } catch (toggleError) {
       showError(getErrorMessage(toggleError, "Failed to update section."));
-    }
-  }
-
-  async function moveSection(sectionId: string, direction: "up" | "down") {
-    if (!ensureCourseEditable() || !accessToken) return;
-
-    const currentIndex = sections.findIndex((item) => item.id === sectionId);
-    const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
-
-    if (currentIndex === -1 || targetIndex < 0 || targetIndex >= sections.length) return;
-
-    // Store previous state for potential rollback
-    const previousSections = sections;
-
-    const copied = [...sections];
-    const [moved] = copied.splice(currentIndex, 1);
-    copied.splice(targetIndex, 0, moved);
-    setSections(copied);
-
-    try {
-      const reorderedSections = await reorderInstructorCourseSections(
-        courseId,
-        copied.map((s) => s.id),
-        accessToken,
-      );
-      setSections((currentSections) => {
-        const sectionsById = new Map(
-          currentSections.map((section) => [section.id, section]),
-        );
-        return reorderedSections.map((section) => ({
-          ...section,
-          lessons: sectionsById.get(section.id)?.lessons,
-        }));
-      });
-      showSuccess("Sections reordered successfully.");
-    } catch (reorderError) {
-      showError(getErrorMessage(reorderError, "Failed to reorder sections."));
-      // Rollback on failure
-      setSections(previousSections);
     }
   }
 
@@ -667,7 +719,6 @@ export function LazyCurriculumBuilder() {
     });
   }
 
-
   async function handleUpdateLesson(sectionId: string, lessonId: string) {
     if (!ensureCourseEditable() || !accessToken) return;
 
@@ -685,20 +736,30 @@ export function LazyCurriculumBuilder() {
 
       setEditingLessonId(null);
       showSuccess("Lesson updated successfully.");
-      await loadSectionLessons(sectionId);
+      await loadSectionLessons(sectionId, true);
     } catch (updateError) {
       showError(getErrorMessage(updateError, "Failed to update lesson."));
     }
   }
 
-  async function handleAssignSkillToLesson(sectionId: string, lesson: Lesson, skill: Skill) {
+  async function handleAssignSkillToLesson(
+    sectionId: string,
+    lesson: Lesson,
+    skill: Skill,
+  ) {
     if (!ensureCourseEditable() || !accessToken) return;
 
     try {
       setError("");
       setSuccessMessage("");
 
-      await attachInstructorSkillToLesson(courseId, sectionId, lesson.id, skill.id, accessToken);
+      await attachInstructorSkillToLesson(
+        courseId,
+        sectionId,
+        lesson.id,
+        skill.id,
+        accessToken,
+      );
 
       updateLessonSkills(sectionId, lesson.id, (skills) =>
         skills.some((assigned) => assigned.id === skill.id)
@@ -708,19 +769,31 @@ export function LazyCurriculumBuilder() {
 
       showSuccess(`Skill "${skill.canonicalName}" assigned to lesson.`);
     } catch (assignError) {
-      showError(getErrorMessage(assignError, "Failed to assign skill to lesson."));
+      showError(
+        getErrorMessage(assignError, "Failed to assign skill to lesson."),
+      );
       throw assignError;
     }
   }
 
-  async function handleDetachSkillFromLesson(sectionId: string, lesson: Lesson, skill: Skill) {
+  async function handleDetachSkillFromLesson(
+    sectionId: string,
+    lesson: Lesson,
+    skill: Skill,
+  ) {
     if (!ensureCourseEditable() || !accessToken) return;
 
     try {
       setError("");
       setSuccessMessage("");
 
-      await detachInstructorSkillFromLesson(courseId, sectionId, lesson.id, skill.id, accessToken);
+      await detachInstructorSkillFromLesson(
+        courseId,
+        sectionId,
+        lesson.id,
+        skill.id,
+        accessToken,
+      );
 
       updateLessonSkills(sectionId, lesson.id, (skills) =>
         skills.filter((assigned) => assigned.id !== skill.id),
@@ -728,7 +801,9 @@ export function LazyCurriculumBuilder() {
 
       showSuccess(`Skill "${skill.canonicalName}" removed from lesson.`);
     } catch (detachError) {
-      showError(getErrorMessage(detachError, "Failed to remove skill from lesson."));
+      showError(
+        getErrorMessage(detachError, "Failed to remove skill from lesson."),
+      );
       throw detachError;
     }
   }
@@ -746,7 +821,10 @@ export function LazyCurriculumBuilder() {
               ...section,
               lessons: section.lessons?.map((currentLesson) =>
                 currentLesson.id === lessonId
-                  ? { ...currentLesson, skills: update(currentLesson.skills ?? []) }
+                  ? {
+                      ...currentLesson,
+                      skills: update(currentLesson.skills ?? []),
+                    }
                   : currentLesson,
               ),
             },
@@ -767,11 +845,16 @@ export function LazyCurriculumBuilder() {
       setError("");
       setSuccessMessage("");
 
-      await deleteInstructorCourseLesson(courseId, lessonToDelete.sectionId, lessonToDelete.lesson.id, accessToken);
+      await deleteInstructorCourseLesson(
+        courseId,
+        lessonToDelete.sectionId,
+        lessonToDelete.lesson.id,
+        accessToken,
+      );
 
       setLessonToDelete(null);
       showSuccess("Lesson deleted successfully.");
-      await loadSectionLessons(lessonToDelete.sectionId);
+      await loadSectionLessons(lessonToDelete.sectionId, true);
     } catch (deleteError) {
       showError(getErrorMessage(deleteError, "Failed to delete lesson."));
     }
@@ -784,25 +867,47 @@ export function LazyCurriculumBuilder() {
       setError("");
       setSuccessMessage("");
 
-      await updateInstructorCourseLesson(courseId, sectionId, lesson.id, { isActive: !lesson.isActive }, accessToken);
+      await updateInstructorCourseLesson(
+        courseId,
+        sectionId,
+        lesson.id,
+        { isActive: !lesson.isActive },
+        accessToken,
+      );
 
-      showSuccess(lesson.isActive ? "Lesson disabled successfully." : "Lesson enabled successfully.");
-      await loadSectionLessons(sectionId);
+      showSuccess(
+        lesson.isActive
+          ? "Lesson disabled successfully."
+          : "Lesson enabled successfully.",
+      );
+      await loadSectionLessons(sectionId, true);
     } catch (toggleError) {
       showError(getErrorMessage(toggleError, "Failed to update lesson."));
     }
   }
 
-  async function moveLesson(sectionId: string, lessonId: string, direction: "up" | "down") {
+  async function moveLesson(
+    sectionId: string,
+    lessonId: string,
+    direction: "up" | "down",
+  ) {
     if (!ensureCourseEditable() || !accessToken) return;
 
     const section = sections.find((item) => item.id === sectionId);
     if (!section?.lessons) return;
 
-    const currentIndex = section.lessons.findIndex((lesson) => lesson.id === lessonId);
-    const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
+    const currentIndex = section.lessons.findIndex(
+      (lesson) => lesson.id === lessonId,
+    );
+    const targetIndex =
+      direction === "up" ? currentIndex - 1 : currentIndex + 1;
 
-    if (currentIndex === -1 || targetIndex < 0 || targetIndex >= section.lessons.length) return;
+    if (
+      currentIndex === -1 ||
+      targetIndex < 0 ||
+      targetIndex >= section.lessons.length
+    )
+      return;
 
     // Store previous state for potential rollback
     const previousSections = sections;
@@ -816,7 +921,7 @@ export function LazyCurriculumBuilder() {
       prevSections.map((s) => {
         if (s.id !== sectionId) return s;
         return { ...s, lessons: copied };
-      })
+      }),
     );
 
     try {
@@ -862,7 +967,12 @@ export function LazyCurriculumBuilder() {
       setError("");
       setSuccessMessage("");
 
-      const savedMedia = await saveLessonFileFromUrl(sectionId, lesson, url, form.filename);
+      const savedMedia = await saveLessonFileFromUrl(
+        sectionId,
+        lesson,
+        url,
+        form.filename,
+      );
 
       setUploadedFiles((prev) => ({
         ...prev,
@@ -876,19 +986,26 @@ export function LazyCurriculumBuilder() {
 
       showSuccess("Lesson media link added successfully.");
     } catch (attachError) {
-      showError(getErrorMessage(attachError, "Failed to add lesson media link."));
+      showError(
+        getErrorMessage(attachError, "Failed to add lesson media link."),
+      );
     } finally {
       setSavingMediaLinkLessonId(null);
     }
   }
 
-
-  function handleSelectLessonFile(sectionId: string, lesson: Lesson, file: File) {
+  function handleSelectLessonFile(
+    sectionId: string,
+    lesson: Lesson,
+    file: File,
+  ) {
     if (!ensureCourseEditable()) return;
 
     const mediaType = getMediaTypeFromFile(file);
     const previewUrl =
-      mediaType === "IMAGE" || mediaType === "VIDEO" ? URL.createObjectURL(file) : null;
+      mediaType === "IMAGE" || mediaType === "VIDEO"
+        ? URL.createObjectURL(file)
+        : null;
 
     if (pendingUpload?.previewUrl) {
       URL.revokeObjectURL(pendingUpload.previewUrl);
@@ -916,7 +1033,12 @@ export function LazyCurriculumBuilder() {
       setError("");
       setSuccessMessage("");
 
-      const savedMedia = await saveLessonFileFromFile(sectionId, lesson, file, mediaType);
+      const savedMedia = await saveLessonFileFromFile(
+        sectionId,
+        lesson,
+        file,
+        mediaType,
+      );
 
       setUploadedFiles((prev) => ({
         ...prev,
@@ -936,9 +1058,12 @@ export function LazyCurriculumBuilder() {
     }
   }
 
-
-  function updateEditingFileForm(patch: Partial<NonNullable<FileEditState>["form"]>) {
-    setEditingFile((prev) => (prev ? { ...prev, form: { ...prev.form, ...patch } } : prev));
+  function updateEditingFileForm(
+    patch: Partial<NonNullable<FileEditState>["form"]>,
+  ) {
+    setEditingFile((prev) =>
+      prev ? { ...prev, form: { ...prev.form, ...patch } } : prev,
+    );
   }
 
   async function handleUpdateFileMedia() {
@@ -966,10 +1091,14 @@ export function LazyCurriculumBuilder() {
         editingFile.lessonId,
         editingFile.file.id,
         {
-          cloudinaryPublicId: editingFile.form.cloudinaryPublicId.trim() || null,
+          cloudinaryPublicId:
+            editingFile.form.cloudinaryPublicId.trim() || null,
           filename: editingFile.form.filename.trim() || null,
           mimeType: editingFile.form.mimeType.trim() || null,
-          sizeInBytes: editingFile.form.sizeInBytes.trim() === "" ? null : Number(editingFile.form.sizeInBytes),
+          sizeInBytes:
+            editingFile.form.sizeInBytes.trim() === ""
+              ? null
+              : Number(editingFile.form.sizeInBytes),
           type: editingFile.form.type as MediaType,
           url: editingFile.form.url.trim(),
         },
@@ -1036,7 +1165,7 @@ export function LazyCurriculumBuilder() {
   return (
     <div className="grid gap-5">
       <div className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
-        <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="grid min-w-0 gap-4 sm:items-center">
           <div
             className={
               course
@@ -1060,22 +1189,25 @@ export function LazyCurriculumBuilder() {
               {course?.title ?? "Course not available"}
             </h2>
           </div>
-          <button
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
-            disabled={!canEditCourse}
-            onClick={() => setSectionModalOpen(true)}
-            type="button"
-          >
-            <Plus aria-hidden="true" size={16} />
-            Add section
-          </button>
         </div>
 
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4 text-sm sm:grid-cols-4">
-          <SummaryItem label="Sections" value={curriculumSummary.totalSections} />
-          <SummaryItem label="Active sections" value={curriculumSummary.activeSections} />
-          <SummaryItem label="Loaded lessons" value={curriculumSummary.totalLessons} />
-          <SummaryItem label="Loaded media files" value={curriculumSummary.totalMedia} />
+        <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-3 text-sm">
+          <SummaryItem
+            label="Sections"
+            value={curriculumSummary.totalSections}
+          />
+          <SummaryItem
+            label="Active sections"
+            value={curriculumSummary.activeSections}
+          />
+          <SummaryItem
+            label="Loaded lessons"
+            value={curriculumSummary.totalLessons}
+          />
+          <SummaryItem
+            label="Loaded media files"
+            value={curriculumSummary.totalMedia}
+          />
         </dl>
 
         {!canEditCourse ? (
@@ -1084,7 +1216,11 @@ export function LazyCurriculumBuilder() {
           </p>
         ) : null}
 
-        <Toast key={successMessage ?? error ?? ""} error={error} successMessage={successMessage} />
+        <Toast
+          key={successMessage ?? error ?? ""}
+          error={error}
+          successMessage={successMessage}
+        />
       </div>
 
       <h2 className="text-xl font-semibold tracking-tight">Sections</h2>
@@ -1095,7 +1231,6 @@ export function LazyCurriculumBuilder() {
         onEditSection={startEditSection}
         onDeleteSection={setSectionToDelete}
         onToggleSectionStatus={handleToggleSection}
-        onMoveSection={moveSection}
         onAddLesson={openLessonForm}
         editingSectionId={editingSectionId}
         onSaveSection={handleUpdateSection}
@@ -1109,7 +1244,7 @@ export function LazyCurriculumBuilder() {
         sectionLessonsLoading={sectionLessonsLoading}
         sectionLessonsError={sectionLessonsError}
         onLoadSectionLessons={loadSectionLessons}
-        onRetryLoadSectionLessons={loadSectionLessons}
+        onRetryLoadSectionLessons={(id) => loadSectionLessons(id, true)}
         // Lesson form props
         lessonFormSectionId={lessonFormSectionId}
         lessonDraftForm={lessonDraftForm}
@@ -1157,6 +1292,48 @@ export function LazyCurriculumBuilder() {
         deletingFile={deletingFile}
         onConfirmDeleteFileMedia={confirmDeleteFileMedia}
       />
+      <div
+        aria-label="Curriculum actions"
+        className="sticky bottom-0 z-30 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-2 py-2 shadow-sm sm:px-3"
+        role="group"
+      >
+        <button
+          className="min-h-11 rounded-full px-3 text-sm font-semibold text-primary hover:bg-muted"
+          disabled={!sections.length}
+          onClick={() =>
+            setCollapsedSections(
+              Object.fromEntries(sections.map(({ id }) => [id, true])),
+            )
+          }
+          type="button"
+        >
+          Collapse all
+        </button>
+        <button
+          className="min-h-11 rounded-full px-3 text-sm font-semibold text-primary hover:bg-muted"
+          disabled={!sections.length}
+          onClick={() => setCollapsedSections({})}
+          type="button"
+        >
+          Expand all
+        </button>
+        {canEditCourse && sections.length > 1 ? (
+          <Link
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-primary hover:bg-muted"
+            href={`/instructor/courses/${courseId}/curriculum/reorder`}
+          >
+            Reorder sections
+          </Link>
+        ) : null}
+        <button
+          className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-focus disabled:opacity-50"
+          disabled={!canEditCourse}
+          onClick={() => setSectionModalOpen(true)}
+          type="button"
+        >
+          <Plus aria-hidden="true" size={16} /> Add section
+        </button>
+      </div>
 
       <InstructorModal
         onClose={() => setSectionModalOpen(false)}
@@ -1208,7 +1385,9 @@ export function LazyCurriculumBuilder() {
       >
         <p>
           Delete section{" "}
-          <span className="font-semibold text-foreground">{sectionToDelete?.title}</span>{" "}
+          <span className="font-semibold text-foreground">
+            {sectionToDelete?.title}
+          </span>{" "}
           and all of its lessons? This action cannot be undone.
         </p>
         <div className="mt-5 flex justify-end gap-2">
@@ -1236,7 +1415,9 @@ export function LazyCurriculumBuilder() {
       >
         <p>
           Delete lesson{" "}
-          <span className="font-semibold text-foreground">{lessonToDelete?.lesson.title}</span>
+          <span className="font-semibold text-foreground">
+            {lessonToDelete?.lesson.title}
+          </span>
           ? This action cannot be undone.
         </p>
         <div className="mt-5 flex justify-end gap-2">
@@ -1266,16 +1447,17 @@ export function LazyCurriculumBuilder() {
           <div className="grid gap-3">
             <p>
               Upload{" "}
-              <span className="font-semibold text-foreground">{pendingUpload.file.name}</span>{" "}
+              <span className="font-semibold text-foreground">
+                {pendingUpload.file.name}
+              </span>{" "}
               ({mediaTypeLabels[pendingUpload.mediaType]}) to{" "}
               {pendingUpload.lesson.title}?
             </p>
             {pendingUpload.previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                alt=""
-                className="aspect-video w-full rounded-md border border-border object-cover"
-                src={pendingUpload.previewUrl}
+              <LessonMediaPreview
+                label={pendingUpload.file.name}
+                type={pendingUpload.mediaType}
+                url={pendingUpload.previewUrl}
               />
             ) : null}
             <div className="flex justify-end gap-2">
@@ -1314,7 +1496,9 @@ export function LazyCurriculumBuilder() {
               <input
                 className={fieldClasses}
                 id="file-url"
-                onChange={(event) => updateEditingFileForm({ url: event.target.value })}
+                onChange={(event) =>
+                  updateEditingFileForm({ url: event.target.value })
+                }
                 value={editingFile.form.url}
               />
             </div>
@@ -1325,7 +1509,9 @@ export function LazyCurriculumBuilder() {
               <input
                 className={fieldClasses}
                 id="file-filename"
-                onChange={(event) => updateEditingFileForm({ filename: event.target.value })}
+                onChange={(event) =>
+                  updateEditingFileForm({ filename: event.target.value })
+                }
                 value={editingFile.form.filename}
               />
             </div>
@@ -1336,10 +1522,22 @@ export function LazyCurriculumBuilder() {
               <select
                 className={fieldClasses}
                 id="file-type"
-                onChange={(event) => updateEditingFileForm({ type: event.target.value as MediaType })}
+                onChange={(event) =>
+                  updateEditingFileForm({
+                    type: event.target.value as MediaType,
+                  })
+                }
                 value={editingFile.form.type}
               >
-                {(["IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "OTHER"] as MediaType[]).map((type) => (
+                {(
+                  [
+                    "IMAGE",
+                    "VIDEO",
+                    "AUDIO",
+                    "DOCUMENT",
+                    "OTHER",
+                  ] as MediaType[]
+                ).map((type) => (
                   <option key={type} value={type}>
                     {mediaTypeLabels[type]}
                   </option>
@@ -1375,7 +1573,9 @@ export function LazyCurriculumBuilder() {
       >
         <p>
           Remove{" "}
-          <span className="font-semibold text-foreground">{fileToDelete?.file.filename || "this file"}</span>{" "}
+          <span className="font-semibold text-foreground">
+            {fileToDelete?.file.filename || "this file"}
+          </span>{" "}
           from the lesson?
         </p>
         <div className="mt-5 flex justify-end gap-2">
@@ -1405,10 +1605,18 @@ export function LazyCurriculumBuilder() {
           assignedSkills={skillDialogLesson.skills ?? []}
           onClose={() => setSkillDialogLesson(null)}
           onAssign={(skill) =>
-            handleAssignSkillToLesson(skillDialogLesson.sectionId, skillDialogLesson, skill)
+            handleAssignSkillToLesson(
+              skillDialogLesson.sectionId,
+              skillDialogLesson,
+              skill,
+            )
           }
           onRemove={(skill) =>
-            handleDetachSkillFromLesson(skillDialogLesson.sectionId, skillDialogLesson, skill)
+            handleDetachSkillFromLesson(
+              skillDialogLesson.sectionId,
+              skillDialogLesson,
+              skill,
+            )
           }
           onCreate={(skill) =>
             setAllCourseSkills((current) =>
@@ -1426,9 +1634,9 @@ export function LazyCurriculumBuilder() {
 
 function SummaryItem({ label, value }: { label: string; value: number }) {
   return (
-    <div className="min-w-0">
+    <div className="flex min-w-0 items-baseline gap-2">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold text-primary tabular-nums">{value}</dd>
+      <dd className="font-semibold text-primary tabular-nums">{value}</dd>
     </div>
   );
 }

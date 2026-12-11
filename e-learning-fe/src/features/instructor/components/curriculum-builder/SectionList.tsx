@@ -1,8 +1,30 @@
 "use client";
 
-import { Loader2, ChevronDown, FolderOpen, FileText, AlertCircle, RefreshCw, Upload, Image, Video, File, Music, FileQuestion } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Ellipsis,
+  Loader2,
+  ChevronDown,
+  FolderOpen,
+  FileText,
+  AlertCircle,
+  RefreshCw,
+  Upload,
+  Image,
+  Video,
+  File,
+  Music,
+  FileQuestion,
+} from "lucide-react";
+import { LessonMediaPreview } from "./lesson-media-preview";
+import { isValidUrl } from "../../utils/lesson-media";
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
-import type { Section, Lesson, LessonFileMedia, MediaType } from "@/features/instructor/types/instructor-course";
+import type {
+  Section,
+  Lesson,
+  LessonFileMedia,
+  MediaType,
+} from "@/features/instructor/types/instructor-course";
 import {
   mediaTypeLabels,
   type LessonMediaType,
@@ -25,7 +47,6 @@ interface SectionListProps {
   onEditSection: (section: Section) => void;
   onDeleteSection: (section: Section) => void;
   onToggleSectionStatus: (section: Section) => void;
-  onMoveSection: (sectionId: string, direction: "up" | "down") => void;
   onAddLesson: (sectionId: string) => void;
   editingSectionId: string | null;
   onSaveSection: (sectionId: string) => void;
@@ -46,7 +67,10 @@ interface SectionListProps {
   lessonDraftForm: LessonDraftForm;
   setLessonDraftForm: React.Dispatch<React.SetStateAction<LessonDraftForm>>;
   creatingLessonSectionId: string | null;
-  onCreateLesson: (event: React.FormEvent<HTMLFormElement>, sectionId: string) => void;
+  onCreateLesson: (
+    event: React.FormEvent<HTMLFormElement>,
+    sectionId: string,
+  ) => void;
   onCloseLessonForm: () => void;
   onSelectNewLessonFile: (file: File) => void;
   // Lesson management props
@@ -60,27 +84,83 @@ interface SectionListProps {
   onUpdateLesson: (sectionId: string, lessonId: string) => void;
   onToggleLesson: (sectionId: string, lesson: Lesson) => void;
   onDeleteLesson: (lesson: Lesson, sectionId: string) => void;
-  onMoveLesson: (sectionId: string, lessonId: string, direction: "up" | "down") => void;
+  onMoveLesson: (
+    sectionId: string,
+    lessonId: string,
+    direction: "up" | "down",
+  ) => void;
   onAssignSkill: (sectionId: string, lesson: Lesson) => void;
   skillDialogLesson: Lesson | null;
   setSkillDialogLesson: (lesson: Lesson | null) => void;
   // Media management props
   mediaLinkForms: Record<string, { filename: string; url: string }>;
-  setMediaLinkForms: React.Dispatch<React.SetStateAction<Record<string, { filename: string; url: string }>>>;
+  setMediaLinkForms: React.Dispatch<
+    React.SetStateAction<Record<string, { filename: string; url: string }>>
+  >;
   savingMediaLinkLessonId: string | null;
   onAttachLessonMediaUrl: (sectionId: string, lesson: Lesson) => void;
-  pendingUpload: { file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null;
-  setPendingUpload: React.Dispatch<React.SetStateAction<{ file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null>>;
+  pendingUpload: {
+    file: File;
+    lesson: Lesson;
+    mediaType: LessonMediaType;
+    previewUrl: string | null;
+    sectionId: string;
+  } | null;
+  setPendingUpload: React.Dispatch<
+    React.SetStateAction<{
+      file: File;
+      lesson: Lesson;
+      mediaType: LessonMediaType;
+      previewUrl: string | null;
+      sectionId: string;
+    } | null>
+  >;
   uploading: { lessonId: string; progressText: string } | null;
   onSelectLessonFile: (sectionId: string, lesson: Lesson, file: File) => void;
   cancelPendingUpload: () => void;
   onConfirmUploadLessonFile: () => void;
-  editingFile: { file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null;
-  setEditingFile: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null>>;
+  editingFile: {
+    file: LessonFileMedia;
+    form: {
+      cloudinaryPublicId: string;
+      filename: string;
+      mimeType: string;
+      sizeInBytes: string;
+      type: LessonMediaType;
+      url: string;
+    };
+    lessonId: string;
+    sectionId: string;
+  } | null;
+  setEditingFile: React.Dispatch<
+    React.SetStateAction<{
+      file: LessonFileMedia;
+      form: {
+        cloudinaryPublicId: string;
+        filename: string;
+        mimeType: string;
+        sizeInBytes: string;
+        type: LessonMediaType;
+        url: string;
+      };
+      lessonId: string;
+      sectionId: string;
+    } | null>
+  >;
   savingFileEdit: boolean;
   onUpdateFileMedia: () => void;
-  fileToDelete: { file: LessonFileMedia; lessonId: string; sectionId: string } | null;
-  setFileToDelete: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; lessonId: string; sectionId: string } | null>>;
+  fileToDelete: {
+    file: LessonFileMedia;
+    lessonId: string;
+    sectionId: string;
+  } | null;
+  setFileToDelete: React.Dispatch<
+    React.SetStateAction<{
+      file: LessonFileMedia;
+      lessonId: string;
+      sectionId: string;
+    } | null>
+  >;
   deletingFile: boolean;
   onConfirmDeleteFileMedia: () => void;
 }
@@ -99,7 +179,6 @@ export function SectionList({
   onEditSection,
   onDeleteSection,
   onToggleSectionStatus,
-  onMoveSection,
   onAddLesson,
   editingSectionId,
   onSaveSection,
@@ -174,7 +253,6 @@ export function SectionList({
           key={section.id}
           section={section}
           sectionIndex={sectionIndex}
-          totalSections={sections.length}
           isCollapsed={collapsedSections[section.id] ?? false}
           isEditing={editingSectionId === section.id}
           canEditCourse={canEditCourse}
@@ -183,7 +261,6 @@ export function SectionList({
           onEdit={onEditSection}
           onDelete={onDeleteSection}
           onToggleStatus={onToggleSectionStatus}
-          onMove={onMoveSection}
           onAddLesson={onAddLesson}
           onSave={onSaveSection}
           onCancel={onCancelEditSection}
@@ -248,7 +325,6 @@ export function SectionList({
 function SectionItem({
   section,
   sectionIndex,
-  totalSections,
   isCollapsed,
   isEditing,
   canEditCourse,
@@ -257,7 +333,6 @@ function SectionItem({
   onEdit,
   onDelete,
   onToggleStatus,
-  onMove,
   onAddLesson,
   onSave,
   onCancel,
@@ -314,7 +389,6 @@ function SectionItem({
 }: {
   section: Section;
   sectionIndex: number;
-  totalSections: number;
   isCollapsed: boolean;
   isEditing: boolean;
   canEditCourse: boolean;
@@ -323,7 +397,6 @@ function SectionItem({
   onEdit: (section: Section) => void;
   onDelete: (section: Section) => void;
   onToggleStatus: (section: Section) => void;
-  onMove: (sectionId: string, direction: "up" | "down") => void;
   onAddLesson: (sectionId: string) => void;
   onSave: (sectionId: string) => void;
   onCancel: () => void;
@@ -341,7 +414,10 @@ function SectionItem({
   lessonDraftForm: LessonDraftForm;
   setLessonDraftForm: React.Dispatch<React.SetStateAction<LessonDraftForm>>;
   creatingLessonSectionId: string | null;
-  onCreateLesson: (event: React.FormEvent<HTMLFormElement>, sectionId: string) => void;
+  onCreateLesson: (
+    event: React.FormEvent<HTMLFormElement>,
+    sectionId: string,
+  ) => void;
   onCloseLessonForm: () => void;
   onSelectNewLessonFile: (file: File) => void;
   // Lesson management
@@ -355,42 +431,90 @@ function SectionItem({
   onUpdateLesson: (sectionId: string, lessonId: string) => void;
   onToggleLesson: (sectionId: string, lesson: Lesson) => void;
   onDeleteLesson: (lesson: Lesson, sectionId: string) => void;
-  onMoveLesson: (sectionId: string, lessonId: string, direction: "up" | "down") => void;
+  onMoveLesson: (
+    sectionId: string,
+    lessonId: string,
+    direction: "up" | "down",
+  ) => void;
   onAssignSkill: (sectionId: string, lesson: Lesson) => void;
   skillDialogLesson: Lesson | null;
   setSkillDialogLesson: (lesson: Lesson | null) => void;
   mediaLinkForms: Record<string, { filename: string; url: string }>;
-  setMediaLinkForms: React.Dispatch<React.SetStateAction<Record<string, { filename: string; url: string }>>>;
+  setMediaLinkForms: React.Dispatch<
+    React.SetStateAction<Record<string, { filename: string; url: string }>>
+  >;
   savingMediaLinkLessonId: string | null;
   onAttachLessonMediaUrl: (sectionId: string, lesson: Lesson) => void;
-  pendingUpload: { file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null;
-  setPendingUpload: React.Dispatch<React.SetStateAction<{ file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null>>;
+  pendingUpload: {
+    file: File;
+    lesson: Lesson;
+    mediaType: LessonMediaType;
+    previewUrl: string | null;
+    sectionId: string;
+  } | null;
+  setPendingUpload: React.Dispatch<
+    React.SetStateAction<{
+      file: File;
+      lesson: Lesson;
+      mediaType: LessonMediaType;
+      previewUrl: string | null;
+      sectionId: string;
+    } | null>
+  >;
   uploading: { lessonId: string; progressText: string } | null;
   onSelectLessonFile: (sectionId: string, lesson: Lesson, file: File) => void;
   cancelPendingUpload: () => void;
   onConfirmUploadLessonFile: () => void;
-  editingFile: { file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null;
-  setEditingFile: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null>>;
+  editingFile: {
+    file: LessonFileMedia;
+    form: {
+      cloudinaryPublicId: string;
+      filename: string;
+      mimeType: string;
+      sizeInBytes: string;
+      type: LessonMediaType;
+      url: string;
+    };
+    lessonId: string;
+    sectionId: string;
+  } | null;
+  setEditingFile: React.Dispatch<
+    React.SetStateAction<{
+      file: LessonFileMedia;
+      form: {
+        cloudinaryPublicId: string;
+        filename: string;
+        mimeType: string;
+        sizeInBytes: string;
+        type: LessonMediaType;
+        url: string;
+      };
+      lessonId: string;
+      sectionId: string;
+    } | null>
+  >;
   savingFileEdit: boolean;
   onUpdateFileMedia: () => void;
-  fileToDelete: { file: LessonFileMedia; lessonId: string; sectionId: string } | null;
-  setFileToDelete: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; lessonId: string; sectionId: string } | null>>;
+  fileToDelete: {
+    file: LessonFileMedia;
+    lessonId: string;
+    sectionId: string;
+  } | null;
+  setFileToDelete: React.Dispatch<
+    React.SetStateAction<{
+      file: LessonFileMedia;
+      lessonId: string;
+      sectionId: string;
+    } | null>
+  >;
   deletingFile: boolean;
   onConfirmDeleteFileMedia: () => void;
 }) {
   return (
-    <section className="min-w-0 rounded-xl border border-border bg-card">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-4 xl:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <button
-          aria-label={isCollapsed ? "Expand section" : "Collapse section"}
-          aria-expanded={!isCollapsed}
-          className="inline-flex size-11 items-center justify-center rounded-full border border-border text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          onClick={() => onToggleCollapse(section.id)}
-          type="button"
-        >
-          {isCollapsed ? <ChevronDown className="size-4" /> : <ChevronDown className="size-4 rotate-180" />}
-        </button>
-
+    <section className="min-w-0 rounded-xl border border-border">
+      <div
+        className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-t-xl px-2 py-1.5 sm:px-3 ${section.isActive ? "bg-muted" : "bg-warning/10"} ${isCollapsed ? "rounded-b-xl" : ""}`}
+      >
         <div className="min-w-0">
           {isEditing ? (
             <div className="grid gap-3">
@@ -406,7 +530,9 @@ function SectionItem({
                 Description (optional)
                 <textarea
                   className={fieldClasses}
-                  onChange={(event) => onEditDescriptionChange(event.target.value)}
+                  onChange={(event) =>
+                    onEditDescriptionChange(event.target.value)
+                  }
                   rows={2}
                   value={editDescription}
                 />
@@ -429,68 +555,60 @@ function SectionItem({
               </div>
             </div>
           ) : (
-            <>
-              <h3 className="text-lg leading-snug font-semibold [overflow-wrap:anywhere]">
-                Section {sectionIndex + 1}: {section.title}
-              </h3>
-              {section.description ? (
-                <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                  {section.description}
-                </p>
-              ) : null}
-              <div className="mt-2 flex flex-wrap gap-2">
-                <span
-                  className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold ${
-                    section.isActive
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-neutral-50 text-neutral-700 border-neutral-200"
-                  }`}
-                >
-                  {section.isActive ? "Active" : "Disabled"}
+            <h3 className="text-base font-semibold">
+              <button
+                aria-label={`${isCollapsed ? "Expand" : "Collapse"} section: ${section.title}`}
+                aria-controls={`section-panel-${section.id}`}
+                aria-expanded={!isCollapsed}
+                className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left hover:bg-card/60 focus-visible:outline-2 focus-visible:outline-ring"
+                onClick={() => onToggleCollapse(section.id)}
+                type="button"
+              >
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`size-4 shrink-0 text-primary ${isCollapsed ? "" : "rotate-180"}`}
+                />
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  Section {sectionIndex + 1}: {section.title}
+                  {!section.isActive ? (
+                    <>
+                      {" "}
+                      <DisabledLabel />
+                    </>
+                  ) : null}
                 </span>
-                {section.lessons ? (
-                  <span className="inline-flex items-center rounded-full border border-border bg-background px-2 py-1 text-xs font-semibold">
-                    {section.lessons.length} {section.lessons.length === 1 ? "lesson" : "lessons"}
-                  </span>
-                ) : null}
-              </div>
-            </>
+              </button>
+            </h3>
           )}
         </div>
-
-        {!isEditing ? (
-          <div className="col-span-full flex flex-wrap gap-2 xl:col-span-1">
-            <MiniButton
-              disabled={!canEditCourse || sectionIndex === 0}
-              label="Up"
-              onClick={() => onMove(section.id, "up")}
-            />
-            <MiniButton
-              disabled={!canEditCourse || sectionIndex === totalSections - 1}
-              label="Down"
-              onClick={() => onMove(section.id, "down")}
-            />
-            <MiniButton
-              disabled={!canEditCourse}
-              label="Rename"
-              onClick={() => onEdit(section)}
-            />
-            <MiniButton
-              disabled={!canEditCourse}
-              label={section.isActive ? "Disable" : "Enable"}
-              onClick={() => onToggleStatus(section)}
-            />
-            <MiniButton
-              danger
-              disabled={!canEditCourse}
-              label="Delete"
-              onClick={() => onDelete(section)}
-            />
-          </div>
+        {!isEditing && canEditCourse ? (
+          <RowActions label={`Actions for section ${section.title}`}>
+            <Action onClick={() => onEdit(section)}>Edit section</Action>
+            <Action
+              onClick={() => {
+                if (isCollapsed) onToggleCollapse(section.id);
+                onAddLesson(section.id);
+              }}
+            >
+              Add lesson
+            </Action>
+            <Action onClick={() => onToggleStatus(section)}>
+              {section.isActive ? "Disable" : "Enable"}
+            </Action>
+            <Action danger onClick={() => onDelete(section)}>
+              Delete section
+            </Action>
+          </RowActions>
         ) : null}
       </div>
       {!isCollapsed ? (
-        <div className="min-w-0 border-t border-border p-4">
+        <div
+          className="min-w-0 border-t border-border px-3 py-2 sm:pl-7"
+          id={`section-panel-${section.id}`}
+        >
+          {section.description && !isEditing ? (
+            <Description text={section.description} />
+          ) : null}
           <SectionLessons
             section={section}
             sectionIndex={sectionIndex}
@@ -546,7 +664,9 @@ function SectionItem({
             onConfirmDeleteFileMedia={onConfirmDeleteFileMedia}
           />
         </div>
-      ) : null}
+      ) : (
+        <div hidden id={`section-panel-${section.id}`} />
+      )}
     </section>
   );
 }
@@ -619,7 +739,10 @@ function SectionLessons({
   lessonDraftForm: LessonDraftForm;
   setLessonDraftForm: React.Dispatch<React.SetStateAction<LessonDraftForm>>;
   creatingLessonSectionId: string | null;
-  onCreateLesson: (event: React.FormEvent<HTMLFormElement>, sectionId: string) => void;
+  onCreateLesson: (
+    event: React.FormEvent<HTMLFormElement>,
+    sectionId: string,
+  ) => void;
   onCloseLessonForm: () => void;
   onSelectNewLessonFile: (file: File) => void;
   // Lesson management
@@ -633,29 +756,96 @@ function SectionLessons({
   onUpdateLesson: (sectionId: string, lessonId: string) => void;
   onToggleLesson: (sectionId: string, lesson: Lesson) => void;
   onDeleteLesson: (lesson: Lesson, sectionId: string) => void;
-  onMoveLesson: (sectionId: string, lessonId: string, direction: "up" | "down") => void;
+  onMoveLesson: (
+    sectionId: string,
+    lessonId: string,
+    direction: "up" | "down",
+  ) => void;
   onAssignSkill: (sectionId: string, lesson: Lesson) => void;
   skillDialogLesson: Lesson | null;
   setSkillDialogLesson: (lesson: Lesson | null) => void;
   mediaLinkForms: Record<string, { filename: string; url: string }>;
-  setMediaLinkForms: React.Dispatch<React.SetStateAction<Record<string, { filename: string; url: string }>>>;
+  setMediaLinkForms: React.Dispatch<
+    React.SetStateAction<Record<string, { filename: string; url: string }>>
+  >;
   savingMediaLinkLessonId: string | null;
   onAttachLessonMediaUrl: (sectionId: string, lesson: Lesson) => void;
-  pendingUpload: { file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null;
-  setPendingUpload: React.Dispatch<React.SetStateAction<{ file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null>>;
+  pendingUpload: {
+    file: File;
+    lesson: Lesson;
+    mediaType: LessonMediaType;
+    previewUrl: string | null;
+    sectionId: string;
+  } | null;
+  setPendingUpload: React.Dispatch<
+    React.SetStateAction<{
+      file: File;
+      lesson: Lesson;
+      mediaType: LessonMediaType;
+      previewUrl: string | null;
+      sectionId: string;
+    } | null>
+  >;
   uploading: { lessonId: string; progressText: string } | null;
   onSelectLessonFile: (sectionId: string, lesson: Lesson, file: File) => void;
   cancelPendingUpload: () => void;
   onConfirmUploadLessonFile: () => void;
-  editingFile: { file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null;
-  setEditingFile: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null>>;
+  editingFile: {
+    file: LessonFileMedia;
+    form: {
+      cloudinaryPublicId: string;
+      filename: string;
+      mimeType: string;
+      sizeInBytes: string;
+      type: LessonMediaType;
+      url: string;
+    };
+    lessonId: string;
+    sectionId: string;
+  } | null;
+  setEditingFile: React.Dispatch<
+    React.SetStateAction<{
+      file: LessonFileMedia;
+      form: {
+        cloudinaryPublicId: string;
+        filename: string;
+        mimeType: string;
+        sizeInBytes: string;
+        type: LessonMediaType;
+        url: string;
+      };
+      lessonId: string;
+      sectionId: string;
+    } | null>
+  >;
   savingFileEdit: boolean;
   onUpdateFileMedia: () => void;
-  fileToDelete: { file: LessonFileMedia; lessonId: string; sectionId: string } | null;
-  setFileToDelete: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; lessonId: string; sectionId: string } | null>>;
+  fileToDelete: {
+    file: LessonFileMedia;
+    lessonId: string;
+    sectionId: string;
+  } | null;
+  setFileToDelete: React.Dispatch<
+    React.SetStateAction<{
+      file: LessonFileMedia;
+      lessonId: string;
+      sectionId: string;
+    } | null>
+  >;
   deletingFile: boolean;
   onConfirmDeleteFileMedia: () => void;
 }) {
+  useEffect(() => {
+    if (!hasLessonsLoaded && !isLoadingLessons && !lessonsError)
+      onLoadLessons(section.id);
+  }, [
+    hasLessonsLoaded,
+    isLoadingLessons,
+    lessonsError,
+    onLoadLessons,
+    section.id,
+  ]);
+
   // Show loading state
   if (isLoadingLessons) {
     return (
@@ -669,7 +859,7 @@ function SectionLessons({
   }
 
   // Show error state with retry
-  if (lessonsError) {
+  if (lessonsError && !hasLessonsLoaded) {
     return (
       <div className="rounded-md border border-danger/20 bg-danger/5 p-4">
         <div className="flex items-center gap-2 text-danger mb-2">
@@ -726,7 +916,9 @@ function SectionLessons({
     }
     return (
       <>
-        <p className="text-sm text-muted-foreground">No lessons in this section yet.</p>
+        <p className="text-sm text-muted-foreground">
+          No lessons in this section yet.
+        </p>
         <button
           className="mt-4 inline-flex items-center justify-center min-h-11 rounded-md border border-dashed border-border bg-card px-5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60"
           disabled={!canEditCourse}
@@ -742,7 +934,19 @@ function SectionLessons({
 
   return (
     <>
-      <ol className="grid gap-3">
+      {lessonsError ? (
+        <div
+          className="flex flex-wrap items-center gap-2 py-2 text-sm text-danger"
+          role="alert"
+        >
+          {lessonsError}
+          <MiniButton
+            label="Retry"
+            onClick={() => onRetryLoadLessons(section.id)}
+          />
+        </div>
+      ) : null}
+      <ol className="divide-y divide-border border-l border-border pl-3 sm:pl-4">
         {section.lessons?.map((lesson, lessonIndex) => (
           <LessonItem
             key={lesson.id}
@@ -860,34 +1064,93 @@ function LessonItem({
   onUpdateLesson: (sectionId: string, lessonId: string) => void;
   onToggleLesson: (sectionId: string, lesson: Lesson) => void;
   onDeleteLesson: (lesson: Lesson, sectionId: string) => void;
-  onMoveLesson: (sectionId: string, lessonId: string, direction: "up" | "down") => void;
+  onMoveLesson: (
+    sectionId: string,
+    lessonId: string,
+    direction: "up" | "down",
+  ) => void;
   onAssignSkill: (sectionId: string, lesson: Lesson) => void;
   skillDialogLesson: Lesson | null;
   setSkillDialogLesson: (lesson: Lesson | null) => void;
   mediaLinkForms: Record<string, { filename: string; url: string }>;
-  setMediaLinkForms: React.Dispatch<React.SetStateAction<Record<string, { filename: string; url: string }>>>;
+  setMediaLinkForms: React.Dispatch<
+    React.SetStateAction<Record<string, { filename: string; url: string }>>
+  >;
   savingMediaLinkLessonId: string | null;
   onAttachLessonMediaUrl: (sectionId: string, lesson: Lesson) => void;
-  pendingUpload: { file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null;
-  setPendingUpload: React.Dispatch<React.SetStateAction<{ file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null>>;
+  pendingUpload: {
+    file: File;
+    lesson: Lesson;
+    mediaType: LessonMediaType;
+    previewUrl: string | null;
+    sectionId: string;
+  } | null;
+  setPendingUpload: React.Dispatch<
+    React.SetStateAction<{
+      file: File;
+      lesson: Lesson;
+      mediaType: LessonMediaType;
+      previewUrl: string | null;
+      sectionId: string;
+    } | null>
+  >;
   uploading: { lessonId: string; progressText: string } | null;
   onSelectLessonFile: (sectionId: string, lesson: Lesson, file: File) => void;
   cancelPendingUpload: () => void;
   onConfirmUploadLessonFile: () => void;
-  editingFile: { file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null;
-  setEditingFile: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null>>;
+  editingFile: {
+    file: LessonFileMedia;
+    form: {
+      cloudinaryPublicId: string;
+      filename: string;
+      mimeType: string;
+      sizeInBytes: string;
+      type: LessonMediaType;
+      url: string;
+    };
+    lessonId: string;
+    sectionId: string;
+  } | null;
+  setEditingFile: React.Dispatch<
+    React.SetStateAction<{
+      file: LessonFileMedia;
+      form: {
+        cloudinaryPublicId: string;
+        filename: string;
+        mimeType: string;
+        sizeInBytes: string;
+        type: LessonMediaType;
+        url: string;
+      };
+      lessonId: string;
+      sectionId: string;
+    } | null>
+  >;
   savingFileEdit: boolean;
   onUpdateFileMedia: () => void;
-  fileToDelete: { file: LessonFileMedia; lessonId: string; sectionId: string } | null;
-  setFileToDelete: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; lessonId: string; sectionId: string } | null>>;
+  fileToDelete: {
+    file: LessonFileMedia;
+    lessonId: string;
+    sectionId: string;
+  } | null;
+  setFileToDelete: React.Dispatch<
+    React.SetStateAction<{
+      file: LessonFileMedia;
+      lessonId: string;
+      sectionId: string;
+    } | null>
+  >;
   deletingFile: boolean;
   onConfirmDeleteFileMedia: () => void;
 }) {
   const isEditing = editingLessonId === lesson.id;
+  const [mediaOpen, setMediaOpen] = useState(false);
   const lessonFiles = uploadedFiles[lesson.id] ?? [];
 
   return (
-    <li className="min-w-0 rounded-lg border border-border bg-background p-3 sm:p-4">
+    <li
+      className={`min-w-0 px-1 py-2 sm:px-2 ${lesson.isActive ? "" : "bg-warning/10"}`}
+    >
       {isEditing ? (
         <div className="grid gap-3">
           <label className="grid gap-1 text-sm font-medium">
@@ -913,73 +1176,67 @@ function LessonItem({
               label="Save"
               onClick={() => onUpdateLesson(sectionId, lesson.id)}
             />
-            <MiniButton label="Cancel" onClick={() => setEditingLessonId(null)} />
+            <MiniButton
+              label="Cancel"
+              onClick={() => setEditingLessonId(null)}
+            />
           </div>
         </div>
       ) : (
         <>
-          <div className="grid gap-3">
-            <div className="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_auto]">
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-primary">
-                  Lesson {sectionIndex + 1}.{lessonIndex + 1}
-                </p>
-                <h4 className="mt-1 font-semibold [overflow-wrap:anywhere]">{lesson.title}</h4>
-                {lesson.description ? (
-                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                    {lesson.description}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <MiniButton
-                  disabled={!canEditCourse || lessonIndex === 0}
-                  label="Up"
-                  onClick={() => onMoveLesson(sectionId, lesson.id, "up")}
-                />
-                <MiniButton
-                  disabled={!canEditCourse || lessonIndex === sectionLessonsCount - 1}
-                  label="Down"
-                  onClick={() => onMoveLesson(sectionId, lesson.id, "down")}
-                />
-                <MiniButton
-                  disabled={!canEditCourse}
-                  label="Edit"
-                  onClick={() => setEditingLessonId(lesson.id)}
-                />
-                <MiniButton
-                  disabled={!canEditCourse}
-                  label="Assign skill"
-                  onClick={() => setSkillDialogLesson({ ...lesson, sectionId })}
-                />
-                <MiniButton
-                  disabled={!canEditCourse}
-                  label={lesson.isActive ? "Disable" : "Enable"}
-                  onClick={() => onToggleLesson(sectionId, lesson)}
-                />
-                <MiniButton
-                  danger
-                  disabled={!canEditCourse}
-                  label="Delete"
-                  onClick={() => onDeleteLesson(lesson, sectionId)}
-                />
-              </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <div className="min-w-0">
+              <h4 className="text-sm font-semibold [overflow-wrap:anywhere]">
+                {sectionIndex + 1}.{lessonIndex + 1} {lesson.title}
+              </h4>
+              {!lesson.isActive ? <DisabledLabel /> : null}
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              <span
-                className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold ${
-                  lesson.isActive
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-neutral-50 text-neutral-700 border-neutral-200"
-                }`}
-              >
-                {lesson.isActive ? "Active" : "Disabled"}
-              </span>
-              <span className="inline-flex items-center rounded-md border border-border bg-surface-pearl px-2 py-1 text-xs font-semibold">
-                {lessonFiles.length} media
-              </span>
-              {(lesson.skills ?? []).map((skill) => (
+            {canEditCourse ? (
+              <RowActions label={`Actions for lesson ${lesson.title}`}>
+                <Action
+                  onClick={() => {
+                    setEditLessonTitle(lesson.title);
+                    setEditLessonDescription(lesson.description ?? "");
+                    setEditingLessonId(lesson.id);
+                  }}
+                >
+                  Edit lesson
+                </Action>
+                <Action
+                  onClick={() => setSkillDialogLesson({ ...lesson, sectionId })}
+                >
+                  Manage skills
+                </Action>
+                <Action
+                  disabled={lessonIndex === 0}
+                  onClick={() => onMoveLesson(sectionId, lesson.id, "up")}
+                >
+                  Move lesson up
+                </Action>
+                <Action
+                  disabled={lessonIndex === sectionLessonsCount - 1}
+                  onClick={() => onMoveLesson(sectionId, lesson.id, "down")}
+                >
+                  Move lesson down
+                </Action>
+                <Action onClick={() => onToggleLesson(sectionId, lesson)}>
+                  {lesson.isActive ? "Disable" : "Enable"}
+                </Action>
+                <Action
+                  danger
+                  onClick={() => onDeleteLesson(lesson, sectionId)}
+                >
+                  Delete lesson
+                </Action>
+              </RowActions>
+            ) : null}
+          </div>
+          {lesson.description ? (
+            <Description text={lesson.description} />
+          ) : null}
+          {lesson.skills?.length ? (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {lesson.skills.map((skill) => (
                 <SkillDifficultyBadge
                   key={skill.id}
                   difficulty={skill.difficulty}
@@ -989,110 +1246,180 @@ function LessonItem({
                 </SkillDifficultyBadge>
               ))}
             </div>
-          </div>
+          ) : null}
+          <details
+            className="mt-1 min-w-0"
+            onToggle={(event) => setMediaOpen(event.currentTarget.open)}
+          >
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-primary">
+              Lesson media ({lessonFiles.length})
+            </summary>
+            {mediaOpen ? (
+              <>
+                {lessonFiles.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    No media attached to this lesson.
+                  </p>
+                ) : (
+                  <ul className="grid gap-2">
+                    {lessonFiles.map((file) => (
+                      <li
+                        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm"
+                        key={file.id}
+                      >
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                          <MediaIcon type={file.type} />
+                          <div className="min-w-0">
+                            <p className="line-clamp-2 font-medium [overflow-wrap:anywhere]">
+                              {file.filename || "Untitled file"}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {mediaTypeLabels[file.type] ?? "File"} ·{" "}
+                              {formatFileSize(file.sizeInBytes)}
+                            </p>
+                          </div>
+                        </div>
+                        {canEditCourse ? (
+                          <RowActions
+                            label={`Actions for ${file.filename || "media"}`}
+                          >
+                            <Action
+                              onClick={() =>
+                                setEditingFile({
+                                  file,
+                                  form: {
+                                    cloudinaryPublicId:
+                                      file.cloudinaryPublicId || "",
+                                    filename: file.filename || "",
+                                    mimeType: file.mimeType || "",
+                                    sizeInBytes:
+                                      file.sizeInBytes === undefined ||
+                                      file.sizeInBytes === null
+                                        ? ""
+                                        : String(file.sizeInBytes),
+                                    type: file.type,
+                                    url: file.url || "",
+                                  },
+                                  lessonId: lesson.id,
+                                  sectionId,
+                                })
+                              }
+                            >
+                              Edit media
+                            </Action>
+                            <Action
+                              danger
+                              onClick={() =>
+                                setFileToDelete({
+                                  file,
+                                  lessonId: lesson.id,
+                                  sectionId,
+                                })
+                              }
+                            >
+                              Remove media
+                            </Action>
+                          </RowActions>
+                        ) : null}
+                        {isValidUrl(file.url) ? (
+                          <div className="col-span-full grid justify-items-start gap-2">
+                            <LessonMediaPreview
+                              label={file.filename || "Lesson media"}
+                              type={file.type}
+                              url={file.url}
+                            />
+                            <a
+                              className="py-2 font-medium text-primary underline"
+                              href={file.url}
+                              rel="noreferrer"
+                              target="_blank"
+                            >
+                              Open original
+                            </a>
+                          </div>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
-          {/* Media Files */}
-          <div className="mt-4 min-w-0 border-t border-border pt-3">
-            <p className="mb-2 text-sm font-semibold">Lesson media</p>
-            {lessonFiles.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No media attached to this lesson.</p>
-            ) : (
-              <ul className="grid gap-2">
-                {lessonFiles.map((file) => (
-                  <li
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm"
-                    key={file.id}
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                      <MediaIcon type={file.type} />
-                      <div className="min-w-0">
-                        <p className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{file.filename || "Untitled file"}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {mediaTypeLabels[file.type] ?? "File"} ·{" "}
-                          {formatFileSize(file.sizeInBytes)}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <MiniButton
+                {canEditCourse ? (
+                  <div className="mt-3 grid min-w-0 items-end gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]">
+                    <label className="inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring has-disabled:cursor-not-allowed has-disabled:text-muted-foreground sm:col-span-full">
+                      <Upload aria-hidden="true" className="size-4" />
+                      Upload file
+                      <input
+                        accept="*/*"
+                        className="sr-only"
                         disabled={!canEditCourse}
-                        label="Edit"
-                        onClick={() => setEditingFile({ file, form: { cloudinaryPublicId: file.cloudinaryPublicId || "", filename: file.filename || "", mimeType: file.mimeType || "", sizeInBytes: file.sizeInBytes === undefined || file.sizeInBytes === null ? "" : String(file.sizeInBytes), type: file.type, url: file.url || "" }, lessonId: lesson.id, sectionId })}
+                        onChange={(
+                          event: React.ChangeEvent<HTMLInputElement>,
+                        ) => {
+                          const file = event.target.files?.[0];
+                          if (file) {
+                            onSelectLessonFile(sectionId, lesson, file);
+                          }
+                          event.target.value = "";
+                        }}
+                        type="file"
                       />
-                      <MiniButton
-                        danger
-                        disabled={!canEditCourse}
-                        label="Remove"
-                        onClick={() => setFileToDelete({ file, lessonId: lesson.id, sectionId })}
+                    </label>
+
+                    <label className="grid min-w-0 gap-1 text-sm font-medium">
+                      Media link
+                      <input
+                        className={fieldClasses}
+                        onChange={(event) =>
+                          setMediaLinkForms((prev) => ({
+                            ...prev,
+                            [lesson.id]: {
+                              ...(prev[lesson.id] ?? getDefaultMediaLinkForm()),
+                              url: event.target.value,
+                            },
+                          }))
+                        }
+                        placeholder="https://"
+                        value={mediaLinkForms[lesson.id]?.url ?? ""}
                       />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {/* Add Media Form */}
-            <div className="mt-3 grid min-w-0 items-end gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]">
-              <label
-                className="inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring has-disabled:cursor-not-allowed has-disabled:text-muted-foreground sm:col-span-full"
-              >
-                <Upload aria-hidden="true" className="size-4" />
-                Upload file
-                <input
-                  accept="*/*"
-                  className="sr-only"
-                  disabled={!canEditCourse}
-                  onChange={(
-                    event: React.ChangeEvent<HTMLInputElement>,
-                  ) => {
-                    const file = event.target.files?.[0];
-                    if (file) {
-                      onSelectLessonFile(sectionId, lesson, file);
-                    }
-                    event.target.value = "";
-                  }}
-                  type="file"
-                />
-              </label>
-
-              <label className="grid min-w-0 gap-1 text-sm font-medium">
-                Media link
-                <input
-                  className={fieldClasses}
-                  onChange={(event) =>
-                    setMediaLinkForms((prev) => ({
-                      ...prev,
-                      [lesson.id]: { ...(prev[lesson.id] ?? getDefaultMediaLinkForm()), url: event.target.value },
-                    }))
-                  }
-                  placeholder="https://"
-                  value={mediaLinkForms[lesson.id]?.url ?? ""}
-                />
-              </label>
-              <label className="grid min-w-0 gap-1 text-sm font-medium">
-                Filename (optional)
-                <input
-                  className={fieldClasses}
-                  onChange={(event) =>
-                    setMediaLinkForms((prev) => ({
-                      ...prev,
-                      [lesson.id]: { ...(prev[lesson.id] ?? getDefaultMediaLinkForm()), filename: event.target.value },
-                    }))
-                  }
-                  value={mediaLinkForms[lesson.id]?.filename ?? ""}
-                />
-              </label>
-              <MiniButton
-                disabled={!canEditCourse || savingMediaLinkLessonId === lesson.id}
-                primary
-                label={savingMediaLinkLessonId === lesson.id ? "Adding..." : "Add link"}
-                onClick={() => onAttachLessonMediaUrl(sectionId, lesson)}
-              />
-            </div>
-            {uploading?.lessonId === lesson.id ? (
-              <p className="mt-2 text-xs text-primary">{uploading.progressText}</p>
+                    </label>
+                    <label className="grid min-w-0 gap-1 text-sm font-medium">
+                      Filename (optional)
+                      <input
+                        className={fieldClasses}
+                        onChange={(event) =>
+                          setMediaLinkForms((prev) => ({
+                            ...prev,
+                            [lesson.id]: {
+                              ...(prev[lesson.id] ?? getDefaultMediaLinkForm()),
+                              filename: event.target.value,
+                            },
+                          }))
+                        }
+                        value={mediaLinkForms[lesson.id]?.filename ?? ""}
+                      />
+                    </label>
+                    <MiniButton
+                      disabled={
+                        !canEditCourse || savingMediaLinkLessonId === lesson.id
+                      }
+                      primary
+                      label={
+                        savingMediaLinkLessonId === lesson.id
+                          ? "Adding..."
+                          : "Add link"
+                      }
+                      onClick={() => onAttachLessonMediaUrl(sectionId, lesson)}
+                    />
+                  </div>
+                ) : null}
+                {uploading?.lessonId === lesson.id ? (
+                  <p className="mt-2 text-xs text-primary">
+                    {uploading.progressText}
+                  </p>
+                ) : null}
+              </>
             ) : null}
-          </div>
+          </details>
         </>
       )}
     </li>
@@ -1114,7 +1441,10 @@ function LessonForm({
   lessonDraftForm: LessonDraftForm;
   setLessonDraftForm: React.Dispatch<React.SetStateAction<LessonDraftForm>>;
   creatingLessonSectionId: string | null;
-  onCreateLesson: (event: React.FormEvent<HTMLFormElement>, sectionId: string) => void;
+  onCreateLesson: (
+    event: React.FormEvent<HTMLFormElement>,
+    sectionId: string,
+  ) => void;
   onCloseLessonForm: () => void;
   onSelectNewLessonFile: (file: File) => void;
 }) {
@@ -1133,7 +1463,9 @@ function LessonForm({
           Lesson title
           <input
             className={fieldClasses}
-            onChange={(event) => updateLessonDraftForm({ title: event.target.value })}
+            onChange={(event) =>
+              updateLessonDraftForm({ title: event.target.value })
+            }
             required
             value={lessonDraftForm.title}
           />
@@ -1142,7 +1474,9 @@ function LessonForm({
           Description (optional)
           <textarea
             className={fieldClasses}
-            onChange={(event) => updateLessonDraftForm({ description: event.target.value })}
+            onChange={(event) =>
+              updateLessonDraftForm({ description: event.target.value })
+            }
             rows={2}
             value={lessonDraftForm.description}
           />
@@ -1151,7 +1485,9 @@ function LessonForm({
           Media link (optional)
           <input
             className={fieldClasses}
-            onChange={(event) => updateLessonDraftForm({ mediaUrl: event.target.value })}
+            onChange={(event) =>
+              updateLessonDraftForm({ mediaUrl: event.target.value })
+            }
             placeholder="https://"
             value={lessonDraftForm.mediaUrl}
           />
@@ -1160,21 +1496,19 @@ function LessonForm({
           Filename (optional)
           <input
             className={fieldClasses}
-            onChange={(event) => updateLessonDraftForm({ mediaFilename: event.target.value })}
+            onChange={(event) =>
+              updateLessonDraftForm({ mediaFilename: event.target.value })
+            }
             value={lessonDraftForm.mediaFilename}
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <label
-            className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary [overflow-wrap:anywhere] hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring"
-          >
+          <label className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary [overflow-wrap:anywhere] hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring">
             {lessonDraftForm.file ? lessonDraftForm.file.name : "Attach a file"}
             <input
               accept="*/*"
               className="sr-only"
-              onChange={(
-                event: React.ChangeEvent<HTMLInputElement>,
-              ) => {
+              onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
                 const file = event.target.files?.[0];
 
                 if (file) {
@@ -1186,12 +1520,11 @@ function LessonForm({
               type="file"
             />
           </label>
-          {lessonDraftForm.filePreviewUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              alt=""
-              className="h-14 w-24 rounded-md border border-border object-cover"
-              src={lessonDraftForm.filePreviewUrl}
+          {lessonDraftForm.filePreviewUrl && lessonDraftForm.fileMediaType ? (
+            <LessonMediaPreview
+              label={lessonDraftForm.file?.name || "Selected file"}
+              type={lessonDraftForm.fileMediaType}
+              url={lessonDraftForm.filePreviewUrl}
             />
           ) : null}
         </div>
@@ -1202,7 +1535,9 @@ function LessonForm({
             disabled={creatingLessonSectionId === sectionId}
             type="submit"
           >
-            {creatingLessonSectionId === sectionId ? "Creating..." : "Create Lesson"}
+            {creatingLessonSectionId === sectionId
+              ? "Creating..."
+              : "Create Lesson"}
           </button>
           <button
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -1254,8 +1589,8 @@ function MiniButton({
   const classes = primary
     ? "border-primary bg-primary text-primary-foreground hover:bg-primary-focus"
     : danger
-    ? "border-danger/40 bg-card text-danger hover:bg-danger/10"
-    : "border-border bg-card text-foreground hover:border-primary hover:text-primary";
+      ? "border-danger/40 bg-card text-danger hover:bg-danger/10"
+      : "border-border bg-card text-foreground hover:border-primary hover:text-primary";
 
   return (
     <button
@@ -1265,6 +1600,99 @@ function MiniButton({
       type="button"
     >
       {label}
+    </button>
+  );
+}
+
+function Description({ text }: { text: string }) {
+  return (
+    <details className="text-sm text-muted-foreground">
+      <summary className="min-h-11 cursor-pointer py-3 font-medium text-primary">
+        Description
+      </summary>
+      <p className="whitespace-pre-wrap pb-2 [overflow-wrap:anywhere]">
+        {text}
+      </p>
+    </details>
+  );
+}
+
+function DisabledLabel() {
+  return <span className="text-xs font-semibold text-amber-900">Disabled</span>;
+}
+
+function RowActions({
+  children,
+  label,
+}: {
+  children: React.ReactNode;
+  label: string;
+}) {
+  const menu = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      if (
+        menu.current?.open &&
+        event.target instanceof Node &&
+        !menu.current.contains(event.target)
+      ) {
+        menu.current.open = false;
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
+
+  return (
+    <details
+      ref={menu}
+      className="relative"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && menu.current?.open) {
+          menu.current.open = false;
+          menu.current.querySelector("summary")?.focus();
+        }
+      }}
+    >
+      <summary
+        aria-label={label}
+        className="grid size-11 cursor-pointer list-none place-items-center rounded-full text-primary hover:bg-card [&::-webkit-details-marker]:hidden"
+      >
+        <Ellipsis aria-hidden="true" className="size-5" />
+      </summary>
+      <div
+        className="absolute right-0 z-20 grid w-48 rounded-lg border border-border bg-card p-1 shadow-lg"
+        onClick={(event) => {
+          if (event.target instanceof HTMLButtonElement && menu.current)
+            menu.current.open = false;
+        }}
+      >
+        {children}
+      </div>
+    </details>
+  );
+}
+
+function Action({
+  children,
+  danger,
+  disabled,
+  onClick,
+}: {
+  children: React.ReactNode;
+  danger?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      className={`min-h-11 rounded-md px-3 text-left text-sm font-medium hover:bg-muted disabled:opacity-50 ${danger ? "text-danger" : ""}`}
+      disabled={disabled}
+      onClick={onClick}
+      type="button"
+    >
+      {children}
     </button>
   );
 }

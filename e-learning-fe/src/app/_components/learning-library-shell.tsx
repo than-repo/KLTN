@@ -67,7 +67,11 @@ export function LearningLibraryShell({
             className={`${styles.banner} py-6! sm:py-8!`}
           >
             <div className="wrap learning-wrap">
-              <h1 id={headingId}>{title}</h1>
+              <div className={`hero-text ${styles.bannerContent}`}>
+                <h1 className={styles.intro} id={headingId}>
+                  {title}
+                </h1>
+              </div>
             </div>
           </TitleContainer>
         ) : null}

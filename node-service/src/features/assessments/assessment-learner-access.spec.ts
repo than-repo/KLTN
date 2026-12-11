@@ -25,7 +25,12 @@ import type {
   IAssessmentAccessRepository,
   LearnerCourseAccessRecord,
 } from './interfaces/assessment-access.repository.interface';
-import type { LearnerAssessmentEntryRecord } from './interfaces/attempt.repository.interface';
+import type {
+  CreateOrResumeAssessmentRecord,
+  CreateOrResumeSession,
+  IAttemptRepository,
+  LearnerAssessmentEntryRecord,
+} from './interfaces/attempt.repository.interface';
 import { AssessmentAccessRepository } from './repositories/assessment-access.repository';
 import { AssessmentAccessService } from './services/assessment-access.service';
 import { LearnerAssessmentsService } from './services/learner-assessments.service';
@@ -74,7 +79,9 @@ function createAttemptRepository() {
     findLearnerAttempts: jest.fn(),
     findAttemptResult: jest.fn(),
     findProjectAttemptForSubmit: jest.fn(),
-    createOrResumeAttemptTransaction: jest.fn(),
+    withCreateOrResumeSession: jest.fn() as jest.MockedFunction<
+      IAttemptRepository['withCreateOrResumeSession']
+    >,
   };
 }
 
@@ -345,7 +352,7 @@ describe('Learner assessment access policy', () => {
 
   it('still rejects starting an assessment outside its availability window', async () => {
     const attempts = createAttemptRepository();
-    const entry: LearnerAssessmentEntryRecord = {
+    const entry: CreateOrResumeAssessmentRecord = {
       ...assessment,
       id: assessmentId,
       courseId,
@@ -359,12 +366,25 @@ describe('Learner assessment access policy', () => {
       timeLimitMinutes: null,
       availableFrom: new Date('2099-01-01'),
       availableUntil: null,
+      easyQuestionCount: null,
+      mediumQuestionCount: null,
+      hardQuestionCount: null,
     };
-    attempts.findAssessmentForLearnerEntry.mockResolvedValue(entry);
+    const session: jest.Mocked<CreateOrResumeSession> = {
+      getAssessment: jest.fn().mockResolvedValue(entry),
+      findInProgressAttempt: jest.fn().mockResolvedValue(null),
+      findLatestAttemptNumber: jest.fn(),
+      findUnusedQuestions: jest.fn(),
+      findAllQuestions: jest.fn(),
+      createAttempt: jest.fn(),
+    };
+    attempts.withCreateOrResumeSession.mockImplementation((_scope, work) =>
+      work(session),
+    );
     await expect(
       createLearnerService(attempts, access).createOrResumeAttempt(input),
     ).rejects.toThrow('Assessment is outside the available time window.');
-    expect(attempts.createOrResumeAttemptTransaction).not.toHaveBeenCalled();
+    expect(session.createAttempt).not.toHaveBeenCalled();
   });
 
   it('rejects completed enrollments when listing assessments', async () => {

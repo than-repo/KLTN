@@ -21,6 +21,7 @@ import {
   getInstructorCourseSkills,
   updateInstructorSkill,
 } from "../api/instructor-skill-api";
+import { useInstructorSkillSuggestions } from "../hooks/use-instructor-skill-suggestions";
 import type { Difficulty, Skill } from "../types/instructor-skill";
 import { InstructorModal } from "./instructor-modal";
 
@@ -73,16 +74,16 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
   const [deletingSkill, setDeletingSkill] = useState<string | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
+  const { suggestions, suggestionsLoading, suggestionsError } =
+    useInstructorSkillSuggestions(courseId, searchQuery);
   const filteredSkills = useMemo(() => {
     if (!searchQuery.trim()) return skills;
-    const query = searchQuery.toLowerCase().trim();
-    return skills.filter(
-      (skill) =>
-        skill.canonicalName.toLowerCase().includes(query) ||
-        skill.description?.toLowerCase().includes(query) ||
-        skill.aliases?.some((alias) => alias.toLowerCase().includes(query)),
-    );
-  }, [skills, searchQuery]);
+    const skillsById = new Map(skills.map((skill) => [skill.id, skill]));
+    return suggestions.flatMap(({ id }) => {
+      const skill = skillsById.get(id);
+      return skill ? [skill] : [];
+    });
+  }, [skills, searchQuery, suggestions]);
 
   const showSuccess = (message: string) => {
     setError("");
@@ -283,6 +284,7 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                 className={`${fieldClasses} pl-10`}
                 id="course-skill-search"
                 placeholder="Name, description, or alias"
+                maxLength={100}
                 type="search"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
@@ -323,13 +325,19 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
             className="text-sm text-muted-foreground tabular-nums"
             role="status"
           >
-            {searchQuery.trim()
-              ? `${filteredSkills.length} of ${skills.length} skills`
-              : `${skills.length} ${skills.length === 1 ? "skill" : "skills"}`}
+            {suggestionsLoading
+              ? "Searching skills…"
+              : searchQuery.trim()
+                ? `${filteredSkills.length} of ${skills.length} skills`
+                : `${skills.length} ${skills.length === 1 ? "skill" : "skills"}`}
           </span>
         </div>
 
-        {filteredSkills.length === 0 ? (
+        {suggestionsError ? (
+          <p className="mt-3 text-sm text-danger" role="alert">
+            {suggestionsError}
+          </p>
+        ) : suggestionsLoading ? null : filteredSkills.length === 0 ? (
           <div className="mt-3 rounded-xl border border-border bg-card px-5 py-8 text-center">
             {searchQuery ? (
               <>
@@ -365,11 +373,9 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold">{skill.canonicalName}</h3>
                     <SkillDifficultyBadge difficulty={skill.difficulty} />
-                    {skill.isActive ? (
-                      <Badge variant="action">Active</Badge>
-                    ) : (
+                    {!skill.isActive ? (
                       <Badge variant="neutral">Inactive</Badge>
-                    )}
+                    ) : null}
                   </div>
                   {skill.description && (
                     <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
