@@ -221,7 +221,7 @@ export class ReviewerCourseReviewAssessmentDto {
 
   @ApiProperty()
   @Expose()
-  isCapstone!: boolean;
+  isCertificateQuiz!: boolean;
 }
 
 export class ReviewerCourseReviewCourseDto {

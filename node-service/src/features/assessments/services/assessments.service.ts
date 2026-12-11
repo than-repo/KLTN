@@ -86,7 +86,7 @@ export class AssessmentsService {
       title: dto.title,
       description: dto.description,
       type: dto.type,
-      isCapstone: dto.isCapstone,
+      isCertificateQuiz: dto.isCertificateQuiz,
       status: AssessmentStatus.DRAFT,
       order,
 
@@ -167,7 +167,7 @@ export class AssessmentsService {
       afterLesson: dto.afterLesson,
       description: dto.description,
       type: dto.type,
-      isCapstone: dto.isCapstone,
+      isCertificateQuiz: dto.isCertificateQuiz,
 
       order: dto.order,
 

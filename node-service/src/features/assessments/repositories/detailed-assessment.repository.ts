@@ -59,7 +59,7 @@ export class DetailedAssessmentRepository implements IDetailedAssessmentReposito
       description: assessmentPrisma.description ?? null,
 
       type: assessmentPrisma.type,
-      isCapstone: assessmentPrisma.isCapstone,
+      isCertificateQuiz: assessmentPrisma.isCertificateQuiz,
       status: assessmentPrisma.status,
 
       order: assessmentPrisma.order,

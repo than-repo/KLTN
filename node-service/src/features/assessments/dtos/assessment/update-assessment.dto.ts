@@ -32,14 +32,14 @@ const isProvidedAndNotNull = (_object: unknown, value: unknown): boolean =>
 
 export class UpdateAssessmentDto {
   @ApiPropertyOptional({
-    description: 'Sets the capstone designation while the assessment is a draft.',
+    description: 'Marks a draft quiz as counting toward the certificate level.',
   })
   @Transform(({ obj, key }) => (obj as Record<string, unknown>)[key], {
     toClassOnly: true,
   })
   @ValidateIf(isProvided)
   @IsBoolean()
-  isCapstone?: boolean;
+  isCertificateQuiz?: boolean;
 
   @ApiPropertyOptional({
     type: String,

@@ -41,7 +41,7 @@ model Assessment {
   description String?          @db.LongText
   type        AssessmentType
   status      AssessmentStatus @default(DRAFT)
-  isCapstone  Boolean          @default(false)
+  isCertificateQuiz Boolean @default(false)
 
   // Display order inside lesson/section/course
   order Int @default(0)

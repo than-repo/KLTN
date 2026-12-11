@@ -35,7 +35,7 @@ export interface DetailedAssessment {
   description: string | null;
 
   type: AssessmentType;
-  isCapstone: boolean;
+  isCertificateQuiz: boolean;
   status: AssessmentStatus;
 
   order: number;

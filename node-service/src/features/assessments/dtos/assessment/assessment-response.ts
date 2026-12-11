@@ -40,7 +40,7 @@ export class AssessmentResponseDto {
 
   @ApiProperty()
   @Expose({ groups: ALL_ASSESSMENT_GROUPS })
-  isCapstone!: boolean;
+  isCertificateQuiz!: boolean;
 
   @ApiProperty()
   @Expose({ groups: ALL_ASSESSMENT_GROUPS })

@@ -134,7 +134,7 @@ export class DetailedAssessmentDto {
 
   @ApiProperty()
   @Expose()
-  isCapstone!: boolean;
+  isCertificateQuiz!: boolean;
 
   @ApiProperty({
     enum: AssessmentStatus,

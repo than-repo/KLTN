@@ -67,7 +67,7 @@ describe('AssessmentsService', () => {
     title: 'Midterm Quiz',
     description: 'Covers modules 1-3',
     type: AssessmentType.QUIZ,
-    isCapstone: false,
+    isCertificateQuiz: false,
     status: AssessmentStatus.DRAFT,
     order: 1,
     totalPoints: 20,
