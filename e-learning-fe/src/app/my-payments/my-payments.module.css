@@ -1,0 +1,50 @@
+.history {
+  --color-gray-50: var(--background);
+  --color-gray-100: var(--muted);
+  --color-gray-200: var(--border);
+  --color-gray-300: var(--input);
+  --color-gray-400: var(--muted-foreground);
+  --color-gray-500: var(--muted-foreground);
+  --color-gray-600: var(--muted-foreground);
+  --color-gray-700: var(--muted-foreground);
+  --color-gray-800: var(--primary-focus);
+  --color-gray-950: var(--primary);
+}
+
+.history :is(button, a[href="/courses"]) {
+  min-height: 2.75rem;
+  border-radius: 9999px;
+}
+
+.history nav[aria-label="Payment history pages"] :is(a, span) {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 9999px;
+}
+
+.history nav[aria-label="Payment history pages"] span {
+  color: var(--muted-foreground);
+  background: var(--muted);
+  opacity: 1;
+}
+
+.history [data-payment-history-filters] {
+  align-items: end;
+  gap: 12px;
+}
+
+@media (360px <= width < 1024px) {
+  .history [data-payment-history-filters] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .history [data-payment-history-filters] > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width >= 1024px) {
+  .history [data-payment-history-filters] {
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+  }
+}

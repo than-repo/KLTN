@@ -460,32 +460,35 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
   }
 
   return (
-    <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-      <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+    <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
+      <header className="lg:col-span-full">
+        <p className="text-sm font-semibold text-primary">
           {isFree ? "Free enrollment" : "Course payment"}
         </p>
-        <h1 className="mt-3 max-w-2xl text-4xl font-semibold leading-tight">
+        <h1 className="mt-1 max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
           Confirm your enrollment
         </h1>
-        <p className="mt-3 leading-7 text-muted-foreground">
-          Choose a test payment method, review the payment details, then finish
-          checkout to unlock the course.
+        <p className="mt-2 leading-7 text-muted-foreground">
+          {isFree
+            ? "Review the course details and confirm your free enrollment."
+            : "Review the course details and choose a test payment method."}
         </p>
+      </header>
 
+      <div className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6 lg:col-span-7">
         {!isFree ? (
-          <section className="mt-6">
+          <section>
             <h2 className="text-lg font-semibold">Payment method</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <PaymentMethodButton
-                description="Use a local gateway screen, visual QR, and database settlement."
+                description="Test checkout in the local payment simulator."
                 disabled={isChecking || isBusy || hasBlockingPayment}
                 isSelected={method === "simulation"}
                 label="Simulation"
                 onClick={() => setMethod("simulation")}
               />
               <PaymentMethodButton
-                description="Redirect to SePay sandbox via secure form POST."
+                description="Continue to the SePay sandbox."
                 disabled={isChecking || isBusy || hasBlockingPayment}
                 isSelected={method === "sepay"}
                 label="SePay Test"
@@ -503,7 +506,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
               your existing payment.
             </p>
             <button
-              className="mt-4 inline-flex min-h-10 items-center rounded-md border border-primary px-5 text-sm font-semibold text-primary disabled:opacity-60"
+              className="mt-4 inline-flex min-h-11 items-center rounded-full border border-primary px-5 text-sm font-semibold text-primary disabled:opacity-60"
               disabled={isChecking || isBusy}
               onClick={handleRecoverEnrollment}
               type="button"
@@ -529,7 +532,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
           <section className="mt-4">
             {pendingSepayPayment && sepayRetry ? (
               <button
-                className="mr-3 mt-3 inline-flex min-h-10 items-center rounded-md border border-primary px-5 text-sm font-semibold text-primary disabled:opacity-60"
+                className="mr-3 mt-3 inline-flex min-h-11 items-center rounded-full border border-primary px-5 text-sm font-semibold text-primary disabled:opacity-60"
                 disabled={isChecking || isBusy}
                 onClick={handleRetrySepayCheckout}
                 type="button"
@@ -546,7 +549,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
             ) : null}
             <button
               aria-controls="checkout-payment-details"
-              className="mt-3 inline-flex min-h-10 items-center rounded-md border border-primary px-5 text-sm font-semibold text-primary disabled:opacity-60"
+              className="mt-3 inline-flex min-h-11 items-center rounded-full border border-primary px-5 text-sm font-semibold text-primary disabled:opacity-60"
               disabled={isChecking || isBusy}
               onClick={handleRefreshPayment}
               type="button"
@@ -601,7 +604,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
         {(!simulationPayment || simulationPayment.status === "failed") &&
         !hasBlockingPayment ? (
           <button
-            className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             disabled={isChecking || isBusy}
             onClick={handlePrimaryAction}
             type="button"
@@ -625,15 +628,21 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
         </form>
       </div>
 
-      <aside className="rounded-lg border border-border bg-card p-5 shadow-sm lg:sticky lg:top-20">
-        <CourseImage course={course} />
-        <h2 className="mt-4 text-xl font-semibold leading-tight">
-          {course.title}
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          {course.shortDescription}
-        </p>
-        <div className="mt-5 grid gap-3 border-y border-border py-4">
+      <aside className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 sm:p-6 lg:col-span-5">
+        <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+          <div className="overflow-hidden rounded-lg">
+            <CourseImage course={course} uploadedOnly />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold leading-tight [overflow-wrap:anywhere]">
+              {course.title}
+            </h2>
+            <p className="mt-1 text-sm leading-5 break-words text-muted-foreground">
+              {course.shortDescription}
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-2 border-y border-border py-3">
           <PaymentRow
             label="Duration"
             value={formatCourseDuration(course.durationInMinutes)}
@@ -656,11 +665,11 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
             }
           />
         </div>
-        <div className="mt-5 flex items-end justify-between gap-4">
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-4">
           <span className="text-sm font-semibold text-muted-foreground">
             Total
           </span>
-          <span className="text-3xl font-semibold">
+          <span className="text-3xl font-semibold text-primary tabular-nums">
             {formatCoursePrice(course.price)}
           </span>
         </div>
@@ -668,7 +677,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
           Paid enrollment is activated after the selected payment flow confirms.
         </p>
       </aside>
-    </section>
+    </div>
   );
 }
 
@@ -865,7 +874,7 @@ function SimulationGateway({
       {isPending ? (
         <div className="mt-5 flex flex-wrap gap-3">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isProcessing}
             onClick={onConfirm}
             type="button"
@@ -889,7 +898,7 @@ function SimulationGateway({
 
       {isFailed ? (
         <button
-          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-transparent px-6 text-base font-semibold text-primary transition-colors hover:bg-primary/5"
+          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-transparent px-6 text-base font-semibold text-primary transition-colors hover:bg-primary/5"
           onClick={onRetry}
           type="button"
         >

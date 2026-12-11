@@ -366,14 +366,23 @@ export function SepayReturnContent() {
 function PaymentSummary({ result }: { result: SepayReturnResult }) {
   return (
     <dl className="mt-6 grid gap-3 border-y border-border py-4 text-sm">
-      <SummaryRow label="Status" value={formatEnumLabel(result.payment.status)} />
+      <SummaryRow
+        label="Status"
+        value={formatEnumLabel(result.payment.status)}
+      />
       <SummaryRow
         label="Amount"
         value={`${result.payment.amount.toLocaleString("vi-VN")} ${result.payment.currency}`}
       />
       <SummaryRow label="Transaction" value={result.payment.txnRef ?? "N/A"} />
-      <SummaryRow label="Provider" value={formatPaymentMethod(result.payment.provider)} />
-      <SummaryRow label="Method" value={formatPaymentMethod(result.payment.paymentMethod)} />
+      <SummaryRow
+        label="Provider"
+        value={formatPaymentMethod(result.payment.provider)}
+      />
+      <SummaryRow
+        label="Method"
+        value={formatPaymentMethod(result.payment.paymentMethod)}
+      />
     </dl>
   );
 }
@@ -397,11 +406,13 @@ function ReturnShell({
   title: string;
 }) {
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-lg border border-border bg-card p-5 shadow-[0_18px_60px_rgb(0_0_0_/_8%)] sm:p-7">
+    <article className="rounded-xl border border-border bg-card p-4 sm:p-6">
       <p className="text-sm font-semibold text-primary">{eyebrow}</p>
-      <h1 className="mt-3 text-4xl font-semibold leading-tight">{title}</h1>
-      <div className="mt-4">{children}</div>
-    </section>
+      <h1 className="mt-1 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+        {title}
+      </h1>
+      <div className="mt-4 max-w-3xl">{children}</div>
+    </article>
   );
 }
 
@@ -420,13 +431,13 @@ function ActionLink({
 }) {
   const variantClass =
     variant === "primary"
-      ? "border-primary bg-primary text-primary-foreground"
-      : "border-primary bg-transparent text-primary";
+      ? "border-primary bg-primary text-primary-foreground hover:bg-primary-focus"
+      : "border-border bg-transparent text-primary hover:bg-muted";
 
   return (
     <Link
       className={[
-        "inline-flex min-h-11 items-center justify-center rounded-pill border px-6 text-base font-normal transition-transform active:scale-95",
+        "inline-flex min-h-11 items-center justify-center rounded-full border px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         variantClass,
       ].join(" ")}
       href={href}

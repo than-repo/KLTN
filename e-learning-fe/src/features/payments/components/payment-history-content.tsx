@@ -422,7 +422,10 @@ export function PaymentHistoryContent({
   return (
     <div>
       <div className="mb-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_180px_180px_200px_auto] lg:items-end">
+        <div
+          className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_180px_180px_200px_auto] lg:items-end"
+          data-payment-history-filters=""
+        >
           <label className="text-sm font-semibold text-gray-950">
             Search this page
             <input

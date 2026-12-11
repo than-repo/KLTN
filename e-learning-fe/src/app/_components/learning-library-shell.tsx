@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
+import type { PublicNavLink } from "@/components/layout/public-navbar/nav-link";
 import styles from "@/features/courses/components/catalog.module.css";
 import { footerContent } from "./home-content";
 import { FooterSection } from "./sections/footer-section";
@@ -16,15 +17,20 @@ const libraryFooterGroups = footerContent.groups.map((group) => ({
 
 export function LearningLibraryShell({
   children,
+  compact,
+  links,
   page,
   title,
 }: {
   children: ReactNode;
-  page: "my-courses" | "wishlist";
-  title: string;
+  compact?: boolean;
+  links?: PublicNavLink[];
+  page: string;
+  title?: string;
 }) {
   const mainId = `${page}-main`;
   const headingId = `${page}-heading`;
+  const TitleContainer = compact ? "header" : "section";
 
   return (
     <>
@@ -36,10 +42,14 @@ export function LearningLibraryShell({
             Skip to content
           </a>
         }
-        links={[
-          { href: "/courses", label: "Courses" },
-          { href: `/${page}`, label: title },
-        ]}
+        links={
+          links ?? [
+            { href: "/courses", label: "Courses" },
+            ...(title && (page === "my-courses" || page === "wishlist")
+              ? [{ href: `/${page}`, label: title }]
+              : []),
+          ]
+        }
         showSearch={false}
       />
       <main
@@ -48,19 +58,22 @@ export function LearningLibraryShell({
         id={mainId}
         tabIndex={-1}
       >
-        <section
-          aria-labelledby={headingId}
-          className={`${styles.banner} py-6! sm:py-8!`}
-        >
-          <div className="wrap learning-wrap">
-            <h1 id={headingId}>{title}</h1>
-          </div>
-        </section>
+        {title ? (
+          <TitleContainer
+            aria-labelledby={headingId}
+            className={`${styles.banner} py-6! sm:py-8!`}
+          >
+            <div className="wrap learning-wrap">
+              <h1 id={headingId}>{title}</h1>
+            </div>
+          </TitleContainer>
+        ) : null}
         {children}
       </main>
       <FooterSection
         brand={footerContent.brand}
         className={`closing ${styles.footer}`}
+        compact={compact}
         groups={libraryFooterGroups}
       />
     </>

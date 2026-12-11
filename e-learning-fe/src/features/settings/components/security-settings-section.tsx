@@ -3,20 +3,19 @@
 import { changePassword } from "@/features/auth/api/auth-api";
 import { useState, type FormEvent } from "react";
 
-const sectionClasses =
-  "rounded-3xl border border-[#d9d9d9] bg-white p-6 shadow-sm";
+const sectionClasses = "rounded-xl border border-border bg-card p-4 sm:p-6";
 
 const actionCardClasses =
-  "flex flex-col gap-4 rounded-2xl border border-[#e6e6e6] bg-white p-5 sm:flex-row sm:items-center sm:justify-between";
+  "flex flex-col gap-4 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:justify-between";
 
 const actionButtonClasses =
-  "inline-flex h-11 items-center justify-center rounded-xl border border-[#d9d9d9] bg-white px-5 text-sm font-semibold text-[#111827] transition hover:bg-[#f7f7f7]";
+  "inline-flex h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60";
 
 const primaryButtonClasses =
-  "inline-flex h-11 items-center justify-center rounded-xl bg-[#9fb1cf] px-5 text-sm font-semibold text-white transition hover:bg-[#879cbd] disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60";
 
 const inputClasses =
-  "mt-2 min-h-11 w-full rounded-xl border border-[#d9d9d9] bg-white px-4 text-sm outline-none transition focus:border-[#9fb1cf] focus:ring-2 focus:ring-[#9fb1cf]/20";
+  "mt-2 min-h-11 w-full rounded-lg border border-input bg-card px-3 text-base focus-visible:outline-2 focus-visible:outline-ring";
 
 const passwordPattern =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
@@ -120,8 +119,8 @@ export function SecuritySettingsSection({
 
   return (
     <section className={sectionClasses}>
-      <h2 className="text-xl font-semibold text-[#1f1f1f]">Security</h2>
-      <p className="mt-1 text-sm text-[#344563]">
+      <h2 className="text-xl font-semibold text-foreground">Security</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
         Manage your password, account recovery, and email verification settings.
       </p>
 
@@ -129,13 +128,13 @@ export function SecuritySettingsSection({
         <div className={actionCardClasses}>
           <div>
             <div className="flex items-center gap-3">
-              <h3 className="font-semibold text-[#111827]">Password</h3>
-              <span className="rounded-full bg-[#eaf2ff] px-3 py-1 text-xs font-semibold text-[#0056d2]">
+              <h3 className="font-semibold text-foreground">Password</h3>
+              <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-primary">
                 Account protection
               </span>
             </div>
 
-            <p className="mt-2 max-w-xl text-sm leading-6 text-[#344563]">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
               Update your password regularly to help keep your account secure.
               You may need to confirm your current password before creating a
               new one.
@@ -153,13 +152,13 @@ export function SecuritySettingsSection({
 
         {isChangePasswordOpen ? (
           <form
-            className="rounded-2xl border border-[#e6e6e6] bg-[#fafafa] p-5"
+            className="rounded-xl border border-border bg-background p-4 sm:p-5"
             onSubmit={handleChangePasswordSubmit}
           >
             <div className="grid gap-4 md:grid-cols-3">
               <div>
                 <label
-                  className="text-sm font-semibold text-[#111827]"
+                  className="text-sm font-semibold text-foreground"
                   htmlFor="currentPassword"
                 >
                   Current password
@@ -177,7 +176,7 @@ export function SecuritySettingsSection({
 
               <div>
                 <label
-                  className="text-sm font-semibold text-[#111827]"
+                  className="text-sm font-semibold text-foreground"
                   htmlFor="newPassword"
                 >
                   New password
@@ -195,7 +194,7 @@ export function SecuritySettingsSection({
 
               <div>
                 <label
-                  className="text-sm font-semibold text-[#111827]"
+                  className="text-sm font-semibold text-foreground"
                   htmlFor="confirmPassword"
                 >
                   Confirm password
@@ -212,7 +211,7 @@ export function SecuritySettingsSection({
               </div>
             </div>
 
-            <p className="mt-3 text-xs leading-5 text-[#5b6780]">
+            <p className="mt-3 text-xs leading-5 text-muted-foreground">
               Use at least 8 characters with uppercase, lowercase, number, and
               special character.
             </p>
@@ -244,13 +243,13 @@ export function SecuritySettingsSection({
         <div className={actionCardClasses}>
           <div>
             <div className="flex items-center gap-3">
-              <h3 className="font-semibold text-[#111827]">Forgot password</h3>
-              <span className="rounded-full bg-[#f7f7f7] px-3 py-1 text-xs font-semibold text-[#5b6780]">
+              <h3 className="font-semibold text-foreground">Forgot password</h3>
+              <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
                 Recovery
               </span>
             </div>
 
-            <p className="mt-2 max-w-xl text-sm leading-6 text-[#344563]">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
               If you cannot access your account, send a secure password reset
               link to your email address and create a new password.
             </p>
@@ -264,15 +263,15 @@ export function SecuritySettingsSection({
         <div className={actionCardClasses}>
           <div>
             <div className="flex items-center gap-3">
-              <h3 className="font-semibold text-[#111827]">
+              <h3 className="font-semibold text-foreground">
                 Email verification
               </h3>
-              <span className="rounded-full bg-[#ecfdf3] px-3 py-1 text-xs font-semibold text-[#027a48]">
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
                 Recommended
               </span>
             </div>
 
-            <p className="mt-2 max-w-xl text-sm leading-6 text-[#344563]">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
               Verify your email address to protect your account, receive
               important security alerts, and recover access when needed.
             </p>

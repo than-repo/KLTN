@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
+import { LearningLibraryShell } from "@/app/_components/learning-library-shell";
 import { getPublicCourseBySlug } from "@/features/courses/api/course-api";
 import { SepayCheckout } from "@/features/payments/components/sepay-checkout";
 import { ApiError } from "@/lib/api/client";
@@ -12,11 +12,10 @@ type CoursePaymentPageProps = {
   }>;
 };
 
-const navLinks = [{ href: "/courses", label: "Courses" }];
-
 export const metadata: Metadata = {
   title: "Payment | E-Learning System",
   description: "Review a course and continue to SePay payment.",
+  other: { "page-type": "software", "site-kind": "software" },
 };
 
 export default async function CoursePaymentPage({
@@ -26,12 +25,13 @@ export default async function CoursePaymentPage({
   const course = await getCourseOrNotFound(slug);
 
   return (
-    <main className="min-h-screen bg-surface-pearl text-foreground">
-      <PublicNavbar brandLabel="E-Learning System" links={navLinks} />
-      <section className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <SepayCheckout course={course} />
+    <LearningLibraryShell compact page="checkout">
+      <section aria-label="Course checkout">
+        <div className="wrap learning-wrap py-5 sm:py-7">
+          <SepayCheckout course={course} />
+        </div>
       </section>
-    </main>
+    </LearningLibraryShell>
   );
 }
 

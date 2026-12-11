@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
+import { LearningLibraryShell } from "@/app/_components/learning-library-shell";
+import styles from "./my-payments.module.css";
 import { RoleProtectedRoute } from "@/features/auth/components/role-protected-route";
 import {
   PaymentHistoryContent,
@@ -11,6 +12,7 @@ import {
 export const metadata: Metadata = {
   title: "My Payments | E-Learning System",
   description: "View your course payment history and payment status.",
+  other: { "page-type": "software", "site-kind": "software" },
 };
 
 const navLinks = [
@@ -20,26 +22,21 @@ const navLinks = [
 
 export default function MyPaymentsPage() {
   return (
-    <main className="min-h-screen bg-surface-pearl text-foreground">
-      <PublicNavbar brandLabel="E-Learning System" links={navLinks} />
+    <LearningLibraryShell
+      compact
+      links={navLinks}
+      page="my-payments"
+      title="My Payments"
+    >
       <RoleProtectedRoute allowedRoles={["LEARNER"]} fallbackHref="/courses">
-        <section className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-          <div className="mb-6 rounded-lg border border-border bg-card p-6 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-              Learner dashboard
-            </p>
-            <h1 className="mt-2 text-4xl font-semibold leading-tight sm:text-5xl">
-              My Payments
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-              View your course payment history and payment status.
-            </p>
+        <section aria-label="Payment history" className={styles.history}>
+          <div className="wrap learning-wrap py-5 sm:py-7">
+            <Suspense fallback={<PaymentHistoryLoading />}>
+              <PaymentHistoryContent scope="me" />
+            </Suspense>
           </div>
-          <Suspense fallback={<PaymentHistoryLoading />}>
-            <PaymentHistoryContent scope="me" />
-          </Suspense>
         </section>
       </RoleProtectedRoute>
-    </main>
+    </LearningLibraryShell>
   );
 }

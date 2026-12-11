@@ -22,23 +22,22 @@ export function SettingsTabs() {
 
   return (
     <div>
-      <div className="border-b border-border">
-        <nav className="flex gap-8">
+      <div className="rounded-xl border border-border bg-card p-2">
+        <nav aria-label="Settings sections" className="flex flex-wrap gap-2">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
 
             return (
               <button
                 key={tab.id}
+                aria-pressed={isActive}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative -mb-px px-0 pb-3 text-sm transition-colors
-                  after:absolute after:left-0 after:-bottom-px after:w-full after:transition-all
-                  ${
-                    isActive
-                      ? "font-bold text-foreground after:h-1 after:bg-foreground"
-                      : "font-medium text-muted-foreground after:h-0.5 after:bg-transparent hover:text-foreground hover:after:bg-muted-foreground"
-                  }`}
+                className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-primary"
+                }`}
               >
                 {tab.label}
               </button>
@@ -47,7 +46,7 @@ export function SettingsTabs() {
         </nav>
       </div>
 
-      <div className="mt-8">
+      <div className="mt-4 lg:mt-6">
         {activeTab === "account" ? <AccountSettingsSection /> : null}
 
         {activeTab === "security" && accessToken ? (

@@ -1,39 +1,39 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
+import { LearningLibraryShell } from "@/app/_components/learning-library-shell";
 import { SepayReturnContent } from "@/features/payments/components/sepay-return-content";
-
-const navLinks = [{ href: "/courses", label: "Courses" }];
 
 export const metadata: Metadata = {
   title: "SePay Return | E-Learning System",
   description: "Verify SePay payment result and continue learning.",
+  other: { "page-type": "software", "site-kind": "software" },
 };
 
 export default function SepayReturnPage() {
   return (
-    <main className="min-h-screen bg-muted text-foreground">
-      <PublicNavbar brandLabel="E-Learning System" links={navLinks} />
-      <section className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12 lg:py-14">
-        <Suspense fallback={<SepayReturnFallback />}>
-          <SepayReturnContent />
-        </Suspense>
+    <LearningLibraryShell compact page="payment-result">
+      <section aria-label="Payment result">
+        <div className="wrap learning-wrap py-5 sm:py-7">
+          <Suspense fallback={<SepayReturnFallback />}>
+            <SepayReturnContent />
+          </Suspense>
+        </div>
       </section>
-    </main>
+    </LearningLibraryShell>
   );
 }
 
 function SepayReturnFallback() {
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-lg border border-border bg-card p-5 sm:p-7">
+    <article className="rounded-xl border border-border bg-card p-4 sm:p-6">
       <p className="text-sm font-semibold text-primary">SePay return</p>
-      <h1 className="mt-3 text-4xl font-semibold leading-tight">
+      <h1 className="mt-1 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
         Loading payment result...
       </h1>
       <p className="mt-4 leading-7 text-muted-foreground">
         Preparing payment verification.
       </p>
-    </section>
+    </article>
   );
 }

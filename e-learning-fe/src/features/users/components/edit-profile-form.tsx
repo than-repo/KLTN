@@ -30,10 +30,10 @@ const inputClasses =
 const labelClasses = "grid min-w-0 gap-2 text-sm font-medium text-foreground";
 
 const primaryButtonClasses =
-  "inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors enabled:hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-muted motion-reduce:transition-none";
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors enabled:hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink-muted motion-reduce:transition-none";
 
 const secondaryButtonClasses =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none";
 
 const genderOptions: Array<{ label: string; value: ProfileGender }> = [
   { label: "Male", value: "MALE" },
@@ -292,13 +292,9 @@ export function EditProfileForm() {
   const showFloatingSave = hasChanges || isSubmitting || isSaved;
 
   return (
-    <form
-      aria-busy={isSubmitting}
-      className="rounded-xl border border-border bg-card"
-      onSubmit={handleSubmit}
-    >
+    <form aria-busy={isSubmitting} onSubmit={handleSubmit}>
       <fieldset
-        className="min-w-0 divide-y divide-border"
+        className="grid min-w-0 gap-4 lg:grid-cols-2 lg:gap-6"
         disabled={isSubmitting}
       >
         <ProfileFormSection
@@ -306,7 +302,7 @@ export function EditProfileForm() {
           title="Public information"
           description="Visible to anyone who visits your profile."
         >
-          <div className="grid gap-5">
+          <div className="grid gap-4">
             <div className={labelClasses}>
               <label htmlFor="fullName">Full name</label>
               <input
@@ -388,7 +384,7 @@ export function EditProfileForm() {
           title="Personal information"
           description="These details are private."
         >
-          <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className={labelClasses}>
               <label htmlFor="phoneNumber">Phone number</label>
               <input
@@ -458,13 +454,11 @@ export function EditProfileForm() {
             <div className="min-w-0">
               <input
                 accept={avatarTypes.join(",")}
-                aria-label="Profile photo file"
-                className="sr-only"
+                hidden
                 onChange={(event) =>
                   handleAvatarSelected(event.target.files?.[0])
                 }
                 ref={avatarInputRef}
-                tabIndex={-1}
                 type="file"
               />
               <div className="flex flex-wrap gap-2">
@@ -521,20 +515,24 @@ export function EditProfileForm() {
         </ProfileFormSection>
 
         <div
-          className={
+          className={`lg:col-span-2 ${
             showFloatingSave
               ? "min-h-[calc(5rem+env(safe-area-inset-bottom))]"
-              : undefined
-          }
+              : ""
+          }`}
         >
           <div
             className={
               showFloatingSave
                 ? "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface-pearl pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/8%)]"
-                : "rounded-b-xl bg-surface-pearl"
+                : "rounded-xl border border-border bg-card"
             }
           >
-            <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-4">
+            <div
+              className={`flex items-center justify-between gap-3 py-3 ${
+                showFloatingSave ? "learning-wrap" : "px-4 sm:px-6"
+              }`}
+            >
               <div className="min-w-0 text-sm text-ink-muted">
                 {formError ? (
                   <FieldError>{formError}</FieldError>
@@ -588,7 +586,7 @@ function ProfileFormSection({
   return (
     <section
       aria-labelledby={id}
-      className="grid gap-4 px-5 py-6 sm:px-8 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8"
+      className="grid min-w-0 content-start gap-4 rounded-xl border border-border bg-card p-4 sm:p-6"
     >
       <div>
         <h2 className="text-base font-semibold" id={id}>

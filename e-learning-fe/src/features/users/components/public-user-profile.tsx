@@ -16,8 +16,8 @@ const roleLabels: Record<UserRole, string> = {
 export function PublicUserProfileView({ profile }: PublicUserProfileProps) {
   const memberSince = formatDate(profile.createdAt);
   return (
-    <article className="rounded-xl border border-border bg-card">
-      <header className="flex flex-wrap gap-x-8 gap-y-6 p-5 sm:items-center sm:justify-between sm:p-8">
+    <article className="overflow-hidden rounded-xl border border-border bg-card">
+      <header className="flex flex-wrap gap-x-6 gap-y-4 bg-muted p-4 sm:items-center sm:justify-between sm:p-6">
         <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
           <ProfileAvatar name={profile.fullName} src={profile.avatarUrl} />
           <div className="min-w-0">
@@ -45,7 +45,7 @@ export function PublicUserProfileView({ profile }: PublicUserProfileProps) {
       {profile.bio && (
         <section
           aria-labelledby="profile-details-heading"
-          className="grid gap-3 border-t border-border px-5 py-6 sm:grid-cols-[6.25rem_minmax(0,1fr)] sm:gap-0 sm:px-8 sm:py-7"
+          className="grid gap-2 border-t border-border p-4 sm:p-6"
         >
           <h2 className="text-base font-semibold" id="profile-details-heading">
             About

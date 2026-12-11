@@ -11,6 +11,7 @@ type FooterSectionProps = {
   showRoles?: boolean;
   closing?: ReactNode;
   className?: string;
+  compact?: boolean;
 };
 
 export function FooterSection({
@@ -19,13 +20,14 @@ export function FooterSection({
   showRoles,
   closing,
   className,
+  compact,
 }: FooterSectionProps) {
   const year = new Date().getFullYear();
   const isHome = showRoles !== undefined;
 
   return (
     <footer
-      className={`${isHome ? `closing ${styles.footer}` : styles.plainFooter} ${className ?? ""}`}
+      className={`${isHome ? `closing ${styles.footer}` : styles.plainFooter} ${compact ? styles.compactFooter : ""} ${className ?? ""}`}
       data-has-roles={showRoles}
     >
       <div className={`wrap ${styles.wrap}`}>

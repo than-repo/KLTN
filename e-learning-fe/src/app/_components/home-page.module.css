@@ -689,6 +689,20 @@ body:has(> .page) {
   font-size: 0.87rem;
 }
 
+.plainFooter.compactFooter {
+  --home-width: var(--learning-width);
+  --home-gap: clamp(12px, 3vw, 24px);
+  padding-block: 20px 16px;
+}
+
+.compactFooter .footerContent {
+  gap: 12px;
+}
+
+.compactFooter .copyright {
+  padding-top: 10px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :global(html.m-enter) .heroCopy,
   :global(html.m-enter) .workspace {
