@@ -1,29 +1,18 @@
 import type { Metadata } from "next";
 
-import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
-import { FooterSection } from "@/app/_components/sections/footer-section";
-import { footerContent } from "@/app/_components/home-content";
 import { WishlistPageContent } from "@/features/wishlist/components/wishlist-page-content";
+import { LearningLibraryShell } from "../_components/learning-library-shell";
 
 export const metadata: Metadata = {
   title: "Wishlist | E-Learning System",
   description: "View and manage the courses you saved to your wishlist.",
+  other: { "page-type": "software", "site-kind": "software" },
 };
-
-const navLinks = [
-  { href: "/courses", label: "Courses" },
-  { href: "/wishlist", label: "Wishlist" },
-];
 
 export default function WishlistPage() {
   return (
-    <main className="min-h-screen bg-surface-pearl text-foreground">
-      <PublicNavbar brandLabel="E-Learning System" links={navLinks} />
+    <LearningLibraryShell page="wishlist" title="Wishlist">
       <WishlistPageContent />
-      <FooterSection
-        brand={footerContent.brand}
-        groups={footerContent.groups}
-      />
-    </main>
+    </LearningLibraryShell>
   );
 }

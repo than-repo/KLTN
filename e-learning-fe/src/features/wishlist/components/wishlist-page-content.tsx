@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getPublicCoursesByIds } from "@/features/courses/api/course-api";
+import styles from "@/features/courses/components/catalog.module.css";
 import type { PublicCourse } from "@/features/courses/types/course";
 import { WishlistCourseCard } from "@/features/wishlist/components/wishlist-course-card";
 import { WishlistEmptyState } from "./wishlist-empty-state";
@@ -75,94 +77,82 @@ export function WishlistPageContent() {
     return course ? [{ item, course }] : [];
   });
 
-  if (isGuest) {
-    return (
-      <section className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <div className="rounded-lg border border-border bg-card px-5 py-16 text-center">
-          <svg
-            aria-hidden="true"
-            className="mx-auto h-12 w-12 text-muted-foreground"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.5"
-              d="M4.318 6.318a3.125 3.125 0 0 1 4.424 0l1.59 1.59 1.59-1.59a3.125 3.125 0 0 1 4.424 0l1.59 1.59a3.125 3.125 0 0 1-4.424 4.424L12 14.17l-3.592 3.592a3.125 3.125 0 0 1-4.424-4.424l1.59-1.59z"
-            />
-          </svg>
-          <h2 className="mt-6 text-2xl font-semibold">
-            Sign in to view your wishlist
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Log in to see the courses you have saved and manage your wishlist.
-          </p>
-          <a
-            className="mt-6 inline-flex min-h-10 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-            href="/auth"
-          >
-            Sign in
-          </a>
-        </div>
-      </section>
-    );
-  }
-
-  if (status === "loading") {
-    return (
-      <section className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-        <div className="rounded-lg border border-border bg-card px-5 py-16 text-center text-muted-foreground">
-          Checking your session...
-        </div>
-      </section>
-    );
-  }
+  const isLoading = status === "loading" || loading || coursesLoading;
 
   return (
-    <section className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-      <div className="mb-8">
-        <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">
-          Wishlist
-        </h1>
-        <p className="mt-2 text-base leading-7 text-muted-foreground">
-          Courses you have saved to review or enroll in later.
-        </p>
+    <section aria-labelledby="wishlist-courses">
+      <div className={`wrap learning-wrap ${styles.resultsLayout}`}>
+        <div className={styles.resultsHeading}>
+          <h2 className={styles.resultsTitle} id="wishlist-courses">
+            Saved courses
+          </h2>
+          {status === "authenticated" &&
+            !isLoading &&
+            !error &&
+            !coursesError && (
+              <span role="status">
+                {availableItems.length}{" "}
+                {availableItems.length === 1 ? "course" : "courses"}
+              </span>
+            )}
+        </div>
+
+        {isGuest ? (
+          <div className="rounded-xl border border-border bg-card px-5 py-10 text-center">
+            <h3 className="text-xl font-semibold">
+              Sign in to view your wishlist
+            </h3>
+            <Link
+              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              href="/auth"
+            >
+              Sign in
+            </Link>
+          </div>
+        ) : (
+          <>
+            {error ? (
+              <p
+                className="rounded-xl border border-danger bg-danger/5 px-4 py-3 text-sm text-danger"
+                role="alert"
+              >
+                {error}
+              </p>
+            ) : null}
+            {coursesError ? (
+              <p
+                className="rounded-xl border border-danger bg-danger/5 px-4 py-3 text-sm text-danger"
+                role="alert"
+              >
+                {coursesError}
+              </p>
+            ) : null}
+            {isLoading ? (
+              <p className="py-6 text-muted-foreground" role="status">
+                {status === "loading"
+                  ? "Checking your session…"
+                  : "Loading your wishlist…"}
+              </p>
+            ) : items.length === 0 ? (
+              <WishlistEmptyState />
+            ) : availableItems.length > 0 ? (
+              <div className="min-w-0 border-t border-border">
+                {availableItems.map(({ item, course }) => (
+                  <WishlistCourseCard
+                    key={course.id}
+                    course={course}
+                    wishlistItem={item}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="rounded-xl border border-border bg-card p-5 text-muted-foreground">
+                The saved courses are no longer available for public viewing.
+              </p>
+            )}
+          </>
+        )}
       </div>
-
-      {error ? (
-        <div className="rounded-lg border border-danger bg-danger/5 px-5 py-4 text-sm text-danger">
-          {error}
-        </div>
-      ) : null}
-      {coursesError ? (
-        <div className="mt-4 rounded-lg border border-danger bg-danger/5 px-5 py-4 text-sm text-danger">
-          {coursesError}
-        </div>
-      ) : null}
-
-      {loading || coursesLoading ? (
-        <div className="rounded-lg border border-border bg-card px-5 py-16 text-center text-muted-foreground">
-          Loading your wishlist...
-        </div>
-      ) : items.length === 0 ? (
-        <WishlistEmptyState />
-      ) : availableItems.length > 0 ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {availableItems.map(({ item, course }) => (
-            <WishlistCourseCard
-              key={course.id}
-              course={course}
-              wishlistItem={item}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-lg border border-border bg-card px-5 py-10 text-center text-sm text-muted-foreground">
-          The saved courses are no longer available for public viewing.
-        </div>
-      )}
     </section>
   );
 }

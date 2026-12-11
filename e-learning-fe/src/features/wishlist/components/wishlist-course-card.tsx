@@ -3,14 +3,12 @@
 import Link from "next/link";
 
 import { CourseImage } from "@/features/courses/components/course-image";
-import { Badge } from "@/components/ui/badge";
 import {
   formatCourseLevel,
   formatCourseDuration,
   formatCoursePrice,
 } from "@/features/courses/utils/course-data";
 import { useWishlist } from "@/features/wishlist/hooks/use-wishlist";
-import { WishlistToggleButton } from "@/features/wishlist/components/wishlist-toggle-button";
 import type { PublicCourse } from "@/features/courses/types/course";
 import type { WishlistItem } from "@/features/wishlist/types/wishlist";
 
@@ -29,72 +27,62 @@ export function WishlistCourseCard({
     await removeFromWishlist(course.id);
   }
 
+  const courseHref = `/courses/${course.slug}`;
+
   return (
-    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-colors hover:border-primary/30 focus-within:border-primary/50">
-      <div className="relative">
-        <CourseImage course={course} />
-        <WishlistToggleButton
-          course={course}
-          size="md"
-          className="absolute right-3 top-3 z-10"
-        />
+    <article className="card grid min-w-0 gap-4 border-b border-border py-4 sm:grid-cols-[minmax(9rem,23%)_minmax(0,1fr)] sm:items-start sm:gap-6">
+      <div className="overflow-hidden rounded-lg">
+        <CourseImage course={course} uploadedOnly />
       </div>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge>{formatCourseLevel(course.level)}</Badge>
-          {course.certificateEnabled ? (
-            <Badge variant="action">Certificate</Badge>
-          ) : null}
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(7rem,16%)_auto] lg:items-center lg:gap-6">
+        <div className="min-w-0">
+          <h3 className="line-clamp-2 text-lg font-semibold leading-snug [overflow-wrap:anywhere]">
+            {course.title}
+          </h3>
+          <p className="mt-1 line-clamp-2 text-base leading-snug text-muted-foreground [overflow-wrap:anywhere]">
+            {course.shortDescription}
+          </p>
+          <ul
+            aria-label="Course details"
+            className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground"
+          >
+            <li>{formatCourseLevel(course.level)}</li>
+            <li>{formatCourseDuration(course.durationInMinutes)}</li>
+            {course.certificateEnabled ? <li>Certificate</li> : null}
+            {wishlistItem ? (
+              <li>
+                Saved{" "}
+                <time dateTime={wishlistItem.createdAt}>
+                  {new Date(wishlistItem.createdAt).toLocaleDateString("en", {
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </time>
+              </li>
+            ) : null}
+          </ul>
         </div>
 
-        <h2 className="mt-3 text-lg font-semibold leading-6 [overflow-wrap:anywhere] sm:min-h-12">
-          <Link
-            className="line-clamp-2 transition-colors hover:text-primary focus-visible:text-primary focus-visible:underline"
-            href={`/courses/${course.slug}`}
-          >
-            {course.title}
-          </Link>
-        </h2>
-        {wishlistItem ? (
-          <p className="mt-2 text-xs text-muted-foreground">
-            Saved{" "}
-            <time dateTime={wishlistItem.createdAt}>
-              {new Date(wishlistItem.createdAt).toLocaleDateString(undefined, {
-                month: "short",
-                day: "numeric",
-              })}
-            </time>
-          </p>
-        ) : null}
-
-        <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere] sm:min-h-12">
-          {course.shortDescription}
+        <p className="text-base font-semibold tabular-nums">
+          {formatCoursePrice(course.price)}
         </p>
 
-        <div className="mt-auto pt-4">
-          <div className="grid gap-2 border-t border-border pt-4 text-sm leading-5 text-muted-foreground">
-            <div className="flex items-center justify-between gap-3">
-              <span>Duration</span>
-              <span className="text-foreground">
-                {formatCourseDuration(course.durationInMinutes)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span>Price</span>
-              <span className="font-semibold text-foreground">
-                {formatCoursePrice(course.price)}
-              </span>
-            </div>
-          </div>
-
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            href={courseHref}
+          >
+            View course
+          </Link>
           <button
-            type="button"
+            aria-label={`Remove ${course.title} from wishlist`}
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60"
             disabled={loading}
             onClick={handleRemove}
-            className="mt-4 min-h-11 w-full rounded-md border border-danger bg-danger/5 px-4 py-2.5 text-sm font-semibold text-danger transition-colors hover:bg-danger/10 disabled:cursor-wait disabled:opacity-60"
+            type="button"
           >
-            Remove from wishlist
+            Remove
           </button>
         </div>
       </div>
