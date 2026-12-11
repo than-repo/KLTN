@@ -66,6 +66,7 @@ export type InstructorAssessment = {
   description?: string | null;
   type: AssessmentType;
   status: AssessmentStatus;
+  isCertificateQuiz?: boolean;
 
   order: number;
   totalPoints: number;
@@ -133,6 +134,7 @@ export type CreateAssessmentInput = {
   title: string;
   description?: string;
   type: AssessmentType;
+  isCertificateQuiz?: boolean;
 
   passingScore?: number;
   maxAttempts?: number;
@@ -148,6 +150,7 @@ export type UpdateAssessmentInput = {
   title?: string;
   description?: string | null;
   type?: AssessmentType;
+  isCertificateQuiz?: boolean;
 
   order?: number;
 
@@ -259,6 +262,7 @@ export type LearnerCourseAssessmentItem = {
   title: string;
   description?: string | null;
   type: AssessmentType;
+  isCertificateQuiz?: boolean;
 
   order: number;
   totalPoints: number;
@@ -299,6 +303,7 @@ export type LearnerAssessment = {
   title: string;
   description?: string | null;
   type: AssessmentType | string;
+  isCertificateQuiz?: boolean;
 
   totalPoints: number;
   passingScore?: number | null;

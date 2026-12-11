@@ -2,7 +2,9 @@
 
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, useMemo } from "react";
+import { Plus } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { CourseImage } from "@/features/courses/components/course-image";
 import { Toast } from "@/components/ui/toast";
 import { AssignSkillToLessonDialog } from "../../components/assign-skill-to-lesson-dialog";
 import { isCourseEditable } from "../../utils/course-status";
@@ -53,7 +55,7 @@ import {
 } from "../../utils/lesson-media";
 
 const fieldClasses =
-  "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20";
+  "min-h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 py-2 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
 
 type UploadingState = {
   lessonId: string;
@@ -1025,49 +1027,59 @@ export function LazyCurriculumBuilder() {
 
   if (loading) {
     return (
-      <div className="grid gap-5">
-        <div className="h-24 w-full rounded-lg border border-border bg-card" />
-        {Array.from({ length: 3 }).map((_, index) => (
-          <div className="h-40 w-full rounded-lg border border-border bg-card" key={index} />
-        ))}
-      </div>
+      <p className="py-6 text-muted-foreground" role="status">
+        Loading curriculum…
+      </p>
     );
   }
 
   return (
     <div className="grid gap-5">
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold">Curriculum builder</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {course
-                ? `Building "${course.title}". Add sections, lessons and media.`
-                : "Course not found or no longer available."}
-            </p>
+      <div className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div
+            className={
+              course
+                ? "grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4"
+                : "min-w-0"
+            }
+          >
+            {course ? (
+              <div className="overflow-hidden rounded-lg">
+                <CourseImage
+                  course={{
+                    title: course.title,
+                    shortDescription: course.shortDescription,
+                    thumbnailUrl: course.thumbnailUrl,
+                  }}
+                  uploadedOnly
+                />
+              </div>
+            ) : null}
+            <h2 className="text-xl leading-tight font-semibold [overflow-wrap:anywhere] sm:text-2xl">
+              {course?.title ?? "Course not available"}
+            </h2>
           </div>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={!canEditCourse}
-              onClick={() => setSectionModalOpen(true)}
-              type="button"
-            >
-              Add Section
-            </button>
-          </div>
+          <button
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+            disabled={!canEditCourse}
+            onClick={() => setSectionModalOpen(true)}
+            type="button"
+          >
+            <Plus aria-hidden="true" size={16} />
+            Add section
+          </button>
         </div>
 
-        <dl className="mt-5 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-4 text-sm sm:grid-cols-4">
           <SummaryItem label="Sections" value={curriculumSummary.totalSections} />
           <SummaryItem label="Active sections" value={curriculumSummary.activeSections} />
-          <SummaryItem label="Lessons" value={curriculumSummary.totalLessons} />
-          <SummaryItem label="Media files" value={curriculumSummary.totalMedia} />
+          <SummaryItem label="Loaded lessons" value={curriculumSummary.totalLessons} />
+          <SummaryItem label="Loaded media files" value={curriculumSummary.totalMedia} />
         </dl>
 
         {!canEditCourse ? (
-          <p className="mt-4 rounded-md border border-warning/40 bg-warning/10 p-4 text-sm leading-6 text-warning">
+          <p className="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm leading-6 text-amber-900">
             {lockedMessage}
           </p>
         ) : null}
@@ -1075,6 +1087,7 @@ export function LazyCurriculumBuilder() {
         <Toast key={successMessage ?? error ?? ""} error={error} successMessage={successMessage} />
       </div>
 
+      <h2 className="text-xl font-semibold tracking-tight">Sections</h2>
       <SectionList
         sections={sections}
         collapsedSections={collapsedSections}
@@ -1151,30 +1164,34 @@ export function LazyCurriculumBuilder() {
         title="Add section"
       >
         <form className="grid gap-3" onSubmit={handleCreateSection}>
-          <input
-            className={fieldClasses}
-            onChange={(event) => setSectionTitle(event.target.value)}
-            placeholder="Section title"
-            required
-            value={sectionTitle}
-          />
-          <textarea
-            className={fieldClasses}
-            onChange={(event) => setSectionDescription(event.target.value)}
-            placeholder="Section description (optional)"
-            rows={3}
-            value={sectionDescription}
-          />
+          <label className="grid gap-1 font-medium">
+            Section title
+            <input
+              className={fieldClasses}
+              onChange={(event) => setSectionTitle(event.target.value)}
+              required
+              value={sectionTitle}
+            />
+          </label>
+          <label className="grid gap-1 font-medium">
+            Description (optional)
+            <textarea
+              className={fieldClasses}
+              onChange={(event) => setSectionDescription(event.target.value)}
+              rows={3}
+              value={sectionDescription}
+            />
+          </label>
           <div className="flex justify-end gap-2">
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               onClick={() => setSectionModalOpen(false)}
               type="button"
             >
               Cancel
             </button>
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               disabled={creatingSection}
               type="submit"
             >
@@ -1196,14 +1213,14 @@ export function LazyCurriculumBuilder() {
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onClick={() => setSectionToDelete(null)}
             type="button"
           >
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onClick={confirmDeleteSection}
             type="button"
           >
@@ -1224,14 +1241,14 @@ export function LazyCurriculumBuilder() {
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onClick={() => setLessonToDelete(null)}
             type="button"
           >
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onClick={confirmDeleteLesson}
             type="button"
           >
@@ -1263,7 +1280,7 @@ export function LazyCurriculumBuilder() {
             ) : null}
             <div className="flex justify-end gap-2">
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 disabled={uploading !== null}
                 onClick={cancelPendingUpload}
                 type="button"
@@ -1271,7 +1288,7 @@ export function LazyCurriculumBuilder() {
                 Cancel
               </button>
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 disabled={uploading !== null}
                 onClick={handleConfirmUploadLessonFile}
                 type="button"
@@ -1331,7 +1348,7 @@ export function LazyCurriculumBuilder() {
             </div>
             <div className="flex justify-end gap-2">
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 disabled={savingFileEdit}
                 onClick={() => setEditingFile(null)}
                 type="button"
@@ -1339,7 +1356,7 @@ export function LazyCurriculumBuilder() {
                 Cancel
               </button>
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 disabled={savingFileEdit}
                 onClick={handleUpdateFileMedia}
                 type="button"
@@ -1363,7 +1380,7 @@ export function LazyCurriculumBuilder() {
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={deletingFile}
             onClick={() => setFileToDelete(null)}
             type="button"
@@ -1371,7 +1388,7 @@ export function LazyCurriculumBuilder() {
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={deletingFile}
             onClick={confirmDeleteFileMedia}
             type="button"
@@ -1409,9 +1426,9 @@ export function LazyCurriculumBuilder() {
 
 function SummaryItem({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-md border border-border bg-surface-pearl px-4 py-3">
-      <dt className="font-semibold text-ink-muted">{label}</dt>
-      <dd className="mt-1 text-muted-foreground">{value}</dd>
+    <div className="min-w-0">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-xl font-semibold text-primary tabular-nums">{value}</dd>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { formatEnumLabel } from "@/lib/format-enum-label";
@@ -23,6 +24,9 @@ import { InstructorModal } from "./instructor-modal";
 type InstructorAssessmentsContentProps = {
   courseId: string;
 };
+
+const filterClass =
+  "min-h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:opacity-60";
 
 export function InstructorAssessmentsContent({
   courseId,
@@ -80,9 +84,16 @@ export function InstructorAssessmentsContent({
       if (selectedType) requestParams.type = selectedType;
       if (selectedStatus) requestParams.status = selectedStatus;
 
-      let result = await getInstructorAssessments(courseId, requestParams, accessToken);
+      let result = await getInstructorAssessments(
+        courseId,
+        requestParams,
+        accessToken,
+      );
       const lastPage = Math.max(result.meta.totalPages, 1);
-      if (Number(requestParams.page) > lastPage && version === requestVersion.current) {
+      if (
+        Number(requestParams.page) > lastPage &&
+        version === requestVersion.current
+      ) {
         result = await getInstructorAssessments(
           courseId,
           { ...requestParams, page: lastPage },
@@ -113,7 +124,9 @@ export function InstructorAssessmentsContent({
 
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loader manages its own async loading state
     void loadAssessments({ page: 1 });
-    return () => { requestVersion.current += 1; };
+    return () => {
+      requestVersion.current += 1;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken, courseId, status]);
 
@@ -179,17 +192,13 @@ export function InstructorAssessmentsContent({
     }
   }
   return (
-    <div className="grid gap-5">
-      <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-6 shadow-sm sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-medium">Filters</p>
-          <p className="text-xs text-muted-foreground">
-            Use these only when this course has many assessments.
-          </p>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+    <div className="grid min-w-0 gap-4">
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end xl:grid-cols-12 xl:gap-6">
+        <div className="grid min-w-0 grid-cols-2 gap-3 sm:max-w-lg xl:col-span-8">
+          <label className="grid min-w-0 gap-1 text-sm font-medium">
+            Assessment type
             <select
-              className="min-h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-primary disabled:opacity-50"
-              aria-label="Assessment type"
+              className={filterClass}
               disabled={loading || filtering || deleting || publishing}
               onChange={(event) => handleTypeChange(event.target.value)}
               value={type}
@@ -197,9 +206,11 @@ export function InstructorAssessmentsContent({
               <option value="">All types</option>
               <option value="QUIZ">Quiz</option>
             </select>
+          </label>
+          <label className="grid min-w-0 gap-1 text-sm font-medium">
+            Status
             <select
-              className="min-h-10 rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-primary disabled:opacity-50"
-              aria-label="Assessment status"
+              className={filterClass}
               disabled={loading || filtering || deleting || publishing}
               onChange={(event) => handleStatusChange(event.target.value)}
               value={assessmentStatus}
@@ -209,14 +220,15 @@ export function InstructorAssessmentsContent({
               <option value="PUBLISHED">Published</option>
               <option value="ARCHIVED">Archived</option>
             </select>
-          </div>
+          </label>
         </div>
 
         <Link
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:justify-self-start md:justify-self-end xl:col-span-4 xl:justify-self-start"
           href={`/instructor/courses/${courseId}/assessments/new`}
         >
-          New assessment
+          <Plus aria-hidden="true" size={16} />
+          Create assessment
         </Link>
       </div>
 
@@ -233,106 +245,118 @@ export function InstructorAssessmentsContent({
         </p>
       ) : null}
 
-      {filtering ? (
-        <p className="text-sm text-muted-foreground">Updating assessments...</p>
-      ) : null}
+      <div className="grid items-baseline gap-1 border-b border-border pb-3 xl:grid-cols-12 xl:gap-6">
+        <h2 className="text-xl font-semibold xl:col-span-8">Assessment list</h2>
+        <p
+          className="text-sm text-muted-foreground tabular-nums xl:col-span-4"
+          role="status"
+        >
+          {loading
+            ? "Loading assessments…"
+            : filtering
+              ? "Updating assessments…"
+              : data
+                ? `${data.meta.total} ${data.meta.total === 1 ? "assessment" : "assessments"}`
+                : ""}
+        </p>
+      </div>
 
-      {loading ? (
-        <div className="grid gap-4">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <div
-              className="h-32 rounded-lg border border-border bg-card"
-              key={index}
-            />
-          ))}
-        </div>
-      ) : assessments.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border px-5 py-14 text-center">
-          <p className="text-lg font-semibold">No assessments found</p>
-          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-            Create a quiz assessment for this course.
+      {loading ? null : assessments.length === 0 ? (
+        <div className="border-b border-border pb-5">
+          <h3 className="text-lg font-semibold">No assessments found</h3>
+          <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+            {type || assessmentStatus
+              ? "Choose different filters to see more assessments."
+              : "Create a quiz assessment for this course."}
           </p>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div
+          className="min-w-0 divide-y divide-border border-b border-border"
+          aria-busy={filtering}
+        >
           {assessments.map((assessment) => {
             const isPublished = assessment.status === "PUBLISHED";
             const isQuiz = assessment.type === "QUIZ";
 
             return (
               <article
-                className="rounded-lg border border-border bg-card p-5 shadow-sm"
+                className="grid min-w-0 gap-3 py-4 first:pt-0 xl:grid-cols-12 xl:items-start xl:gap-6"
                 key={assessment.id}
               >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                  <div className="grid gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-semibold">
-                        {assessment.title}
-                      </h2>
-                      <Badge>{formatEnumLabel(assessment.type)}</Badge>
-                      <Badge
-                        variant={
-                          isPublished
-                            ? "action"
-                            : assessment.status === "ARCHIVED"
-                              ? "neutral"
-                              : "neutral"
-                        }
-                      >
-                        {formatEnumLabel(assessment.status || "DRAFT")}
-                      </Badge>
-                      {!assessment.isActive ? (
-                        <Badge variant="neutral">Inactive</Badge>
-                      ) : null}
-                      {assessment.afterLessonId ? (
-                        <Badge variant="neutral">After lesson</Badge>
-                      ) : null}
-                    </div>
+                <div className="grid min-w-0 gap-2 [overflow-wrap:anywhere] xl:col-span-8">
+                  <h3 className="text-lg leading-snug font-semibold">
+                    {assessment.title}
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge>{formatEnumLabel(assessment.type)}</Badge>
+                    <Badge variant={isPublished ? "action" : "neutral"}>
+                      {formatEnumLabel(assessment.status || "DRAFT")}
+                    </Badge>
+                    {!assessment.isActive ? (
+                      <Badge variant="neutral">Inactive</Badge>
+                    ) : null}
+                    {assessment.afterLessonId ? (
+                      <Badge variant="neutral">After lesson</Badge>
+                    ) : null}
+                  </div>
 
+                  {assessment.description ? (
                     <p className="line-clamp-2 text-sm text-muted-foreground">
-                      {assessment.description || "No description"}
+                      {assessment.description}
                     </p>
+                  ) : null}
 
-                    <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                      <span>Total points: {assessment.totalPoints ?? 0}</span>
-                      <span>
-                        Passing:{" "}
-                        {assessment.passingScore !== null &&
-                        assessment.passingScore !== undefined
-                          ? `${assessment.passingScore}%`
-                          : "None"}
-                      </span>
-                      <span>
-                        Max attempts: {assessment.maxAttempts ?? "Unlimited"}
-                      </span>
-                      <span>
-                        Time limit:{" "}
-                        {assessment.timeLimitMinutes
-                          ? `${assessment.timeLimitMinutes} min`
-                          : "None"}
-                      </span>
-                    </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                    <span>Total points: {assessment.totalPoints ?? 0}</span>
+                    <span>
+                      Passing:{" "}
+                      {assessment.passingScore !== null &&
+                      assessment.passingScore !== undefined
+                        ? `${assessment.passingScore}%`
+                        : "None"}
+                    </span>
+                    <span>
+                      Max attempts: {assessment.maxAttempts ?? "Unlimited"}
+                    </span>
+                    <span>
+                      Time limit:{" "}
+                      {assessment.timeLimitMinutes
+                        ? `${assessment.timeLimitMinutes} min`
+                        : "None"}
+                    </span>
+                  </div>
 
-                    {/* Difficulty breakdown for quiz assessments with blueprint */}
-                    {isQuiz &&
+                  {/* Difficulty breakdown for quiz assessments with blueprint */}
+                  {isQuiz &&
                     ((assessment.easyQuestionCount ?? 0) > 0 ||
                       (assessment.mediumQuestionCount ?? 0) > 0 ||
                       (assessment.hardQuestionCount ?? 0) > 0) && (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-medium text-muted-foreground">Blueprint:</span>
-                        {assessment.easyQuestionCount && (
-                          <SkillDifficultyBadge difficulty="EASY" className="text-xs">
+                        <span className="text-xs font-medium text-muted-foreground">
+                          Blueprint:
+                        </span>
+                        {(assessment.easyQuestionCount ?? 0) > 0 && (
+                          <SkillDifficultyBadge
+                            difficulty="EASY"
+                            className="text-xs"
+                          >
                             Easy: {assessment.easyQuestionCount}
                           </SkillDifficultyBadge>
                         )}
-                        {assessment.mediumQuestionCount && (
-                          <SkillDifficultyBadge difficulty="MEDIUM" className="text-xs">
+                        {(assessment.mediumQuestionCount ?? 0) > 0 && (
+                          <SkillDifficultyBadge
+                            difficulty="MEDIUM"
+                            className="text-xs"
+                          >
                             Medium: {assessment.mediumQuestionCount}
                           </SkillDifficultyBadge>
                         )}
-                        {assessment.hardQuestionCount && (
-                          <SkillDifficultyBadge difficulty="HARD" className="text-xs">
+                        {(assessment.hardQuestionCount ?? 0) > 0 && (
+                          <SkillDifficultyBadge
+                            difficulty="HARD"
+                            className="text-xs"
+                          >
                             Hard: {assessment.hardQuestionCount}
                           </SkillDifficultyBadge>
                         )}
@@ -344,43 +368,42 @@ export function InstructorAssessmentsContent({
                         </Badge>
                       </div>
                     )}
-                  </div>
+                </div>
 
-                  <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 xl:col-span-4">
+                  <Link
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    href={`/instructor/courses/${courseId}/assessments/${assessment.id}/edit`}
+                  >
+                    Edit
+                  </Link>
+
+                  {isQuiz ? (
                     <Link
-                      className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
-                      href={`/instructor/courses/${courseId}/assessments/${assessment.id}/edit`}
+                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      href={`/instructor/courses/${courseId}/assessments/${assessment.id}/questions`}
                     >
-                      Edit
+                      Questions
                     </Link>
+                  ) : null}
 
-                    {isQuiz ? (
-                      <Link
-                        className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
-                        href={`/instructor/courses/${courseId}/assessments/${assessment.id}/questions`}
-                      >
-                        Questions
-                      </Link>
-                    ) : null}
-
-                    {!isPublished ? (
-                      <button
-                        className="inline-flex min-h-9 items-center justify-center rounded-md border border-success/40 bg-card px-4 text-sm font-semibold text-success transition-colors hover:bg-success/10"
-                        onClick={() => setAssessmentToPublish(assessment)}
-                        type="button"
-                      >
-                        Publish
-                      </button>
-                    ) : null}
-
+                  {!isPublished ? (
                     <button
-                      className="inline-flex min-h-9 items-center justify-center rounded-md border border-danger/40 bg-card px-4 text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
-                      onClick={() => setAssessmentToDelete(assessment)}
+                      className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary/30 bg-card px-4 text-sm font-semibold text-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      onClick={() => setAssessmentToPublish(assessment)}
                       type="button"
                     >
-                      Delete
+                      Publish
                     </button>
-                  </div>
+                  ) : null}
+
+                  <button
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger/40 bg-card px-4 text-sm font-semibold text-danger transition-colors hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    onClick={() => setAssessmentToDelete(assessment)}
+                    type="button"
+                  >
+                    Delete
+                  </button>
                 </div>
               </article>
             );
@@ -388,21 +411,26 @@ export function InstructorAssessmentsContent({
         </div>
       )}
       {totalPages > 1 ? (
-        <nav aria-label="Assessment pages" className="flex flex-wrap items-center justify-center gap-3">
+        <nav
+          aria-label="Assessment pages"
+          className="flex flex-wrap items-center justify-center gap-3"
+        >
           <button
             type="button"
             disabled={page <= 1 || filtering || deleting || publishing}
             onClick={() => changePage(page - 1)}
-            className="min-h-11 rounded-md border border-border bg-card px-4 text-sm font-semibold disabled:opacity-50"
+            className="min-h-11 rounded-full border border-border bg-card px-4 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Previous
           </button>
-          <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+          <span className="text-sm text-muted-foreground">
+            Page {page} of {totalPages}
+          </span>
           <button
             type="button"
             disabled={page >= totalPages || filtering || deleting || publishing}
             onClick={() => changePage(page + 1)}
-            className="min-h-11 rounded-md border border-border bg-card px-4 text-sm font-semibold disabled:opacity-50"
+            className="min-h-11 rounded-full border border-border bg-card px-4 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             Next
           </button>
@@ -431,7 +459,7 @@ export function InstructorAssessmentsContent({
         ) : null}
         <div className="mt-5 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={publishing}
             onClick={() => setAssessmentToPublish(null)}
             type="button"
@@ -439,7 +467,7 @@ export function InstructorAssessmentsContent({
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={publishing}
             onClick={confirmPublishAssessment}
             type="button"
@@ -464,14 +492,14 @@ export function InstructorAssessmentsContent({
               {assessmentToDelete.title}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Status: {formatEnumLabel(assessmentToDelete.status || "DRAFT")} · Type:{" "}
-              {formatEnumLabel(assessmentToDelete.type)}
+              Status: {formatEnumLabel(assessmentToDelete.status || "DRAFT")} ·
+              Type: {formatEnumLabel(assessmentToDelete.type)}
             </p>
           </div>
         ) : null}
         <div className="mt-5 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={deleting}
             onClick={() => setAssessmentToDelete(null)}
             type="button"
@@ -479,7 +507,7 @@ export function InstructorAssessmentsContent({
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={deleting}
             onClick={confirmDeleteAssessment}
             type="button"

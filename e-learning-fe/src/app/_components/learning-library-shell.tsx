@@ -20,12 +20,14 @@ export function LearningLibraryShell({
   compact,
   links,
   page,
+  showSearch = false,
   title,
 }: {
   children: ReactNode;
   compact?: boolean;
   links?: PublicNavLink[];
   page: string;
+  showSearch?: boolean;
   title?: string;
 }) {
   const mainId = `${page}-main`;
@@ -50,7 +52,8 @@ export function LearningLibraryShell({
               : []),
           ]
         }
-        showSearch={false}
+        showSearch={showSearch}
+        showSearchLabel={showSearch}
       />
       <main
         className={`${styles.catalog} flex-1 scroll-mt-48`}

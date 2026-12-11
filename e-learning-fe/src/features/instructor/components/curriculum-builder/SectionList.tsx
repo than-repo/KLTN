@@ -86,7 +86,7 @@ interface SectionListProps {
 }
 
 const fieldClasses =
-  "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20";
+  "min-h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 py-2 text-base font-normal focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
 
 function getDefaultMediaLinkForm() {
   return { filename: "", url: "" };
@@ -158,7 +158,7 @@ export function SectionList({
 }: SectionListProps) {
   if (sections.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-card px-5 py-14 text-center">
+      <div className="rounded-xl border border-border bg-card px-5 py-8 text-center">
         <p className="text-lg font-semibold">No sections yet</p>
         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
           Create your first section to start structuring this course.
@@ -168,7 +168,7 @@ export function SectionList({
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-4">
       {sections.map((section, sectionIndex) => (
         <SectionItem
           key={section.id}
@@ -379,43 +379,48 @@ function SectionItem({
   onConfirmDeleteFileMedia: () => void;
 }) {
   return (
-    <section className="rounded-lg border border-border bg-card shadow-sm">
-      <div className="flex flex-wrap items-center gap-3 border-b border-border p-4">
+    <section className="min-w-0 rounded-xl border border-border bg-card">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-4 xl:grid-cols-[auto_minmax(0,1fr)_auto]">
         <button
           aria-label={isCollapsed ? "Expand section" : "Collapse section"}
-          className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-surface-pearl px-3 text-sm font-semibold"
+          aria-expanded={!isCollapsed}
+          className="inline-flex size-11 items-center justify-center rounded-full border border-border text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           onClick={() => onToggleCollapse(section.id)}
           type="button"
         >
           {isCollapsed ? <ChevronDown className="size-4" /> : <ChevronDown className="size-4 rotate-180" />}
         </button>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0">
           {isEditing ? (
             <div className="grid gap-3">
-              <input
-                className={fieldClasses}
-                onChange={(event) => onEditTitleChange(event.target.value)}
-                placeholder="Section title"
-                value={editTitle}
-              />
-              <textarea
-                className={fieldClasses}
-                onChange={(event) => onEditDescriptionChange(event.target.value)}
-                placeholder="Section description (optional)"
-                rows={2}
-                value={editDescription}
-              />
+              <label className="grid gap-1 text-sm font-medium">
+                Section title
+                <input
+                  className={fieldClasses}
+                  onChange={(event) => onEditTitleChange(event.target.value)}
+                  value={editTitle}
+                />
+              </label>
+              <label className="grid gap-1 text-sm font-medium">
+                Description (optional)
+                <textarea
+                  className={fieldClasses}
+                  onChange={(event) => onEditDescriptionChange(event.target.value)}
+                  rows={2}
+                  value={editDescription}
+                />
+              </label>
               <div className="flex gap-2">
                 <button
-                  className="inline-flex min-h-9 items-center justify-center rounded-md border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   onClick={() => onSave(section.id)}
                   type="button"
                 >
                   Save
                 </button>
                 <button
-                  className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-card px-4 text-sm font-semibold"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   onClick={onCancel}
                   type="button"
                 >
@@ -425,7 +430,7 @@ function SectionItem({
             </div>
           ) : (
             <>
-              <h3 className="line-clamp-1 text-lg font-semibold">
+              <h3 className="text-lg leading-snug font-semibold [overflow-wrap:anywhere]">
                 Section {sectionIndex + 1}: {section.title}
               </h3>
               {section.description ? (
@@ -443,19 +448,18 @@ function SectionItem({
                 >
                   {section.isActive ? "Active" : "Disabled"}
                 </span>
-                <span
-                  className="inline-flex items-center rounded-md border border-border bg-surface-pearl px-2 py-1 text-xs font-semibold"
-                >
-                  {section.lessons?.length ?? 0} lesson
-                  {(section.lessons?.length ?? 0) === 1 ? "" : "s"}
-                </span>
+                {section.lessons ? (
+                  <span className="inline-flex items-center rounded-full border border-border bg-background px-2 py-1 text-xs font-semibold">
+                    {section.lessons.length} {section.lessons.length === 1 ? "lesson" : "lessons"}
+                  </span>
+                ) : null}
               </div>
             </>
           )}
         </div>
 
         {!isEditing ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="col-span-full flex flex-wrap gap-2 xl:col-span-1">
             <MiniButton
               disabled={!canEditCourse || sectionIndex === 0}
               label="Up"
@@ -486,7 +490,7 @@ function SectionItem({
         ) : null}
       </div>
       {!isCollapsed ? (
-        <div className="p-4">
+        <div className="min-w-0 border-t border-border p-4">
           <SectionLessons
             section={section}
             sectionIndex={sectionIndex}
@@ -674,7 +678,7 @@ function SectionLessons({
         </div>
         <p className="text-sm text-muted-foreground mb-3">{lessonsError}</p>
         <button
-          className="inline-flex items-center gap-2 min-h-9 rounded-md border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          className="inline-flex items-center gap-2 min-h-11 rounded-full border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           onClick={() => onRetryLoadLessons(section.id)}
           type="button"
         >
@@ -688,9 +692,9 @@ function SectionLessons({
   // Not loaded yet - show Load Lessons button
   if (!hasLessonsLoaded) {
     return (
-      <div className="flex items-center justify-center py-8 border-t border-border">
+      <div className="flex items-center">
         <button
-          className="inline-flex items-center gap-2 min-h-10 rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           onClick={() => onLoadLessons(section.id)}
           type="button"
         >
@@ -883,22 +887,26 @@ function LessonItem({
   const lessonFiles = uploadedFiles[lesson.id] ?? [];
 
   return (
-    <li className="rounded-md border border-border bg-surface-pearl p-4">
+    <li className="min-w-0 rounded-lg border border-border bg-background p-3 sm:p-4">
       {isEditing ? (
         <div className="grid gap-3">
-          <input
-            className={fieldClasses}
-            onChange={(event) => setEditLessonTitle(event.target.value)}
-            placeholder="Lesson title"
-            value={editLessonTitle}
-          />
-          <textarea
-            className={fieldClasses}
-            onChange={(event) => setEditLessonDescription(event.target.value)}
-            placeholder="Lesson description (optional)"
-            rows={2}
-            value={editLessonDescription}
-          />
+          <label className="grid gap-1 text-sm font-medium">
+            Lesson title
+            <input
+              className={fieldClasses}
+              onChange={(event) => setEditLessonTitle(event.target.value)}
+              value={editLessonTitle}
+            />
+          </label>
+          <label className="grid gap-1 text-sm font-medium">
+            Description (optional)
+            <textarea
+              className={fieldClasses}
+              onChange={(event) => setEditLessonDescription(event.target.value)}
+              rows={2}
+              value={editLessonDescription}
+            />
+          </label>
           <div className="flex gap-2">
             <MiniButton
               primary
@@ -911,19 +919,19 @@ function LessonItem({
       ) : (
         <>
           <div className="grid gap-3">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium uppercase text-ink-muted">
+            <div className="grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_auto]">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-primary">
                   Lesson {sectionIndex + 1}.{lessonIndex + 1}
                 </p>
-                <p className="mt-1 line-clamp-1 font-semibold">{lesson.title}</p>
+                <h4 className="mt-1 font-semibold [overflow-wrap:anywhere]">{lesson.title}</h4>
                 {lesson.description ? (
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                     {lesson.description}
                   </p>
                 ) : null}
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2">
                 <MiniButton
                   disabled={!canEditCourse || lessonIndex === 0}
                   label="Up"
@@ -984,7 +992,8 @@ function LessonItem({
           </div>
 
           {/* Media Files */}
-          <div className="mt-4 border-t border-border pt-3">
+          <div className="mt-4 min-w-0 border-t border-border pt-3">
+            <p className="mb-2 text-sm font-semibold">Lesson media</p>
             {lessonFiles.length === 0 ? (
               <p className="text-xs text-muted-foreground">No media attached to this lesson.</p>
             ) : (
@@ -994,10 +1003,10 @@ function LessonItem({
                     className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm"
                     key={file.id}
                   >
-                    <div className="min-w-0 flex-1 flex items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
                       <MediaIcon type={file.type} />
-                      <div>
-                        <p className="line-clamp-1 font-medium">{file.filename || "Untitled file"}</p>
+                      <div className="min-w-0">
+                        <p className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{file.filename || "Untitled file"}</p>
                         <p className="text-xs text-muted-foreground">
                           {mediaTypeLabels[file.type] ?? "File"} ·{" "}
                           {formatFileSize(file.sizeInBytes)}
@@ -1023,53 +1032,56 @@ function LessonItem({
             )}
 
             {/* Add Media Form */}
-            <div className="mt-3 flex flex-wrap items-end gap-2">
+            <div className="mt-3 grid min-w-0 items-end gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]">
               <label
-                className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60"
-                htmlFor={`upload-${lesson.id}`}
+                className="inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring has-disabled:cursor-not-allowed has-disabled:text-muted-foreground sm:col-span-full"
               >
-                <Upload className="size-4 mr-1" />
+                <Upload aria-hidden="true" className="size-4" />
                 Upload file
+                <input
+                  accept="*/*"
+                  className="sr-only"
+                  disabled={!canEditCourse}
+                  onChange={(
+                    event: React.ChangeEvent<HTMLInputElement>,
+                  ) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      onSelectLessonFile(sectionId, lesson, file);
+                    }
+                    event.target.value = "";
+                  }}
+                  type="file"
+                />
               </label>
-              <input
-                accept="*/*"
-                className="hidden"
-                disabled={!canEditCourse}
-                id={`upload-${lesson.id}`}
-                onChange={(
-                  event: React.ChangeEvent<HTMLInputElement>,
-                ) => {
-                  const file = event.target.files?.[0];
-                  if (file) {
-                    onSelectLessonFile(sectionId, lesson, file);
-                  }
-                  event.target.value = "";
-                }}
-                type="file"
-              />
 
-              <input
-                className="min-h-9 flex-1 rounded-md border border-border bg-background px-3 text-sm outline-none transition focus:border-primary min-w-[200px]"
-                onChange={(event) =>
-                  setMediaLinkForms((prev) => ({
-                    ...prev,
-                    [lesson.id]: { ...(prev[lesson.id] ?? getDefaultMediaLinkForm()), url: event.target.value },
-                  }))
-                }
-                placeholder="https://example.com/video.mp4"
-                value={mediaLinkForms[lesson.id]?.url ?? ""}
-              />
-              <input
-                className="min-h-9 w-40 rounded-md border border-border bg-background px-3 text-sm outline-none transition focus:border-primary"
-                onChange={(event) =>
-                  setMediaLinkForms((prev) => ({
-                    ...prev,
-                    [lesson.id]: { ...(prev[lesson.id] ?? getDefaultMediaLinkForm()), filename: event.target.value },
-                  }))
-                }
-                placeholder="Filename (optional)"
-                value={mediaLinkForms[lesson.id]?.filename ?? ""}
-              />
+              <label className="grid min-w-0 gap-1 text-sm font-medium">
+                Media link
+                <input
+                  className={fieldClasses}
+                  onChange={(event) =>
+                    setMediaLinkForms((prev) => ({
+                      ...prev,
+                      [lesson.id]: { ...(prev[lesson.id] ?? getDefaultMediaLinkForm()), url: event.target.value },
+                    }))
+                  }
+                  placeholder="https://"
+                  value={mediaLinkForms[lesson.id]?.url ?? ""}
+                />
+              </label>
+              <label className="grid min-w-0 gap-1 text-sm font-medium">
+                Filename (optional)
+                <input
+                  className={fieldClasses}
+                  onChange={(event) =>
+                    setMediaLinkForms((prev) => ({
+                      ...prev,
+                      [lesson.id]: { ...(prev[lesson.id] ?? getDefaultMediaLinkForm()), filename: event.target.value },
+                    }))
+                  }
+                  value={mediaLinkForms[lesson.id]?.filename ?? ""}
+                />
+              </label>
               <MiniButton
                 disabled={!canEditCourse || savingMediaLinkLessonId === lesson.id}
                 primary
@@ -1112,61 +1124,68 @@ function LessonForm({
 
   return (
     <form
-      className="mt-4 rounded-md border border-primary/40 bg-primary/5 p-4"
+      className="mt-4 rounded-lg border border-primary/30 bg-muted p-3 sm:p-4"
       onSubmit={(event) => onCreateLesson(event, sectionId)}
     >
-      <p className="text-sm font-semibold">New lesson</p>
+      <h4 className="font-semibold">New lesson</h4>
       <div className="mt-3 grid gap-3">
-        <input
-          className={fieldClasses}
-          onChange={(event) => updateLessonDraftForm({ title: event.target.value })}
-          placeholder="Lesson title"
-          required
-          value={lessonDraftForm.title}
-        />
-        <textarea
-          className={fieldClasses}
-          onChange={(event) => updateLessonDraftForm({ description: event.target.value })}
-          placeholder="Lesson description (optional)"
-          rows={2}
-          value={lessonDraftForm.description}
-        />
-        <input
-          className={fieldClasses}
-          onChange={(event) => updateLessonDraftForm({ mediaUrl: event.target.value })}
-          placeholder="Media URL (optional): https://..."
-          value={lessonDraftForm.mediaUrl}
-        />
-        <input
-          className={fieldClasses}
-          onChange={(event) => updateLessonDraftForm({ mediaFilename: event.target.value })}
-          placeholder="Media filename (optional)"
-          value={lessonDraftForm.mediaFilename}
-        />
+        <label className="grid gap-1 text-sm font-medium">
+          Lesson title
+          <input
+            className={fieldClasses}
+            onChange={(event) => updateLessonDraftForm({ title: event.target.value })}
+            required
+            value={lessonDraftForm.title}
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          Description (optional)
+          <textarea
+            className={fieldClasses}
+            onChange={(event) => updateLessonDraftForm({ description: event.target.value })}
+            rows={2}
+            value={lessonDraftForm.description}
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          Media link (optional)
+          <input
+            className={fieldClasses}
+            onChange={(event) => updateLessonDraftForm({ mediaUrl: event.target.value })}
+            placeholder="https://"
+            value={lessonDraftForm.mediaUrl}
+          />
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          Filename (optional)
+          <input
+            className={fieldClasses}
+            onChange={(event) => updateLessonDraftForm({ mediaFilename: event.target.value })}
+            value={lessonDraftForm.mediaFilename}
+          />
+        </label>
         <div className="flex flex-wrap items-center gap-3">
           <label
-            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold"
-            htmlFor={`lesson-file-${sectionId}`}
+            className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary [overflow-wrap:anywhere] hover:bg-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring"
           >
             {lessonDraftForm.file ? lessonDraftForm.file.name : "Attach a file"}
+            <input
+              accept="*/*"
+              className="sr-only"
+              onChange={(
+                event: React.ChangeEvent<HTMLInputElement>,
+              ) => {
+                const file = event.target.files?.[0];
+
+                if (file) {
+                  onSelectNewLessonFile(file);
+                }
+
+                event.target.value = "";
+              }}
+              type="file"
+            />
           </label>
-          <input
-            accept="*/*"
-            className="hidden"
-            id={`lesson-file-${sectionId}`}
-            onChange={(
-              event: React.ChangeEvent<HTMLInputElement>,
-            ) => {
-              const file = event.target.files?.[0];
-
-              if (file) {
-                onSelectNewLessonFile(file);
-              }
-
-              event.target.value = "";
-            }}
-            type="file"
-          />
           {lessonDraftForm.filePreviewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -1179,14 +1198,14 @@ function LessonForm({
 
         <div className="flex gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={creatingLessonSectionId === sectionId}
             type="submit"
           >
             {creatingLessonSectionId === sectionId ? "Creating..." : "Create Lesson"}
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onClick={onCloseLessonForm}
             type="button"
           >
@@ -1240,7 +1259,7 @@ function MiniButton({
 
   return (
     <button
-      className={`inline-flex min-h-9 items-center justify-center rounded-md border px-3 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${classes}`}
+      className={`inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground ${classes}`}
       disabled={disabled}
       onClick={onClick}
       type="button"

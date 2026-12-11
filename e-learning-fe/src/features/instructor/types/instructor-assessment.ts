@@ -44,6 +44,7 @@ export type Assessment = {
   description?: string | null;
   id: string;
   isActive?: boolean;
+  isCertificateQuiz?: boolean;
   maxAttempts?: number | null;
   order: number;
   passingScore?: number | null;
@@ -67,6 +68,7 @@ export type CreateAssessmentPayload = {
   availableUntil?: string;
   afterLesson?: string;
   description?: string;
+  isCertificateQuiz?: boolean;
   maxAttempts?: number;
   passingScore?: number;
   timeLimitMinutes?: number;
@@ -81,6 +83,7 @@ export type UpdateAssessmentPayload = {
   afterLesson?: string | null;
   description?: string | null;
   isActive?: boolean;
+  isCertificateQuiz?: boolean;
   maxAttempts?: number | null;
   order?: number;
   passingScore?: number | null;
