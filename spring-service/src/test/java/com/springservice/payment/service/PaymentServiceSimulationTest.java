@@ -1,5 +1,7 @@
 package com.springservice.payment.service;
 
+import com.springservice.notification.EmailOutboxRepository;
+
 import java.math.BigDecimal;
 
 import java.time.LocalDateTime;
@@ -47,7 +49,8 @@ class PaymentServiceSimulationTest {
                 mock(SepayService.class),
                 mock(SepayGatewayClient.class),
                 courseService,
-                enrollmentService);
+                enrollmentService,
+                new PaymentSettlementService(paymentRepository, mock(EmailOutboxRepository.class)));
     }
 
     @Test

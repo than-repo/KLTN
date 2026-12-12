@@ -6,99 +6,42 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.springservice.payment.client.CourseClient;
 import com.springservice.payment.entity.PaymentStatus;
 import com.springservice.payment.exception.CourseNotFoundException;
 import com.springservice.payment.exception.CourseUnavailableException;
+import com.springservice.payment.repository.CheckoutCourseRepository;
+import com.springservice.payment.repository.CheckoutCourseRepository.CoursePriceRow;
 import com.springservice.payment.repository.PaymentRepository;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
+@Transactional(readOnly = true)
 public class CourseService {
 
     private final PaymentRepository paymentRepository;
-    private final CourseClient courseClient;
+    private final CheckoutCourseRepository checkoutCourseRepository;
 
     public record CoursePrice(String id, BigDecimal price, String currency) {}
 
-    @Transactional(readOnly = true)
     public CoursePrice getCoursePrice(String courseId) {
-        try {
-            CourseClient.CoursePriceResponseWrapper wrapper = courseClient.getCoursesByIds(courseId);
-
-            if (wrapper == null || wrapper.data() == null || wrapper.data().isEmpty()) {
-                throw new CourseNotFoundException(courseId);
-            }
-
-            CourseClient.CoursePriceResponse response = wrapper.data().get(0);
-
-            if (response.id() == null) {
-                throw new CourseNotFoundException(courseId);
-            }
-
-            if (!courseId.equals(response.id())) {
-                throw new CourseUnavailableException(courseId, "Course ID mismatch");
-            }
-
-            // The public by-ids endpoint only returns published and active courses.
-            // Its public DTO intentionally omits status/isActive/publishedAt, so null
-            // here means not exposed, not unpublished. Reject explicit contradictory values.
-            String status = response.status();
-            if (status != null && !"PUBLISHED".equalsIgnoreCase(status)) {
-                throw new CourseUnavailableException(courseId, "Course is not published");
-            }
-            if (Boolean.FALSE.equals(response.isActive())) {
-                throw new CourseUnavailableException(courseId, "Course is not active");
-            }
-
-            BigDecimal price = response.price();
-            if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
-                throw new CourseUnavailableException(courseId, "Invalid course price");
-            }
-
-            String currency = response.currency() != null ? response.currency() : "VND";
-
-            return new CoursePrice(response.id(), price, currency);
-
-        } catch (feign.FeignException.NotFound e) {
-            throw new CourseNotFoundException(courseId);
-        } catch (feign.FeignException e) {
-            log.error("Failed to fetch course price for courseId: {}", courseId, e);
-            throw new CourseUnavailableException(courseId, "Course service unavailable");
+        CoursePriceRow course = checkoutCourseRepository.findPublishedPrice(courseId)
+                .orElseThrow(() -> new CourseNotFoundException(courseId));
+        if (!courseId.equals(course.id())) {
+            throw new CourseUnavailableException(courseId, "Course ID mismatch");
         }
+        if (course.price() == null || course.price().signum() <= 0) {
+            throw new CourseUnavailableException(courseId, "Invalid course price");
+        }
+
+        BigDecimal price = course.price();
+        if (course.discountPercent() != null && price.stripTrailingZeros().scale() <= 0) {
+            price = CoursePricing.discountedVnd(price, course.discountPercent());
+        }
+        return new CoursePrice(course.id(), price, "VND");
     }
 
-    @Transactional(readOnly = true)
-    public CourseClient.CourseDetailResponse getCourseDetail(String courseId) {
-        try {
-            CourseClient.CourseDetailResponseWrapper wrapper = courseClient.getCourseDetailsByIds(courseId);
-
-            if (wrapper == null || wrapper.data() == null || wrapper.data().isEmpty()) {
-                throw new CourseNotFoundException(courseId);
-            }
-
-            CourseClient.CourseDetailResponse response = wrapper.data().get(0);
-
-            if (response.id() == null) {
-                throw new CourseNotFoundException(courseId);
-            }
-
-            return response;
-
-        } catch (feign.FeignException.NotFound e) {
-            throw new CourseNotFoundException(courseId);
-        } catch (feign.FeignException e) {
-            log.error("Failed to fetch course detail for courseId: {}", courseId, e);
-            throw new CourseUnavailableException(courseId, "Course service unavailable");
-        }
-    }
-
-    // Check if user already has an active payment for this course
-    @Transactional(readOnly = true)
     public boolean hasActivePaymentForCourse(String userId, String courseId) {
         return paymentRepository
                 .findFirstByUserIdAndCourseIdAndIsActiveTrueAndDeletedAtIsNullAndStatusInOrderByCreatedAtDesc(

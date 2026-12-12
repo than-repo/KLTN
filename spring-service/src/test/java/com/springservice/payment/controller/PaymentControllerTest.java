@@ -48,12 +48,12 @@ import com.springservice.payment.entity.Enrollment;
 import com.springservice.payment.entity.Payment;
 import com.springservice.payment.entity.PaymentMethod;
 import com.springservice.payment.entity.PaymentStatus;
-import com.springservice.payment.client.CourseClient;
 import com.springservice.payment.repository.PaymentRepository;
 import com.springservice.wishlist.repository.WishlistRepository;
 import com.springservice.payment.service.CourseService;
 import com.springservice.payment.service.EnrollmentService;
 import com.springservice.payment.service.PaymentService;
+import com.springservice.payment.service.PaymentSettlementService;
 import com.springservice.payment.service.SepayGatewayClient;
 import com.springservice.payment.service.SepayService;
 
@@ -73,14 +73,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Sql(scripts = {"/checkout-users.sql", "/db/migration/V3__add_checkout_idempotency.sql"},
         executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
-@EnableAutoConfiguration(exclude = {
-        org.springframework.cloud.client.discovery.simple.SimpleDiscoveryClientAutoConfiguration.class,
-        org.springframework.cloud.openfeign.FeignAutoConfiguration.class,
-        org.springframework.cloud.openfeign.loadbalancer.FeignLoadBalancerAutoConfiguration.class,
-        org.springframework.cloud.autoconfigure.LifecycleMvcEndpointAutoConfiguration.class,
-        org.springframework.cloud.autoconfigure.RefreshAutoConfiguration.class,
-        org.springframework.cloud.configuration.CompatibilityVerifierAutoConfiguration.class
-})
+@EnableAutoConfiguration
 @Import({PaymentControllerTest.TestConfig.class,
         com.springservice.security.config.SecurityConfig.class,
         com.springservice.security.jwt.JwtAuthenticationConverter.class})
@@ -109,12 +102,6 @@ class PaymentControllerTest {
 
         @Bean
         @Primary
-        CourseClient courseClient() {
-            return org.mockito.Mockito.mock(CourseClient.class);
-        }
-
-        @Bean
-        @Primary
         WishlistRepository wishlistRepository() {
             return org.mockito.Mockito.mock(WishlistRepository.class);
         }
@@ -136,7 +123,7 @@ class PaymentControllerTest {
     private PaymentService paymentService;
 
     @MockitoBean
-    private CourseClient courseClient;
+    private PaymentSettlementService settlementService;
 
     private JwtRequestPostProcessor learnerJwt() {
         return jwt().jwt(TestConfig.TEST_JWT).authorities(new SimpleGrantedAuthority("ROLE_LEARNER"));
@@ -156,7 +143,7 @@ class PaymentControllerTest {
         entityManager.clear();
 
         PaymentService realService = new PaymentService(paymentRepository, mock(SepayService.class),
-                mock(SepayGatewayClient.class), mock(CourseService.class), mock(EnrollmentService.class));
+                mock(SepayGatewayClient.class), mock(CourseService.class), mock(EnrollmentService.class), settlementService);
         when(paymentService.getLearnerPayments(any(), any()))
                 .thenAnswer(call -> realService.getLearnerPayments(call.getArgument(0), call.getArgument(1)));
         when(paymentService.getAdminPayments(any()))
@@ -281,7 +268,7 @@ class PaymentControllerTest {
             return exists;
         });
         PaymentService realService = new PaymentService(paymentRepository, mock(SepayService.class),
-                mock(SepayGatewayClient.class), courses, mock(EnrollmentService.class));
+                mock(SepayGatewayClient.class), courses, mock(EnrollmentService.class), settlementService);
         when(paymentService.createSimulationPayment(eq("user-123"), any(CreateSimulationPaymentRequest.class)))
                 .thenAnswer(invocation -> realService.createSimulationPayment("user-123", invocation.getArgument(1)));
     }

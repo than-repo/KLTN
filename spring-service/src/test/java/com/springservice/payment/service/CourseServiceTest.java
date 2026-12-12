@@ -1,19 +1,5 @@
 package com.springservice.payment.service;
 
-import java.math.BigDecimal;
-import java.util.List;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import com.springservice.payment.client.CourseClient;
-import com.springservice.payment.entity.Payment;
-import com.springservice.payment.entity.PaymentMethod;
-import com.springservice.payment.entity.PaymentStatus;
-import com.springservice.payment.exception.CourseNotFoundException;
-import com.springservice.payment.exception.CourseUnavailableException;
-import com.springservice.payment.repository.PaymentRepository;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -21,81 +7,79 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.springservice.payment.entity.Payment;
+import com.springservice.payment.entity.PaymentMethod;
+import com.springservice.payment.entity.PaymentStatus;
+import com.springservice.payment.exception.CourseNotFoundException;
+import com.springservice.payment.exception.CourseUnavailableException;
+import com.springservice.payment.repository.CheckoutCourseRepository;
+import com.springservice.payment.repository.CheckoutCourseRepository.CoursePriceRow;
+import com.springservice.payment.repository.PaymentRepository;
+
 class CourseServiceTest {
 
     private static final String COURSE_ID = "4d03eaa9-ace3-4ce5-93a0-fa9930117df1";
 
     private PaymentRepository paymentRepository;
-    private CourseClient courseClient;
+    private CheckoutCourseRepository checkoutCourseRepository;
     private CourseService courseService;
 
     @BeforeEach
     void setUp() {
         paymentRepository = mock(PaymentRepository.class);
-        courseClient = mock(CourseClient.class);
-        courseService = new CourseService(paymentRepository, courseClient);
+        checkoutCourseRepository = mock(CheckoutCourseRepository.class);
+        courseService = new CourseService(paymentRepository, checkoutCourseRepository);
     }
 
     @Test
-    void publishedCourseReturnedByPublicEndpointIsAcceptedWhenStatusFieldsAreMissing() {
-        CourseClient.CoursePriceResponse course = new CourseClient.CoursePriceResponse(
-                COURSE_ID, BigDecimal.valueOf(100000), "VND", "BEGINNER", null, null, null);
-        CourseClient.CoursePriceResponseWrapper wrapper =
-                new CourseClient.CoursePriceResponseWrapper(true, 200, null, null, List.of(course));
+    void returnsExactBasePriceFromTheRepository() {
+        BigDecimal price = new BigDecimal("100000.00");
+        when(checkoutCourseRepository.findPublishedPrice(COURSE_ID))
+                .thenReturn(Optional.of(new CoursePriceRow(COURSE_ID, price, null)));
 
-        when(courseClient.getCoursesByIds(COURSE_ID)).thenReturn(wrapper);
-
-        CourseService.CoursePrice result = courseService.getCoursePrice(COURSE_ID);
-
-        assertEquals(COURSE_ID, result.id());
-        assertEquals(BigDecimal.valueOf(100000), result.price());
+        assertEquals(new CourseService.CoursePrice(COURSE_ID, price, "VND"),
+                courseService.getCoursePrice(COURSE_ID));
     }
 
     @Test
-    void explicitlyUnpublishedCourseIsRejected() {
-        CourseClient.CoursePriceResponse course = new CourseClient.CoursePriceResponse(
-                COURSE_ID, BigDecimal.valueOf(100000), "VND", "BEGINNER", "DRAFT", true, null);
-        CourseClient.CoursePriceResponseWrapper wrapper =
-                new CourseClient.CoursePriceResponseWrapper(true, 200, null, null, List.of(course));
+    void appliesThePercentageAndRoundsDownToWholeVnd() {
+        when(checkoutCourseRepository.findPublishedPrice(COURSE_ID))
+                .thenReturn(Optional.of(new CoursePriceRow(COURSE_ID, new BigDecimal("100001.00"), 25)));
 
-        when(courseClient.getCoursesByIds(COURSE_ID)).thenReturn(wrapper);
-
-        assertThrows(CourseUnavailableException.class, () -> courseService.getCoursePrice(COURSE_ID));
+        assertEquals(BigDecimal.valueOf(75000), courseService.getCoursePrice(COURSE_ID).price());
     }
 
     @Test
-    void inactiveCourseIsRejected() {
-        CourseClient.CoursePriceResponse course = new CourseClient.CoursePriceResponse(
-                COURSE_ID, BigDecimal.valueOf(100000), "VND", "BEGINNER", "PUBLISHED", false, null);
-        CourseClient.CoursePriceResponseWrapper wrapper =
-                new CourseClient.CoursePriceResponseWrapper(true, 200, null, null, List.of(course));
-
-        when(courseClient.getCoursesByIds(COURSE_ID)).thenReturn(wrapper);
-
-        assertThrows(CourseUnavailableException.class, () -> courseService.getCoursePrice(COURSE_ID));
-    }
-
-    @Test
-    void missingCourseIsHandledAsNotFound() {
-        CourseClient.CoursePriceResponseWrapper wrapper =
-                new CourseClient.CoursePriceResponseWrapper(true, 200, null, null, List.of());
-
-        when(courseClient.getCoursesByIds(COURSE_ID)).thenReturn(wrapper);
+    void missingPublicCourseIsHandledAsNotFound() {
+        when(checkoutCourseRepository.findPublishedPrice(COURSE_ID)).thenReturn(Optional.empty());
 
         assertThrows(CourseNotFoundException.class, () -> courseService.getCoursePrice(COURSE_ID));
     }
 
     @Test
-    void returnedCourseIdMustMatchRequestedId() {
-        CourseClient.CoursePriceResponse course = new CourseClient.CoursePriceResponse(
-                "11111111-1111-4111-8111-111111111111", BigDecimal.valueOf(100000), "VND",
-                "BEGINNER", null, null, null);
-        CourseClient.CoursePriceResponseWrapper wrapper =
-                new CourseClient.CoursePriceResponseWrapper(true, 200, null, null, List.of(course));
-
-        when(courseClient.getCoursesByIds(COURSE_ID)).thenReturn(wrapper);
+    void keepsTheExactCourseIdCheckForCaseInsensitiveDatabaseLookups() {
+        when(checkoutCourseRepository.findPublishedPrice(COURSE_ID))
+                .thenReturn(Optional.of(new CoursePriceRow(COURSE_ID.toUpperCase(java.util.Locale.ROOT),
+                        BigDecimal.valueOf(100000), null)));
 
         assertThrows(CourseUnavailableException.class, () -> courseService.getCoursePrice(COURSE_ID));
+    }
+
+    @Test
+    void rejectsMissingAndNonPositivePrices() {
+        for (BigDecimal price : new BigDecimal[]{null, BigDecimal.ZERO, BigDecimal.valueOf(-1)}) {
+            when(checkoutCourseRepository.findPublishedPrice(COURSE_ID))
+                    .thenReturn(Optional.of(new CoursePriceRow(COURSE_ID, price, null)));
+
+            assertThrows(CourseUnavailableException.class, () -> courseService.getCoursePrice(COURSE_ID));
+        }
     }
 
     @Test
@@ -105,7 +89,7 @@ class CourseServiceTest {
         when(paymentRepository
                 .findFirstByUserIdAndCourseIdAndIsActiveTrueAndDeletedAtIsNullAndStatusInOrderByCreatedAtDesc(
                         "user-123", COURSE_ID, List.of(PaymentStatus.PENDING, PaymentStatus.PAID)))
-                .thenReturn(java.util.Optional.of(payment));
+                .thenReturn(Optional.of(payment));
 
         assertTrue(courseService.hasActivePaymentForCourse("user-123", COURSE_ID));
         verify(paymentRepository)

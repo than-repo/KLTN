@@ -50,6 +50,7 @@ public class PaymentService {
     private final SepayGatewayClient sepayGatewayClient;
     private final CourseService courseService;
     private final EnrollmentService enrollmentService;
+    private final PaymentSettlementService settlementService;
 
     private static final int DEFAULT_PAYMENT_LIMIT = 10;
     private static final int MAX_PAYMENT_LIMIT = 50;
@@ -82,7 +83,7 @@ public class PaymentService {
         }
 
         BigDecimal amount = course.price();
-        Integer amountInt = validateSepayAmount(amount);
+        Integer amountInt = toPaymentAmount(amount);
 
         // Check if user already has an active payment for this course
         if (courseService.hasActivePaymentForCourse(userId, request.getCourseId())) {
@@ -123,7 +124,7 @@ public class PaymentService {
             throw new CourseNotFoundException(payment.getCourseId());
         }
         BigDecimal amount = course.price();
-        Integer amountInt = validateSepayAmount(amount);
+        Integer amountInt = toPaymentAmount(amount);
 
         String txnRef = generateTxnRef("PAY");
         Payment replacement = new Payment(
@@ -165,12 +166,7 @@ public class PaymentService {
             throw new CourseNotFoundException(request.getCourseId());
         }
 
-        BigDecimal amount = course.price();
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0 || amount.scale() > 0) {
-            throw new IllegalArgumentException("Invalid course price");
-        }
-
-        Integer amountInt = amount.intValue();
+        Integer amountInt = toPaymentAmount(course.price());
 
         // Check if user already has an active payment for this course
         if (courseService.hasActivePaymentForCourse(userId, request.getCourseId())) {
@@ -197,10 +193,10 @@ public class PaymentService {
         }
 
         LocalDateTime confirmedAt = LocalDateTime.now();
-        int updated = paymentRepository.settlePaymentIfPending(
-                paymentId, PaymentStatus.PAID, "SIM-" + payment.getTxnRef(),
+        int updated = settlementService.settlePending(
+                paymentId, "SIM-" + payment.getTxnRef(),
                 "{\"provider\":\"SIMULATION\",\"action\":\"confirm\",\"confirmedAt\":\"" + confirmedAt + "\"}",
-                confirmedAt, true, PaymentStatus.PENDING);
+                confirmedAt);
         Payment current = findOwnedSimulationPayment(userId, paymentId);
         if (current.getStatus() != PaymentStatus.PAID) {
             throw new InvalidPaymentStateException("Payment cannot be confirmed");
@@ -357,15 +353,7 @@ public class PaymentService {
         String providerMetadata = "{\"provider\":\"SEPAY\",\"notificationType\":\"ORDER_PAID\"}";
         LocalDateTime paidAt = LocalDateTime.now();
 
-        int updated = paymentRepository.settlePaymentIfPending(
-                payment.getId(),
-                PaymentStatus.PAID,
-                providerPaymentId,
-                providerMetadata,
-                paidAt,
-                true,
-                PaymentStatus.PENDING
-        );
+        int updated = settlementService.settlePending(payment.getId(), providerPaymentId, providerMetadata, paidAt);
 
         if (updated == 0) {
             // Race condition: another thread already updated it
@@ -508,7 +496,7 @@ public class PaymentService {
         return prefix + "_" + System.currentTimeMillis() + "_" + UUID.randomUUID();
     }
 
-    private Integer validateSepayAmount(BigDecimal amount) {
+    private Integer toPaymentAmount(BigDecimal amount) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0 ||
                 amount.stripTrailingZeros().scale() > 0) {
             throw new IllegalArgumentException("Invalid course price");

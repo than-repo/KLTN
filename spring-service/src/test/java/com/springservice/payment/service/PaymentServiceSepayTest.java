@@ -1,5 +1,7 @@
 package com.springservice.payment.service;
 
+import com.springservice.notification.EmailOutboxRepository;
+
 import java.math.BigDecimal;
 import java.util.Optional;
 
@@ -39,6 +41,7 @@ class PaymentServiceSepayTest {
     private SepayGatewayClient sepayGatewayClient;
     private CourseService courseService;
     private EnrollmentService enrollmentService;
+    private EmailOutboxRepository emailOutbox;
     private PaymentService paymentService;
     private Payment pendingPayment;
 
@@ -49,12 +52,14 @@ class PaymentServiceSepayTest {
         sepayGatewayClient = mock(SepayGatewayClient.class);
         courseService = mock(CourseService.class);
         enrollmentService = mock(EnrollmentService.class);
+        emailOutbox = mock(EmailOutboxRepository.class);
         paymentService = new PaymentService(
                 paymentRepository,
                 sepayService,
                 sepayGatewayClient,
                 courseService,
-                enrollmentService);
+                enrollmentService,
+                new PaymentSettlementService(paymentRepository, emailOutbox));
 
         pendingPayment = new Payment(
                 USER_ID, COURSE_ID, 100000, PaymentMethod.SEPAY, "SEPAY", "PAY_OLD");
@@ -181,6 +186,7 @@ class PaymentServiceSepayTest {
 
         assertEquals("INTERNAL_ERROR", firstResponse.getCode());
         assertEquals("ALREADY_PROCESSED", retryResponse.getCode());
+        verify(emailOutbox).enqueuePaymentReceipt(PAYMENT_ID);
         verify(enrollmentService).ensureEnrollmentForPayment(eq(paidPayment), any());
     }
 }
