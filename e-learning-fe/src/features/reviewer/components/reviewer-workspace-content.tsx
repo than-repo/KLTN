@@ -148,7 +148,7 @@ export function ReviewerWorkspaceContent() {
           Back to tasks
         </Link>
         <Link
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:min-h-9"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           href={`/reviewer/courses/${reviewId}/preview`}
         >
           <Eye aria-hidden="true" className="size-4 shrink-0" />
@@ -156,9 +156,9 @@ export function ReviewerWorkspaceContent() {
         </Link>
       </div>
 
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="grid min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <article className="grid min-w-0 gap-4 rounded-xl border border-border bg-card p-4 sm:p-5">
-          <div className="grid min-w-0 items-start gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,10rem)]">
+          <div className="grid min-w-0 items-start gap-3 @sm:grid-cols-[minmax(0,1fr)_minmax(0,10rem)]">
             <div className="min-w-0">
               <h2 className="text-xl font-semibold [overflow-wrap:anywhere]">
                 {course.title || "Untitled course"}

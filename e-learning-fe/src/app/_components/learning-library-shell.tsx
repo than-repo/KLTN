@@ -20,6 +20,7 @@ export function LearningLibraryShell({
   compact,
   links,
   page,
+  showRoleLinks = page !== "admin",
   showSearch = false,
   title,
   titleClassName = "",
@@ -28,6 +29,7 @@ export function LearningLibraryShell({
   compact?: boolean;
   links?: PublicNavLink[];
   page: string;
+  showRoleLinks?: boolean;
   showSearch?: boolean;
   title?: string;
   titleClassName?: string;
@@ -54,7 +56,7 @@ export function LearningLibraryShell({
               : []),
           ]
         }
-        showRoleLinks={page !== "admin"}
+        showRoleLinks={showRoleLinks}
         showSearch={showSearch}
         showSearchLabel={showSearch}
       />

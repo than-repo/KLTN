@@ -164,7 +164,7 @@ export function ReviewerPreviewContent() {
         </ButtonLink>
       </div>
       <article className="grid min-w-0 gap-4 rounded-xl border border-border bg-card p-4 sm:p-6">
-        <div className="grid min-w-0 items-start gap-4 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="grid min-w-0 items-start gap-4 @2xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div className="min-w-0">
             <h2 className="text-xl font-semibold [overflow-wrap:anywhere] sm:text-2xl">
               {course.title}

@@ -1,16 +1,9 @@
 import { Suspense } from "react";
 
 import { ReviewerShell } from "@/app/_components/reviewer-shell";
-import {
-  ReviewerDashboardPanels,
-  type ReviewerPanel,
-} from "@/features/reviewer/components/reviewer-dashboard-panels";
+import { ReviewerDashboardPanels } from "@/features/reviewer/components/reviewer-dashboard-panels";
 
-export function ReviewerDashboard({
-  initialPanel = "tasks",
-}: {
-  initialPanel?: ReviewerPanel;
-}) {
+export function ReviewerDashboard() {
   return (
     <ReviewerShell page="reviewer-dashboard" title="Reviewer Dashboard">
       <Suspense
@@ -20,7 +13,7 @@ export function ReviewerDashboard({
           </p>
         }
       >
-        <ReviewerDashboardPanels initialPanel={initialPanel} />
+        <ReviewerDashboardPanels />
       </Suspense>
     </ReviewerShell>
   );

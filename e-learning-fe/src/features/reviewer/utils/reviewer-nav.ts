@@ -1,11 +1,15 @@
-import type { PublicNavLink } from "@/components/layout/public-navbar/nav-link";
-
 export const reviewerDashboardHref = "/reviewer/courses/available";
 export const reviewerTasksHref = `${reviewerDashboardHref}?view=tasks`;
 
-export const reviewerNavLinks: PublicNavLink[] = [
-  { href: reviewerDashboardHref, label: "Reviewer Dashboard" },
-];
+export type ReviewerPanel = "tasks" | "available";
+
+export function getReviewerPanelHref(panel: ReviewerPanel, params = "") {
+  const query = new URLSearchParams(params);
+  if (panel === "tasks") query.set("view", "tasks");
+  else query.delete("view");
+  const search = query.toString();
+  return search ? `${reviewerDashboardHref}?${search}` : reviewerDashboardHref;
+}
 
 export function getLegacyReviewerHref(
   params: Record<string, string | string[] | undefined>,
@@ -16,9 +20,8 @@ export function getLegacyReviewerHref(
       if (item !== undefined) query.append(key, item);
     }
   }
-  if (query.get("view") === "available") query.delete("view");
-  else query.set("view", "tasks");
-
-  const search = query.toString();
-  return search ? `${reviewerDashboardHref}?${search}` : reviewerDashboardHref;
+  return getReviewerPanelHref(
+    query.get("view") === "available" ? "available" : "tasks",
+    query.toString(),
+  );
 }

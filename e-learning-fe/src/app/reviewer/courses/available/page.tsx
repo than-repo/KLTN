@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function ReviewerAvailableCoursesPage() {
-  return <ReviewerDashboard initialPanel="available" />;
+  return <ReviewerDashboard />;
 }
