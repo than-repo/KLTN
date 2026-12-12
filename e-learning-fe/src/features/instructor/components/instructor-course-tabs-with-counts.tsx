@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { InstructorCourseTabs } from "./instructor-course-tabs";
+import {
+  InstructorCourseTabs,
+  type InstructorCourseTab,
+} from "./instructor-course-tabs";
 import { getInstructorCourseSkills } from "../api/instructor-skill-api";
 import { getInstructorAssessments } from "../api/instructor-assessment-api";
 
 interface InstructorCourseTabsWithCountsProps {
   courseId: string;
-  currentTab: "curriculum" | "skills" | "settings" | "assessments" | "preview";
+  currentTab: InstructorCourseTab;
 }
 
 async function getInstructorCourseAssessments(
