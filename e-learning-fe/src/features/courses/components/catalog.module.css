@@ -15,6 +15,40 @@
   min-height: 44px;
 }
 
+.navbar :global(.nav-search__field) {
+  position: relative;
+}
+
+.navbar :global(.nav-search__label) {
+  position: absolute;
+  top: 3px;
+  left: 16px;
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.navbar input[type="search"] {
+  min-height: 44px;
+  padding-top: 13px;
+}
+
+.navbar input[type="search"]:focus-visible:not([data-pointer-focus]) {
+  border-radius: 999px;
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.navbar button[type="submit"] {
+  min-height: 44px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.navbar button[type="submit"]:hover {
+  background: var(--primary-focus);
+}
+
 .navbar a[href="/auth?mode=register"] {
   border-color: var(--line);
   background: transparent;

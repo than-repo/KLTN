@@ -32,6 +32,7 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import type { Prisma } from 'generated/prisma/client';
 import {
+  AssessmentQuestionType,
   AssessmentReviewContent,
   AssessmentReviewTiming,
   CourseStatus,
@@ -47,6 +48,8 @@ import {
   AssessmentType,
   InvalidAfterLessonError,
   type Assessment,
+  type AssessmentPublishSession,
+  type AssessmentPublishValidationRecord,
   type IAssessmentRepository,
 } from './interfaces/assessment.repository.interface';
 import type { IAssessmentAccessRepository } from './interfaces/assessment-access.repository.interface';
@@ -175,6 +178,9 @@ function createServiceRepositories(assessment: Assessment) {
 
   return {
     repository: {
+      withPublishSession: jest.fn() as jest.MockedFunction<
+        IAssessmentRepository['withPublishSession']
+      >,
       createDraftAssessment: jest.fn().mockResolvedValue(assessment),
       getNextOrder: jest.fn().mockResolvedValue(0),
       findAssessmentById: jest.fn().mockResolvedValue(assessment),
@@ -216,10 +222,43 @@ describe('Assessment lesson placement services', () => {
   >['accessRepository'];
   let service: AssessmentsService;
   let assessment: Assessment;
+  let publishRecord: AssessmentPublishValidationRecord;
+  let publishSession: jest.Mocked<AssessmentPublishSession>;
 
   beforeEach(() => {
     assessment = AssessmentMapper.toAssessment(storedAssessment);
     ({ repository, accessRepository } = createServiceRepositories(assessment));
+    publishRecord = {
+      ...assessment,
+      afterLessonId: assessment.afterLesson,
+      passingScore: 70,
+      totalPoints: 1,
+      easyQuestionCount: 1,
+      mediumQuestionCount: 0,
+      hardQuestionCount: 0,
+      questions: Array.from({ length: 3 }, (_, index) => ({
+        id: `question-${index + 1}`,
+        type: AssessmentQuestionType.TRUE_FALSE,
+        points: 1,
+        answer: {
+          correctOptionAnswer: 'true',
+          correctTextAnswer: null,
+          wrongAnswers: ['false'],
+        },
+      })),
+    };
+    publishSession = {
+      findForUpdate: jest.fn().mockResolvedValue(publishRecord),
+      publish: jest.fn().mockResolvedValue(true),
+      findAssessment: jest.fn().mockResolvedValue({
+        ...assessment,
+        status: AssessmentStatus.PUBLISHED,
+        totalPoints: 1,
+      }),
+    };
+    repository.withPublishSession.mockImplementation(
+      (_courseId, _assessmentId, work) => work(publishSession),
+    );
     service = new AssessmentsService(
       repository,
       {
@@ -366,11 +405,12 @@ describe('Assessment lesson placement services', () => {
       assessmentId,
     );
     expect(response.afterLesson).toBe(lessonId);
-    expect(repository.updateDraftAssessment).toHaveBeenCalledWith(
-      assessmentId,
-      { status: AssessmentStatus.PUBLISHED, afterLesson: lessonId },
+    expect(accessRepository.existsActiveLessonInCourse).toHaveBeenCalledWith(
+      lessonId,
       courseId,
     );
+    expect(publishSession.publish).toHaveBeenCalledWith(1);
+    expect(response.status).toBe(AssessmentStatus.PUBLISHED);
   });
 
   it('rejects publishing a stale lesson link', async () => {
@@ -378,7 +418,7 @@ describe('Assessment lesson placement services', () => {
     await expect(
       service.publishAssessment('instructor', courseId, assessmentId),
     ).rejects.toBeInstanceOf(BadRequestException);
-    expect(repository.updateDraftAssessment).not.toHaveBeenCalled();
+    expect(publishSession.publish).not.toHaveBeenCalled();
   });
 
   it('returns placement in the instructor list and detail', async () => {
@@ -449,6 +489,15 @@ describe('Assessment lesson placement services', () => {
           status: AssessmentStatus.PUBLISHED,
         });
       }
+      if (operation === 'publish') {
+        publishSession.findForUpdate.mockResolvedValue({
+          ...publishRecord,
+          afterLessonId: otherLessonId,
+        });
+        accessRepository.existsActiveLessonInCourse.mockImplementation(
+          async (id) => id !== otherLessonId,
+        );
+      }
       const write =
         operation === 'create'
           ? service.createDraftAssessment('instructor', courseId, {
@@ -472,6 +521,12 @@ describe('Assessment lesson placement services', () => {
                 )
               : service.publishAssessment('instructor', courseId, assessmentId);
       await expect(write).rejects.toBeInstanceOf(BadRequestException);
+      if (operation === 'publish') {
+        expect(
+          accessRepository.existsActiveLessonInCourse,
+        ).toHaveBeenCalledWith(otherLessonId, courseId);
+        expect(publishSession.publish).not.toHaveBeenCalled();
+      }
     },
   );
 

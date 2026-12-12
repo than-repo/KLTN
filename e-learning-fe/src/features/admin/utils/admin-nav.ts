@@ -1,9 +1,15 @@
-import type { PublicNavLink } from "@/components/layout/public-navbar/nav-link";
+import {
+  Banknote,
+  FolderTree,
+  LayoutDashboard,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 
-export const adminNavLinks: PublicNavLink[] = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/users", label: "Users" },
-  { href: "/admin/payments", label: "Payments" },
-  { href: "/admin/categories", label: "Categories" },
-  { href: "/admin/reviewer-categories", label: "Reviewers" },
-];
+export const adminNavLinks = [
+  { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/categories", label: "Categories", icon: FolderTree },
+  { href: "/admin/reviewer-categories", label: "Reviewers", icon: ShieldCheck },
+  { href: "/admin/payments", label: "Payments", icon: Banknote },
+] as const;

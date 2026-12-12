@@ -32,9 +32,9 @@ import {
 import { getErrorMessage } from "../utils/instructor-format";
 import { AssessmentLessonSelect } from "./assessment-lesson-select";
 import { InstructorModal } from "./instructor-modal";
+import styles from "./instructor-editor.module.css";
 
-const fieldClasses =
-  "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20 disabled:bg-muted disabled:text-muted-foreground";
+const fieldClasses = styles.field;
 
 type AssessmentFormPayload = {
   availableFrom?: string;
@@ -440,10 +440,10 @@ export function EditAssessmentForm({
   }
   return (
     <div className="grid gap-5">
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm sm:p-8">
+      <div className={styles.panel}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-semibold">Edit assessment</h2>
+            <h2 className="text-xl font-semibold">Assessment details</h2>
             <Badge variant={isPublished ? "action" : "neutral"}>
               {formatEnumLabel(assessment.status || "DRAFT")}
             </Badge>
@@ -451,7 +451,7 @@ export function EditAssessmentForm({
 
           {!isPublished ? (
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-success/50 bg-card px-5 text-sm font-semibold text-success transition-colors hover:bg-success/10 disabled:cursor-not-allowed disabled:opacity-60"
+              className={styles.secondary}
               disabled={publishing}
               onClick={handlePublish}
               type="button"
@@ -467,7 +467,7 @@ export function EditAssessmentForm({
             : "Update the assessment details before publishing it."}
         </p>
 
-        <form className="mt-6 grid gap-5" onSubmit={handleSubmit}>
+        <form className="mt-4 grid gap-4" onSubmit={handleSubmit}>
           <div>
             <label className="text-sm font-medium" htmlFor="edit-a-title">
               Title
@@ -496,7 +496,10 @@ export function EditAssessmentForm({
             />
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <h3 className="border-t border-border pt-4 text-base font-semibold">
+            Placement and attempt limits
+          </h3>
+          <div className="grid min-w-0 gap-4 md:grid-cols-2 [&>*]:min-w-0">
             <AssessmentLessonSelect
               id="edit-a-after-lesson"
               sections={sections}
@@ -553,7 +556,7 @@ export function EditAssessmentForm({
 
             <div>
               <label className="text-sm font-medium" htmlFor="edit-a-time">
-                Time limit minutes
+                Time limit (minutes)
               </label>
               <input
                 className={fieldClasses}
@@ -573,7 +576,7 @@ export function EditAssessmentForm({
               />
             </div>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid min-w-0 gap-4 md:grid-cols-2 [&>*]:min-w-0">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <label className="text-sm font-medium" htmlFor="edit-a-from">
@@ -629,25 +632,38 @@ export function EditAssessmentForm({
 
           {/* Blueprint Settings - Only for Quiz assessments in DRAFT status */}
           {!isPublished && isQuiz && (
-            <div className="rounded-lg border border-border bg-surface-pearl p-5">
+            <div className="min-w-0 rounded-lg border border-border bg-surface-pearl p-3 sm:p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold">Quiz Blueprint Settings</h3>
+                  <h3 className="text-lg font-semibold">Quiz blueprint</h3>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Define the target number of questions per difficulty level for quiz generation.
+                    Define the target number of questions per difficulty level
+                    for quiz generation.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <SkillDifficultyBadge difficulty="EASY">Easy: {blueprintForm.easyQuestionCount}</SkillDifficultyBadge>
-                  <SkillDifficultyBadge difficulty="MEDIUM">Medium: {blueprintForm.mediumQuestionCount}</SkillDifficultyBadge>
-                  <SkillDifficultyBadge difficulty="HARD">Hard: {blueprintForm.hardQuestionCount}</SkillDifficultyBadge>
+                  <SkillDifficultyBadge difficulty="EASY">
+                    Easy: {blueprintForm.easyQuestionCount}
+                  </SkillDifficultyBadge>
+                  <SkillDifficultyBadge difficulty="MEDIUM">
+                    Medium: {blueprintForm.mediumQuestionCount}
+                  </SkillDifficultyBadge>
+                  <SkillDifficultyBadge difficulty="HARD">
+                    Hard: {blueprintForm.hardQuestionCount}
+                  </SkillDifficultyBadge>
                   <Badge variant="action">Total: {blueprintTotal}</Badge>
                 </div>
               </div>
 
-              <div className="mt-4 grid gap-4 md:grid-cols-3" id="blueprint-fields">
+              <div
+                className="mt-4 grid gap-4 md:grid-cols-3"
+                id="blueprint-fields"
+              >
                 <div>
-                  <label className="text-sm font-medium" htmlFor="blueprint-easy">
+                  <label
+                    className="text-sm font-medium"
+                    htmlFor="blueprint-easy"
+                  >
                     Easy questions
                   </label>
                   <input
@@ -656,14 +672,20 @@ export function EditAssessmentForm({
                     min={0}
                     max={100}
                     onChange={(event) =>
-                      updateBlueprint("easyQuestionCount", Number(event.target.value) || 0)
+                      updateBlueprint(
+                        "easyQuestionCount",
+                        Number(event.target.value) || 0,
+                      )
                     }
                     type="number"
                     value={blueprintForm.easyQuestionCount}
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium" htmlFor="blueprint-medium">
+                  <label
+                    className="text-sm font-medium"
+                    htmlFor="blueprint-medium"
+                  >
                     Medium questions
                   </label>
                   <input
@@ -672,14 +694,20 @@ export function EditAssessmentForm({
                     min={0}
                     max={100}
                     onChange={(event) =>
-                      updateBlueprint("mediumQuestionCount", Number(event.target.value) || 0)
+                      updateBlueprint(
+                        "mediumQuestionCount",
+                        Number(event.target.value) || 0,
+                      )
                     }
                     type="number"
                     value={blueprintForm.mediumQuestionCount}
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-medium" htmlFor="blueprint-hard">
+                  <label
+                    className="text-sm font-medium"
+                    htmlFor="blueprint-hard"
+                  >
                     Hard questions
                   </label>
                   <input
@@ -688,7 +716,10 @@ export function EditAssessmentForm({
                     min={0}
                     max={100}
                     onChange={(event) =>
-                      updateBlueprint("hardQuestionCount", Number(event.target.value) || 0)
+                      updateBlueprint(
+                        "hardQuestionCount",
+                        Number(event.target.value) || 0,
+                      )
                     }
                     type="number"
                     value={blueprintForm.hardQuestionCount}
@@ -699,9 +730,7 @@ export function EditAssessmentForm({
               {(blueprintError || blueprintSuccess) && (
                 <p
                   className={`mt-3 text-sm ${
-                    blueprintError
-                      ? "text-danger"
-                      : "text-success"
+                    blueprintError ? "text-danger" : "text-success"
                   }`}
                   role={blueprintError ? "alert" : "status"}
                 >
@@ -711,7 +740,7 @@ export function EditAssessmentForm({
 
               <div className="mt-4 flex justify-end">
                 <button
-                  className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                  className={styles.primary}
                   disabled={savingBlueprint || blueprintTotal === 0}
                   type="button"
                   onClick={handleBlueprintSubmit}
@@ -723,7 +752,7 @@ export function EditAssessmentForm({
           )}
 
           {isPublished ? (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid min-w-0 gap-4 md:grid-cols-2 [&>*]:min-w-0">
               <div>
                 <label
                   className="text-sm font-medium"
@@ -786,7 +815,7 @@ export function EditAssessmentForm({
             </div>
           ) : null}
 
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm">
             <input
               checked={form.isActive ?? true}
               onChange={(event) => update("isActive", event.target.checked)}
@@ -795,19 +824,15 @@ export function EditAssessmentForm({
             Active (visible to learners)
           </label>
 
-          <div className="flex justify-end gap-2 border-t border-border pt-5">
+          <div className={`${styles.actions} border-t border-border pt-4`}>
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-6 text-base font-semibold transition-colors hover:bg-muted"
+              className={styles.secondary}
               onClick={handleCancel}
               type="button"
             >
               Cancel
             </button>
-            <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={saving}
-              type="submit"
-            >
+            <button className={styles.primary} disabled={saving} type="submit">
               {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
@@ -822,16 +847,16 @@ export function EditAssessmentForm({
           You have unsaved changes. If you leave this page now, they will be
           lost.
         </p>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className={`${styles.actions} mt-4`}>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className={styles.secondary}
             onClick={() => setShowCancelModal(false)}
             type="button"
           >
             Keep editing
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
             onClick={discardChanges}
             type="button"
           >

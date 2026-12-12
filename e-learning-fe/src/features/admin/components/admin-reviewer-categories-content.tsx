@@ -22,8 +22,11 @@ import type { AdminUser } from "../types/admin-user";
 import { getErrorMessage } from "../utils/admin-format";
 import { AdminStatusMessage } from "./admin-modal";
 
-const inputClassName =
-  "min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary";
+import {
+  adminField,
+  adminPrimaryButton,
+  adminSecondaryButton,
+} from "./admin-controls";
 
 export function AdminReviewerCategoriesContent() {
   const { accessToken, status } = useAuth();
@@ -246,7 +249,7 @@ export function AdminReviewerCategoriesContent() {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-4">
       {errorMessage ? (
         <AdminStatusMessage variant="error">{errorMessage}</AdminStatusMessage>
       ) : null}
@@ -257,29 +260,35 @@ export function AdminReviewerCategoriesContent() {
       ) : null}
 
       {loading ? (
-        <section className="rounded-lg border border-border bg-card p-8 shadow-sm">
-          <p className="text-sm text-muted-foreground">Loading data...</p>
+        <section className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm text-muted-foreground" role="status">
+            Loading reviewer authorizations…
+          </p>
         </section>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
-          <section className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-            <div className="border-b border-border p-5">
-              <h2 className="text-xl font-semibold">Reviewers</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Choose a reviewer to manage category permissions.
-              </p>
-              <input
-                className={`${inputClassName} mt-4`}
-                onChange={(event) => setReviewerSearch(event.target.value)}
-                placeholder="Search reviewer..."
-                type="search"
-                value={reviewerSearch}
-              />
-            </div>
+        <div className="grid min-w-0 gap-4 @3xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] @3xl:gap-y-0">
+          <section className="grid min-w-0 rounded-xl border border-border bg-card @3xl:row-span-2 @3xl:grid-rows-subgrid">
+            <header className="flex flex-col justify-between gap-3 border-b border-border p-4">
+              <div>
+                <h2 className="text-base font-semibold">Reviewers</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Choose a reviewer to manage category permissions.
+                </p>
+              </div>
+              <label className="grid min-w-0 gap-1 text-sm font-medium">
+                Search reviewers
+                <input
+                  className={adminField}
+                  onChange={(event) => setReviewerSearch(event.target.value)}
+                  type="search"
+                  value={reviewerSearch}
+                />
+              </label>
+            </header>
 
-            <div className="max-h-[620px] overflow-y-auto p-2">
+            <div className="max-h-56 space-y-1 overflow-y-auto p-2 @3xl:max-h-96">
               {filteredReviewers.length === 0 ? (
-                <p className="p-3 text-sm text-muted-foreground">
+                <p className="p-2 text-sm text-muted-foreground">
                   No reviewers found.
                 </p>
               ) : (
@@ -288,7 +297,8 @@ export function AdminReviewerCategoriesContent() {
 
                   return (
                     <button
-                      className={`block w-full rounded-md px-3 py-3 text-left transition-colors ${
+                      aria-pressed={active}
+                      className={`block min-h-11 w-full rounded-lg px-2 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
                         active
                           ? "bg-primary text-primary-foreground"
                           : "hover:bg-muted"
@@ -297,7 +307,7 @@ export function AdminReviewerCategoriesContent() {
                       onClick={() => handleSelectReviewer(reviewer.id)}
                       type="button"
                     >
-                      <p className="truncate text-sm font-semibold">
+                      <p className="text-sm font-semibold [overflow-wrap:anywhere]">
                         {reviewer.fullName || "Unnamed reviewer"}
                       </p>
                       <p
@@ -316,134 +326,134 @@ export function AdminReviewerCategoriesContent() {
             </div>
           </section>
 
-          <section className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-            <div className="border-b border-border p-5">
-              <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                <div>
-                  <h2 className="text-xl font-semibold">
-                    Authorized Categories
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {selectedReviewer ? (
-                      <>
-                        Managing permissions for{" "}
-                        <span className="font-medium text-foreground">
-                          {selectedReviewer.fullName ||
-                            selectedReviewer.email ||
-                            "this reviewer"}
-                        </span>
-                      </>
-                    ) : (
-                      "Select a reviewer on the left first."
-                    )}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-semibold disabled:opacity-60"
-                    disabled={!selectedReviewerId}
-                    onClick={selectAllVisible}
-                    type="button"
-                  >
-                    Select Visible
-                  </button>
-                  <button
-                    className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger/30 bg-danger/10 px-4 text-sm font-semibold text-danger disabled:opacity-60"
-                    disabled={!selectedReviewerId}
-                    onClick={clearAll}
-                    type="button"
-                  >
-                    Clear All
-                  </button>
-                  <button
-                    className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
-                    disabled={!selectedReviewerId || saving}
-                    onClick={() => void handleSave()}
-                    type="button"
-                  >
-                    {saving ? "Saving..." : "Save Authorizations"}
-                  </button>
-                </div>
+          <section className="grid min-w-0 rounded-xl border border-border bg-card @3xl:row-span-2 @3xl:grid-rows-subgrid">
+            <header className="flex flex-col justify-between gap-3 border-b border-border p-4">
+              <div>
+                <h2 className="text-base font-semibold">
+                  Authorized Categories
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {selectedReviewer ? (
+                    <>
+                      Managing permissions for{" "}
+                      <span className="font-medium text-foreground [overflow-wrap:anywhere]">
+                        {selectedReviewer.fullName ||
+                          selectedReviewer.email ||
+                          "this reviewer"}
+                      </span>
+                    </>
+                  ) : (
+                    "Manage which categories the reviewer can access."
+                  )}
+                </p>
               </div>
 
-              <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
-                <input
-                  className={inputClassName}
-                  onChange={(event) => setCategorySearch(event.target.value)}
-                  placeholder="Search category..."
-                  type="search"
-                  value={categorySearch}
-                />
-                <p className="text-sm text-muted-foreground">
+              <div className="grid min-w-0 gap-2 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-end">
+                <label className="grid min-w-0 gap-1 text-sm font-medium">
+                  Search categories
+                  <input
+                    className={adminField}
+                    onChange={(event) => setCategorySearch(event.target.value)}
+                    type="search"
+                    value={categorySearch}
+                  />
+                </label>
+                <p className="text-sm text-muted-foreground @sm:flex @sm:min-h-11 @sm:items-center @sm:gap-1">
                   Selected:{" "}
                   <span className="font-semibold text-foreground">
                     {selectedCategoryIds.length}
                   </span>
                 </p>
               </div>
-            </div>
+            </header>
 
-            <div className="p-5">
-              {!selectedReviewerId ? (
-                <div className="rounded-lg border border-dashed border-border p-8 text-center">
+            <div className="flex min-w-0 flex-col">
+              <div className="flex-1 p-4 @3xl:max-h-96 @3xl:overflow-y-auto">
+                {!selectedReviewerId ? (
+                  <div className="rounded-lg bg-muted px-4 py-4">
+                    <p className="text-sm text-muted-foreground">
+                      Select a reviewer to view their categories.
+                    </p>
+                  </div>
+                ) : authorizationLoading ? (
                   <p className="text-sm text-muted-foreground">
-                    Please select a reviewer to view or update category
-                    authorizations.
+                    Loading reviewer permissions...
                   </p>
-                </div>
-              ) : authorizationLoading ? (
-                <p className="text-sm text-muted-foreground">
-                  Loading reviewer permissions...
-                </p>
-              ) : filteredCategories.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No categories found.
-                </p>
-              ) : (
-                <div className="grid gap-3 md:grid-cols-2">
-                  {filteredCategories.map((category) => {
-                    const checked = selectedCategoryIds.includes(category.id);
-                    const inactive = category.isActive === false;
+                ) : filteredCategories.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No categories found.
+                  </p>
+                ) : (
+                  <div className="grid min-w-0 gap-2 @5xl:grid-cols-2">
+                    {filteredCategories.map((category) => {
+                      const checked = selectedCategoryIds.includes(category.id);
+                      const inactive = category.isActive === false;
 
-                    return (
-                      <label
-                        className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${
-                          checked
-                            ? "border-primary bg-primary/5"
-                            : "border-border bg-card hover:bg-muted/50"
-                        }`}
-                        key={category.id}
-                      >
-                        <input
-                          checked={checked}
-                          className="mt-1"
-                          onChange={() => toggleCategory(category.id)}
-                          type="checkbox"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <p className="truncate text-sm font-semibold">
-                              {category.name}
+                      return (
+                        <label
+                          className={`flex min-h-11 min-w-0 cursor-pointer items-start gap-3 rounded-lg border p-3 has-focus-visible:outline-2 has-focus-visible:outline-ring transition-colors ${
+                            checked
+                              ? "border-primary bg-primary/5"
+                              : "border-border bg-card hover:bg-muted/50"
+                          }`}
+                          key={category.id}
+                        >
+                          <input
+                            checked={checked}
+                            className="mt-1"
+                            onChange={() => toggleCategory(category.id)}
+                            type="checkbox"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-sm font-semibold [overflow-wrap:anywhere]">
+                                {category.name}
+                              </p>
+                              {inactive ? (
+                                <Badge variant="neutral">Inactive</Badge>
+                              ) : null}
+                            </div>
+                            <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                              {category.slug}
                             </p>
-                            {inactive ? (
-                              <Badge variant="neutral">Inactive</Badge>
+                            {category.description ? (
+                              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                                {category.description}
+                              </p>
                             ) : null}
                           </div>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {category.slug}
-                          </p>
-                          {category.description ? (
-                            <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                              {category.description}
-                            </p>
-                          ) : null}
-                        </div>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+              <div className="mt-auto flex flex-wrap gap-2 border-t border-border p-4">
+                <button
+                  className={adminSecondaryButton}
+                  disabled={!selectedReviewerId}
+                  onClick={selectAllVisible}
+                  type="button"
+                >
+                  Select visible
+                </button>
+                <button
+                  className={adminSecondaryButton}
+                  disabled={!selectedReviewerId}
+                  onClick={clearAll}
+                  type="button"
+                >
+                  Clear selection
+                </button>
+                <button
+                  className={`${adminPrimaryButton} @sm:ml-auto`}
+                  disabled={!selectedReviewerId || saving}
+                  onClick={() => void handleSave()}
+                  type="button"
+                >
+                  {saving ? "Saving..." : "Save authorizations"}
+                </button>
+              </div>
             </div>
           </section>
         </div>

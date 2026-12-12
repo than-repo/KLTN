@@ -7,6 +7,12 @@ import type {
   SuggestSkillVariables,
 } from "../types/instructor-skill";
 
+const courseSkillsCacheTtlMs = 30_000;
+const courseSkillsCache = new Map<
+  string,
+  { accessToken: string; expiresAt: number; request: Promise<Skill[]> }
+>();
+
 export function suggestInstructorCourseSkills(
   courseId: string,
   variables: SuggestSkillVariables,
@@ -33,17 +39,51 @@ export function suggestInstructorCourseSkills(
   );
 }
 
-export function createInstructorSkill(
+export async function createInstructorSkill(
   payload: CreateSkillPayload,
   accessToken: string,
 ) {
-  return apiRequest<Skill>(
-    "/skill",
-    { accessToken, body: payload, method: "POST" },
-  );
+  const skill = await apiRequest<Skill>("/skill", {
+    accessToken,
+    body: payload,
+    method: "POST",
+  });
+  courseSkillsCache.delete(payload.courseId);
+  return skill;
 }
 
-export async function getInstructorCourseSkills(
+export function getInstructorCourseSkills(
+  courseId: string,
+  accessToken: string,
+) {
+  const now = Date.now();
+  for (const [id, entry] of courseSkillsCache) {
+    if (entry.expiresAt <= now) courseSkillsCache.delete(id);
+  }
+
+  const cached = courseSkillsCache.get(courseId);
+  if (cached?.accessToken === accessToken) return cached.request;
+
+  const entry = {
+    accessToken,
+    expiresAt: Infinity,
+    request: fetchInstructorCourseSkills(courseId, accessToken)
+      .then((skills) => {
+        entry.expiresAt = Date.now() + courseSkillsCacheTtlMs;
+        return skills;
+      })
+      .catch((error: unknown) => {
+        if (courseSkillsCache.get(courseId) === entry) {
+          courseSkillsCache.delete(courseId);
+        }
+        throw error;
+      }),
+  };
+  courseSkillsCache.set(courseId, entry);
+  return entry.request;
+}
+
+async function fetchInstructorCourseSkills(
   courseId: string,
   accessToken: string,
 ) {
@@ -65,28 +105,31 @@ export async function getInstructorCourseSkills(
   }
 }
 
-export function updateInstructorSkill(
+export async function updateInstructorSkill(
   payload: CreateSkillPayload,
   skillId: string,
   accessToken: string,
 ) {
   const { courseId, ...body } = payload;
 
-  return apiRequest<Skill>(
+  const skill = await apiRequest<Skill>(
     `/skill/course/${courseId}/skill/${skillId}`,
     { accessToken, body, method: "PATCH" },
   );
+  courseSkillsCache.delete(courseId);
+  return skill;
 }
 
-export function deleteInstructorSkill(
+export async function deleteInstructorSkill(
   courseId: string,
   skillId: string,
   accessToken: string,
 ) {
-  return apiRequest<void>(
-    `/skill/course/${courseId}/skill/${skillId}`,
-    { accessToken, method: "DELETE" },
-  );
+  await apiRequest<void>(`/skill/course/${courseId}/skill/${skillId}`, {
+    accessToken,
+    method: "DELETE",
+  });
+  courseSkillsCache.delete(courseId);
 }
 
 export function attachInstructorSkillToLesson(

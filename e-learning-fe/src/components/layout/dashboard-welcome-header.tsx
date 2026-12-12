@@ -11,6 +11,7 @@ type DashboardWelcomeHeaderProps = {
   userRole: DashboardRole;
   subtitle?: string;
   actions?: React.ReactNode;
+  compact?: boolean;
 };
 
 const roleSubtitles: Record<DashboardRole, string> = {
@@ -56,6 +57,7 @@ export function DashboardWelcomeHeader({
   userRole,
   subtitle,
   actions,
+  compact = false,
 }: DashboardWelcomeHeaderProps) {
   const greeting = useSyncExternalStore(
     subscribeToGreeting,
@@ -65,20 +67,35 @@ export function DashboardWelcomeHeader({
   const displayName = getDisplayName(userName);
 
   const resolvedSubtitle = subtitle ?? roleSubtitles[role];
+  const Heading = compact ? "h2" : "h1";
 
   return (
-    <div className="mb-6 rounded-lg border border-border bg-card p-6 shadow-sm">
+    <div
+      className={
+        compact
+          ? "border-b border-border pb-4"
+          : "mb-6 rounded-lg border border-border bg-card p-6 shadow-sm"
+      }
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-            {roleLabels[role]} workspace
-            <Badge variant="action" className="ml-2">
-              {roleLabels[userRole]}
-            </Badge>
-          </p>
-          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">
+          {!compact ? (
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+              {roleLabels[role]} workspace
+              <Badge variant="action" className="ml-2">
+                {roleLabels[userRole]}
+              </Badge>
+            </p>
+          ) : null}
+          <Heading
+            className={
+              compact
+                ? "text-2xl font-semibold leading-tight [overflow-wrap:anywhere]"
+                : "text-3xl font-semibold leading-tight sm:text-4xl"
+            }
+          >
             {greeting}, {displayName}
-          </h1>
+          </Heading>
           <p className="max-w-2xl text-base leading-7 text-muted-foreground">
             {resolvedSubtitle}
           </p>

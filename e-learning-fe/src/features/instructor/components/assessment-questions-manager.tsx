@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
 import { formatEnumLabel } from "@/lib/format-enum-label";
 import { formatQuestionType } from "@/features/assessments/utils/assessment-labels";
@@ -30,9 +37,9 @@ import type { Skill } from "../types/instructor-skill";
 import { getErrorMessage } from "../utils/instructor-format";
 import { InstructorModal } from "./instructor-modal";
 import { CreateSkillModal } from "./create-skill-modal";
+import styles from "./instructor-editor.module.css";
 
-const fieldClasses =
-  "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20 disabled:bg-muted disabled:text-muted-foreground";
+const fieldClasses = styles.field;
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 21;
@@ -562,12 +569,12 @@ export function AssessmentQuestionsManager({
 
   return (
     <div className="grid gap-5">
-      <div className="rounded-lg border border-border bg-card shadow-sm">
-        <div className="p-5 sm:p-6">
+      <div className={styles.panel}>
+        <div>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xl font-semibold truncate">
+                <h2 className="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">
                   {assessment?.title ?? "Assessment"}
                 </h2>
                 <Badge
@@ -578,51 +585,60 @@ export function AssessmentQuestionsManager({
                   {formatEnumLabel(assessment?.status || "DRAFT")}
                 </Badge>
               </div>
-              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-                Create questions, set the correct answers, assign skills, and
-                review the answer summary before publishing.
-              </p>
             </div>
 
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus shrink-0"
+              className={styles.primary}
               onClick={openCreateQuestion}
               type="button"
             >
-              <Plus className="size-4 mr-2" />
+              <Plus aria-hidden="true" className="size-4" />
               Add question
             </button>
           </div>
 
-          <dl className="mt-4 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-3">
-            <div className="rounded-md border border-border bg-surface-pearl px-4 py-2.5">
+          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-3 text-sm">
+            <div className="flex items-baseline gap-2">
               <dt className="font-medium text-ink-muted">Total questions</dt>
-              <dd className="mt-0.5 text-muted-foreground">{questions.length}</dd>
+              <dd className="font-semibold tabular-nums text-primary">
+                {questions.length}
+              </dd>
             </div>
-            <div className="rounded-md border border-border bg-surface-pearl px-4 py-2.5">
+            <div className="flex items-baseline gap-2">
               <dt className="font-medium text-ink-muted">Total points</dt>
-              <dd className="mt-0.5 text-muted-foreground">{totalPoints}</dd>
+              <dd className="font-semibold tabular-nums text-primary">
+                {totalPoints}
+              </dd>
             </div>
-            <div className="rounded-md border border-border bg-surface-pearl px-4 py-2.5">
+            <div className="flex items-baseline gap-2">
               <dt className="font-medium text-ink-muted">Needs answers</dt>
-              <dd className="mt-0.5 text-muted-foreground">
+              <dd className="font-semibold tabular-nums text-primary">
                 {questionsNeedingAnswers}
               </dd>
             </div>
           </dl>
 
-          {/* Blueprint Difficulty Breakdown */}
+          {/* Blueprint */}
           {totalBlueprintQuestions > 0 && (
             <div className="mt-3 rounded-md border border-border bg-surface-pearl p-3.5">
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <p className="text-sm font-semibold">Blueprint Difficulty Breakdown</p>
-                <SkillDifficultyBadge difficulty="EASY" className="text-xs">Easy: {easyCount}</SkillDifficultyBadge>
-                <SkillDifficultyBadge difficulty="MEDIUM" className="text-xs">Medium: {mediumCount}</SkillDifficultyBadge>
-                <SkillDifficultyBadge difficulty="HARD" className="text-xs">Hard: {hardCount}</SkillDifficultyBadge>
-                <Badge variant="action" className="text-xs">Total: {totalBlueprintQuestions}</Badge>
+                <p className="text-sm font-semibold">Blueprint</p>
+                <SkillDifficultyBadge difficulty="EASY" className="text-xs">
+                  Easy: {easyCount}
+                </SkillDifficultyBadge>
+                <SkillDifficultyBadge difficulty="MEDIUM" className="text-xs">
+                  Medium: {mediumCount}
+                </SkillDifficultyBadge>
+                <SkillDifficultyBadge difficulty="HARD" className="text-xs">
+                  Hard: {hardCount}
+                </SkillDifficultyBadge>
+                <Badge variant="action" className="text-xs">
+                  Total: {totalBlueprintQuestions}
+                </Badge>
               </div>
               <p className="text-xs text-muted-foreground">
-                Configure these counts in the assessment edit page under Blueprint Settings.
+                Configure these counts in the assessment edit page under
+                Blueprint Settings.
               </p>
             </div>
           )}
@@ -630,35 +646,41 @@ export function AssessmentQuestionsManager({
       </div>
 
       {/* Search Bar */}
-      <div className="relative w-full">
-        <Search
-          className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <input
-          type="search"
-          className={`${fieldClasses} pl-10`}
-          placeholder="Search questions by text, explanation, or skill..."
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          aria-label="Search questions"
-        />
-        {searchQuery && (
-          <button
-            type="button"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            onClick={() => setSearchQuery("")}
-            aria-label="Clear search"
-          >
-            <X className="size-4" />
-          </button>
-        )}
+      <div>
+        <label className="mb-1 block text-sm font-semibold" htmlFor="assessment-question-search">
+          Search questions
+        </label>
+        <div className="relative w-full">
+          <Search
+            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <input
+            id="assessment-question-search"
+            type="search"
+            className={`${fieldClasses} mt-0! pl-10! pr-14! [&::-webkit-search-cancel-button]:appearance-none`}
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {filteredQuestions.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border px-5 py-14 text-center">
           <p className="text-lg font-semibold">
-            {questions.length === 0 ? "No questions yet" : "No matching questions"}
+            {questions.length === 0
+              ? "No questions yet"
+              : "No matching questions"}
           </p>
           <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
             {questions.length === 0
@@ -667,19 +689,20 @@ export function AssessmentQuestionsManager({
           </p>
         </div>
       ) : (
-        <ol className="grid gap-4">
+        <ol className="divide-y divide-border rounded-xl border border-border bg-card">
           {filteredQuestions.map((question, index) => {
             const originalIndex = questions.findIndex(
               (q) => q.id === question.id,
             );
-            const displayIndex = originalIndex >= 0 ? originalIndex + 1 : index + 1;
+            const displayIndex =
+              originalIndex >= 0 ? originalIndex + 1 : index + 1;
 
             // Get assigned skills for display - use question.skills from API directly
             const assignedSkills = question.skills ?? [];
 
             return (
               <li
-                className="rounded-lg border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/30"
+                className="min-w-0 p-4 [overflow-wrap:anywhere] sm:p-5"
                 key={question.id}
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -697,7 +720,9 @@ export function AssessmentQuestionsManager({
                         {(question.points || 0) === 1 ? "" : "s"}
                       </Badge>
                       {!question.answer ? (
-                        <Badge variant="danger" className="text-xs font-medium">Missing answer</Badge>
+                        <Badge variant="danger" className="text-xs font-medium">
+                          Missing answer
+                        </Badge>
                       ) : null}
                     </div>
 
@@ -715,7 +740,9 @@ export function AssessmentQuestionsManager({
 
                     {/* Assigned Skills Row */}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-medium text-muted-foreground shrink-0">Skills:</span>
+                      <span className="text-xs font-medium text-muted-foreground shrink-0">
+                        Skills:
+                      </span>
                       {assignedSkills.length > 0 ? (
                         <div className="flex flex-wrap gap-1.5">
                           {assignedSkills.map((skill) => {
@@ -731,7 +758,9 @@ export function AssessmentQuestionsManager({
                           })}
                         </div>
                       ) : (
-                        <span className="text-xs text-muted-foreground italic">No skills assigned</span>
+                        <span className="text-xs text-muted-foreground italic">
+                          No skills assigned
+                        </span>
                       )}
                     </div>
 
@@ -742,16 +771,18 @@ export function AssessmentQuestionsManager({
                   {/* Actions */}
                   <div className="flex flex-wrap gap-2 shrink-0">
                     <button
-                      className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+                      className={styles.secondary}
                       onClick={() => openEditQuestion(question)}
                       type="button"
+                      aria-label={`Edit question ${displayIndex}`}
                     >
                       Edit
                     </button>
                     <button
-                      className="inline-flex min-h-9 items-center justify-center rounded-md border border-danger/40 bg-card px-4 text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
+                      className={styles.danger}
                       onClick={() => setQuestionToDelete(question)}
                       type="button"
+                      aria-label={`Delete question ${displayIndex}`}
                     >
                       Delete
                     </button>
@@ -891,8 +922,7 @@ export function AssessmentQuestionsManager({
                     <span className="min-w-0 flex-1 truncate">
                       {skill.canonicalName}
                     </span>
-                    <SkillDifficultyBadge
-                      difficulty={skill.difficulty} />
+                    <SkillDifficultyBadge difficulty={skill.difficulty} />
                   </label>
                 ))}
               {skills.filter((skill) =>
@@ -920,9 +950,7 @@ export function AssessmentQuestionsManager({
                       key={skillId}
                       className="inline-flex items-center gap-1"
                     >
-                      <SkillDifficultyBadge
-                        difficulty={skill.difficulty}
-                      >
+                      <SkillDifficultyBadge difficulty={skill.difficulty}>
                         {skill.canonicalName}
                       </SkillDifficultyBadge>
                       <button
@@ -990,7 +1018,10 @@ export function AssessmentQuestionsManager({
                 onClick={() =>
                   setForm((current) => ({
                     ...current,
-                    multipleChoiceOptions: [...current.multipleChoiceOptions, ""],
+                    multipleChoiceOptions: [
+                      ...current.multipleChoiceOptions,
+                      "",
+                    ],
                   }))
                 }
                 type="button"
@@ -1051,25 +1082,21 @@ export function AssessmentQuestionsManager({
             </div>
           ) : null}
 
-          <div className="mt-2 flex justify-end gap-2">
+          <div className={`${styles.actions} mt-2`}>
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+              className={styles.secondary}
               disabled={saving}
               onClick={cancelQuestion}
               type="button"
             >
               Cancel
             </button>
-            <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={saving}
-              type="submit"
-            >
+            <button className={styles.primary} disabled={saving} type="submit">
               {saving
                 ? "Saving..."
                 : editingQuestionId
-                ? "Update question"
-                : "Create question"}
+                  ? "Update question"
+                  : "Create question"}
             </button>
           </div>
         </form>
@@ -1097,9 +1124,9 @@ export function AssessmentQuestionsManager({
             {questionToDelete.questionText}
           </p>
         ) : null}
-        <div className="mt-5 flex justify-end gap-2">
+        <div className={`${styles.actions} mt-4`}>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold disabled:opacity-50"
+            className={styles.secondary}
             disabled={deleting}
             onClick={() => setQuestionToDelete(null)}
             type="button"
@@ -1107,7 +1134,7 @@ export function AssessmentQuestionsManager({
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
             disabled={deleting}
             onClick={confirmDeleteQuestion}
             type="button"
@@ -1141,7 +1168,7 @@ export function AssessmentQuestionsManager({
 function AnswerSummary({ question }: { question: AssessmentQuestion }) {
   if (!question.answer) {
     return (
-      <div className="mt-3 rounded-md border border-danger/40 bg-danger/5 px-3 py-2.5 text-sm text-danger">
+      <div className="mt-3 rounded-md border border-danger/40 bg-danger/5 px-3 py-2.5 text-sm text-foreground">
         This question has no saved answer yet. Edit it to add one.
       </div>
     );
@@ -1156,35 +1183,45 @@ function AnswerSummary({ question }: { question: AssessmentQuestion }) {
 
     return (
       <div className="mt-3">
-        <p className="text-xs font-medium text-muted-foreground mb-2">Answer Options</p>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-2 max-w-3xl">
+        <p className="text-xs font-medium text-muted-foreground mb-2">
+          Answer options
+        </p>
+        <div className="grid min-w-0 gap-2 sm:grid-cols-2">
           {options.map((option, optionIndex) => {
             const isCorrect = option.trim() === correctAnswer.trim();
 
             return (
               <div
                 key={`${option}-${optionIndex}`}
-                className={`relative rounded-md border p-3 text-sm transition-colors ${
+                className={`min-w-0 rounded-md border p-3 text-sm ${
                   isCorrect
-                    ? "border-success/40 bg-success/5 text-success"
+                    ? "border-success/40 bg-success/5 text-foreground"
                     : "border-border bg-surface-pearl/50 text-muted-foreground"
                 }`}
               >
                 <div className="flex items-start gap-2">
                   {isCorrect ? (
-                    <span className="flex-shrink-0 mt-0.5 text-success" aria-hidden="true">✓</span>
+                    <span
+                      className="flex-shrink-0 mt-0.5 text-success"
+                      aria-hidden="true"
+                    >
+                      ✓
+                    </span>
                   ) : (
-                    <span className="flex-shrink-0 mt-0.5 text-muted-foreground" aria-hidden="true">
+                    <span
+                      className="flex-shrink-0 mt-0.5 text-muted-foreground"
+                      aria-hidden="true"
+                    >
                       {String.fromCharCode(97 + optionIndex)}){" "}
                     </span>
                   )}
-                  <span className="flex-1 min-w-0 break-words">{option}</span>
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    {isCorrect ? (
+                      <p className="mb-1 text-xs font-semibold">Correct answer</p>
+                    ) : null}
+                    <span>{option}</span>
+                  </div>
                 </div>
-                {isCorrect && (
-                  <span className="absolute top-2 right-2 text-xs font-medium text-success/80 bg-success/10 px-1.5 py-0.5 rounded">
-                    Correct
-                  </span>
-                )}
               </div>
             );
           })}
@@ -1196,9 +1233,10 @@ function AnswerSummary({ question }: { question: AssessmentQuestion }) {
   if (question.type === "TRUE_FALSE") {
     const isTrue =
       (question.answer.correctOptionAnswer ?? question.answer.correctTextAnswer)
-        ?.trim().toLowerCase() === "true";
+        ?.trim()
+        .toLowerCase() === "true";
     return (
-      <div className="mt-3 rounded-md border border-success/40 bg-success/5 px-3 py-2.5 text-sm text-success">
+      <div className="mt-3 rounded-md border border-success/40 bg-success/5 px-3 py-2.5 text-sm text-foreground">
         <span className="font-medium">Correct answer:</span>{" "}
         {isTrue ? "True" : "False"}
       </div>
@@ -1206,7 +1244,7 @@ function AnswerSummary({ question }: { question: AssessmentQuestion }) {
   }
 
   return (
-    <div className="mt-3 rounded-md border border-success/40 bg-success/5 px-3 py-2.5 text-sm text-success">
+    <div className="mt-3 rounded-md border border-success/40 bg-success/5 px-3 py-2.5 text-sm text-foreground">
       <span className="font-medium">Correct answer:</span>{" "}
       {question.answer.correctTextAnswer || "—"}
     </div>

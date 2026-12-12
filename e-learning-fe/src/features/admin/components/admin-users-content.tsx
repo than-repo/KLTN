@@ -29,6 +29,15 @@ import {
 } from "../utils/admin-format";
 import { AdminModal, AdminStatusMessage } from "./admin-modal";
 
+import {
+  AdminPagination,
+  adminDangerButton,
+  adminField,
+  adminPrimaryButton,
+  adminSecondaryButton,
+} from "./admin-controls";
+import tableStyles from "./admin-record-table.module.css";
+
 const PAGE_SIZE = 10;
 
 const roleFilterOptions: Array<{ label: string; value: AdminRole | "all" }> = [
@@ -314,7 +323,7 @@ export function AdminUsersContent() {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-4">
       {loadError ? (
         <AdminStatusMessage variant="error">{loadError}</AdminStatusMessage>
       ) : null}
@@ -408,8 +417,7 @@ const sortOptions = [
   { label: "Role Z-A", value: "role:desc" },
 ];
 
-const inputClassName =
-  "min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary";
+const inputClassName = adminField;
 
 function UsersToolbar({
   filterActive,
@@ -439,46 +447,53 @@ function UsersToolbar({
   total: number;
 }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <section className="rounded-xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold">Users</h2>
+          <h2 className="text-base font-semibold">User filters</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {total} user{total === 1 ? "" : "s"}
           </p>
         </div>
-        <button
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-          onClick={onCreate}
-          type="button"
-        >
-          New User
+        <button className={adminPrimaryButton} onClick={onCreate} type="button">
+          Create user
         </button>
       </div>
-      <div className="mt-5 grid gap-3 md:grid-cols-5">
-        <input
-          className="min-h-11 rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-          onChange={(event) => onSearch(event.target.value)}
-          placeholder="Search name, email, phone..."
-          type="search"
-          value={searchInput}
-        />
+      <div className="mt-3 grid min-w-0 items-end gap-3 @sm:grid-cols-2 @5xl:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]">
+        <label className="grid min-w-0 gap-1 text-sm font-medium">
+          Search users
+          <input
+            className={adminField}
+            onChange={(event) => onSearch(event.target.value)}
+            placeholder="Name, email, or phone"
+            type="search"
+            value={searchInput}
+          />
+        </label>
         <FilterSelect
+          label="Role"
           onChange={(value) => onFilterRole(value as AdminRole | "all")}
           options={roleFilterOptions}
           value={filterRole}
         />
         <FilterSelect
+          label="Account status"
           onChange={onFilterActive}
           options={activeFilterOptions}
           value={filterActive}
         />
         <FilterSelect
+          label="Email status"
           onChange={onFilterVerified}
           options={verifiedFilterOptions}
           value={filterVerified}
         />
-        <FilterSelect onChange={onSort} options={sortOptions} value={sort} />
+        <FilterSelect
+          label="Sort"
+          onChange={onSort}
+          options={sortOptions}
+          value={sort}
+        />
       </div>
     </section>
   );
@@ -509,23 +524,67 @@ function UsersTable({
   const to = Math.min(page * PAGE_SIZE, total);
 
   return (
-    <section className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[980px] border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-border bg-muted/40 text-left text-muted-foreground">
-              <th className="px-4 py-3 font-semibold">User</th>
-              <th className="px-4 py-3 font-semibold">Contact</th>
-              <th className="px-4 py-3 font-semibold">Role</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 font-semibold">Created</th>
-              <th className="px-4 py-3 text-right font-semibold">Actions</th>
+    <section className="min-w-0 rounded-xl border border-border bg-card">
+      <div className="min-w-0">
+        <table
+          role="table"
+          className={`${tableStyles.table} text-sm`}
+          aria-label="Users"
+        >
+          <thead role="rowgroup">
+            <tr
+              role="row"
+              className="border-b border-border bg-muted/40 text-left text-muted-foreground"
+            >
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 font-semibold"
+              >
+                User
+              </th>
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 font-semibold"
+              >
+                Contact
+              </th>
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 font-semibold"
+              >
+                Role
+              </th>
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 font-semibold"
+              >
+                Status
+              </th>
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 font-semibold"
+              >
+                Created
+              </th>
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 text-right font-semibold"
+              >
+                Actions
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {loading ? (
-              <tr>
+              <tr role="row">
                 <td
+                  role="cell"
                   className="px-4 py-8 text-center text-muted-foreground"
                   colSpan={6}
                 >
@@ -533,8 +592,9 @@ function UsersTable({
                 </td>
               </tr>
             ) : users.length === 0 ? (
-              <tr>
+              <tr role="row">
                 <td
+                  role="cell"
                   className="px-4 py-8 text-center text-muted-foreground"
                   colSpan={6}
                 >
@@ -544,10 +604,11 @@ function UsersTable({
             ) : (
               users.map((user) => (
                 <tr
+                  role="row"
                   className="border-b border-border last:border-b-0"
                   key={user.id}
                 >
-                  <td className="px-4 py-3">
+                  <td role="cell" className="px-3 py-3">
                     <p className="font-semibold text-foreground">
                       {user.fullName || "-"}
                     </p>
@@ -555,16 +616,28 @@ function UsersTable({
                       {formatEnumLabel(user.gender)}
                     </p>
                   </td>
-                  <td className="px-4 py-3">
+                  <td
+                    role="cell"
+                    className={`${tableStyles.contact} px-3 py-3`}
+                  >
+                    <span aria-hidden="true" className={tableStyles.label}>
+                      Contact
+                    </span>
                     <p>{user.email || "-"}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {user.phoneNumber || "No phone"}
                     </p>
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" className="px-3 py-3">
+                    <span aria-hidden="true" className={tableStyles.label}>
+                      Role
+                    </span>
                     <Badge variant="action">{formatEnumLabel(user.role)}</Badge>
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" className="px-3 py-3">
+                    <span aria-hidden="true" className={tableStyles.label}>
+                      Status
+                    </span>
                     <div className="flex flex-wrap gap-2">
                       <Badge variant={user.isActive ? "action" : "neutral"}>
                         {user.isActive ? "Active" : "Inactive"}
@@ -576,11 +649,14 @@ function UsersTable({
                       </Badge>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-muted-foreground">
+                  <td role="cell" className="px-3 py-3 text-muted-foreground">
+                    <span aria-hidden="true" className={tableStyles.label}>
+                      Created
+                    </span>
                     {formatDateTime(user.createdAt)}
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-end gap-2">
+                  <td role="cell" className="px-3 py-3">
+                    <div className={tableStyles.actions}>
                       <RowButton onClick={() => onInfo(user)}>Info</RowButton>
                       <RowButton onClick={() => onEdit(user)}>Edit</RowButton>
                       <RowButton danger onClick={() => onDelete(user)}>
@@ -594,32 +670,12 @@ function UsersTable({
           </tbody>
         </table>
       </div>
-      <div className="flex flex-col gap-3 border-t border-border px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted-foreground">
-          Showing {from} to {to} of {total}
-        </p>
-        <div className="flex gap-2">
-          <button
-            className="rounded-md border border-border px-3 py-1.5 font-semibold disabled:opacity-50"
-            disabled={page <= 1}
-            onClick={() => onPageChange(page - 1)}
-            type="button"
-          >
-            Previous
-          </button>
-          <span className="inline-flex items-center px-2">
-            {page} / {totalPages}
-          </span>
-          <button
-            className="rounded-md border border-border px-3 py-1.5 font-semibold disabled:opacity-50"
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(page + 1)}
-            type="button"
-          >
-            Next
-          </button>
-        </div>
-      </div>
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+        summary={`Showing ${from} to ${to} of ${total}`}
+      />
     </section>
   );
 }
@@ -759,14 +815,14 @@ function UserFormModal({
         ) : null}
         <div className="mt-2 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-5 text-sm font-semibold"
+            className={adminSecondaryButton}
             onClick={onClose}
             type="button"
           >
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+            className={adminPrimaryButton}
             disabled={loading}
             type="submit"
           >
@@ -834,7 +890,7 @@ function ConfirmModal({
       <p>{state?.message}</p>
       <div className="mt-4 flex justify-end gap-2">
         <button
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-5 text-sm font-semibold"
+          className={adminSecondaryButton}
           disabled={loading}
           onClick={onClose}
           type="button"
@@ -842,7 +898,7 @@ function ConfirmModal({
           Cancel
         </button>
         <button
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-white disabled:opacity-60"
+          className={adminDangerButton}
           disabled={loading}
           onClick={onConfirm}
           type="button"
@@ -870,26 +926,31 @@ function Field({
 }
 
 function FilterSelect({
+  label,
   onChange,
   options,
   value,
 }: {
+  label: string;
   onChange: (value: string) => void;
   options: Array<{ label: string; value: string }>;
   value: string;
 }) {
   return (
-    <select
-      className="min-h-11 rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-      onChange={(event) => onChange(event.target.value)}
-      value={value}
-    >
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+    <label className="grid min-w-0 gap-1 text-sm font-medium">
+      {label}
+      <select
+        className={adminField}
+        onChange={(event) => onChange(event.target.value)}
+        value={value}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -904,11 +965,7 @@ function RowButton({
 }) {
   return (
     <button
-      className={`rounded-md border px-3 py-1.5 text-xs font-semibold ${
-        danger
-          ? "border-danger/30 bg-danger/10 text-danger"
-          : "border-border bg-card text-foreground hover:bg-muted"
-      }`}
+      className={`${danger ? adminDangerButton : adminSecondaryButton} px-2.5 text-xs pointer-fine:min-h-9`}
       onClick={onClick}
       type="button"
     >

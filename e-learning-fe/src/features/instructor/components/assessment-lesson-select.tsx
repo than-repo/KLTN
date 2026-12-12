@@ -1,4 +1,5 @@
 import type { Section } from "../types/instructor-course";
+import styles from "./instructor-editor.module.css";
 
 type AssessmentLessonSelectProps = {
   id: string;
@@ -40,7 +41,7 @@ export function AssessmentLessonSelect({
       <select
         aria-busy={loading}
         aria-describedby={hintId}
-        className="mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20 disabled:bg-muted disabled:text-muted-foreground"
+        className={styles.field}
         disabled={disabled || loading}
         id={id}
         onChange={(event) => onChange(event.target.value)}

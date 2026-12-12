@@ -1,12 +1,16 @@
 "use client";
 
+import { ArrowLeft, Eye } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 
-import { formatCourseLanguage, formatCourseLevel } from "@/features/courses/utils/course-data";
+import {
+  formatCourseLanguage,
+  formatCourseLevel,
+} from "@/features/courses/utils/course-data";
 import { formatEnumLabel } from "@/lib/format-enum-label";
-import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button-link";
+import { CourseImage } from "@/features/courses/components/course-image";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { ApiError } from "@/lib/api/client";
 
@@ -22,22 +26,22 @@ import {
   formatReviewerDateTime,
   getReviewerDecisionDescription,
   getReviewerDecisionLabel,
-  getReviewerDecisionVariant,
   getReviewerStatusStyle,
 } from "../utils/reviewer-format";
 import { ReviewerDecisionModal } from "./reviewer-decision-modal";
+
+import { ReviewerCurriculum } from "./reviewer-curriculum";
+import { reviewerTasksHref } from "../utils/reviewer-nav";
+import {
+  primaryReviewButton,
+  secondaryReviewButton,
+} from "./reviewer-list-controls";
 
 const reviewDecisions: ReviewDecisionStatus[] = [
   "APPROVED",
   "CHANGES_REQUESTED",
   "REJECTED",
 ];
-
-const buttonClassMap: Record<string, string> = {
-  success: "bg-green-600 hover:bg-green-700",
-  warning: "bg-yellow-600 hover:bg-yellow-700",
-  danger: "bg-red-600 hover:bg-red-700",
-};
 
 export function ReviewerWorkspaceContent() {
   const params = useParams<{ reviewId: string }>();
@@ -92,22 +96,26 @@ export function ReviewerWorkspaceContent() {
     loadWorkspace();
   }, [loadWorkspace]);
   if (status !== "authenticated") {
-    return <div className="text-center py-10">Loading...</div>;
+    return (
+      <p className="text-sm text-muted-foreground" role="status">
+        Loading review…
+      </p>
+    );
   }
 
   if (error) {
     return (
-      <div className="mx-auto max-w-2xl px-5 py-10 text-center">
-        <div className="rounded-lg border border-red-200 bg-red-50 p-6">
-          <h2 className="text-lg font-semibold text-red-900">
+      <div role="alert">
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h2 className="text-lg font-semibold">
             Unable to load review workspace
           </h2>
-          <p className="mt-2 text-sm text-red-700">{error}</p>
-          <div className="mt-4 flex justify-center">
+          <p className="mt-2 text-sm text-muted-foreground">{error}</p>
+          <div className="mt-3 flex">
             <button
               type="button"
-              onClick={() => router.push("/reviewer/courses")}
-              className="rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted"
+              onClick={() => router.push(reviewerTasksHref)}
+              className={secondaryReviewButton}
             >
               Back to My Review Tasks
             </button>
@@ -118,7 +126,11 @@ export function ReviewerWorkspaceContent() {
   }
 
   if (!workspace) {
-    return null;
+    return (
+      <p className="text-sm text-muted-foreground" role="status">
+        Loading review…
+      </p>
+    );
   }
 
   const course = workspace.course;
@@ -126,136 +138,93 @@ export function ReviewerWorkspaceContent() {
   const sections = course.sections ?? [];
 
   return (
-    <section className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-semibold text-foreground">
-            Review Workspace
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Review course content and submit your decision.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <ButtonLink
-            href={`/reviewer/courses/${reviewId}/preview`}
-            className="hidden sm:inline-flex"
-          >
-            Preview Course
-          </ButtonLink>
-          <button
-            type="button"
-            onClick={() => router.push("/reviewer/courses")}
-            className="rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted"
-          >
-            Back to My Review Tasks
-          </button>
-        </div>
+    <div className="grid min-w-0 gap-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Link
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:min-h-9"
+          href={reviewerTasksHref}
+        >
+          <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+          Back to tasks
+        </Link>
+        <Link
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          href={`/reviewer/courses/${reviewId}/preview`}
+        >
+          <Eye aria-hidden="true" className="size-4 shrink-0" />
+          Preview course
+        </Link>
       </div>
 
-      <article className="rounded-xl border border-border bg-card p-5 shadow-sm">
-        <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h3 className="text-lg font-semibold text-foreground">
-              {course.title || "Untitled course"}
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+      <div className="grid min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <article className="grid min-w-0 gap-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+          <div className="grid min-w-0 items-start gap-3 @sm:grid-cols-[minmax(0,1fr)_minmax(0,10rem)]">
+            <div className="min-w-0">
+              <h2 className="text-xl font-semibold [overflow-wrap:anywhere]">
+                {course.title || "Untitled course"}
+              </h2>
+              <span
+                className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${statusClass}`}
+              >
+                {formatEnumLabel(workspace.reviewStatus || "PENDING")}
+              </span>
+            </div>
+            <div className="min-w-0 overflow-hidden rounded-lg">
+              <CourseImage
+                course={{
+                  title: course.title || "Untitled course",
+                  shortDescription: course.shortDescription ?? "",
+                  thumbnailUrl: course.thumbnailUrl,
+                }}
+                uploadedOnly
+              />
+            </div>
+          </div>
+          {course.shortDescription ? (
+            <p className="text-sm leading-6 text-muted-foreground [overflow-wrap:anywhere]">
               {course.shortDescription}
             </p>
-          </div>
-          <span
-            className={`px-2 py-0.5 rounded text-xs font-medium ${statusClass}`}
-          >
-            {formatEnumLabel(workspace.reviewStatus || "PENDING")}
-          </span>
-        </div>
-
-        <div className="mb-6 grid gap-2 text-xs text-muted-foreground">
-          <span>Level: {formatCourseLevel(course.level)}</span>
-          <span>Language: {formatCourseLanguage(course.language)}</span>
-          <span>
-            Price:{" "}
-            {course.price != null
-              ? new Intl.NumberFormat("vi-VN", {
-                  style: "currency",
-                  currency: "VND",
-                }).format(course.price)
-              : "-"}
-          </span>
-          <span>
-            Categories:{" "}
-            {course.categories.map((c) => c.name).join(", ") || "None"}
-          </span>
-          <span>
-            Instructors:{" "}
-            {course.instructors.map((i) => i.fullName).join(", ") || "None"}
-          </span>
-          <span>
-            Submitted at: {formatReviewerDateTime(workspace.submittedAt)}
-          </span>
-          {workspace.reviewedAt && (
+          ) : null}
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+            <span>Level: {formatCourseLevel(course.level)}</span>
+            <span>Language: {formatCourseLanguage(course.language)}</span>
             <span>
-              Reviewed at: {formatReviewerDateTime(workspace.reviewedAt)}
+              Price:{" "}
+              {course.price != null
+                ? new Intl.NumberFormat("vi-VN", {
+                    style: "currency",
+                    currency: "VND",
+                  }).format(course.price)
+                : "-"}
             </span>
-          )}
-        </div>
-
-        <div className="mb-6">
-          <h4 className="text-sm font-semibold text-foreground mb-3">
-            Curriculum ({sections.length})
-          </h4>
-          <div className="space-y-3">
-            {sections.map((section) => (
-              <div
-                key={section.id}
-                className="rounded-lg border border-border bg-white p-4"
-              >
-                <div className="flex justify-between items-start mb-2">
-                  <h5 className="font-medium text-foreground">
-                    {section.title}
-                  </h5>
-                  <Badge variant="neutral">
-                    {section.isActive ? "Active" : "Inactive"}
-                  </Badge>
-                </div>
-                {section.description && (
-                  <p className="mb-3 text-xs text-muted-foreground">
-                    {section.description}
-                  </p>
-                )}
-                <div className="space-y-2">
-                  {section.lessons.map((lesson) => (
-                    <div key={lesson.id} className="flex items-start gap-3">
-                      <span className="shrink-0 mt-1 text-xs text-muted-foreground">
-                        {lesson.lessonIndex + 1}.
-                      </span>
-                      <div>
-                        <p className="text-sm text-foreground">
-                          {lesson.title}
-                        </p>
-                        {lesson.description && (
-                          <p className="text-xs text-muted-foreground">
-                            {lesson.description}
-                          </p>
-                        )}
-                        <p className="text-[10px] text-muted-foreground mt-1">
-                          {lesson.files.length} file
-                          {lesson.files.length !== 1 ? "s" : ""}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+            <span>
+              Categories:{" "}
+              {course.categories.map((c) => c.name).join(", ") || "None"}
+            </span>
+            <span>
+              Instructors:{" "}
+              {course.instructors.map((i) => i.fullName).join(", ") || "None"}
+            </span>
+            <span>
+              Submitted at: {formatReviewerDateTime(workspace.submittedAt)}
+            </span>
+            {workspace.reviewedAt && (
+              <span>
+                Reviewed at: {formatReviewerDateTime(workspace.reviewedAt)}
+              </span>
+            )}
           </div>
-        </div>
 
-        <div className="rounded-xl border border-border bg-card p-5">
-          <fieldset>
-            <legend className="mb-4 text-base font-semibold text-foreground">
-              Review decision
-            </legend>
+          <ReviewerCurriculum sections={sections} />
+        </article>
+        <section
+          aria-labelledby="review-decision-heading"
+          className="grid min-w-0 gap-4 rounded-xl border border-border bg-card p-4 sm:p-5"
+        >
+          <h2 className="text-xl font-semibold" id="review-decision-heading">
+            Review decision
+          </h2>
+          <fieldset aria-labelledby="review-decision-heading">
             <div className="grid gap-2">
               {reviewDecisions.map((decision) => (
                 <label
@@ -294,8 +263,11 @@ export function ReviewerWorkspaceContent() {
             </div>
           </fieldset>
 
-          <div className="mt-6">
-            <label htmlFor="review-note" className="mb-2 block text-sm font-medium">
+          <div className="min-w-0">
+            <label
+              htmlFor="review-note"
+              className="mb-2 block text-sm font-medium"
+            >
               Review note {noteRequired ? "(required)" : "(optional)"}
             </label>
             <textarea
@@ -304,7 +276,9 @@ export function ReviewerWorkspaceContent() {
               required={noteRequired}
               maxLength={10000}
               aria-invalid={noteRequired && noteError}
-              aria-describedby={noteRequired && noteError ? "review-note-error" : undefined}
+              aria-describedby={
+                noteRequired && noteError ? "review-note-error" : undefined
+              }
               value={reviewNote}
               onChange={(e) => {
                 setReviewNote(e.target.value);
@@ -312,26 +286,29 @@ export function ReviewerWorkspaceContent() {
               }}
               placeholder="Enter your review note..."
               rows={5}
-              className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-primary"
+              className="w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-ring"
             />
             {noteRequired && noteError && (
-              <p id="review-note-error" role="alert" className="mt-2 text-sm text-red-700">
+              <p
+                id="review-note-error"
+                role="alert"
+                className="mt-2 text-sm text-muted-foreground"
+              >
                 Enter a review note before continuing.
               </p>
             )}
           </div>
-        </div>
-      </article>
-
-      <div className="mt-6 flex justify-end">
-        <button
-          type="button"
-          onClick={openConfirmation}
-          disabled={submitting}
-          className={`rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition disabled:opacity-60 disabled:cursor-not-allowed ${buttonClassMap[getReviewerDecisionVariant(selectedDecision)] ?? buttonClassMap.success}`}
-        >
-          Continue to confirmation
-        </button>
+          <div className="flex justify-end">
+            <button
+              className={primaryReviewButton}
+              disabled={submitting}
+              onClick={openConfirmation}
+              type="button"
+            >
+              Continue to confirmation
+            </button>
+          </div>
+        </section>
       </div>
 
       <ReviewerDecisionModal
@@ -349,18 +326,23 @@ export function ReviewerWorkspaceContent() {
           try {
             await submitReviewerDecision(
               reviewId,
-              { status: selectedDecision, reviewNote: trimmedNote || undefined },
+              {
+                status: selectedDecision,
+                reviewNote: trimmedNote || undefined,
+              },
               accessToken,
             );
-            router.push("/reviewer/courses");
+            router.push(reviewerTasksHref);
           } catch (err) {
             setSubmitError(
-              err instanceof Error ? err.message : "Failed to submit review decision.",
+              err instanceof Error
+                ? err.message
+                : "Failed to submit review decision.",
             );
             setSubmitting(false);
           }
         }}
       />
-    </section>
+    </div>
   );
 }

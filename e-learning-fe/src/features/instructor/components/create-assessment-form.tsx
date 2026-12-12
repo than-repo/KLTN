@@ -29,9 +29,9 @@ import {
 import { getErrorMessage } from "../utils/instructor-format";
 import { AssessmentLessonSelect } from "./assessment-lesson-select";
 import { InstructorModal } from "./instructor-modal";
+import styles from "./instructor-editor.module.css";
 
-const fieldClasses =
-  "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20";
+const fieldClasses = styles.field;
 
 type FormState = {
   availableFrom: string;
@@ -357,10 +357,8 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
   }
   return (
     <div className="grid gap-5">
-      <form
-        className="grid gap-5 rounded-lg border border-border bg-card p-6 shadow-sm sm:p-8"
-        onSubmit={handleSubmit}
-      >
+      <form className={`${styles.panel} grid gap-4`} onSubmit={handleSubmit}>
+        <h2 className="text-xl font-semibold">Assessment details</h2>
         <div>
           <label className="text-sm font-medium" htmlFor="assessment-title">
             Title
@@ -369,7 +367,6 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
             className={fieldClasses}
             id="assessment-title"
             onChange={(event) => update("title", event.target.value)}
-            placeholder="Example: JavaScript fundamentals quiz"
             required
             value={form.title}
           />
@@ -383,13 +380,15 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
             className={fieldClasses}
             id="assessment-desc"
             onChange={(event) => update("description", event.target.value)}
-            placeholder="Describe what learners need to complete."
             rows={4}
             value={form.description}
           />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <h3 className="border-t border-border pt-4 text-base font-semibold">
+          Placement and attempt limits
+        </h3>
+        <div className="grid min-w-0 gap-4 md:grid-cols-2 [&>*]:min-w-0">
           <AssessmentLessonSelect
             id="assessment-after-lesson"
             sections={sections}
@@ -445,7 +444,7 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
 
           <div>
             <label className="text-sm font-medium" htmlFor="assessment-time">
-              Time limit minutes
+              Time limit (minutes)
             </label>
             <input
               className={fieldClasses}
@@ -465,25 +464,35 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
           </div>
         </div>
 
-        {/* Quiz Blueprint Settings - Only for QUIZ type */}
+        {/* Quiz blueprint - Only for QUIZ type */}
         {isQuiz && (
-          <div className="rounded-lg border border-border bg-surface-pearl p-5">
+          <div className="min-w-0 rounded-lg border border-border bg-surface-pearl p-3 sm:p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="text-lg font-semibold">Quiz Blueprint Settings</h3>
+                <h3 className="text-lg font-semibold">Quiz blueprint</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Define the target number of questions per difficulty level for quiz generation.
+                  Define the target number of questions per difficulty level for
+                  quiz generation.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <SkillDifficultyBadge difficulty="EASY">Easy: {blueprintForm.easyQuestionCount}</SkillDifficultyBadge>
-                <SkillDifficultyBadge difficulty="MEDIUM">Medium: {blueprintForm.mediumQuestionCount}</SkillDifficultyBadge>
-                <SkillDifficultyBadge difficulty="HARD">Hard: {blueprintForm.hardQuestionCount}</SkillDifficultyBadge>
+                <SkillDifficultyBadge difficulty="EASY">
+                  Easy: {blueprintForm.easyQuestionCount}
+                </SkillDifficultyBadge>
+                <SkillDifficultyBadge difficulty="MEDIUM">
+                  Medium: {blueprintForm.mediumQuestionCount}
+                </SkillDifficultyBadge>
+                <SkillDifficultyBadge difficulty="HARD">
+                  Hard: {blueprintForm.hardQuestionCount}
+                </SkillDifficultyBadge>
                 <Badge variant="action">Total: {blueprintTotal}</Badge>
               </div>
             </div>
 
-            <div className="mt-4 grid gap-4 md:grid-cols-3" id="blueprint-fields">
+            <div
+              className="mt-4 grid gap-4 md:grid-cols-3"
+              id="blueprint-fields"
+            >
               <div>
                 <label className="text-sm font-medium" htmlFor="blueprint-easy">
                   Easy questions
@@ -494,14 +503,20 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
                   min={0}
                   max={100}
                   onChange={(event) =>
-                    updateBlueprint("easyQuestionCount", Number(event.target.value) || 0)
+                    updateBlueprint(
+                      "easyQuestionCount",
+                      Number(event.target.value) || 0,
+                    )
                   }
                   type="number"
                   value={blueprintForm.easyQuestionCount}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium" htmlFor="blueprint-medium">
+                <label
+                  className="text-sm font-medium"
+                  htmlFor="blueprint-medium"
+                >
                   Medium questions
                 </label>
                 <input
@@ -510,7 +525,10 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
                   min={0}
                   max={100}
                   onChange={(event) =>
-                    updateBlueprint("mediumQuestionCount", Number(event.target.value) || 0)
+                    updateBlueprint(
+                      "mediumQuestionCount",
+                      Number(event.target.value) || 0,
+                    )
                   }
                   type="number"
                   value={blueprintForm.mediumQuestionCount}
@@ -526,7 +544,10 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
                   min={0}
                   max={100}
                   onChange={(event) =>
-                    updateBlueprint("hardQuestionCount", Number(event.target.value) || 0)
+                    updateBlueprint(
+                      "hardQuestionCount",
+                      Number(event.target.value) || 0,
+                    )
                   }
                   type="number"
                   value={blueprintForm.hardQuestionCount}
@@ -540,7 +561,7 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-semibold">Availability window</p>
             <button
-              className="inline-flex min-h-9 items-center justify-center rounded-md border border-danger/40 bg-card px-3 text-xs font-semibold text-danger hover:bg-danger/10"
+              className={styles.danger}
               onClick={clearAvailability}
               type="button"
             >
@@ -603,19 +624,15 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-border pt-5">
+        <div className={`${styles.actions} border-t border-border pt-4`}>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-6 text-base font-semibold transition-colors hover:bg-muted"
+            className={styles.secondary}
             onClick={handleCancel}
             type="button"
           >
             Cancel
           </button>
-          <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={loading}
-            type="submit"
-          >
+          <button className={styles.primary} disabled={loading} type="submit">
             {loading ? "Creating..." : "Create assessment"}
           </button>
         </div>
@@ -629,16 +646,16 @@ export function CreateAssessmentForm({ courseId }: CreateAssessmentFormProps) {
           You have unsaved changes. If you leave this page now, this draft
           assessment will not be created.
         </p>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className={`${styles.actions} mt-4`}>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className={styles.secondary}
             onClick={() => setShowCancelModal(false)}
             type="button"
           >
             Keep editing
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
             onClick={discardChanges}
             type="button"
           >
@@ -676,11 +693,7 @@ function PresetButton({
   onClick: () => void;
 }) {
   return (
-    <button
-      className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-card px-3 text-xs font-semibold transition-colors hover:border-primary hover:text-primary"
-      onClick={onClick}
-      type="button"
-    >
+    <button className={styles.secondary} onClick={onClick} type="button">
       {label}
     </button>
   );

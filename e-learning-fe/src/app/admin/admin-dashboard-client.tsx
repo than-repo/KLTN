@@ -1,80 +1,95 @@
 "use client";
 
-import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
-import { DashboardWelcomeHeader } from "@/components/layout/dashboard-welcome-header";
-import { ButtonLink } from "@/components/ui/button-link";
-import { RoleProtectedRoute } from "@/features/auth/components/role-protected-route";
-import { useAuth } from "@/features/auth/hooks/use-auth";
-import type { PublicNavLink } from "@/components/layout/public-navbar/nav-link";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
-const cards = [
+import { DashboardWelcomeHeader } from "@/components/layout/dashboard-welcome-header";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+
+import { adminNavLinks } from "@/features/admin/utils/admin-nav";
+
+const workflows = [
   {
-    description:
-      "Create accounts, assign roles, activate or deactivate users, and verify emails.",
-    href: "/admin/users",
-    linkLabel: "Manage Users",
-    title: "User Management",
+    title: "Accounts and access",
+    items: [
+      {
+        href: "/admin/users",
+        description: "Create accounts, update roles, and manage verification.",
+      },
+      {
+        href: "/admin/reviewer-categories",
+        description: "Set which course categories each reviewer can review.",
+      },
+    ],
   },
   {
-    description: "View payment transactions across all learner accounts.",
-    href: "/admin/payments",
-    linkLabel: "View Payments",
-    title: "Payments",
-  },
-  {
-    description:
-      "Create course categories, organize parent categories, and control visibility.",
-    href: "/admin/categories",
-    linkLabel: "Manage Categories",
-    title: "Course Categories",
-  },
-  {
-    description:
-      "Assign the course categories each reviewer is allowed to review.",
-    href: "/admin/reviewer-categories",
-    linkLabel: "Manage Reviewers",
-    title: "Reviewer Authorizations",
+    title: "Catalog and transactions",
+    items: [
+      {
+        href: "/admin/categories",
+        description: "Manage category order, hierarchy, and visibility.",
+      },
+      {
+        href: "/admin/payments",
+        description: "Look up learner payments and transaction status.",
+      },
+    ],
   },
 ];
 
-type AdminDashboardClientProps = {
-  navLinks: PublicNavLink[];
-};
-
-export function AdminDashboardClient({ navLinks }: AdminDashboardClientProps) {
+export function AdminDashboardClient() {
   const { user } = useAuth();
 
   return (
-    <main className="min-h-screen bg-surface-pearl text-foreground">
-      <PublicNavbar brandLabel="E-Learning System" links={navLinks} />
-      <RoleProtectedRoute allowedRoles={["ADMIN"]} fallbackHref="/">
-        <section className="mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-          <DashboardWelcomeHeader
-            role="ADMIN"
-            userName={user?.fullName}
-            userRole="ADMIN"
-          />
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {cards.map((card) => (
-              <article
-                className="rounded-lg border border-border bg-card p-6 shadow-sm"
-                key={card.href}
-              >
-                <h2 className="text-xl font-semibold">{card.title}</h2>
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                  {card.description}
-                </p>
-                <div className="mt-5">
-                  <ButtonLink href={card.href} variant="secondary">
-                    {card.linkLabel}
-                  </ButtonLink>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      </RoleProtectedRoute>
-    </main>
+    <div className="grid min-w-0 gap-4">
+      <div className="[&_h2]:text-lg [&_h2]:leading-tight [&_p]:text-sm [&_p]:leading-6">
+        <DashboardWelcomeHeader
+          compact
+          role="ADMIN"
+          userName={user?.fullName}
+          userRole="ADMIN"
+        />
+      </div>
+      <div className="grid min-w-0 gap-4 @3xl:grid-cols-2">
+        {workflows.map(({ title, items }) => (
+          <section
+            key={title}
+            className="grid min-w-0 grid-rows-[auto_1fr] rounded-xl border border-border bg-card"
+          >
+            <h3 className="border-b border-border px-4 py-3 font-semibold">
+              {title}
+            </h3>
+            <ul className="grid auto-rows-fr divide-y divide-border">
+              {items.map(({ href, description }) => {
+                const section = adminNavLinks.find(
+                  (item) => item.href === href,
+                );
+                return (
+                  <li key={href}>
+                    <Link
+                      className="group flex h-full min-h-11 min-w-0 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                      href={href}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-primary underline-offset-4 group-hover:underline">
+                          {section?.label}
+                        </span>
+                        <span className="mt-0.5 block text-sm leading-5 text-muted-foreground">
+                          {description}
+                        </span>
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-primary"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }

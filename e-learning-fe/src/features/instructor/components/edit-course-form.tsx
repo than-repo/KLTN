@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { formatCourseLanguage } from "@/features/courses/utils/course-data";
 import { Badge } from "@/components/ui/badge";
@@ -39,7 +39,7 @@ import {
 import { InstructorModal } from "./instructor-modal";
 
 const fieldClasses =
-  "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20 disabled:bg-muted disabled:text-muted-foreground";
+  "mt-1.5 min-h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:bg-muted disabled:text-muted-foreground";
 
 const courseLevels: CourseLevel[] = [
   "ADVANCE",
@@ -65,6 +65,7 @@ export function EditCourseForm() {
   const courseId = params.id;
   const router = useRouter();
   const { accessToken, status } = useAuth();
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   const [course, setCourse] = useState<EditableCourse | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -353,7 +354,10 @@ export function EditCourseForm() {
     try {
       setIsSubmittingReview(true);
 
-      const submitted = await submitInstructorCourseForReview(course.id, accessToken);
+      const submitted = await submitInstructorCourseForReview(
+        course.id,
+        accessToken,
+      );
       setCourse({ ...course, ...submitted });
       setConfirmSubmitOpen(false);
       showMessage("Course submitted for review.", "success");
@@ -400,18 +404,18 @@ export function EditCourseForm() {
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-        <div className="h-6 w-1/3 rounded-md bg-muted" />
-        <div className="mt-4 h-4 w-full rounded-md bg-muted" />
-        <div className="mt-2 h-4 w-5/6 rounded-md bg-muted" />
-        <div className="mt-6 h-64 w-full rounded-md bg-muted" />
-      </div>
+      <p className="py-6 text-muted-foreground" role="status">
+        Loading course settings…
+      </p>
     );
   }
 
   if (loadError || !course) {
     return (
-      <div className="rounded-lg border border-border bg-card px-5 py-14 text-center">
+      <div
+        className="rounded-xl border border-border bg-card px-5 py-8 text-center"
+        role="alert"
+      >
         <p className="text-lg font-semibold">Course unavailable</p>
         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
           {loadError ?? "Course not found or no longer available."}
@@ -420,46 +424,28 @@ export function EditCourseForm() {
     );
   }
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xl font-semibold">Edit course</h2>
-              <Badge variant={getCourseStatusBadgeVariant(course.status)}>
-                {formatCourseStatusLabel(course.status)}
-              </Badge>
-            </div>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Update the course information. Curriculum and assessments are
-              managed on their own pages.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <a
-              className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
-              href={`/instructor/courses/${course.id}/preview`}
-            >
-              Preview
-            </a>
-            <a
-              className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
-              href={`/instructor/courses/${course.id}/curriculum`}
-            >
-              Curriculum
-            </a>
-            <a
-              className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
-              href={`/instructor/courses/${course.id}/assessments`}
-            >
-              Assessments
-            </a>
-          </div>
+    <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,30%)] lg:gap-6">
+      <section
+        aria-labelledby="course-details-title"
+        className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6"
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-xl font-semibold" id="course-details-title">
+            Course details
+          </h2>
+          <Badge variant={getCourseStatusBadgeVariant(course.status)}>
+            {formatCourseStatusLabel(course.status)}
+          </Badge>
+          <a
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline lg:hidden"
+            href="#course-cover"
+          >
+            Course cover
+          </a>
         </div>
 
         {!editable ? (
-          <p className="mt-4 rounded-md border border-warning/40 bg-warning/10 p-4 text-sm leading-6 text-warning">
+          <p className="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm leading-6 text-amber-900">
             {lockedMessage}
           </p>
         ) : null}
@@ -477,7 +463,11 @@ export function EditCourseForm() {
           </p>
         ) : null}
 
-        <form className="mt-6 grid gap-5" noValidate onSubmit={handleSave}>
+        <form
+          className="mt-4 grid min-w-0 gap-4"
+          noValidate
+          onSubmit={handleSave}
+        >
           <div>
             <label className="text-sm font-medium" htmlFor="edit-title">
               Course title
@@ -649,8 +639,9 @@ export function EditCourseForm() {
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-3 text-sm">
             <input
+              className="size-4 accent-primary"
               checked={certificateEnabled}
               disabled={!editable}
               onChange={(event) => setCertificateEnabled(event.target.checked)}
@@ -661,13 +652,13 @@ export function EditCourseForm() {
 
           <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-5">
             <a
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-6 text-base font-semibold transition-colors hover:bg-muted"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-6 text-base font-semibold transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               href="/instructor/courses"
             >
               Back
             </a>
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               disabled={isSaving || !editable}
               type="submit"
             >
@@ -675,75 +666,42 @@ export function EditCourseForm() {
             </button>
           </div>
         </form>
-      </div>
-      <aside className="grid content-start gap-5">
-        <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-          <h3 className="font-semibold">
-            Course thumbnail <span className="text-danger">*</span>
-          </h3>
-          <div className="mt-3 overflow-hidden rounded-md border border-border bg-muted">
-            {course.thumbnailUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                alt={`${course.title} thumbnail`}
-                className="aspect-video w-full object-cover"
-                src={course.thumbnailUrl}
-              />
-            ) : (
-              <div className="grid aspect-video place-items-center text-sm text-muted-foreground">
-                No image
-              </div>
-            )}
-          </div>
-
-          <label
-            className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-border bg-surface-pearl px-5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
-            htmlFor="edit-thumbnail"
-          >
-            Choose image
-          </label>
-          <input
-            accept="image/*"
-            className="hidden"
-            disabled={!editable}
-            id="edit-thumbnail"
-            onChange={(event) =>
-              handleThumbnailSelected(event.target.files?.[0] ?? null)
-            }
-            type="file"
-          />
-          <p className="mt-2 text-xs text-muted-foreground">
-            Required before saving. 16:9 images work best; upload to apply it to
-            the course card.
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
-          <h3 className="font-semibold">Course card preview</h3>
-          <div className="mt-3 overflow-hidden rounded-md border border-border">
+      </section>
+      <aside className="grid min-w-0 content-start gap-4">
+        <section
+          className="min-w-0 scroll-mt-56 rounded-xl border border-border bg-card p-4"
+          id="course-cover"
+          aria-labelledby="course-preview-title"
+        >
+          <h2 className="text-lg font-semibold" id="course-preview-title">
+            Course card preview
+          </h2>
+          <div className="mt-3 overflow-hidden rounded-lg border border-border">
             <div className="grid aspect-video place-items-center overflow-hidden bg-muted text-sm text-muted-foreground">
               {course.thumbnailUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  alt=""
+                  alt={`${course.title} cover`}
                   className="h-full w-full object-cover"
                   src={course.thumbnailUrl}
                 />
               ) : (
-                "No image"
+                "No cover uploaded"
               )}
             </div>
 
             <div className="p-4">
               <div className="mb-2 flex flex-wrap gap-2">
                 <Badge>{formatLevelLabel(level)}</Badge>
-                {language ? <Badge>{formatCourseLanguage(language)}</Badge> : null}
+                {language ? (
+                  <Badge>{formatCourseLanguage(language)}</Badge>
+                ) : null}
                 {selectedCategory ? (
                   <Badge>{selectedCategory.name}</Badge>
                 ) : null}
               </div>
 
-              <p className="line-clamp-2 font-semibold">
+              <p className="line-clamp-2 font-semibold [overflow-wrap:anywhere]">
                 {title || course.title || "Untitled course"}
               </p>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
@@ -759,11 +717,48 @@ export function EditCourseForm() {
             </div>
           </div>
 
-          <div className="mt-5 grid gap-2 border-t border-border pt-4">
+          <button
+            className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+            disabled={!editable}
+            onClick={() => coverInputRef.current?.click()}
+            type="button"
+          >
+            {course.thumbnailUrl ? "Replace cover" : "Choose cover"}
+          </button>
+          <input
+            accept="image/*"
+            disabled={!editable}
+            hidden
+            onChange={(event) =>
+              handleThumbnailSelected(event.target.files?.[0] ?? null)
+            }
+            ref={coverInputRef}
+            type="file"
+          />
+          {!course.thumbnailUrl ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Upload a cover before saving. Use a 16:9 image for the course
+              card.
+            </p>
+          ) : null}
+        </section>
+
+        <section
+          className="rounded-xl border border-border bg-card p-4"
+          aria-labelledby="course-actions-title"
+        >
+          <h2 className="text-lg font-semibold" id="course-actions-title">
+            Course actions
+          </h2>
+          <div className="mt-3 grid gap-2">
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               disabled={!submitAllowed || isSubmittingReview}
-              title={submitAllowed ? undefined : getSubmitLockedMessage(course.status)}
+              title={
+                submitAllowed
+                  ? undefined
+                  : getSubmitLockedMessage(course.status)
+              }
               onClick={requestSubmitForReview}
               type="button"
             >
@@ -772,7 +767,7 @@ export function EditCourseForm() {
 
             {course.status === "DRAFT" ? (
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground transition-colors hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground transition-colors hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 disabled={isDeleting}
                 onClick={() => setConfirmDeleteOpen(true)}
                 type="button"
@@ -781,7 +776,7 @@ export function EditCourseForm() {
               </button>
             ) : null}
           </div>
-        </div>
+        </section>
       </aside>
       <InstructorModal
         onClose={cancelPendingThumbnail}
@@ -799,7 +794,7 @@ export function EditCourseForm() {
             <p className="break-all text-xs">{pendingThumbnail.file.name}</p>
             <div className="flex justify-end gap-2">
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 disabled={isUploadingThumbnail}
                 onClick={cancelPendingThumbnail}
                 type="button"
@@ -807,7 +802,7 @@ export function EditCourseForm() {
                 Cancel
               </button>
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 disabled={isUploadingThumbnail}
                 onClick={uploadThumbnail}
                 type="button"
@@ -823,10 +818,12 @@ export function EditCourseForm() {
         open={validationModalMessage !== null}
         title="Please complete the required information"
       >
-        <p className="whitespace-pre-wrap text-danger">{validationModalMessage}</p>
+        <p className="whitespace-pre-wrap text-danger">
+          {validationModalMessage}
+        </p>
         <div className="mt-5 flex justify-end">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onClick={() => setValidationModalMessage(null)}
             type="button"
           >
@@ -845,14 +842,14 @@ export function EditCourseForm() {
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onClick={() => setConfirmSubmitOpen(false)}
             type="button"
           >
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={!submitAllowed || isSubmittingReview}
             onClick={confirmSubmitForReview}
             type="button"
@@ -873,7 +870,7 @@ export function EditCourseForm() {
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={isDeleting}
             onClick={() => setConfirmDeleteOpen(false)}
             type="button"
@@ -881,7 +878,7 @@ export function EditCourseForm() {
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             disabled={isDeleting}
             onClick={confirmDeleteCourse}
             type="button"

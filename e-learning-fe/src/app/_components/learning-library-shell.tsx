@@ -20,13 +20,19 @@ export function LearningLibraryShell({
   compact,
   links,
   page,
+  showRoleLinks = page !== "admin",
+  showSearch = false,
   title,
+  titleClassName = "",
 }: {
   children: ReactNode;
   compact?: boolean;
   links?: PublicNavLink[];
   page: string;
+  showRoleLinks?: boolean;
+  showSearch?: boolean;
   title?: string;
+  titleClassName?: string;
 }) {
   const mainId = `${page}-main`;
   const headingId = `${page}-heading`;
@@ -50,7 +56,9 @@ export function LearningLibraryShell({
               : []),
           ]
         }
-        showSearch={false}
+        showRoleLinks={showRoleLinks}
+        showSearch={showSearch}
+        showSearchLabel={showSearch}
       />
       <main
         className={`${styles.catalog} flex-1 scroll-mt-48`}
@@ -61,10 +69,14 @@ export function LearningLibraryShell({
         {title ? (
           <TitleContainer
             aria-labelledby={headingId}
-            className={`${styles.banner} py-6! sm:py-8!`}
+            className={`${styles.banner} py-6! sm:py-8! ${titleClassName}`}
           >
             <div className="wrap learning-wrap">
-              <h1 id={headingId}>{title}</h1>
+              <div className={`hero-text ${styles.bannerContent}`}>
+                <h1 className={styles.intro} id={headingId}>
+                  {title}
+                </h1>
+              </div>
             </div>
           </TitleContainer>
         ) : null}

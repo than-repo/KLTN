@@ -703,6 +703,10 @@ body:has(> .page) {
   padding-top: 10px;
 }
 
+.compactFooter > .wrap > .copyright {
+  margin-top: 12px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :global(html.m-enter) .heroCopy,
   :global(html.m-enter) .workspace {

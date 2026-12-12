@@ -24,6 +24,34 @@ export function FooterSection({
 }: FooterSectionProps) {
   const year = new Date().getFullYear();
   const isHome = showRoles !== undefined;
+  const links = (
+    <div className={styles.footerGrid}>
+      <div className={styles.footerIdentity}>
+        <Link className={styles.footerBrand} href="/">
+          <span aria-hidden="true">EL</span>
+          {brand}
+        </Link>
+      </div>
+      {groups.map((group) => (
+        <nav aria-label={group.title} key={group.title}>
+          <p className={styles.footerLabel}>{group.title}</p>
+          <ul>
+            {group.links.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
+  );
+  const copyright = (
+    <p className={styles.copyright}>
+      {brand} © {year}
+    </p>
+  );
+  const compactLinks = compact && !isHome && !closing;
 
   return (
     <footer
@@ -31,33 +59,21 @@ export function FooterSection({
       data-has-roles={showRoles}
     >
       <div className={`wrap ${styles.wrap}`}>
-        {closing ?? (isHome && <FinalCtaSection />)}
-        <div className={styles.footerContent}>
-          {showRoles && <RoleSection />}
-          <div className={styles.footerGrid}>
-            <div className={styles.footerIdentity}>
-              <Link className={styles.footerBrand} href="/">
-                <span aria-hidden="true">EL</span>
-                {brand}
-              </Link>
+        {compactLinks ? (
+          <>
+            {links}
+            {copyright}
+          </>
+        ) : (
+          <>
+            {closing ?? (isHome && <FinalCtaSection />)}
+            <div className={styles.footerContent}>
+              {showRoles && <RoleSection />}
+              {links}
+              {copyright}
             </div>
-            {groups.map((group) => (
-              <nav aria-label={group.title} key={group.title}>
-                <p className={styles.footerLabel}>{group.title}</p>
-                <ul>
-                  {group.links.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href}>{link.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-          </div>
-          <p className={styles.copyright}>
-            {brand} © {year}
-          </p>
-        </div>
+          </>
+        )}
       </div>
     </footer>
   );

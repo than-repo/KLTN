@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { formatEnumLabel } from "@/lib/format-enum-label";
-import { ButtonLink } from "@/components/ui/button-link";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import styles from "@/features/courses/components/catalog.module.css";
 import { ApiError } from "@/lib/api/client";
 
 import {
@@ -29,6 +30,12 @@ import { InstructorCourseCard } from "./instructor-course-card";
 import { InstructorModal } from "./instructor-modal";
 
 const COURSES_PAGE_SIZE = 8;
+const filterControl =
+  "min-h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
+const outlineButton =
+  "inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground";
+const primaryButton =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground";
 
 const statusOptions = [
   { label: "All statuses", value: "" },
@@ -298,26 +305,18 @@ export function InstructorCoursesContent() {
 
   if (isLoading) {
     return (
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div
-            className="min-h-[320px] rounded-lg border border-border bg-card p-5"
-            key={index}
-          >
-            <div className="h-6 w-1/2 rounded-md bg-muted" />
-            <div className="mt-5 h-5 w-2/3 rounded-md bg-muted" />
-            <div className="mt-3 h-4 w-full rounded-md bg-muted" />
-            <div className="mt-2 h-4 w-5/6 rounded-md bg-muted" />
-            <div className="mt-6 h-10 w-full rounded-md bg-muted" />
-          </div>
-        ))}
-      </div>
+      <p className="py-6 text-muted-foreground" role="status">
+        Loading your courses…
+      </p>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-lg border border-border bg-card px-5 py-14 text-center">
+      <div
+        className="rounded-xl border border-border bg-card px-5 py-8 text-center"
+        role="alert"
+      >
         <p className="text-lg font-semibold">Courses unavailable</p>
         <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
           {error}
@@ -333,98 +332,83 @@ export function InstructorCoursesContent() {
 
   return (
     <div className="grid gap-5">
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div>
-            <h2 className="text-xl font-semibold">Your courses</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Draft, review and publish the courses you own. Use the course
-              builder to add curriculum and assessments.
-            </p>
-          </div>
-
-          <ButtonLink href="/instructor/courses/new" size="sm">
-            Create Course
-          </ButtonLink>
-        </div>
-
-        <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_auto_auto]">
+      <div className="rounded-xl border border-border bg-card p-3 sm:p-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]">
           <form
-            className="flex gap-2"
+            aria-label="Find instructor courses"
+            className="col-span-2 flex min-w-0 items-end gap-2 md:col-span-1"
             onSubmit={(event) => {
               event.preventDefault();
               const formData = new FormData(event.currentTarget);
               applyFilter({ search: String(formData.get("search") ?? "") });
             }}
           >
-            <input
-              className="min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20"
-              defaultValue={query.search ?? ""}
-              name="search"
-              placeholder="Search your courses..."
-              type="search"
-            />
-            <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-              type="submit"
-            >
-              Search
+            <label className="grid min-w-0 flex-1 gap-1 text-sm font-semibold">
+              Search your courses
+              <input
+                className={filterControl}
+                defaultValue={query.search ?? ""}
+                name="search"
+                placeholder="Course title"
+                type="search"
+              />
+            </label>
+            <button className={`${primaryButton} shrink-0`} type="submit">
+              <Search aria-hidden="true" size={16} />
+              Find courses
             </button>
           </form>
 
-          <select
-            aria-label="Filter by status"
-            className="min-h-11 rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary"
-            onChange={(event) => applyFilter({ status: event.target.value })}
-            value={query.status ?? ""}
-          >
-            {statusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <label className="grid min-w-0 gap-1 text-sm font-semibold">
+            Status
+            <select
+              className={filterControl}
+              onChange={(event) => applyFilter({ status: event.target.value })}
+              value={query.status ?? ""}
+            >
+              {statusOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
-          <select
-            aria-label="Sort courses"
-            className="min-h-11 rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary"
-            onChange={(event) => applyFilter({ sort: event.target.value })}
-            value={`${query.sortField}:${query.sortDirection}`}
-          >
-            {sortOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <label className="grid min-w-0 gap-1 text-sm font-semibold">
+            Sort
+            <select
+              className={filterControl}
+              onChange={(event) => applyFilter({ sort: event.target.value })}
+              value={`${query.sortField}:${query.sortDirection}`}
+            >
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-
-        <p className="mt-4 text-sm text-muted-foreground">
-          Showing page {currentPage} of {totalPages} · {totalCourses} course
-          {totalCourses === 1 ? "" : "s"} found
-          {isSearching ? " for your filters" : ""}.
-        </p>
+      </div>
+      <div className={styles.resultsHeading}>
+        <h2 className={styles.resultsTitle}>Your courses</h2>
+        <span role="status">
+          {totalCourses.toLocaleString("en")}{" "}
+          {totalCourses === 1 ? "course" : "courses"}
+        </span>
       </div>
       {!result || result.data.length === 0 ? (
-        <div className="rounded-lg border border-border bg-card px-5 py-14 text-center">
-          <p className="text-lg font-semibold">No courses found</p>
+        <div className="rounded-xl border border-border bg-card px-5 py-8 text-center">
+          <h3 className="text-lg font-semibold">No courses found</h3>
           <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
             {isSearching
               ? "Try a different search term or clear your filters."
               : "Create your first draft course to start building content."}
           </p>
-          {!isSearching ? (
-            <Link
-              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-              href="/instructor/courses/new"
-            >
-              Create Course
-            </Link>
-          ) : null}
         </div>
       ) : (
         <>
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="min-w-0 border-t border-border">
             {result.data.map((course) => (
               <InstructorCourseCard
                 course={course}
@@ -439,9 +423,12 @@ export function InstructorCoursesContent() {
           </div>
 
           {totalPages > 1 ? (
-            <div className="flex items-center justify-center gap-3">
+            <nav
+              aria-label="Course pages"
+              className="flex flex-wrap items-center justify-center gap-3"
+            >
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                className={outlineButton}
                 disabled={currentPage <= 1}
                 onClick={() => applyFilter({ page: String(currentPage - 1) })}
                 type="button"
@@ -452,14 +439,14 @@ export function InstructorCoursesContent() {
                 Page {currentPage} of {totalPages}
               </span>
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                className={outlineButton}
                 disabled={currentPage >= totalPages}
                 onClick={() => applyFilter({ page: String(currentPage + 1) })}
                 type="button"
               >
                 Next
               </button>
-            </div>
+            </nav>
           ) : null}
         </>
       )}
@@ -491,7 +478,7 @@ export function InstructorCoursesContent() {
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className={outlineButton}
             disabled={isDeleteLoading}
             onClick={() => setDeleteTarget(null)}
             type="button"
@@ -499,7 +486,7 @@ export function InstructorCoursesContent() {
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-danger px-4 text-sm font-semibold text-danger-foreground hover:bg-danger/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
             disabled={isDeleteLoading}
             onClick={confirmDelete}
             type="button"
@@ -524,14 +511,14 @@ export function InstructorCoursesContent() {
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+            className={outlineButton}
             onClick={() => setSubmitTarget(null)}
             type="button"
           >
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground"
+            className={primaryButton}
             disabled={submittingCourseId !== null}
             onClick={confirmSubmit}
             type="button"
@@ -589,13 +576,13 @@ export function InstructorCoursesContent() {
 
             <div className="flex flex-wrap justify-end gap-2">
               <Link
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+                className={outlineButton}
                 href={`/instructor/courses/${reviewDetail.courseId}/edit`}
               >
                 Edit Course
               </Link>
               <Link
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+                className={outlineButton}
                 href={`/instructor/courses/${reviewDetail.courseId}/curriculum`}
               >
                 Open Curriculum

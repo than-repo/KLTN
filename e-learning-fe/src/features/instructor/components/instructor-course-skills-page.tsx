@@ -1,11 +1,18 @@
 "use client";
 
-import { useCallback, useRef, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useRef,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { Toast } from "@/components/ui/toast";
 
 import {
@@ -14,11 +21,12 @@ import {
   getInstructorCourseSkills,
   updateInstructorSkill,
 } from "../api/instructor-skill-api";
+import { useInstructorSkillSuggestions } from "../hooks/use-instructor-skill-suggestions";
 import type { Difficulty, Skill } from "../types/instructor-skill";
 import { InstructorModal } from "./instructor-modal";
 
 const fieldClasses =
-  "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20";
+  "min-h-11 w-full min-w-0 rounded-md border border-border bg-background px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
 
 const difficultyOptions: { value: Difficulty; label: string }[] = [
   { value: "EASY", label: "Easy" },
@@ -66,16 +74,16 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
   const [deletingSkill, setDeletingSkill] = useState<string | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
+  const { suggestions, suggestionsLoading, suggestionsError } =
+    useInstructorSkillSuggestions(courseId, searchQuery);
   const filteredSkills = useMemo(() => {
     if (!searchQuery.trim()) return skills;
-    const query = searchQuery.toLowerCase().trim();
-    return skills.filter(
-      (skill) =>
-        skill.canonicalName.toLowerCase().includes(query) ||
-        skill.description?.toLowerCase().includes(query) ||
-        skill.aliases?.some((alias) => alias.toLowerCase().includes(query)),
-    );
-  }, [skills, searchQuery]);
+    const skillsById = new Map(skills.map((skill) => [skill.id, skill]));
+    return suggestions.flatMap(({ id }) => {
+      const skill = skillsById.get(id);
+      return skill ? [skill] : [];
+    });
+  }, [skills, searchQuery, suggestions]);
 
   const showSuccess = (message: string) => {
     setError("");
@@ -97,7 +105,11 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
       })
       .catch((loadError: unknown) => {
         if (version === skillRequestVersion.current) {
-          showError(loadError instanceof Error ? loadError.message : "Failed to load skills.");
+          showError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Failed to load skills.",
+          );
         }
       })
       .finally(() => {
@@ -107,7 +119,9 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
 
   useEffect(() => {
     void fetchSkills();
-    return () => { skillRequestVersion.current += 1; };
+    return () => {
+      skillRequestVersion.current += 1;
+    };
   }, [fetchSkills]);
 
   function refreshSkills() {
@@ -145,7 +159,12 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
         accessToken,
       );
 
-      setCreateForm({ canonicalName: "", description: "", difficulty: "MEDIUM", aliases: "" });
+      setCreateForm({
+        canonicalName: "",
+        description: "",
+        difficulty: "MEDIUM",
+        aliases: "",
+      });
       setCreateModalOpen(false);
       showSuccess("Skill created successfully.");
       await refreshSkills();
@@ -239,39 +258,55 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
 
   if (loading) {
     return (
-      <div className="grid gap-5">
-        <div className="h-24 w-full rounded-lg border border-border bg-card" />
-        {Array.from({ length: 3 }).map((_, index) => (
-          <div
-            className="h-40 w-full rounded-lg border border-border bg-card"
-            key={index}
-          />
-        ))}
-      </div>
+      <p className="py-6 text-muted-foreground" role="status">
+        Loading course skills…
+      </p>
     );
   }
 
   return (
-    <div className="grid gap-5">
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold">Skills Management</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Manage the skills taught in this course. Skills can be attached to
-              lessons and assessments.
-            </p>
+    <div className="grid min-w-0 gap-4">
+      <div className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
+        <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <div className="grid min-w-0 gap-1">
+            <label
+              className="text-sm font-semibold"
+              htmlFor="course-skill-search"
+            >
+              Search skills
+            </label>
+            <div className="relative">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <input
+                className={`${fieldClasses} pl-10`}
+                id="course-skill-search"
+                placeholder="Name, description, or alias"
+                maxLength={100}
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+              />
+            </div>
           </div>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             onClick={() => {
-              setCreateForm({ canonicalName: "", description: "", difficulty: "MEDIUM", aliases: "" });
+              setCreateForm({
+                canonicalName: "",
+                description: "",
+                difficulty: "MEDIUM",
+                aliases: "",
+              });
               setCreateError("");
               setCreateModalOpen(true);
             }}
             type="button"
           >
-            Add Skill
+            <Plus aria-hidden="true" size={16} />
+            Add skill
           </button>
         </div>
 
@@ -280,38 +315,42 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
           error={error}
           successMessage={successMessage}
         />
-
-        <div className="mt-4 flex gap-3">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              className="min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20 pl-10"
-              placeholder="Search skills by name, description, or aliases..."
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-            />
-          </div>
-          <span className="shrink-0 self-center rounded-md border border-border bg-surface-pearl px-3 py-1 text-sm font-semibold">
-            {filteredSkills.length} / {skills.length} skills
+      </div>
+      <section aria-labelledby="course-skills-list-title" className="min-w-0">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xl font-semibold" id="course-skills-list-title">
+            Skill list
+          </h2>
+          <span
+            className="text-sm text-muted-foreground tabular-nums"
+            role="status"
+          >
+            {suggestionsLoading
+              ? "Searching skills…"
+              : searchQuery.trim()
+                ? `${filteredSkills.length} of ${skills.length} skills`
+                : `${skills.length} ${skills.length === 1 ? "skill" : "skills"}`}
           </span>
         </div>
 
-        {filteredSkills.length === 0 ? (
-          <div className="mt-8 rounded-lg border border-border bg-surface-pearl px-5 py-14 text-center">
+        {suggestionsError ? (
+          <p className="mt-3 text-sm text-danger" role="alert">
+            {suggestionsError}
+          </p>
+        ) : suggestionsLoading ? null : filteredSkills.length === 0 ? (
+          <div className="mt-3 rounded-xl border border-border bg-card px-5 py-8 text-center">
             {searchQuery ? (
               <>
                 <p className="text-lg font-semibold">No skills found</p>
-                <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-                  Try adjusting your search or{" "}
+                <div className="mt-2">
                   <button
-                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-semibold text-primary hover:bg-muted"
                     onClick={() => setSearchQuery("")}
                     type="button"
                   >
-                    clear the filter
+                    Clear search
                   </button>
-                  .
-                </p>
+                </div>
               </>
             ) : (
               <>
@@ -320,51 +359,41 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                   Create your first skill to start defining what learners will
                   master in this course.
                 </p>
-                <button
-                  className="mt-6 inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-                  onClick={() => {
-                    setCreateForm({ canonicalName: "", description: "", difficulty: "MEDIUM", aliases: "" });
-                    setCreateError("");
-                    setCreateModalOpen(true);
-                  }}
-                  type="button"
-                >
-                  Create Skill
-                </button>
               </>
             )}
           </div>
         ) : (
-          <div className="mt-4 grid gap-3">
+          <ul className="mt-3 divide-y divide-border rounded-xl border border-border bg-card">
             {filteredSkills.map((skill) => (
-              <div
+              <li
                 key={skill.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card p-4 transition hover:border-primary/50"
+                className="grid min-w-0 items-start gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-6"
               >
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 [overflow-wrap:anywhere]">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold">{skill.canonicalName}</p>
-                    <SkillDifficultyBadge
-                      difficulty={skill.difficulty} />
-                    {skill.isActive ? (
-                      <Badge variant="action">Active</Badge>
-                    ) : (
+                    <h3 className="font-semibold">{skill.canonicalName}</h3>
+                    <SkillDifficultyBadge difficulty={skill.difficulty} />
+                    {!skill.isActive ? (
                       <Badge variant="neutral">Inactive</Badge>
-                    )}
+                    ) : null}
                   </div>
                   {skill.description && (
                     <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                       {skill.description}
                     </p>
                   )}
-                  {skill.aliases?.length && (
+                  {Boolean(skill.aliases?.length) && (
                     <div className="mt-1.5 flex flex-wrap gap-1">
-                      {skill.aliases.slice(0, 5).map((alias) => (
-                        <Badge key={alias} variant="neutral" className="text-xs">
+                      {skill.aliases?.slice(0, 5).map((alias) => (
+                        <Badge
+                          key={alias}
+                          variant="neutral"
+                          className="text-xs"
+                        >
                           {alias}
                         </Badge>
                       ))}
-                      {skill.aliases.length > 5 && (
+                      {skill.aliases && skill.aliases.length > 5 && (
                         <Badge variant="neutral" className="text-xs">
                           +{skill.aliases.length - 5} more
                         </Badge>
@@ -374,31 +403,35 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                   <p className="mt-2 text-xs text-muted-foreground">
                     Created: {new Date(skill.createdAt).toLocaleDateString()}
                     {skill.updatedAt && (
-                      <> · Updated: {new Date(skill.updatedAt).toLocaleDateString()}</>
+                      <>
+                        {" "}
+                        · Updated:{" "}
+                        {new Date(skill.updatedAt).toLocaleDateString()}
+                      </>
                     )}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
-                    className="inline-flex min-h-9 items-center justify-center rounded-md border border-border bg-card px-3 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-3 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     onClick={() => openEditModal(skill)}
                     type="button"
                   >
                     Edit
                   </button>
                   <button
-                    className="inline-flex min-h-9 items-center justify-center rounded-md border border-danger/40 bg-card text-danger px-3 text-sm font-semibold transition-colors hover:bg-danger/10"
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger/40 bg-card text-danger px-3 text-sm font-semibold transition-colors hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     onClick={() => setDeletingSkill(skill.id)}
                     type="button"
                   >
                     Delete
                   </button>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
+      </section>
 
       <InstructorModal
         onClose={() => setCreateModalOpen(false)}
@@ -413,8 +446,14 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
           ) : null}
 
           <div>
-            <label className="block text-xs font-semibold mb-1">Skill name</label>
+            <label
+              className="mb-1 block text-sm font-semibold"
+              htmlFor="create-skill-name"
+            >
+              Skill name
+            </label>
             <input
+              id="create-skill-name"
               className={fieldClasses}
               maxLength={50}
               minLength={3}
@@ -422,7 +461,10 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
               required
               value={createForm.canonicalName}
               onChange={(event) =>
-                setCreateForm((prev) => ({ ...prev, canonicalName: event.target.value }))
+                setCreateForm((prev) => ({
+                  ...prev,
+                  canonicalName: event.target.value,
+                }))
               }
             />
             <p className="mt-1 text-xs text-muted-foreground">
@@ -431,26 +473,44 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1">Description (optional)</label>
+            <label
+              className="mb-1 block text-sm font-semibold"
+              htmlFor="create-skill-description"
+            >
+              Description (optional)
+            </label>
             <textarea
+              id="create-skill-description"
               className={fieldClasses}
               maxLength={700}
               placeholder="What does this skill cover?"
               rows={2}
               value={createForm.description}
               onChange={(event) =>
-                setCreateForm((prev) => ({ ...prev, description: event.target.value }))
+                setCreateForm((prev) => ({
+                  ...prev,
+                  description: event.target.value,
+                }))
               }
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1">Difficulty</label>
+            <label
+              className="mb-1 block text-sm font-semibold"
+              htmlFor="create-skill-difficulty"
+            >
+              Difficulty
+            </label>
             <select
+              id="create-skill-difficulty"
               className={fieldClasses}
               value={createForm.difficulty}
               onChange={(event) =>
-                setCreateForm((prev) => ({ ...prev, difficulty: event.target.value as Difficulty }))
+                setCreateForm((prev) => ({
+                  ...prev,
+                  difficulty: event.target.value as Difficulty,
+                }))
               }
             >
               {difficultyOptions.map((option) => (
@@ -462,13 +522,22 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1">Aliases (optional)</label>
+            <label
+              className="mb-1 block text-sm font-semibold"
+              htmlFor="create-skill-aliases"
+            >
+              Aliases (optional)
+            </label>
             <input
+              id="create-skill-aliases"
               className={fieldClasses}
               placeholder="js, react, frontend"
               value={createForm.aliases}
               onChange={(event) =>
-                setCreateForm((prev) => ({ ...prev, aliases: event.target.value }))
+                setCreateForm((prev) => ({
+                  ...prev,
+                  aliases: event.target.value,
+                }))
               }
             />
             <p className="mt-1 text-xs text-muted-foreground">
@@ -478,16 +547,18 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
 
           <div className="flex justify-end gap-2">
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               onClick={() => setCreateModalOpen(false)}
               type="button"
             >
               Cancel
             </button>
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:bg-primary-focus"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               disabled={
-                !createForm.canonicalName.trim() || createForm.canonicalName.trim().length < 3 || createLoading
+                !createForm.canonicalName.trim() ||
+                createForm.canonicalName.trim().length < 3 ||
+                createLoading
               }
               type="submit"
             >
@@ -511,8 +582,14 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
             ) : null}
 
             <div>
-              <label className="block text-xs font-semibold mb-1">Skill name</label>
+              <label
+                className="mb-1 block text-sm font-semibold"
+                htmlFor="edit-skill-name"
+              >
+                Skill name
+              </label>
               <input
+                id="edit-skill-name"
                 className={fieldClasses}
                 maxLength={50}
                 minLength={3}
@@ -520,7 +597,10 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                 required
                 value={editForm.canonicalName}
                 onChange={(event) =>
-                  setEditForm((prev) => ({ ...prev, canonicalName: event.target.value }))
+                  setEditForm((prev) => ({
+                    ...prev,
+                    canonicalName: event.target.value,
+                  }))
                 }
               />
               <p className="mt-1 text-xs text-muted-foreground">
@@ -529,26 +609,44 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold mb-1">Description (optional)</label>
+              <label
+                className="mb-1 block text-sm font-semibold"
+                htmlFor="edit-skill-description"
+              >
+                Description (optional)
+              </label>
               <textarea
+                id="edit-skill-description"
                 className={fieldClasses}
                 maxLength={700}
                 placeholder="What does this skill cover?"
                 rows={2}
                 value={editForm.description}
                 onChange={(event) =>
-                  setEditForm((prev) => ({ ...prev, description: event.target.value }))
+                  setEditForm((prev) => ({
+                    ...prev,
+                    description: event.target.value,
+                  }))
                 }
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold mb-1">Difficulty</label>
+              <label
+                className="mb-1 block text-sm font-semibold"
+                htmlFor="edit-skill-difficulty"
+              >
+                Difficulty
+              </label>
               <select
+                id="edit-skill-difficulty"
                 className={fieldClasses}
                 value={editForm.difficulty}
                 onChange={(event) =>
-                  setEditForm((prev) => ({ ...prev, difficulty: event.target.value as Difficulty }))
+                  setEditForm((prev) => ({
+                    ...prev,
+                    difficulty: event.target.value as Difficulty,
+                  }))
                 }
               >
                 {difficultyOptions.map((option) => (
@@ -560,13 +658,22 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold mb-1">Aliases (optional)</label>
+              <label
+                className="mb-1 block text-sm font-semibold"
+                htmlFor="edit-skill-aliases"
+              >
+                Aliases (optional)
+              </label>
               <input
+                id="edit-skill-aliases"
                 className={fieldClasses}
                 placeholder="js, react, frontend"
                 value={editForm.aliases}
                 onChange={(event) =>
-                  setEditForm((prev) => ({ ...prev, aliases: event.target.value }))
+                  setEditForm((prev) => ({
+                    ...prev,
+                    aliases: event.target.value,
+                  }))
                 }
               />
               <p className="mt-1 text-xs text-muted-foreground">
@@ -576,16 +683,18 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
 
             <div className="flex justify-end gap-2">
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 onClick={() => setEditingSkill(null)}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:bg-primary-focus"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 disabled={
-                  !editForm.canonicalName.trim() || editForm.canonicalName.trim().length < 3 || editLoading
+                  !editForm.canonicalName.trim() ||
+                  editForm.canonicalName.trim().length < 3 ||
+                  editLoading
                 }
                 type="submit"
               >
@@ -609,7 +718,7 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
           </p>
           <div className="mt-5 flex justify-end gap-2">
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               disabled={deleteLoading}
               onClick={() => setDeletingSkill(null)}
               type="button"
@@ -617,7 +726,7 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
               Cancel
             </button>
             <button
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger bg-danger px-5 text-sm font-semibold text-danger-foreground disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               disabled={deleteLoading}
               onClick={handleDeleteSkill}
               type="button"

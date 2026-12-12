@@ -1,42 +1,42 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
-import { ButtonLink } from "@/components/ui/button-link";
+import { LearningLibraryShell } from "@/app/_components/learning-library-shell";
 import { RoleProtectedRoute } from "@/features/auth/components/role-protected-route";
-import { CreateCourseForm } from "@/features/instructor/components/create-course-form";
+import catalogStyles from "@/features/courses/components/catalog.module.css";
 import { instructorNavLinks } from "@/features/instructor/utils/instructor-nav";
+import { CreateCourseForm } from "@/features/instructor/components/create-course-form";
+import styles from "@/features/instructor/components/instructor-editor.module.css";
 
 export const metadata: Metadata = {
-  title: "Create Course | E-Learning System",
-  description: "Create a new draft course for the review pipeline.",
+  title: "Create course | E-Learning System",
+  description: "Create a draft and add the details learners will see.",
+  other: { "page-type": "software", "site-kind": "software" },
 };
 
 export default function CreateInstructorCoursePage() {
   return (
-    <main className="min-h-screen bg-surface-pearl text-foreground">
-      <PublicNavbar brandLabel="E-Learning System" links={instructorNavLinks} />
+    <LearningLibraryShell
+      compact
+      links={instructorNavLinks}
+      page="create-course"
+      showSearch
+      title="Create course"
+    >
       <RoleProtectedRoute allowedRoles={["INSTRUCTOR"]} fallbackHref="/">
-        <section className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 lg:py-10">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-                Instructor workspace
-              </p>
-              <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl">
-                Create Course
-              </h1>
+        <section aria-label="Course creation">
+          <div className={`wrap learning-wrap ${catalogStyles.resultsLayout}`}>
+            <div className={styles.editor}>
+              <div className={styles.toolbar}>
+                <Link className={styles.secondary} href="/instructor/courses">
+                  Back to My Courses
+                </Link>
+              </div>
+              <CreateCourseForm />
             </div>
-            <ButtonLink
-              href="/instructor/courses"
-              size="sm"
-              variant="secondary"
-            >
-              Back to My Courses
-            </ButtonLink>
           </div>
-          <CreateCourseForm />
         </section>
       </RoleProtectedRoute>
-    </main>
+    </LearningLibraryShell>
   );
 }
