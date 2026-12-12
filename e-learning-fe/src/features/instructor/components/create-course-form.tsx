@@ -21,9 +21,9 @@ import {
   parseVndInput,
 } from "../utils/instructor-format";
 import { InstructorModal } from "./instructor-modal";
+import styles from "./instructor-editor.module.css";
 
-const fieldClasses =
-  "mt-2 min-h-11 w-full rounded-md border border-border bg-background px-4 text-base outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-focus/20";
+const fieldClasses = styles.field;
 
 const levels: CourseLevel[] = [
   "ADVANCE",
@@ -154,14 +154,15 @@ export function CreateCourseForm() {
     }
   }
   return (
-    <div className="rounded-lg border border-border bg-card p-6 shadow-sm sm:p-8">
-      <h2 className="text-xl font-semibold">Create Draft Course</h2>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        Create the basic information first. After that, you can add sections,
-        lessons, and assessments.
-      </p>
-
-      <form className="mt-6 grid gap-5" onSubmit={handleSubmit}>
+    <div className={styles.panel}>
+      <form className="grid gap-4" onSubmit={handleSubmit}>
+        <div>
+          <h2 className="text-xl font-semibold">Course details</h2>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            Add the course details first. You can build the curriculum after you
+            create the draft.
+          </p>
+        </div>
         <div>
           <label className="text-sm font-medium" htmlFor="course-title">
             Course title
@@ -172,7 +173,6 @@ export function CreateCourseForm() {
             maxLength={255}
             minLength={3}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder="NestJS Masterclass"
             required
             value={title}
           />
@@ -188,7 +188,6 @@ export function CreateCourseForm() {
             maxLength={500}
             minLength={10}
             onChange={(event) => setShortDescription(event.target.value)}
-            placeholder="Learn how to build production-ready APIs with NestJS."
             required
             rows={3}
             value={shortDescription}
@@ -203,12 +202,14 @@ export function CreateCourseForm() {
             className={fieldClasses}
             id="course-description"
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="Full course description..."
-            rows={6}
+            rows={4}
             value={description}
           />
         </div>
 
+        <h3 className="border-t border-border pt-4 text-base font-semibold">
+          Course settings
+        </h3>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <label className="text-sm font-medium" htmlFor="course-level">
@@ -272,8 +273,7 @@ export function CreateCourseForm() {
               value={price}
             />
             <p className="mt-2 text-xs text-muted-foreground">
-              Enter the price in Vietnamese dong. Example: 100.000. Leave empty
-              for free.
+              Leave blank to offer the course for free.
             </p>
           </div>
 
@@ -298,7 +298,7 @@ export function CreateCourseForm() {
           </div>
         </div>
 
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm">
           <input
             checked={certificateEnabled}
             onChange={(event) => setCertificateEnabled(event.target.checked)}
@@ -307,20 +307,20 @@ export function CreateCourseForm() {
           Enable certificate
         </label>
 
-        <div className="flex justify-end gap-2">
+        <div className={`${styles.actions} border-t border-border pt-4`}>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-6 text-base font-semibold transition-colors hover:bg-muted"
+            className={styles.secondary}
             onClick={() => router.push("/instructor/courses")}
             type="button"
           >
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus disabled:cursor-not-allowed disabled:opacity-60"
+            className={styles.primary}
             disabled={loading || categoryLoading}
             type="submit"
           >
-            {loading ? "Creating..." : "Create Draft Course"}
+            {loading ? "Creating..." : "Create draft course"}
           </button>
         </div>
       </form>
