@@ -117,15 +117,18 @@ function PaymentCourse({ course }: { course: PaymentHistoryCourse }) {
   );
 }
 
-function formatCurrency(amount: number, currency: string) {
-  return new Intl.NumberFormat("vi-VN", {
+const adminPaymentButton =
+  "inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+function formatCurrency(amount: number, currency: string, locale: string) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     maximumFractionDigits: currency === "VND" ? 0 : 2,
   }).format(amount);
 }
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null, locale: string) {
   if (!value) {
     return "Not paid yet";
   }
@@ -136,7 +139,7 @@ function formatDate(value: string | null) {
     return "Invalid date";
   }
 
-  return new Intl.DateTimeFormat("vi-VN", {
+  return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "short",
     day: "2-digit",
@@ -252,6 +255,7 @@ export function PaymentHistoryContent({
       : 1;
   const queryKey = `${scope}:${page}:${attempt}`;
   const showPayer = scope === "admin";
+  const locale = showPayer ? "en-GB" : "vi-VN";
   const currentRequest =
     request?.key === queryKey && request.accessToken === accessToken
       ? request
@@ -421,15 +425,35 @@ export function PaymentHistoryContent({
 
   return (
     <div>
-      <div className="mb-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div
+        className={
+          showPayer
+            ? "mb-4 rounded-xl border border-border bg-card p-4"
+            : "mb-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+        }
+      >
         <div
-          className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_180px_180px_200px_auto] lg:items-end"
+          className={
+            showPayer
+              ? "grid min-w-0 items-end gap-3 @sm:grid-cols-2 @5xl:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))_auto]"
+              : "grid gap-4 lg:grid-cols-[minmax(0,1fr)_180px_180px_200px_auto] lg:items-end"
+          }
           data-payment-history-filters=""
         >
-          <label className="text-sm font-semibold text-gray-950">
+          <label
+            className={
+              showPayer
+                ? "min-w-0 text-sm font-semibold text-foreground"
+                : "text-sm font-semibold text-gray-950"
+            }
+          >
             Search this page
             <input
-              className="mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition placeholder:text-gray-400 focus:border-gray-950"
+              className={
+                showPayer
+                  ? "mt-1 min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base font-normal text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition placeholder:text-gray-400 focus:border-gray-950"
+              }
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder={
                 showPayer
@@ -441,10 +465,20 @@ export function PaymentHistoryContent({
             />
           </label>
 
-          <label className="text-sm font-semibold text-gray-950">
+          <label
+            className={
+              showPayer
+                ? "min-w-0 text-sm font-semibold text-foreground"
+                : "text-sm font-semibold text-gray-950"
+            }
+          >
             Status
             <select
-              className="mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+              className={
+                showPayer
+                  ? "mt-1 min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base font-normal text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+              }
               onChange={(event) =>
                 setStatusFilter(event.target.value as PaymentStatusFilter)
               }
@@ -458,10 +492,20 @@ export function PaymentHistoryContent({
             </select>
           </label>
 
-          <label className="text-sm font-semibold text-gray-950">
+          <label
+            className={
+              showPayer
+                ? "min-w-0 text-sm font-semibold text-foreground"
+                : "text-sm font-semibold text-gray-950"
+            }
+          >
             Method
             <select
-              className="mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+              className={
+                showPayer
+                  ? "mt-1 min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base font-normal text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+              }
               onChange={(event) =>
                 setMethodFilter(event.target.value as PaymentMethodFilter)
               }
@@ -475,10 +519,20 @@ export function PaymentHistoryContent({
             </select>
           </label>
 
-          <label className="text-sm font-semibold text-gray-950">
+          <label
+            className={
+              showPayer
+                ? "min-w-0 text-sm font-semibold text-foreground"
+                : "text-sm font-semibold text-gray-950"
+            }
+          >
             Sort
             <select
-              className="mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+              className={
+                showPayer
+                  ? "mt-1 min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base font-normal text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+              }
               onChange={(event) =>
                 setSortOption(event.target.value as PaymentSortOption)
               }
@@ -493,7 +547,11 @@ export function PaymentHistoryContent({
           </label>
 
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-950 transition hover:bg-gray-50"
+            className={
+              showPayer
+                ? `${adminPaymentButton} w-fit`
+                : "inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-950 transition hover:bg-gray-50"
+            }
             onClick={resetFilters}
             type="button"
           >
@@ -502,8 +560,20 @@ export function PaymentHistoryContent({
         </div>
       </div>
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-gray-600">
+      <div
+        className={
+          showPayer
+            ? "mb-3"
+            : "mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        }
+      >
+        <p
+          className={
+            showPayer
+              ? "text-sm text-muted-foreground"
+              : "text-sm text-gray-600"
+          }
+        >
           {filteredPayments.length} of {payments.length} payment
           {payments.length !== 1 ? "s" : ""} shown on this page ·{" "}
           {result.meta.total} total
@@ -520,7 +590,13 @@ export function PaymentHistoryContent({
       </div>
 
       {filteredPayments.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
+        <div
+          className={
+            showPayer
+              ? "rounded-xl border border-border bg-card p-4"
+              : "rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center"
+          }
+        >
           <h2 className="text-base font-semibold text-gray-950">
             No payments match your filters
           </h2>
@@ -528,7 +604,11 @@ export function PaymentHistoryContent({
             Try changing the search, status, method, or sort options.
           </p>
           <button
-            className="mt-5 inline-flex items-center justify-center rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-950 transition hover:bg-gray-50"
+            className={
+              showPayer
+                ? `${adminPaymentButton} mt-3`
+                : "mt-5 inline-flex items-center justify-center rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-950 transition hover:bg-gray-50"
+            }
             onClick={resetFilters}
             type="button"
           >
@@ -537,7 +617,13 @@ export function PaymentHistoryContent({
         </div>
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block">
+          <div
+            className={
+              showPayer
+                ? "hidden overflow-x-auto rounded-xl border border-border bg-card @5xl:block [&_thead]:bg-muted [&_th]:px-3 [&_td]:px-3 [&_tr>:first-child]:pl-4 [&_tr>:last-child]:pr-4"
+                : "hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block"
+            }
+          >
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -586,7 +672,7 @@ export function PaymentHistoryContent({
                     )}
 
                     <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-950">
-                      {formatCurrency(payment.amount, payment.currency)}
+                      {formatCurrency(payment.amount, payment.currency, locale)}
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
@@ -605,11 +691,11 @@ export function PaymentHistoryContent({
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
-                      {formatDate(payment.paidAt)}
+                      {formatDate(payment.paidAt, locale)}
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
-                      {formatDate(payment.createdAt)}
+                      {formatDate(payment.createdAt, locale)}
                     </td>
                   </tr>
                 ))}
@@ -617,11 +703,21 @@ export function PaymentHistoryContent({
             </table>
           </div>
 
-          <div className="space-y-4 md:hidden">
+          <div
+            className={
+              showPayer
+                ? "grid gap-3 @2xl:grid-cols-2 @5xl:hidden"
+                : "space-y-4 md:hidden"
+            }
+          >
             {filteredPayments.map((payment) => (
               <article
                 key={payment.id}
-                className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                className={
+                  showPayer
+                    ? "min-w-0 rounded-xl border border-border bg-card p-4"
+                    : "rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                }
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -656,7 +752,7 @@ export function PaymentHistoryContent({
                   <div className="flex justify-between gap-4">
                     <dt className="text-gray-500">Amount</dt>
                     <dd className="font-medium text-gray-950">
-                      {formatCurrency(payment.amount, payment.currency)}
+                      {formatCurrency(payment.amount, payment.currency, locale)}
                     </dd>
                   </div>
 
@@ -670,14 +766,14 @@ export function PaymentHistoryContent({
                   <div className="flex justify-between gap-4">
                     <dt className="text-gray-500">Paid at</dt>
                     <dd className="text-right text-gray-950">
-                      {formatDate(payment.paidAt)}
+                      {formatDate(payment.paidAt, locale)}
                     </dd>
                   </div>
 
                   <div className="flex justify-between gap-4">
                     <dt className="text-gray-500">Created at</dt>
                     <dd className="text-right text-gray-950">
-                      {formatDate(payment.createdAt)}
+                      {formatDate(payment.createdAt, locale)}
                     </dd>
                   </div>
                 </dl>
@@ -687,30 +783,43 @@ export function PaymentHistoryContent({
         </>
       )}
 
-      <PaymentHistoryPagination meta={result.meta} pathname={pathname} />
+      <PaymentHistoryPagination
+        compact={showPayer}
+        meta={result.meta}
+        pathname={pathname}
+      />
     </div>
   );
 }
 
 function PaymentHistoryPagination({
+  compact,
   meta,
   pathname,
 }: {
+  compact: boolean;
   meta: PaginationMeta;
   pathname: string;
 }) {
+  if (compact && meta.totalPages <= 1) return null;
+
   const pages = getVisiblePages(meta.page, meta.totalPages);
 
   return (
     <nav
       aria-label="Payment history pages"
-      className="relative z-10 mt-5 flex w-full flex-col items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:flex-row"
+      className={
+        compact
+          ? "mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3"
+          : "relative z-10 mt-5 flex w-full flex-col items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:flex-row"
+      }
     >
       <p className="text-sm text-gray-600">
         Page {meta.page} of {Math.max(meta.totalPages, 1)}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <PaymentPaginationLink
+          compact={compact}
           disabled={!meta.hasPreviousPage}
           href={buildPaymentsHref(pathname, meta.page - 1)}
           label="Previous"
@@ -720,10 +829,16 @@ function PaymentHistoryPagination({
             <Link
               aria-current={page === meta.page ? "page" : undefined}
               className={[
-                "inline-flex size-9 items-center justify-center rounded-md border text-sm",
+                compact
+                  ? "inline-flex size-11 items-center justify-center rounded-lg border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  : "inline-flex size-9 items-center justify-center rounded-md border text-sm",
                 page === meta.page
-                  ? "border-gray-950 bg-gray-950 text-white"
-                  : "border-gray-200 text-gray-950 hover:border-gray-950",
+                  ? compact
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-gray-950 bg-gray-950 text-white"
+                  : compact
+                    ? "border-border bg-card text-primary hover:bg-muted"
+                    : "border-gray-200 text-gray-950 hover:border-gray-950",
               ].join(" ")}
               href={buildPaymentsHref(pathname, page)}
               key={page}
@@ -733,6 +848,7 @@ function PaymentHistoryPagination({
           ))}
         </div>
         <PaymentPaginationLink
+          compact={compact}
           disabled={!meta.hasNextPage}
           href={buildPaymentsHref(pathname, meta.page + 1)}
           label="Next"
@@ -743,17 +859,25 @@ function PaymentHistoryPagination({
 }
 
 function PaymentPaginationLink({
+  compact,
   disabled,
   href,
   label,
 }: {
+  compact: boolean;
   disabled: boolean;
   href: string;
   label: string;
 }) {
   if (disabled) {
     return (
-      <span className="inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 px-4 text-sm text-gray-500 opacity-60">
+      <span
+        className={
+          compact
+            ? "inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm text-muted-foreground opacity-60"
+            : "inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 px-4 text-sm text-gray-500 opacity-60"
+        }
+      >
         {label}
       </span>
     );
@@ -761,7 +885,11 @@ function PaymentPaginationLink({
 
   return (
     <Link
-      className="inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 px-4 text-sm font-semibold text-gray-950 transition hover:border-gray-950"
+      className={
+        compact
+          ? adminPaymentButton
+          : "inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 px-4 text-sm font-semibold text-gray-950 transition hover:border-gray-950"
+      }
       href={href}
     >
       {label}

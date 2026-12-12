@@ -1,0 +1,83 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.table :is(th, td):first-child {
+  padding-inline-start: 1rem;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.label {
+  display: none;
+}
+
+@container (width < 56rem) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .table tbody td,
+  .table tbody td:first-child,
+  .table tbody td:last-child {
+    display: block;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .table td:first-child,
+  .table td:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}
+
+@container (width < 32rem) {
+  .table td.contact {
+    grid-column: 1 / -1;
+  }
+}

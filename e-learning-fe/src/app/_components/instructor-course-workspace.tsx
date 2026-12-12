@@ -31,6 +31,7 @@ export function InstructorCourseWorkspace({
       page={tab}
       showSearch
       title={title}
+      titleClassName={styles.workspaceTitle}
     >
       <RoleProtectedRoute allowedRoles={["INSTRUCTOR"]} fallbackHref="/">
         <section aria-label={`${title} workspace`}>

@@ -1,7 +1,10 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+
+import { UtilityPageShell } from "@/components/layout/utility-page-shell";
 
 import { useAuth } from "../hooks/use-auth";
 import { getSafeAuthNext } from "../utils/auth-links";
@@ -23,9 +26,29 @@ export function GoogleAuthSuccess() {
   }, [router, status]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-5 text-center text-muted-foreground">
-      Completing Google sign in...
-    </main>
+    <UtilityPageShell centered>
+      <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-5 sm:p-8">
+        <div className="flex flex-col items-start gap-4 sm:flex-row">
+          <span className="grid size-11 shrink-0 place-items-center rounded-md bg-muted text-primary">
+            <LoaderCircle
+              aria-hidden="true"
+              className="size-5 motion-safe:animate-spin"
+            />
+          </span>
+          <div className="min-w-0">
+            <h1
+              className="text-2xl font-semibold tracking-tight sm:text-3xl"
+              id="page-title"
+            >
+              Completing Google sign-in
+            </h1>
+            <p className="mt-2 leading-6 text-muted-foreground" role="status">
+              We’re checking your session. You’ll be redirected automatically.
+            </p>
+          </div>
+        </div>
+      </div>
+    </UtilityPageShell>
   );
 }
 

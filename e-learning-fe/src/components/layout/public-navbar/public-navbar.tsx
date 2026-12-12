@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { UserRole } from "@/features/auth/types/auth";
+import { reviewerDashboardHref } from "@/features/reviewer/utils/reviewer-nav";
 
 import { AuthActions } from "./auth-actions";
 import { BrandLink } from "./brand-link";
@@ -20,6 +21,7 @@ type PublicNavbarProps = {
   links: PublicNavLink[];
   currentUser?: PublicNavbarUser | null;
   leading?: ReactNode;
+  showRoleLinks?: boolean;
   showSearch?: boolean;
   showSearchLabel?: boolean;
 };
@@ -30,13 +32,16 @@ export function PublicNavbar({
   currentUser = null,
   leading,
   links,
+  showRoleLinks = true,
   showSearch = true,
   showSearchLabel = false,
 }: PublicNavbarProps) {
   const router = useRouter();
   const { logout, status, user } = useAuth();
   const resolvedLinks =
-    status === "authenticated" && user ? addRoleLinks(links, user.role) : links;
+    showRoleLinks && status === "authenticated" && user
+      ? addRoleLinks(links, user.role)
+      : links;
   const sessionUser =
     status === "authenticated" && user
       ? { email: user.email, name: user.fullName, role: user.role }
@@ -73,7 +78,7 @@ export function PublicNavbar({
           </div>
         </div>
 
-        <div className="grid gap-3 pb-4 md:hidden">
+        <div className="grid gap-3 pb-4 empty:hidden md:hidden">
           {showSearch ? (
             <NavbarSearch
               id="navbar-mobile-course-search"
@@ -122,7 +127,10 @@ function addRoleLinks(links: PublicNavLink[], role: UserRole) {
   }
 
   if (role === "REVIEWER") {
-    return addLinkIfMissing(links, { href: "/reviewer", label: "Dashboard" });
+    return addLinkIfMissing(links, {
+      href: reviewerDashboardHref,
+      label: "Dashboard",
+    });
   }
 
   return links;

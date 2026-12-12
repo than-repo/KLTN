@@ -5,12 +5,14 @@ import { useEffect, useRef } from "react";
 import { useCamera } from "../hooks/use-camera";
 
 type CameraPrecheckProps = {
+  className?: string;
   onReadyChange?: (ready: boolean) => void;
   onStreamChange?: (stream: MediaStream | null) => void;
   locked?: boolean;
 };
 
 export function CameraPrecheck({
+  className = "mt-8 rounded-xl border border-border bg-background p-5",
   onReadyChange,
   onStreamChange,
   locked = false,
@@ -52,7 +54,7 @@ export function CameraPrecheck({
   }, [stream, onStreamChange]);
 
   return (
-    <div className="mt-8 rounded-xl border border-border bg-background p-5">
+    <div className={className}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="font-semibold">Camera check</h2>

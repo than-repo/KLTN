@@ -116,6 +116,7 @@ export function LessonMediaDisclosure(props: {
   url: string;
   type: MediaType;
   label: string;
+  summaryLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   if (
@@ -128,8 +129,8 @@ export function LessonMediaDisclosure(props: {
       className="mt-1"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">
-        Preview media
+      <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary [overflow-wrap:anywhere]">
+        {props.summaryLabel ?? "Preview media"}
       </summary>
       {open ? <LessonMediaPreview {...props} /> : null}
     </details>

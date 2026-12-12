@@ -24,10 +24,18 @@ import type {
 import { formatDateTime, getErrorMessage } from "../utils/admin-format";
 import { AdminModal, AdminStatusMessage } from "./admin-modal";
 
+import {
+  AdminPagination,
+  adminDangerButton,
+  adminField,
+  adminPrimaryButton,
+  adminSecondaryButton,
+} from "./admin-controls";
+import tableStyles from "./admin-record-table.module.css";
+
 const PAGE_SIZE = 10;
 
-const inputClassName =
-  "min-h-11 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary";
+const inputClassName = adminField;
 
 type AlertState = {
   message: string;
@@ -265,7 +273,7 @@ export function AdminCategoriesContent() {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-4">
       {loadError ? (
         <AdminStatusMessage variant="error">{loadError}</AdminStatusMessage>
       ) : null}
@@ -377,57 +385,62 @@ function CategoryToolbar({
   total: number;
 }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-5 shadow-sm">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <section className="rounded-xl border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold">Categories</h2>
+          <h2 className="text-base font-semibold">Category filters</h2>
           <p className="mt-1 text-sm text-muted-foreground">{total} total</p>
         </div>
-        <button
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground"
-          onClick={onCreate}
-          type="button"
-        >
-          New Category
+        <button className={adminPrimaryButton} onClick={onCreate} type="button">
+          Create category
         </button>
       </div>
-      <div className="mt-5 grid gap-3 md:grid-cols-4">
-        <input
-          className="min-h-11 rounded-md border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-          onChange={(event) => onSearch(event.target.value)}
-          placeholder="Search categories..."
-          value={search}
-        />
-        <select
-          className="min-h-11 rounded-md border border-border bg-background px-3 text-sm"
-          onChange={(event) =>
-            onFilterActive(event.target.value as "all" | "true" | "false")
-          }
-          value={filterActive}
-        >
-          <option value="all">All statuses</option>
-          <option value="true">Active</option>
-          <option value="false">Inactive</option>
-        </select>
-        <select
-          className="min-h-11 rounded-md border border-border bg-background px-3 text-sm"
-          onChange={(event) => {
-            const [field, order] = event.target.value.split(":");
-            onSort(
-              field as AdminCategorySortBy,
-              order as AdminCategorySortOrder,
-            );
-          }}
-          value={`${sortBy}:${sortOrder}`}
-        >
-          <option value="createdAt:desc">Newest first</option>
-          <option value="createdAt:asc">Oldest first</option>
-          <option value="name:asc">Name A-Z</option>
-          <option value="name:desc">Name Z-A</option>
-          <option value="order:asc">Order ascending</option>
-          <option value="updatedAt:desc">Recently updated</option>
-        </select>
-        <label className="flex min-h-11 items-center gap-2 text-sm">
+      <div className="mt-3 grid min-w-0 items-end gap-3 @sm:grid-cols-2 @4xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+        <label className="grid min-w-0 gap-1 text-sm font-medium">
+          Search categories
+          <input
+            className={adminField}
+            onChange={(event) => onSearch(event.target.value)}
+            type="search"
+            value={search}
+          />
+        </label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">
+          Status
+          <select
+            className={adminField}
+            onChange={(event) =>
+              onFilterActive(event.target.value as "all" | "true" | "false")
+            }
+            value={filterActive}
+          >
+            <option value="all">All statuses</option>
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </select>
+        </label>
+        <label className="grid min-w-0 gap-1 text-sm font-medium">
+          Sort
+          <select
+            className={adminField}
+            onChange={(event) => {
+              const [field, order] = event.target.value.split(":");
+              onSort(
+                field as AdminCategorySortBy,
+                order as AdminCategorySortOrder,
+              );
+            }}
+            value={`${sortBy}:${sortOrder}`}
+          >
+            <option value="createdAt:desc">Newest first</option>
+            <option value="createdAt:asc">Oldest first</option>
+            <option value="name:asc">Name A-Z</option>
+            <option value="name:desc">Name Z-A</option>
+            <option value="order:asc">Order ascending</option>
+            <option value="updatedAt:desc">Recently updated</option>
+          </select>
+        </label>
+        <label className="flex min-h-11 items-center gap-2 self-end text-sm font-medium">
           <input
             checked={includeDeleted}
             onChange={(event) => onIncludeDeleted(event.target.checked)}
@@ -471,22 +484,60 @@ function CategoryTable({
   totalPages: number;
 }) {
   return (
-    <section className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] border-collapse text-sm">
-          <thead>
-            <tr className="border-b border-border bg-muted/40 text-left text-muted-foreground">
-              <th className="px-4 py-3 font-semibold">Name</th>
-              <th className="px-4 py-3 font-semibold">Slug</th>
-              <th className="px-4 py-3 font-semibold">Order</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 text-right font-semibold">Actions</th>
+    <section className="min-w-0 rounded-xl border border-border bg-card">
+      <div className="min-w-0">
+        <table
+          role="table"
+          className={`${tableStyles.table} text-sm`}
+          aria-label="Course categories"
+        >
+          <thead role="rowgroup">
+            <tr
+              role="row"
+              className="border-b border-border bg-muted/40 text-left text-muted-foreground"
+            >
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 font-semibold"
+              >
+                Name
+              </th>
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 font-semibold"
+              >
+                Slug
+              </th>
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 font-semibold"
+              >
+                Order
+              </th>
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 font-semibold"
+              >
+                Status
+              </th>
+              <th
+                role="columnheader"
+                scope="col"
+                className="px-3 py-3 text-right font-semibold"
+              >
+                Actions
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {loading ? (
-              <tr>
+              <tr role="row">
                 <td
+                  role="cell"
                   className="px-4 py-8 text-center text-muted-foreground"
                   colSpan={5}
                 >
@@ -494,8 +545,9 @@ function CategoryTable({
                 </td>
               </tr>
             ) : categories.length === 0 ? (
-              <tr>
+              <tr role="row">
                 <td
+                  role="cell"
                   className="px-4 py-8 text-center text-muted-foreground"
                   colSpan={5}
                 >
@@ -517,29 +569,11 @@ function CategoryTable({
           </tbody>
         </table>
       </div>
-      <div className="flex items-center justify-between border-t border-border px-4 py-3 text-sm">
-        <p className="text-muted-foreground">
-          Page {page} of {totalPages}
-        </p>
-        <div className="flex gap-2">
-          <button
-            className="rounded-md border border-border px-3 py-1.5 font-semibold disabled:opacity-50"
-            disabled={page <= 1}
-            onClick={() => onPageChange(page - 1)}
-            type="button"
-          >
-            Previous
-          </button>
-          <button
-            className="rounded-md border border-border px-3 py-1.5 font-semibold disabled:opacity-50"
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(page + 1)}
-            type="button"
-          >
-            Next
-          </button>
-        </div>
-      </div>
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={onPageChange}
+      />
     </section>
   );
 }
@@ -561,16 +595,29 @@ function CategoryRow({
   const nextActive = !category.isActive;
 
   return (
-    <tr className="border-b border-border last:border-b-0">
-      <td className="px-4 py-3">
+    <tr role="row" className="border-b border-border last:border-b-0">
+      <td role="cell" className="px-3 py-3">
         <p className="font-semibold">{category.name}</p>
         <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
           {category.description || "No description"}
         </p>
       </td>
-      <td className="px-4 py-3 text-muted-foreground">{category.slug}</td>
-      <td className="px-4 py-3">{category.order ?? 0}</td>
-      <td className="px-4 py-3">
+      <td role="cell" className="px-3 py-3 text-muted-foreground">
+        <span aria-hidden="true" className={tableStyles.label}>
+          Slug
+        </span>
+        {category.slug}
+      </td>
+      <td role="cell" className="px-3 py-3">
+        <span aria-hidden="true" className={tableStyles.label}>
+          Order
+        </span>
+        {category.order ?? 0}
+      </td>
+      <td role="cell" className="px-3 py-3">
+        <span aria-hidden="true" className={tableStyles.label}>
+          Status
+        </span>
         <div className="flex flex-wrap gap-2">
           <Badge variant={category.isActive ? "action" : "neutral"}>
             {category.isActive ? "Active" : "Inactive"}
@@ -578,8 +625,8 @@ function CategoryRow({
           {deleted ? <Badge variant="dark">Deleted</Badge> : null}
         </div>
       </td>
-      <td className="px-4 py-3">
-        <div className="flex justify-end gap-2">
+      <td role="cell" className="px-3 py-3">
+        <div className={tableStyles.actions}>
           <RowButton onClick={() => onInfo(category)}>Info</RowButton>
           <RowButton disabled={deleted} onClick={() => onEdit(category)}>
             Edit
@@ -740,7 +787,7 @@ function CategoryFormModal({
           </div>
         </div>
 
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 w-fit items-center gap-2 text-sm">
           <input
             checked={formState.isActive}
             onChange={(event) => onChange({ isActive: event.target.checked })}
@@ -755,7 +802,7 @@ function CategoryFormModal({
 
         <div className="flex justify-end gap-2 pt-2">
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-5 text-sm font-semibold disabled:opacity-60"
+            className={adminSecondaryButton}
             disabled={formLoading}
             onClick={onCancel}
             type="button"
@@ -763,7 +810,7 @@ function CategoryFormModal({
             Cancel
           </button>
           <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+            className={adminPrimaryButton}
             disabled={formLoading}
             type="submit"
           >
@@ -837,7 +884,7 @@ function ConfirmCategoryModal({
       <p>{state?.message}</p>
       <div className="mt-4 flex justify-end gap-2">
         <button
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-5 text-sm font-semibold disabled:opacity-60"
+          className={adminSecondaryButton}
           disabled={loading}
           onClick={onClose}
           type="button"
@@ -845,7 +892,7 @@ function ConfirmCategoryModal({
           Cancel
         </button>
         <button
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-danger bg-danger px-5 text-sm font-semibold text-white disabled:opacity-60"
+          className={adminDangerButton}
           disabled={loading}
           onClick={onConfirm}
           type="button"
@@ -870,11 +917,7 @@ function RowButton({
 }) {
   return (
     <button
-      className={`rounded-md border px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${
-        danger
-          ? "border-danger/30 bg-danger/10 text-danger"
-          : "border-border bg-card text-foreground hover:bg-muted"
-      }`}
+      className={`${danger ? adminDangerButton : adminSecondaryButton} px-2.5 text-xs pointer-fine:min-h-9`}
       disabled={disabled}
       onClick={onClick}
       type="button"

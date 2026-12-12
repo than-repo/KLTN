@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { ReviewerDashboard } from "./reviewer-dashboard";
+import { getLegacyReviewerHref } from "@/features/reviewer/utils/reviewer-nav";
 
-export const metadata: Metadata = {
-  title: "Reviewer Dashboard | E-Learning System",
-  description: "Review assigned courses or claim a course for review.",
-  other: { "page-type": "software", "site-kind": "software" },
-};
-
-export default function ReviewerDashboardPage() {
-  return <ReviewerDashboard />;
+export default async function LegacyReviewerPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  redirect(getLegacyReviewerHref(await searchParams));
 }

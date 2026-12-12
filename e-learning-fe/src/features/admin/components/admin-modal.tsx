@@ -1,6 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+
+import { adminSecondaryButton } from "./admin-controls";
 
 type AdminModalProps = {
   children: ReactNode;
@@ -15,35 +17,52 @@ export function AdminModal({
   open,
   title,
 }: AdminModalProps) {
-  if (!open) {
-    return null;
-  }
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    const previous = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus({ preventScroll: true });
+      }
+    };
+  }, [open]);
+
+  if (!open) return null;
 
   return (
-    <div
-      aria-label={title}
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
-      role="dialog"
+    <dialog
+      aria-labelledby={titleId}
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-4 text-foreground shadow-xl backdrop:bg-black/50 sm:p-6"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      ref={dialogRef}
     >
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg border border-border bg-card p-6 shadow-xl">
-        <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-lg font-semibold" id={titleId}>
+        {title}
+      </h2>
 
-        <div className="mt-3 text-sm leading-6 text-muted-foreground">
-          {children}
-        </div>
-
-        <div className="mt-6 flex justify-end">
-          <button
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
-            onClick={onClose}
-            type="button"
-          >
-            Close
-          </button>
-        </div>
+      <div className="mt-3 text-sm leading-6 text-muted-foreground">
+        {children}
       </div>
-    </div>
+
+      <div className="mt-4 flex justify-end">
+        <button
+          className={adminSecondaryButton}
+          onClick={onClose}
+          type="button"
+        >
+          Close
+        </button>
+      </div>
+    </dialog>
   );
 }
 

@@ -370,9 +370,9 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
                   <h3 className="font-semibold">
                     Section {sectionIndex + 1}: {section.title}
                   </h3>
-                  <Badge variant={section.isActive ? "action" : "neutral"}>
-                    {section.isActive ? "Active" : "Disabled"}
-                  </Badge>
+                  {section.isActive === false && (
+                    <Badge variant="neutral">Disabled</Badge>
+                  )}
                 </div>
 
                 {(section.lessons ?? []).length === 0 ? (
@@ -394,11 +394,9 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
                               {sectionIndex + 1}.{lessonIndex + 1}{" "}
                               {lesson.title}
                             </h4>
-                            <Badge
-                              variant={lesson.isActive ? "action" : "neutral"}
-                            >
-                              {lesson.isActive ? "Active" : "Disabled"}
-                            </Badge>
+                            {lesson.isActive === false && (
+                              <Badge variant="neutral">Disabled</Badge>
+                            )}
                           </div>
 
                           {lessonFiles.length > 0 ? (

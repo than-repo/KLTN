@@ -32,6 +32,10 @@ type AssignSkillToLessonDialogProps = {
 };
 
 const MIN_CANONICAL_NAME_LENGTH = 3;
+const skillRow =
+  "grid min-w-0 grid-cols-[minmax(0,1fr)_7rem] items-center gap-3 py-2";
+const skillSecondaryButton =
+  "inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60";
 
 const difficultyOptions: { value: Skill["difficulty"]; label: string }[] = [
   { value: "EASY", label: "Easy" },
@@ -108,14 +112,6 @@ export function AssignSkillToLessonDialog({
       (skill) => !assignedSkillIds.has(skill.id),
     );
   }, [effectiveAllCourseSkills, assignedSkillIds]);
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
 
   // Fetch all course skills on mount (only if not provided by parent)
   useEffect(() => {
@@ -254,73 +250,98 @@ export function AssignSkillToLessonDialog({
     createForm.canonicalName.trim().length >= MIN_CANONICAL_NAME_LENGTH;
 
   const tabClasses = (active: Tab) =>
-    `inline-flex min-h-9 items-center justify-center rounded-md border px-3 text-xs font-semibold transition-colors ${
+    `relative inline-flex min-h-11 items-center justify-center px-1 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
       tab === active
-        ? "border-primary bg-primary text-primary-foreground"
-        : "border-border bg-card text-foreground hover:border-primary hover:text-primary"
+        ? "text-primary after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
+        : "text-muted-foreground hover:text-primary"
     }`;
+
+  const navigation = (
+    <div
+      className="flex gap-4"
+      role="tablist"
+      aria-label="Skill management tabs"
+      onKeyDown={(event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
+          return;
+        event.preventDefault();
+        const next =
+          event.key === "Home"
+            ? "browse"
+            : event.key === "End"
+              ? "create"
+              : tab === "browse"
+                ? "create"
+                : "browse";
+        setTab(next);
+        event.currentTarget
+          .querySelector<HTMLButtonElement>(`#lesson-skill-tab-${next}`)
+          ?.focus();
+      }}
+    >
+      <button
+        role="tab"
+        aria-selected={tab === "browse"}
+        id="lesson-skill-tab-browse"
+        aria-controls="lesson-skill-tabpanel"
+        tabIndex={tab === "browse" ? 0 : -1}
+        className={tabClasses("browse")}
+        onClick={() => setTab("browse")}
+        type="button"
+      >
+        Browse
+      </button>
+      <button
+        role="tab"
+        aria-selected={tab === "create"}
+        id="lesson-skill-tab-create"
+        aria-controls="lesson-skill-tabpanel"
+        tabIndex={tab === "create" ? 0 : -1}
+        className={tabClasses("create")}
+        onClick={() => setTab("create")}
+        type="button"
+      >
+        Create
+      </button>
+    </div>
+  );
 
   return (
     <InstructorModal
       onClose={onClose}
-      open={true}
-      title={`Manage skills for ${lessonTitle}`}
-      size="xl"
+      open
+      title="Manage skills"
+      fixedLayout={{
+        subtitle: <>Lesson: {lessonTitle}</>,
+        navigation,
+        footer: (
+          <>
+            <button
+              className={skillSecondaryButton}
+              onClick={onClose}
+              type="button"
+            >
+              Close
+            </button>
+            {tab === "create" && (
+              <button
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={!isCreateValid || createLoading}
+                onClick={handleCreateAndAssign}
+                type="button"
+              >
+                {createLoading ? "Creating..." : "Create & assign"}
+              </button>
+            )}
+          </>
+        ),
+      }}
     >
-      <div className="text-foreground">
-        <div className="mt-3 grid gap-3">
-          {/* Tab Navigation */}
-          <div
-            className="flex gap-1"
-            role="tablist"
-            aria-label="Skill management tabs"
-            onKeyDown={(event) => {
-              if (
-                !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-              )
-                return;
-              event.preventDefault();
-              const next =
-                event.key === "Home"
-                  ? "browse"
-                  : event.key === "End"
-                    ? "create"
-                    : tab === "browse"
-                      ? "create"
-                      : "browse";
-              setTab(next);
-              event.currentTarget
-                .querySelector<HTMLButtonElement>(`#lesson-skill-tab-${next}`)
-                ?.focus();
-            }}
-          >
-            <button
-              role="tab"
-              aria-selected={tab === "browse"}
-              id="lesson-skill-tab-browse"
-              aria-controls="lesson-skill-tabpanel"
-              tabIndex={tab === "browse" ? 0 : -1}
-              className={tabClasses("browse")}
-              onClick={() => setTab("browse")}
-              type="button"
-            >
-              Browse
-            </button>
-            <button
-              role="tab"
-              aria-selected={tab === "create"}
-              id="lesson-skill-tab-create"
-              aria-controls="lesson-skill-tabpanel"
-              tabIndex={tab === "create" ? 0 : -1}
-              className={tabClasses("create")}
-              onClick={() => setTab("create")}
-              type="button"
-            >
-              Create
-            </button>
-          </div>
-
-          {/* Tab Panels */}
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-3">
+        <div
+          className="min-h-0 overflow-y-auto overscroll-contain p-1"
+          key={tab}
+        >
           {skillActionError ? (
             <div
               className="rounded-md border border-danger/20 bg-danger/5 px-3 py-2 text-sm text-danger"
@@ -359,27 +380,27 @@ export function AssignSkillToLessonDialog({
                   setCreateForm((prev) => ({ ...prev, ...patch }))
                 }
                 createError={createError}
-                createLoading={createLoading}
                 difficultyOptions={difficultyOptions}
-                onCreateAndAssign={handleCreateAndAssign}
-                isValid={isCreateValid}
               />
             )}
           </div>
-          <section
-            className="grid gap-2 border-t border-border pt-3"
-            aria-label="Assigned skills"
-          >
-            <h3 className="font-semibold">
-              Assigned skills ({assignedSkills.length})
-            </h3>
-            <AssignedSkillsTab
-              assignedSkills={assignedSkills}
-              onRemove={handleRemove}
-              updatingSkillId={updatingSkillId}
-            />
-          </section>
         </div>
+        <section
+          className="grid gap-2 border-t border-border pt-3"
+          aria-label="Assigned skills"
+        >
+          <h3 className="font-semibold">
+            Assigned skills{" "}
+            <span className="ml-1 text-xs font-normal text-muted-foreground">
+              {assignedSkills.length} total
+            </span>
+          </h3>
+          <AssignedSkillsTab
+            assignedSkills={assignedSkills}
+            onRemove={handleRemove}
+            updatingSkillId={updatingSkillId}
+          />
+        </section>
       </div>
     </InstructorModal>
   );
@@ -408,13 +429,10 @@ function AssignedSkillsTab({
   }
 
   return (
-    <div className="max-h-64 overflow-y-auto">
+    <div className="max-h-[min(14rem,24dvh)] overflow-y-auto overscroll-contain p-1">
       <div className="divide-y divide-border/60">
         {assignedSkills.map((skill) => (
-          <div
-            key={skill.id}
-            className="flex items-center justify-between gap-4 py-3 min-w-0"
-          >
+          <div key={skill.id} className={skillRow}>
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">
@@ -428,7 +446,7 @@ function AssignedSkillsTab({
                 </p>
               )}
             </div>
-            <div className="flex-shrink-0">
+            <div className="justify-self-end">
               <button
                 className="inline-flex items-center gap-1.5 min-h-11 rounded-full border border-danger/40 bg-card text-danger px-3 text-sm font-semibold transition-colors hover:bg-danger/10"
                 disabled={updatingSkillId !== null}
@@ -564,16 +582,13 @@ function BrowseSkillsTab({
 
       {/* Skills List */}
       {filteredSkills.length > 0 ? (
-        <div className="max-h-64 overflow-y-auto">
+        <div>
           <div className="divide-y divide-border/60">
             {filteredSkills.map(({ skill, source }) => {
               const isSuggestion = source === "suggestion";
 
               return (
-                <div
-                  key={skill.id}
-                  className="flex min-w-0 items-center justify-between gap-2 py-2"
-                >
+                <div key={skill.id} className={skillRow}>
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">
@@ -591,28 +606,10 @@ function BrowseSkillsTab({
                         {skill.description}
                       </p>
                     )}
-                    {skill.aliases?.length && (
-                      <div className="flex flex-wrap gap-1">
-                        {skill.aliases.slice(0, 3).map((alias) => (
-                          <Badge
-                            key={alias}
-                            variant="neutral"
-                            className="text-xs"
-                          >
-                            {alias}
-                          </Badge>
-                        ))}
-                        {skill.aliases.length > 3 && (
-                          <Badge variant="neutral" className="text-xs">
-                            +{skill.aliases.length - 3}
-                          </Badge>
-                        )}
-                      </div>
-                    )}
                   </div>
-                  <div className="flex-shrink-0">
+                  <div className="justify-self-end">
                     <button
-                      className="inline-flex items-center gap-1.5 min-h-11 rounded-full border border-primary bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus"
+                      className={skillSecondaryButton}
                       disabled={updatingSkillId !== null}
                       onClick={() => void onAssign(skill)}
                       type="button"
@@ -641,20 +638,14 @@ type CreateSkillTabProps = {
   createForm: SkillCreateForm;
   setCreateForm: (patch: Partial<SkillCreateForm>) => void;
   createError: string;
-  createLoading: boolean;
   difficultyOptions: { value: Skill["difficulty"]; label: string }[];
-  onCreateAndAssign: () => Promise<void>;
-  isValid: boolean;
 };
 
 function CreateSkillTab({
   createForm,
   setCreateForm,
   createError,
-  createLoading,
   difficultyOptions,
-  onCreateAndAssign,
-  isValid,
 }: CreateSkillTabProps) {
   const { canonicalName, description, difficulty, aliases } = createForm;
 
@@ -756,15 +747,6 @@ function CreateSkillTab({
           Comma-separated alternative names for this skill.
         </p>
       </div>
-
-      <button
-        className="inline-flex min-h-11 items-center justify-center rounded-md border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:bg-primary-focus sm:col-span-2"
-        disabled={!isValid || createLoading}
-        onClick={onCreateAndAssign}
-        type="button"
-      >
-        {createLoading ? "Creating..." : "Create & assign"}
-      </button>
     </div>
   );
 }

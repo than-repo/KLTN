@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { UserRole } from "@/features/auth/types/auth";
+import { reviewerDashboardHref } from "@/features/reviewer/utils/reviewer-nav";
 
 export type PublicNavbarUser = {
   name: string;
@@ -116,7 +117,7 @@ export function UserMenu({ onLogout, user }: UserMenuProps) {
           ) : null}
           {user.role === "REVIEWER" ? (
             <Link
-              href="/reviewer"
+              href={reviewerDashboardHref}
               className="mt-2 block rounded-md px-3 py-2 text-sm font-normal hover:bg-muted"
               onClick={() => setIsOpen(false)}
               role="menuitem"
