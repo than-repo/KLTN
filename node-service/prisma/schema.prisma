@@ -106,6 +106,8 @@ model User {
   passwordResetTokens      PasswordResetToken[]
   assessmentAttempts       AssessmentAttempt[]
   wishlistEntries          wishlist[]
+  promotionCampaigns       PromotionCampaign[]
+  queuedEmails             EmailOutbox[]
 
   skillMastery       LearnerSkillMastery[]
   skillAdaptiveLists LearnerSkillAdaptiveList[]
@@ -262,6 +264,7 @@ model Course {
   enrollments      Enrollment[]
   payments         Payment[]
   wishlistEntries  wishlist[]
+  promotionCampaigns PromotionCampaignCourse[]
   instructors      CourseInstructor[]
   courseCategories CourseCategory[]
 
@@ -281,6 +284,68 @@ model Course {
   @@index([reviewClaimedById])
   @@index([isActive])
   @@map("courses")
+}
+
+model PromotionCampaign {
+  id              String    @id @default(uuid()) @db.VarChar(191)
+  name            String    @db.VarChar(120)
+  createdById     String    @map("created_by_id") @db.VarChar(191)
+  discountPercent Int       @map("discount_percent") @db.UnsignedTinyInt
+  startsAt        DateTime  @map("starts_at") @db.DateTime(3)
+  endsAt          DateTime  @map("ends_at") @db.DateTime(3)
+  cancelledAt     DateTime? @map("cancelled_at") @db.DateTime(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.DateTime(3)
+
+  createdBy User                      @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  courses   PromotionCampaignCourse[]
+
+  @@index([createdById, createdAt, id], map: "idx_promotion_campaigns_creator")
+  @@index([cancelledAt, startsAt, endsAt], map: "idx_promotion_campaigns_window")
+  @@map("promotion_campaigns")
+}
+
+model PromotionCampaignCourse {
+  campaignId String @map("campaign_id") @db.VarChar(191)
+  courseId   String @map("course_id") @db.VarChar(191)
+
+  campaign PromotionCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, courseId])
+  @@index([courseId, campaignId], map: "idx_promotion_campaign_courses_course")
+  @@map("promotion_campaign_courses")
+}
+
+enum OutboxEmailType {
+  PROMOTION
+  PAYMENT_RECEIPT
+}
+
+enum OutboxEmailStatus {
+  PENDING
+  SENT
+  SKIPPED
+  FAILED
+}
+
+model EmailOutbox {
+  id          String            @id @default(uuid()) @db.VarChar(36)
+  type        OutboxEmailType
+  sourceId    String            @map("source_id") @db.VarChar(191)
+  recipientId String            @map("recipient_id") @db.VarChar(191)
+  status      OutboxEmailStatus @default(PENDING)
+  attempts    Int               @default(0) @db.UnsignedInt
+  claimToken  String?           @map("claim_token") @db.VarChar(36)
+  availableAt DateTime          @default(now()) @map("available_at") @db.DateTime(3)
+  sentAt      DateTime?         @map("sent_at") @db.DateTime(3)
+
+  recipient User @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([type, sourceId, recipientId], map: "uk_email_outbox_event")
+  @@index([status, availableAt, id], map: "idx_email_outbox_pending")
+  @@index([recipientId])
+  @@map("email_outbox")
 }
 
 model Category {

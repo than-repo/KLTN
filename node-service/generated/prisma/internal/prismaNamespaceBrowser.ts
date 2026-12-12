@@ -72,6 +72,9 @@ export const ModelName = {
   CourseReviewerCategory: 'CourseReviewerCategory',
   CourseInstructor: 'CourseInstructor',
   Course: 'Course',
+  PromotionCampaign: 'PromotionCampaign',
+  PromotionCampaignCourse: 'PromotionCampaignCourse',
+  EmailOutbox: 'EmailOutbox',
   Category: 'Category',
   CourseCategory: 'CourseCategory',
   CourseSection: 'CourseSection',
@@ -438,6 +441,44 @@ export const CourseScalarFieldEnum = {
 } as const
 
 export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof CourseScalarFieldEnum]
+
+
+export const PromotionCampaignScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  createdById: 'createdById',
+  discountPercent: 'discountPercent',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PromotionCampaignScalarFieldEnum = (typeof PromotionCampaignScalarFieldEnum)[keyof typeof PromotionCampaignScalarFieldEnum]
+
+
+export const PromotionCampaignCourseScalarFieldEnum = {
+  campaignId: 'campaignId',
+  courseId: 'courseId'
+} as const
+
+export type PromotionCampaignCourseScalarFieldEnum = (typeof PromotionCampaignCourseScalarFieldEnum)[keyof typeof PromotionCampaignCourseScalarFieldEnum]
+
+
+export const EmailOutboxScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  sourceId: 'sourceId',
+  recipientId: 'recipientId',
+  status: 'status',
+  attempts: 'attempts',
+  claimToken: 'claimToken',
+  availableAt: 'availableAt',
+  sentAt: 'sentAt'
+} as const
+
+export type EmailOutboxScalarFieldEnum = (typeof EmailOutboxScalarFieldEnum)[keyof typeof EmailOutboxScalarFieldEnum]
 
 
 export const CategoryScalarFieldEnum = {
@@ -871,6 +912,33 @@ export const CourseOrderByRelevanceFieldEnum = {
 } as const
 
 export type CourseOrderByRelevanceFieldEnum = (typeof CourseOrderByRelevanceFieldEnum)[keyof typeof CourseOrderByRelevanceFieldEnum]
+
+
+export const PromotionCampaignOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name',
+  createdById: 'createdById'
+} as const
+
+export type PromotionCampaignOrderByRelevanceFieldEnum = (typeof PromotionCampaignOrderByRelevanceFieldEnum)[keyof typeof PromotionCampaignOrderByRelevanceFieldEnum]
+
+
+export const PromotionCampaignCourseOrderByRelevanceFieldEnum = {
+  campaignId: 'campaignId',
+  courseId: 'courseId'
+} as const
+
+export type PromotionCampaignCourseOrderByRelevanceFieldEnum = (typeof PromotionCampaignCourseOrderByRelevanceFieldEnum)[keyof typeof PromotionCampaignCourseOrderByRelevanceFieldEnum]
+
+
+export const EmailOutboxOrderByRelevanceFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  recipientId: 'recipientId',
+  claimToken: 'claimToken'
+} as const
+
+export type EmailOutboxOrderByRelevanceFieldEnum = (typeof EmailOutboxOrderByRelevanceFieldEnum)[keyof typeof EmailOutboxOrderByRelevanceFieldEnum]
 
 
 export const CategoryOrderByRelevanceFieldEnum = {

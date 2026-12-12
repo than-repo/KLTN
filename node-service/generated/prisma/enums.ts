@@ -190,6 +190,24 @@ export const CourseReviewStatus = {
 export type CourseReviewStatus = (typeof CourseReviewStatus)[keyof typeof CourseReviewStatus]
 
 
+export const OutboxEmailType = {
+  PROMOTION: 'PROMOTION',
+  PAYMENT_RECEIPT: 'PAYMENT_RECEIPT'
+} as const
+
+export type OutboxEmailType = (typeof OutboxEmailType)[keyof typeof OutboxEmailType]
+
+
+export const OutboxEmailStatus = {
+  PENDING: 'PENDING',
+  SENT: 'SENT',
+  SKIPPED: 'SKIPPED',
+  FAILED: 'FAILED'
+} as const
+
+export type OutboxEmailStatus = (typeof OutboxEmailStatus)[keyof typeof OutboxEmailStatus]
+
+
 export const PaymentMethod = {
   VNPAY: 'VNPAY',
   SIMULATION: 'SIMULATION',

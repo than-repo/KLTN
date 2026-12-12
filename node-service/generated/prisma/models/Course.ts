@@ -352,6 +352,7 @@ export type CourseWhereInput = {
   enrollments?: Prisma.EnrollmentListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   wishlistEntries?: Prisma.WishlistListRelationFilter
+  promotionCampaigns?: Prisma.PromotionCampaignCourseListRelationFilter
   instructors?: Prisma.CourseInstructorListRelationFilter
   courseCategories?: Prisma.CourseCategoryListRelationFilter
   reviews?: Prisma.CourseReviewListRelationFilter
@@ -387,6 +388,7 @@ export type CourseOrderByWithRelationInput = {
   enrollments?: Prisma.EnrollmentOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   wishlistEntries?: Prisma.wishlistOrderByRelationAggregateInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseOrderByRelationAggregateInput
   instructors?: Prisma.CourseInstructorOrderByRelationAggregateInput
   courseCategories?: Prisma.CourseCategoryOrderByRelationAggregateInput
   reviews?: Prisma.CourseReviewOrderByRelationAggregateInput
@@ -426,6 +428,7 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   enrollments?: Prisma.EnrollmentListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   wishlistEntries?: Prisma.WishlistListRelationFilter
+  promotionCampaigns?: Prisma.PromotionCampaignCourseListRelationFilter
   instructors?: Prisma.CourseInstructorListRelationFilter
   courseCategories?: Prisma.CourseCategoryListRelationFilter
   reviews?: Prisma.CourseReviewListRelationFilter
@@ -518,6 +521,7 @@ export type CourseCreateInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -553,6 +557,7 @@ export type CourseUncheckedCreateInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -586,6 +591,7 @@ export type CourseUpdateInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -621,6 +627,7 @@ export type CourseUncheckedUpdateInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -904,6 +911,20 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type CourseCreateNestedOneWithoutPromotionCampaignsInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPromotionCampaignsInput, Prisma.CourseUncheckedCreateWithoutPromotionCampaignsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPromotionCampaignsInput
+  connect?: Prisma.CourseWhereUniqueInput
+}
+
+export type CourseUpdateOneRequiredWithoutPromotionCampaignsNestedInput = {
+  create?: Prisma.XOR<Prisma.CourseCreateWithoutPromotionCampaignsInput, Prisma.CourseUncheckedCreateWithoutPromotionCampaignsInput>
+  connectOrCreate?: Prisma.CourseCreateOrConnectWithoutPromotionCampaignsInput
+  upsert?: Prisma.CourseUpsertWithoutPromotionCampaignsInput
+  connect?: Prisma.CourseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutPromotionCampaignsInput, Prisma.CourseUpdateWithoutPromotionCampaignsInput>, Prisma.CourseUncheckedUpdateWithoutPromotionCampaignsInput>
+}
+
 export type CourseCreateNestedOneWithoutCourseCategoriesInput = {
   create?: Prisma.XOR<Prisma.CourseCreateWithoutCourseCategoriesInput, Prisma.CourseUncheckedCreateWithoutCourseCategoriesInput>
   connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCourseCategoriesInput
@@ -1014,6 +1035,7 @@ export type CourseCreateWithoutAssessmentsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -1048,6 +1070,7 @@ export type CourseUncheckedCreateWithoutAssessmentsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -1096,6 +1119,7 @@ export type CourseUpdateWithoutAssessmentsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -1130,6 +1154,7 @@ export type CourseUncheckedUpdateWithoutAssessmentsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -1162,6 +1187,7 @@ export type CourseCreateWithoutReviewClaimedByInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -1195,6 +1221,7 @@ export type CourseUncheckedCreateWithoutReviewClaimedByInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -1282,6 +1309,7 @@ export type CourseCreateWithoutReviewsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviewClaimedBy?: Prisma.UserCreateNestedOneWithoutClaimedReviewCoursesInput
@@ -1316,6 +1344,7 @@ export type CourseUncheckedCreateWithoutReviewsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCourseInput
@@ -1364,6 +1393,7 @@ export type CourseUpdateWithoutReviewsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviewClaimedBy?: Prisma.UserUpdateOneWithoutClaimedReviewCoursesNestedInput
@@ -1398,6 +1428,7 @@ export type CourseUncheckedUpdateWithoutReviewsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCourseNestedInput
@@ -1430,6 +1461,7 @@ export type CourseCreateWithoutInstructorsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
   reviewClaimedBy?: Prisma.UserCreateNestedOneWithoutClaimedReviewCoursesInput
@@ -1464,6 +1496,7 @@ export type CourseUncheckedCreateWithoutInstructorsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCourseInput
@@ -1512,6 +1545,7 @@ export type CourseUpdateWithoutInstructorsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
   reviewClaimedBy?: Prisma.UserUpdateOneWithoutClaimedReviewCoursesNestedInput
@@ -1546,6 +1580,159 @@ export type CourseUncheckedUpdateWithoutInstructorsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
+  courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
+  reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCourseNestedInput
+  skills?: Prisma.SkillUncheckedUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseCreateWithoutPromotionCampaignsInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription: string
+  description?: string | null
+  whatYouWillLearn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  requirements?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  thumbnailUrl?: string | null
+  cloudinaryPublicId?: string | null
+  level: $Enums.CourseLevel
+  status?: $Enums.CourseStatus
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  language?: string | null
+  durationInMinutes?: number | null
+  isActive?: boolean
+  certificateEnabled?: boolean
+  publishedAt?: Date | string | null
+  reviewClaimedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
+  courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
+  reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
+  reviewClaimedBy?: Prisma.UserCreateNestedOneWithoutClaimedReviewCoursesInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutCourseInput
+  skills?: Prisma.SkillCreateNestedManyWithoutCourseInput
+}
+
+export type CourseUncheckedCreateWithoutPromotionCampaignsInput = {
+  id?: string
+  title: string
+  slug: string
+  shortDescription: string
+  description?: string | null
+  whatYouWillLearn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  requirements?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  thumbnailUrl?: string | null
+  cloudinaryPublicId?: string | null
+  level: $Enums.CourseLevel
+  status?: $Enums.CourseStatus
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  language?: string | null
+  durationInMinutes?: number | null
+  isActive?: boolean
+  certificateEnabled?: boolean
+  publishedAt?: Date | string | null
+  reviewClaimedById?: string | null
+  reviewClaimedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
+  courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
+  reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCourseInput
+  skills?: Prisma.SkillUncheckedCreateNestedManyWithoutCourseInput
+}
+
+export type CourseCreateOrConnectWithoutPromotionCampaignsInput = {
+  where: Prisma.CourseWhereUniqueInput
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPromotionCampaignsInput, Prisma.CourseUncheckedCreateWithoutPromotionCampaignsInput>
+}
+
+export type CourseUpsertWithoutPromotionCampaignsInput = {
+  update: Prisma.XOR<Prisma.CourseUpdateWithoutPromotionCampaignsInput, Prisma.CourseUncheckedUpdateWithoutPromotionCampaignsInput>
+  create: Prisma.XOR<Prisma.CourseCreateWithoutPromotionCampaignsInput, Prisma.CourseUncheckedCreateWithoutPromotionCampaignsInput>
+  where?: Prisma.CourseWhereInput
+}
+
+export type CourseUpdateToOneWithWhereWithoutPromotionCampaignsInput = {
+  where?: Prisma.CourseWhereInput
+  data: Prisma.XOR<Prisma.CourseUpdateWithoutPromotionCampaignsInput, Prisma.CourseUncheckedUpdateWithoutPromotionCampaignsInput>
+}
+
+export type CourseUpdateWithoutPromotionCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatYouWillLearn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  requirements?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.EnumCourseLevelFieldUpdateOperationsInput | $Enums.CourseLevel
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationInMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
+  courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
+  reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
+  reviewClaimedBy?: Prisma.UserUpdateOneWithoutClaimedReviewCoursesNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutCourseNestedInput
+  skills?: Prisma.SkillUpdateManyWithoutCourseNestedInput
+}
+
+export type CourseUncheckedUpdateWithoutPromotionCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  whatYouWillLearn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  requirements?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  level?: Prisma.EnumCourseLevelFieldUpdateOperationsInput | $Enums.CourseLevel
+  status?: Prisma.EnumCourseStatusFieldUpdateOperationsInput | $Enums.CourseStatus
+  price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  language?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationInMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  certificateEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reviewClaimedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewClaimedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCourseNestedInput
@@ -1578,6 +1765,7 @@ export type CourseCreateWithoutCourseCategoriesInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
   reviewClaimedBy?: Prisma.UserCreateNestedOneWithoutClaimedReviewCoursesInput
@@ -1612,6 +1800,7 @@ export type CourseUncheckedCreateWithoutCourseCategoriesInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutCourseInput
@@ -1660,6 +1849,7 @@ export type CourseUpdateWithoutCourseCategoriesInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
   reviewClaimedBy?: Prisma.UserUpdateOneWithoutClaimedReviewCoursesNestedInput
@@ -1694,6 +1884,7 @@ export type CourseUncheckedUpdateWithoutCourseCategoriesInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutCourseNestedInput
@@ -1725,6 +1916,7 @@ export type CourseCreateWithoutSectionsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -1759,6 +1951,7 @@ export type CourseUncheckedCreateWithoutSectionsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -1807,6 +2000,7 @@ export type CourseUpdateWithoutSectionsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -1841,6 +2035,7 @@ export type CourseUncheckedUpdateWithoutSectionsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -1873,6 +2068,7 @@ export type CourseCreateWithoutEnrollmentsInput = {
   sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -1907,6 +2103,7 @@ export type CourseUncheckedCreateWithoutEnrollmentsInput = {
   sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -1955,6 +2152,7 @@ export type CourseUpdateWithoutEnrollmentsInput = {
   sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -1989,6 +2187,7 @@ export type CourseUncheckedUpdateWithoutEnrollmentsInput = {
   sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -2021,6 +2220,7 @@ export type CourseCreateWithoutPaymentsInput = {
   sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -2055,6 +2255,7 @@ export type CourseUncheckedCreateWithoutPaymentsInput = {
   sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -2103,6 +2304,7 @@ export type CourseUpdateWithoutPaymentsInput = {
   sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -2137,6 +2339,7 @@ export type CourseUncheckedUpdateWithoutPaymentsInput = {
   sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -2169,6 +2372,7 @@ export type CourseCreateWithoutWishlistEntriesInput = {
   sections?: Prisma.CourseSectionCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -2203,6 +2407,7 @@ export type CourseUncheckedCreateWithoutWishlistEntriesInput = {
   sections?: Prisma.CourseSectionUncheckedCreateNestedManyWithoutCourseInput
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -2251,6 +2456,7 @@ export type CourseUpdateWithoutWishlistEntriesInput = {
   sections?: Prisma.CourseSectionUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -2285,6 +2491,7 @@ export type CourseUncheckedUpdateWithoutWishlistEntriesInput = {
   sections?: Prisma.CourseSectionUncheckedUpdateManyWithoutCourseNestedInput
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -2318,6 +2525,7 @@ export type CourseCreateWithoutSkillsInput = {
   enrollments?: Prisma.EnrollmentCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewCreateNestedManyWithoutCourseInput
@@ -2352,6 +2560,7 @@ export type CourseUncheckedCreateWithoutSkillsInput = {
   enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutCourseInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutCourseInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutCourseInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedCreateNestedManyWithoutCourseInput
   instructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutCourseInput
   courseCategories?: Prisma.CourseCategoryUncheckedCreateNestedManyWithoutCourseInput
   reviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutCourseInput
@@ -2400,6 +2609,7 @@ export type CourseUpdateWithoutSkillsInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -2434,6 +2644,7 @@ export type CourseUncheckedUpdateWithoutSkillsInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -2490,6 +2701,7 @@ export type CourseUpdateWithoutReviewClaimedByInput = {
   enrollments?: Prisma.EnrollmentUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUpdateManyWithoutCourseNestedInput
@@ -2523,6 +2735,7 @@ export type CourseUncheckedUpdateWithoutReviewClaimedByInput = {
   enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutCourseNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutCourseNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutCourseNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignCourseUncheckedUpdateManyWithoutCourseNestedInput
   instructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutCourseNestedInput
   courseCategories?: Prisma.CourseCategoryUncheckedUpdateManyWithoutCourseNestedInput
   reviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutCourseNestedInput
@@ -2564,6 +2777,7 @@ export type CourseCountOutputType = {
   enrollments: number
   payments: number
   wishlistEntries: number
+  promotionCampaigns: number
   instructors: number
   courseCategories: number
   reviews: number
@@ -2576,6 +2790,7 @@ export type CourseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   enrollments?: boolean | CourseCountOutputTypeCountEnrollmentsArgs
   payments?: boolean | CourseCountOutputTypeCountPaymentsArgs
   wishlistEntries?: boolean | CourseCountOutputTypeCountWishlistEntriesArgs
+  promotionCampaigns?: boolean | CourseCountOutputTypeCountPromotionCampaignsArgs
   instructors?: boolean | CourseCountOutputTypeCountInstructorsArgs
   courseCategories?: boolean | CourseCountOutputTypeCountCourseCategoriesArgs
   reviews?: boolean | CourseCountOutputTypeCountReviewsArgs
@@ -2619,6 +2834,13 @@ export type CourseCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types
  */
 export type CourseCountOutputTypeCountWishlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.wishlistWhereInput
+}
+
+/**
+ * CourseCountOutputType without action
+ */
+export type CourseCountOutputTypeCountPromotionCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PromotionCampaignCourseWhereInput
 }
 
 /**
@@ -2684,6 +2906,7 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
   payments?: boolean | Prisma.Course$paymentsArgs<ExtArgs>
   wishlistEntries?: boolean | Prisma.Course$wishlistEntriesArgs<ExtArgs>
+  promotionCampaigns?: boolean | Prisma.Course$promotionCampaignsArgs<ExtArgs>
   instructors?: boolean | Prisma.Course$instructorsArgs<ExtArgs>
   courseCategories?: boolean | Prisma.Course$courseCategoriesArgs<ExtArgs>
   reviews?: boolean | Prisma.Course$reviewsArgs<ExtArgs>
@@ -2726,6 +2949,7 @@ export type CourseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   enrollments?: boolean | Prisma.Course$enrollmentsArgs<ExtArgs>
   payments?: boolean | Prisma.Course$paymentsArgs<ExtArgs>
   wishlistEntries?: boolean | Prisma.Course$wishlistEntriesArgs<ExtArgs>
+  promotionCampaigns?: boolean | Prisma.Course$promotionCampaignsArgs<ExtArgs>
   instructors?: boolean | Prisma.Course$instructorsArgs<ExtArgs>
   courseCategories?: boolean | Prisma.Course$courseCategoriesArgs<ExtArgs>
   reviews?: boolean | Prisma.Course$reviewsArgs<ExtArgs>
@@ -2742,6 +2966,7 @@ export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     enrollments: Prisma.$EnrollmentPayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     wishlistEntries: Prisma.$wishlistPayload<ExtArgs>[]
+    promotionCampaigns: Prisma.$PromotionCampaignCoursePayload<ExtArgs>[]
     instructors: Prisma.$CourseInstructorPayload<ExtArgs>[]
     courseCategories: Prisma.$CourseCategoryPayload<ExtArgs>[]
     reviews: Prisma.$CourseReviewPayload<ExtArgs>[]
@@ -3116,6 +3341,7 @@ export interface Prisma__CourseClient<T, Null = never, ExtArgs extends runtime.T
   enrollments<T extends Prisma.Course$enrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$enrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Course$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   wishlistEntries<T extends Prisma.Course$wishlistEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$wishlistEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$wishlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  promotionCampaigns<T extends Prisma.Course$promotionCampaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$promotionCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionCampaignCoursePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   instructors<T extends Prisma.Course$instructorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$instructorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseInstructorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   courseCategories<T extends Prisma.Course$courseCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$courseCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reviews<T extends Prisma.Course$reviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Course$reviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourseReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3614,6 +3840,30 @@ export type Course$wishlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.WishlistScalarFieldEnum | Prisma.WishlistScalarFieldEnum[]
+}
+
+/**
+ * Course.promotionCampaigns
+ */
+export type Course$promotionCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionCampaignCourse
+   */
+  select?: Prisma.PromotionCampaignCourseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionCampaignCourse
+   */
+  omit?: Prisma.PromotionCampaignCourseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionCampaignCourseInclude<ExtArgs> | null
+  where?: Prisma.PromotionCampaignCourseWhereInput
+  orderBy?: Prisma.PromotionCampaignCourseOrderByWithRelationInput | Prisma.PromotionCampaignCourseOrderByWithRelationInput[]
+  cursor?: Prisma.PromotionCampaignCourseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PromotionCampaignCourseScalarFieldEnum | Prisma.PromotionCampaignCourseScalarFieldEnum[]
 }
 
 /**

@@ -653,6 +653,40 @@ export type DecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
 }
 
+export type EnumOutboxEmailTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.OutboxEmailType | Prisma.EnumOutboxEmailTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.OutboxEmailType[]
+  notIn?: $Enums.OutboxEmailType[]
+  not?: Prisma.NestedEnumOutboxEmailTypeFilter<$PrismaModel> | $Enums.OutboxEmailType
+}
+
+export type EnumOutboxEmailStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.OutboxEmailStatus | Prisma.EnumOutboxEmailStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.OutboxEmailStatus[]
+  notIn?: $Enums.OutboxEmailStatus[]
+  not?: Prisma.NestedEnumOutboxEmailStatusFilter<$PrismaModel> | $Enums.OutboxEmailStatus
+}
+
+export type EnumOutboxEmailTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OutboxEmailType | Prisma.EnumOutboxEmailTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.OutboxEmailType[]
+  notIn?: $Enums.OutboxEmailType[]
+  not?: Prisma.NestedEnumOutboxEmailTypeWithAggregatesFilter<$PrismaModel> | $Enums.OutboxEmailType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOutboxEmailTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOutboxEmailTypeFilter<$PrismaModel>
+}
+
+export type EnumOutboxEmailStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OutboxEmailStatus | Prisma.EnumOutboxEmailStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.OutboxEmailStatus[]
+  notIn?: $Enums.OutboxEmailStatus[]
+  not?: Prisma.NestedEnumOutboxEmailStatusWithAggregatesFilter<$PrismaModel> | $Enums.OutboxEmailStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOutboxEmailStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOutboxEmailStatusFilter<$PrismaModel>
+}
+
 export type EnumMediaTypeEnumFilter<$PrismaModel = never> = {
   equals?: $Enums.MediaTypeEnum | Prisma.EnumMediaTypeEnumFieldRefInput<$PrismaModel>
   in?: $Enums.MediaTypeEnum[]
@@ -1316,6 +1350,40 @@ export type NestedDecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
   _min?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
   _max?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumOutboxEmailTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.OutboxEmailType | Prisma.EnumOutboxEmailTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.OutboxEmailType[]
+  notIn?: $Enums.OutboxEmailType[]
+  not?: Prisma.NestedEnumOutboxEmailTypeFilter<$PrismaModel> | $Enums.OutboxEmailType
+}
+
+export type NestedEnumOutboxEmailStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.OutboxEmailStatus | Prisma.EnumOutboxEmailStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.OutboxEmailStatus[]
+  notIn?: $Enums.OutboxEmailStatus[]
+  not?: Prisma.NestedEnumOutboxEmailStatusFilter<$PrismaModel> | $Enums.OutboxEmailStatus
+}
+
+export type NestedEnumOutboxEmailTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OutboxEmailType | Prisma.EnumOutboxEmailTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.OutboxEmailType[]
+  notIn?: $Enums.OutboxEmailType[]
+  not?: Prisma.NestedEnumOutboxEmailTypeWithAggregatesFilter<$PrismaModel> | $Enums.OutboxEmailType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOutboxEmailTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOutboxEmailTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumOutboxEmailStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OutboxEmailStatus | Prisma.EnumOutboxEmailStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.OutboxEmailStatus[]
+  notIn?: $Enums.OutboxEmailStatus[]
+  not?: Prisma.NestedEnumOutboxEmailStatusWithAggregatesFilter<$PrismaModel> | $Enums.OutboxEmailStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOutboxEmailStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOutboxEmailStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumMediaTypeEnumFilter<$PrismaModel = never> = {

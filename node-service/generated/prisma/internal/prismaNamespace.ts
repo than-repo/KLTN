@@ -405,6 +405,9 @@ export const ModelName = {
   CourseReviewerCategory: 'CourseReviewerCategory',
   CourseInstructor: 'CourseInstructor',
   Course: 'Course',
+  PromotionCampaign: 'PromotionCampaign',
+  PromotionCampaignCourse: 'PromotionCampaignCourse',
+  EmailOutbox: 'EmailOutbox',
   Category: 'Category',
   CourseCategory: 'CourseCategory',
   CourseSection: 'CourseSection',
@@ -431,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "masteryQueue" | "masteryJob" | "learnerSkillMastery" | "learnerSkillMasteryHistory" | "learnerSkillAdaptiveList" | "learnerLessonCompletion" | "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptQuestion" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "lessonProgress" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
+    modelProps: "masteryQueue" | "masteryJob" | "learnerSkillMastery" | "learnerSkillMasteryHistory" | "learnerSkillAdaptiveList" | "learnerLessonCompletion" | "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptQuestion" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "promotionCampaign" | "promotionCampaignCourse" | "emailOutbox" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "lessonProgress" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1821,6 +1824,204 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PromotionCampaign: {
+      payload: Prisma.$PromotionCampaignPayload<ExtArgs>
+      fields: Prisma.PromotionCampaignFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PromotionCampaignFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PromotionCampaignFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignPayload>
+        }
+        findFirst: {
+          args: Prisma.PromotionCampaignFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PromotionCampaignFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignPayload>
+        }
+        findMany: {
+          args: Prisma.PromotionCampaignFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignPayload>[]
+        }
+        create: {
+          args: Prisma.PromotionCampaignCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignPayload>
+        }
+        createMany: {
+          args: Prisma.PromotionCampaignCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PromotionCampaignDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignPayload>
+        }
+        update: {
+          args: Prisma.PromotionCampaignUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignPayload>
+        }
+        deleteMany: {
+          args: Prisma.PromotionCampaignDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PromotionCampaignUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PromotionCampaignUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignPayload>
+        }
+        aggregate: {
+          args: Prisma.PromotionCampaignAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePromotionCampaign>
+        }
+        groupBy: {
+          args: Prisma.PromotionCampaignGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionCampaignGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PromotionCampaignCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionCampaignCountAggregateOutputType> | number
+        }
+      }
+    }
+    PromotionCampaignCourse: {
+      payload: Prisma.$PromotionCampaignCoursePayload<ExtArgs>
+      fields: Prisma.PromotionCampaignCourseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PromotionCampaignCourseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignCoursePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PromotionCampaignCourseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignCoursePayload>
+        }
+        findFirst: {
+          args: Prisma.PromotionCampaignCourseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignCoursePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PromotionCampaignCourseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignCoursePayload>
+        }
+        findMany: {
+          args: Prisma.PromotionCampaignCourseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignCoursePayload>[]
+        }
+        create: {
+          args: Prisma.PromotionCampaignCourseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignCoursePayload>
+        }
+        createMany: {
+          args: Prisma.PromotionCampaignCourseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PromotionCampaignCourseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignCoursePayload>
+        }
+        update: {
+          args: Prisma.PromotionCampaignCourseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignCoursePayload>
+        }
+        deleteMany: {
+          args: Prisma.PromotionCampaignCourseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PromotionCampaignCourseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PromotionCampaignCourseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionCampaignCoursePayload>
+        }
+        aggregate: {
+          args: Prisma.PromotionCampaignCourseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePromotionCampaignCourse>
+        }
+        groupBy: {
+          args: Prisma.PromotionCampaignCourseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionCampaignCourseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PromotionCampaignCourseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionCampaignCourseCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmailOutbox: {
+      payload: Prisma.$EmailOutboxPayload<ExtArgs>
+      fields: Prisma.EmailOutboxFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmailOutboxFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOutboxPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmailOutboxFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOutboxPayload>
+        }
+        findFirst: {
+          args: Prisma.EmailOutboxFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOutboxPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmailOutboxFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOutboxPayload>
+        }
+        findMany: {
+          args: Prisma.EmailOutboxFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOutboxPayload>[]
+        }
+        create: {
+          args: Prisma.EmailOutboxCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOutboxPayload>
+        }
+        createMany: {
+          args: Prisma.EmailOutboxCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.EmailOutboxDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOutboxPayload>
+        }
+        update: {
+          args: Prisma.EmailOutboxUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOutboxPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmailOutboxDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmailOutboxUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.EmailOutboxUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailOutboxPayload>
+        }
+        aggregate: {
+          args: Prisma.EmailOutboxAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmailOutbox>
+        }
+        groupBy: {
+          args: Prisma.EmailOutboxGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailOutboxGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmailOutboxCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailOutboxCountAggregateOutputType> | number
+        }
+      }
+    }
     Category: {
       payload: Prisma.$CategoryPayload<ExtArgs>
       fields: Prisma.CategoryFieldRefs
@@ -2925,6 +3126,44 @@ export const CourseScalarFieldEnum = {
 export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof CourseScalarFieldEnum]
 
 
+export const PromotionCampaignScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  createdById: 'createdById',
+  discountPercent: 'discountPercent',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PromotionCampaignScalarFieldEnum = (typeof PromotionCampaignScalarFieldEnum)[keyof typeof PromotionCampaignScalarFieldEnum]
+
+
+export const PromotionCampaignCourseScalarFieldEnum = {
+  campaignId: 'campaignId',
+  courseId: 'courseId'
+} as const
+
+export type PromotionCampaignCourseScalarFieldEnum = (typeof PromotionCampaignCourseScalarFieldEnum)[keyof typeof PromotionCampaignCourseScalarFieldEnum]
+
+
+export const EmailOutboxScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  sourceId: 'sourceId',
+  recipientId: 'recipientId',
+  status: 'status',
+  attempts: 'attempts',
+  claimToken: 'claimToken',
+  availableAt: 'availableAt',
+  sentAt: 'sentAt'
+} as const
+
+export type EmailOutboxScalarFieldEnum = (typeof EmailOutboxScalarFieldEnum)[keyof typeof EmailOutboxScalarFieldEnum]
+
+
 export const CategoryScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -3358,6 +3597,33 @@ export const CourseOrderByRelevanceFieldEnum = {
 export type CourseOrderByRelevanceFieldEnum = (typeof CourseOrderByRelevanceFieldEnum)[keyof typeof CourseOrderByRelevanceFieldEnum]
 
 
+export const PromotionCampaignOrderByRelevanceFieldEnum = {
+  id: 'id',
+  name: 'name',
+  createdById: 'createdById'
+} as const
+
+export type PromotionCampaignOrderByRelevanceFieldEnum = (typeof PromotionCampaignOrderByRelevanceFieldEnum)[keyof typeof PromotionCampaignOrderByRelevanceFieldEnum]
+
+
+export const PromotionCampaignCourseOrderByRelevanceFieldEnum = {
+  campaignId: 'campaignId',
+  courseId: 'courseId'
+} as const
+
+export type PromotionCampaignCourseOrderByRelevanceFieldEnum = (typeof PromotionCampaignCourseOrderByRelevanceFieldEnum)[keyof typeof PromotionCampaignCourseOrderByRelevanceFieldEnum]
+
+
+export const EmailOutboxOrderByRelevanceFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  recipientId: 'recipientId',
+  claimToken: 'claimToken'
+} as const
+
+export type EmailOutboxOrderByRelevanceFieldEnum = (typeof EmailOutboxOrderByRelevanceFieldEnum)[keyof typeof EmailOutboxOrderByRelevanceFieldEnum]
+
+
 export const CategoryOrderByRelevanceFieldEnum = {
   id: 'id',
   name: 'name',
@@ -3640,6 +3906,20 @@ export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'OutboxEmailType'
+ */
+export type EnumOutboxEmailTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutboxEmailType'>
+
+
+
+/**
+ * Reference to a field of type 'OutboxEmailStatus'
+ */
+export type EnumOutboxEmailStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutboxEmailStatus'>
+
+
+
+/**
  * Reference to a field of type 'MediaTypeEnum'
  */
 export type EnumMediaTypeEnumFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaTypeEnum'>
@@ -3804,6 +4084,9 @@ export type GlobalOmitConfig = {
   courseReviewerCategory?: Prisma.CourseReviewerCategoryOmit
   courseInstructor?: Prisma.CourseInstructorOmit
   course?: Prisma.CourseOmit
+  promotionCampaign?: Prisma.PromotionCampaignOmit
+  promotionCampaignCourse?: Prisma.PromotionCampaignCourseOmit
+  emailOutbox?: Prisma.EmailOutboxOmit
   category?: Prisma.CategoryOmit
   courseCategory?: Prisma.CourseCategoryOmit
   courseSection?: Prisma.CourseSectionOmit
