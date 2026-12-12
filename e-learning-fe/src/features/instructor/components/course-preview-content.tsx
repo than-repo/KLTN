@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { formatCourseLanguage } from "@/features/courses/utils/course-data";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { resolveLessonMediaUrl } from "@/lib/api/lesson-media-url";
 
 import {
   getInstructorCourseSections,
@@ -355,7 +356,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
                                   {mediaTypeLabels[file.type] ?? "File"}:{" "}
                                   <a
                                     className="text-primary underline"
-                                    href={file.url}
+                                    href={resolveLessonMediaUrl(file.url)}
                                     rel="noreferrer"
                                     target="_blank"
                                   >

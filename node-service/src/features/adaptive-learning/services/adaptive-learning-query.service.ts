@@ -10,11 +10,14 @@ import {
   ADAPTIVE_PATH_GROUP,
   AdaptiveLearningPathDto,
   type AdaptiveNextLessonDto,
+  type AdaptivePathLessonDto,
+  type AdaptivePathSectionDto,
   type AdaptiveRecommendationReasonDto,
   type AdaptiveRelatedLessonDto,
   type AdaptiveSkillDto,
 } from '../dtos/adaptive-learning-path.dto';
 import type {
+  AdaptiveAssessmentRecord,
   AdaptiveCourseRecord,
   IAdaptiveLearningReadRepository,
   LinkedLessonRecord,
@@ -37,6 +40,22 @@ type Recommendations = Pick<
   AdaptiveLearningPathDto,
   'recommendations' | 'recommendationGaps'
 >;
+
+const INITIAL_LESSON_LIMIT = 5;
+
+function lessonPreview({
+  id,
+  title,
+}: LinkedLessonRecord): AdaptiveNextLessonDto {
+  return { lessonId: id, title, relatedLessons: [] };
+}
+
+function isUnfinishedUnlinkedLesson({
+  skillIds,
+  firstCompletedAt,
+}: LinkedLessonRecord): boolean {
+  return skillIds.length === 0 && firstCompletedAt === null;
+}
 
 function hasRecommendationNeed(skill: AdaptiveSkillDto): skill is FlaggedSkill {
   return (
@@ -97,23 +116,105 @@ export class AdaptiveLearningQueryService {
       );
     const weakness = flagged.filter(({ status }) => status === 'WEAK');
     const review = flagged.filter(({ status }) => status === 'REVIEW');
+    const nextLessons = this.nextLessons(
+      course,
+      masteryMap,
+      mode,
+      weakness.length > 0,
+    );
+    const recommendations = this.recommend(weakness, review, course.lessons);
     return plainToInstance(
       AdaptiveLearningPathDto,
       {
         mode,
-        nextLessons: this.nextLessons(
-          course,
-          masteryMap,
-          mode,
-          weakness.length > 0,
-        ),
+        nextLessons,
         masteryMap,
         weakness,
         review,
-        ...this.recommend(weakness, review, course.lessons),
+        ...recommendations,
+        ...this.groupPath(
+          course,
+          mode,
+          nextLessons,
+          recommendations.recommendations,
+        ),
       },
       { groups: [ADAPTIVE_PATH_GROUP], excludeExtraneousValues: true },
     );
+  }
+
+  private groupPath(
+    course: AdaptiveCourseRecord,
+    mode: AdaptiveLearningPathDto['mode'],
+    nextLessons: AdaptiveNextLessonDto[],
+    recommendations: Recommendations['recommendations'],
+  ): Pick<AdaptiveLearningPathDto, 'sections' | 'courseAssessments'> {
+    const visibleNext =
+      mode === 'INITIAL'
+        ? course.lessons
+            .filter(
+              (lesson) =>
+                lesson.skillIds.length > 0 ||
+                isUnfinishedUnlinkedLesson(lesson),
+            )
+            .slice(0, INITIAL_LESSON_LIMIT)
+            .map(lessonPreview)
+        : [...nextLessons];
+    if (mode === 'ADAPTIVE') {
+      const unlinked = course.lessons.find(isUnfinishedUnlinkedLesson);
+      if (unlinked) visibleNext.push(lessonPreview(unlinked));
+    }
+    const nextById = new Map(
+      visibleNext.map((lesson) => [lesson.lessonId, lesson]),
+    );
+    const recommendedById = new Map(
+      recommendations.map((lesson) => [lesson.lessonId, lesson]),
+    );
+    const visibleLessonIds = new Set(course.lessons.map(({ id }) => id));
+    const sections = new Map<string, AdaptivePathSectionDto>();
+    const selectedLessons = new Map<string, AdaptivePathLessonDto>();
+    for (const lesson of course.lessons) {
+      const next = nextById.get(lesson.id);
+      const recommendation = recommendedById.get(lesson.id);
+      if (!next && !recommendation) continue;
+      const section = sections.get(lesson.sectionId) ?? {
+        id: lesson.sectionId,
+        title: lesson.sectionTitle,
+        sectionIndex: lesson.sectionIndex,
+        lessons: [],
+      };
+      const pathLesson: AdaptivePathLessonDto = {
+        id: lesson.id,
+        title: lesson.title,
+        lessonIndex: lesson.lessonIndex,
+        reasons: recommendation?.reasons ?? [],
+        relatedLessons: next?.relatedLessons ?? [],
+        assessments: [],
+      };
+      section.lessons.push(pathLesson);
+      selectedLessons.set(lesson.id, pathLesson);
+      sections.set(section.id, section);
+    }
+
+    const courseAssessments: AdaptiveAssessmentRecord[] = [];
+    for (const assessment of course.assessments) {
+      const { afterLessonId } = assessment;
+      const lesson = afterLessonId
+        ? selectedLessons.get(afterLessonId)
+        : undefined;
+      if (lesson) {
+        lesson.assessments.push(assessment);
+      } else {
+        courseAssessments.push({
+          ...assessment,
+          afterLessonId:
+            afterLessonId && visibleLessonIds.has(afterLessonId)
+              ? afterLessonId
+              : null,
+        });
+      }
+    }
+    return { sections: [...sections.values()], courseAssessments };
   }
 
   private nextLessons(
@@ -123,11 +224,7 @@ export class AdaptiveLearningQueryService {
     hasWeakness: boolean,
   ): AdaptiveNextLessonDto[] {
     if (mode === 'INITIAL') {
-      return course.lessons.slice(0, 5).map(({ id, title }) => ({
-        lessonId: id,
-        title,
-        relatedLessons: [],
-      }));
+      return course.lessons.slice(0, INITIAL_LESSON_LIMIT).map(lessonPreview);
     }
     if (hasWeakness) return [];
 

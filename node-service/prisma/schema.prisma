@@ -365,6 +365,7 @@ model FileMedia {
   id                 String        @id @default(uuid())
   lessonId           String
   cloudinaryPublicId String?       @unique
+  localStorageKey    String?       @db.VarChar(220)
   url                String
   type               MediaTypeEnum
   filename           String?

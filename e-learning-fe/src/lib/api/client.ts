@@ -53,6 +53,7 @@ export async function apiRequest<T>(
   const {
     accessToken,
     body,
+    credentials = "include",
     headers: requestHeaders,
 
     signal: requestSignal,
@@ -98,7 +99,7 @@ export async function apiRequest<T>(
           : body instanceof FormData
             ? body
             : JSON.stringify(body),
-      credentials: "include",
+      credentials,
       headers,
       signal: controller.signal,
     });

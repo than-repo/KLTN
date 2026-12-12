@@ -1,7 +1,9 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
@@ -26,17 +28,23 @@ import type {
 } from '../interfaces/file-media.repository.interface';
 import { FILE_MEDIA_REPOSITORY } from '../repositories/file-media.repository.token';
 import { CourseAccessService } from './course-access.service';
+import { CoursesService } from './courses.service';
+import { LessonMediaStorage } from '../../../core/storage/lesson-media/lesson-media.storage';
 
 @Injectable()
 export class FileMediaService {
+  private readonly logger = new Logger(FileMediaService.name);
+
   constructor(
     @Inject(FILE_MEDIA_REPOSITORY)
     private readonly fileMediaRepository: IFileMediaRepository,
 
     private readonly courseAccessService: CourseAccessService,
+    private readonly coursesService: CoursesService,
+    private readonly localStorage: LessonMediaStorage,
   ) {}
 
-  private toOwnerFileMediaResponse(fileMedia: FileMedia): FileMediaResponseDto {
+  toOwnerFileMediaResponse(fileMedia: FileMedia): FileMediaResponseDto {
     return plainToInstance(FileMediaResponseDto, fileMedia, {
       excludeExtraneousValues: true,
       groups: [FILE_MEDIA_VIEW_GROUPS.OWNER],
@@ -172,6 +180,18 @@ export class FileMediaService {
     );
 
     const updateData = this.buildUpdateFileMediaInput(dto);
+    const current = await this.fileMediaRepository.findByIdInLesson(
+      fileMediaId,
+      lessonId,
+    );
+    if (current?.localStorageKey) {
+      await this.ensureCourseCanEditLocalMedia(courseId);
+      if (Object.keys(updateData).some((key) => key !== 'filename')) {
+        throw new BadRequestException(
+          'Only the name of a local attachment can be edited',
+        );
+      }
+    }
 
     if (Object.keys(updateData).length === 0) {
       throw new BadRequestException('NO_VALID_FILE_MEDIA_FIELDS_PROVIDED');
@@ -204,6 +224,13 @@ export class FileMediaService {
       lessonId,
     );
 
+    const current = await this.fileMediaRepository.findByIdInLesson(
+      fileMediaId,
+      lessonId,
+    );
+    if (current?.localStorageKey)
+      await this.ensureCourseCanEditLocalMedia(courseId);
+
     const deleted = await this.fileMediaRepository.softDeleteInLesson(
       fileMediaId,
       lessonId,
@@ -211,6 +238,20 @@ export class FileMediaService {
 
     if (!deleted) {
       throw new NotFoundException('FILE_MEDIA_NOT_FOUND');
+    }
+
+    if (current?.localStorageKey) {
+      await this.localStorage
+        .removeUpload(current.localStorageKey)
+        .catch(() => {
+          this.logger.warn('Could not remove a deleted lesson upload');
+        });
+    }
+  }
+
+  private async ensureCourseCanEditLocalMedia(courseId: string) {
+    if (!(await this.coursesService.canEditCourse(courseId))) {
+      throw new ConflictException('Course is locked for editing');
     }
   }
 

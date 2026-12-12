@@ -1,18 +1,17 @@
 "use client";
 
-import { Loader2, ChevronDown, FolderOpen, FileText, AlertCircle, RefreshCw, Upload, Image, Video, File, Music, FileQuestion } from "lucide-react";
+import { Loader2, ChevronDown, FolderOpen, FileText, AlertCircle, RefreshCw, Image, Video, File, Music, FileQuestion } from "lucide-react";
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
 import type { Section, Lesson, LessonFileMedia, MediaType } from "@/features/instructor/types/instructor-course";
 import {
   mediaTypeLabels,
   type LessonMediaType,
 } from "../../utils/lesson-media";
+import { LessonMediaPicker, type LessonMediaSelection } from "./lesson-media-picker";
 
-interface LessonDraftForm {
+export interface LessonDraftForm {
+  attachment: LessonMediaSelection | null;
   description: string;
-  file: File | null;
-  fileMediaType: LessonMediaType | null;
-  filePreviewUrl: string | null;
   mediaFilename: string;
   mediaUrl: string;
   title: string;
@@ -48,7 +47,6 @@ interface SectionListProps {
   creatingLessonSectionId: string | null;
   onCreateLesson: (event: React.FormEvent<HTMLFormElement>, sectionId: string) => void;
   onCloseLessonForm: () => void;
-  onSelectNewLessonFile: (file: File) => void;
   // Lesson management props
   uploadedFiles: Record<string, LessonFileMedia[]>;
   editingLessonId: string | null;
@@ -69,12 +67,8 @@ interface SectionListProps {
   setMediaLinkForms: React.Dispatch<React.SetStateAction<Record<string, { filename: string; url: string }>>>;
   savingMediaLinkLessonId: string | null;
   onAttachLessonMediaUrl: (sectionId: string, lesson: Lesson) => void;
-  pendingUpload: { file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null;
-  setPendingUpload: React.Dispatch<React.SetStateAction<{ file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null>>;
   uploading: { lessonId: string; progressText: string } | null;
-  onSelectLessonFile: (sectionId: string, lesson: Lesson, file: File) => void;
-  cancelPendingUpload: () => void;
-  onConfirmUploadLessonFile: () => void;
+  onSelectLessonFile: (sectionId: string, lesson: Lesson, selection: LessonMediaSelection) => void;
   editingFile: { file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null;
   setEditingFile: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null>>;
   savingFileEdit: boolean;
@@ -121,7 +115,6 @@ export function SectionList({
   creatingLessonSectionId,
   onCreateLesson,
   onCloseLessonForm,
-  onSelectNewLessonFile,
   // Lesson management
   uploadedFiles,
   editingLessonId,
@@ -141,12 +134,8 @@ export function SectionList({
   setMediaLinkForms,
   savingMediaLinkLessonId,
   onAttachLessonMediaUrl,
-  pendingUpload,
-  setPendingUpload,
   uploading,
   onSelectLessonFile,
-  cancelPendingUpload,
-  onConfirmUploadLessonFile,
   editingFile,
   setEditingFile,
   savingFileEdit,
@@ -204,7 +193,6 @@ export function SectionList({
           creatingLessonSectionId={creatingLessonSectionId}
           onCreateLesson={onCreateLesson}
           onCloseLessonForm={onCloseLessonForm}
-          onSelectNewLessonFile={onSelectNewLessonFile}
           // Lesson management
           uploadedFiles={uploadedFiles}
           editingLessonId={editingLessonId}
@@ -225,12 +213,8 @@ export function SectionList({
           setMediaLinkForms={setMediaLinkForms}
           savingMediaLinkLessonId={savingMediaLinkLessonId}
           onAttachLessonMediaUrl={onAttachLessonMediaUrl}
-          pendingUpload={pendingUpload}
-          setPendingUpload={setPendingUpload}
           uploading={uploading}
           onSelectLessonFile={onSelectLessonFile}
-          cancelPendingUpload={cancelPendingUpload}
-          onConfirmUploadLessonFile={onConfirmUploadLessonFile}
           editingFile={editingFile}
           setEditingFile={setEditingFile}
           savingFileEdit={savingFileEdit}
@@ -277,7 +261,6 @@ function SectionItem({
   creatingLessonSectionId,
   onCreateLesson,
   onCloseLessonForm,
-  onSelectNewLessonFile,
   // Lesson management
   uploadedFiles,
   editingLessonId,
@@ -297,12 +280,8 @@ function SectionItem({
   setMediaLinkForms,
   savingMediaLinkLessonId,
   onAttachLessonMediaUrl,
-  pendingUpload,
-  setPendingUpload,
   uploading,
   onSelectLessonFile,
-  cancelPendingUpload,
-  onConfirmUploadLessonFile,
   editingFile,
   setEditingFile,
   savingFileEdit,
@@ -343,7 +322,6 @@ function SectionItem({
   creatingLessonSectionId: string | null;
   onCreateLesson: (event: React.FormEvent<HTMLFormElement>, sectionId: string) => void;
   onCloseLessonForm: () => void;
-  onSelectNewLessonFile: (file: File) => void;
   // Lesson management
   uploadedFiles: Record<string, LessonFileMedia[]>;
   editingLessonId: string | null;
@@ -363,12 +341,8 @@ function SectionItem({
   setMediaLinkForms: React.Dispatch<React.SetStateAction<Record<string, { filename: string; url: string }>>>;
   savingMediaLinkLessonId: string | null;
   onAttachLessonMediaUrl: (sectionId: string, lesson: Lesson) => void;
-  pendingUpload: { file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null;
-  setPendingUpload: React.Dispatch<React.SetStateAction<{ file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null>>;
   uploading: { lessonId: string; progressText: string } | null;
-  onSelectLessonFile: (sectionId: string, lesson: Lesson, file: File) => void;
-  cancelPendingUpload: () => void;
-  onConfirmUploadLessonFile: () => void;
+  onSelectLessonFile: (sectionId: string, lesson: Lesson, selection: LessonMediaSelection) => void;
   editingFile: { file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null;
   setEditingFile: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null>>;
   savingFileEdit: boolean;
@@ -505,7 +479,6 @@ function SectionItem({
             creatingLessonSectionId={creatingLessonSectionId}
             onCreateLesson={onCreateLesson}
             onCloseLessonForm={onCloseLessonForm}
-            onSelectNewLessonFile={onSelectNewLessonFile}
             // Lesson management
             uploadedFiles={uploadedFiles}
             editingLessonId={editingLessonId}
@@ -526,12 +499,8 @@ function SectionItem({
             setMediaLinkForms={setMediaLinkForms}
             savingMediaLinkLessonId={savingMediaLinkLessonId}
             onAttachLessonMediaUrl={onAttachLessonMediaUrl}
-            pendingUpload={pendingUpload}
-            setPendingUpload={setPendingUpload}
             uploading={uploading}
             onSelectLessonFile={onSelectLessonFile}
-            cancelPendingUpload={cancelPendingUpload}
-            onConfirmUploadLessonFile={onConfirmUploadLessonFile}
             editingFile={editingFile}
             setEditingFile={setEditingFile}
             savingFileEdit={savingFileEdit}
@@ -565,7 +534,6 @@ function SectionLessons({
   creatingLessonSectionId,
   onCreateLesson,
   onCloseLessonForm,
-  onSelectNewLessonFile,
   // Lesson management
   uploadedFiles,
   editingLessonId,
@@ -585,12 +553,8 @@ function SectionLessons({
   setMediaLinkForms,
   savingMediaLinkLessonId,
   onAttachLessonMediaUrl,
-  pendingUpload,
-  setPendingUpload,
   uploading,
   onSelectLessonFile,
-  cancelPendingUpload,
-  onConfirmUploadLessonFile,
   editingFile,
   setEditingFile,
   savingFileEdit,
@@ -617,7 +581,6 @@ function SectionLessons({
   creatingLessonSectionId: string | null;
   onCreateLesson: (event: React.FormEvent<HTMLFormElement>, sectionId: string) => void;
   onCloseLessonForm: () => void;
-  onSelectNewLessonFile: (file: File) => void;
   // Lesson management
   uploadedFiles: Record<string, LessonFileMedia[]>;
   editingLessonId: string | null;
@@ -637,12 +600,8 @@ function SectionLessons({
   setMediaLinkForms: React.Dispatch<React.SetStateAction<Record<string, { filename: string; url: string }>>>;
   savingMediaLinkLessonId: string | null;
   onAttachLessonMediaUrl: (sectionId: string, lesson: Lesson) => void;
-  pendingUpload: { file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null;
-  setPendingUpload: React.Dispatch<React.SetStateAction<{ file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null>>;
   uploading: { lessonId: string; progressText: string } | null;
-  onSelectLessonFile: (sectionId: string, lesson: Lesson, file: File) => void;
-  cancelPendingUpload: () => void;
-  onConfirmUploadLessonFile: () => void;
+  onSelectLessonFile: (sectionId: string, lesson: Lesson, selection: LessonMediaSelection) => void;
   editingFile: { file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null;
   setEditingFile: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null>>;
   savingFileEdit: boolean;
@@ -716,7 +675,6 @@ function SectionLessons({
           creatingLessonSectionId={creatingLessonSectionId}
           onCreateLesson={onCreateLesson}
           onCloseLessonForm={onCloseLessonForm}
-          onSelectNewLessonFile={onSelectNewLessonFile}
         />
       );
     }
@@ -767,12 +725,8 @@ function SectionLessons({
             setMediaLinkForms={setMediaLinkForms}
             savingMediaLinkLessonId={savingMediaLinkLessonId}
             onAttachLessonMediaUrl={onAttachLessonMediaUrl}
-            pendingUpload={pendingUpload}
-            setPendingUpload={setPendingUpload}
             uploading={uploading}
             onSelectLessonFile={onSelectLessonFile}
-            cancelPendingUpload={cancelPendingUpload}
-            onConfirmUploadLessonFile={onConfirmUploadLessonFile}
             editingFile={editingFile}
             setEditingFile={setEditingFile}
             savingFileEdit={savingFileEdit}
@@ -794,7 +748,6 @@ function SectionLessons({
           creatingLessonSectionId={creatingLessonSectionId}
           onCreateLesson={onCreateLesson}
           onCloseLessonForm={onCloseLessonForm}
-          onSelectNewLessonFile={onSelectNewLessonFile}
         />
       ) : (
         <button
@@ -864,12 +817,8 @@ function LessonItem({
   setMediaLinkForms: React.Dispatch<React.SetStateAction<Record<string, { filename: string; url: string }>>>;
   savingMediaLinkLessonId: string | null;
   onAttachLessonMediaUrl: (sectionId: string, lesson: Lesson) => void;
-  pendingUpload: { file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null;
-  setPendingUpload: React.Dispatch<React.SetStateAction<{ file: File; lesson: Lesson; mediaType: LessonMediaType; previewUrl: string | null; sectionId: string } | null>>;
   uploading: { lessonId: string; progressText: string } | null;
-  onSelectLessonFile: (sectionId: string, lesson: Lesson, file: File) => void;
-  cancelPendingUpload: () => void;
-  onConfirmUploadLessonFile: () => void;
+  onSelectLessonFile: (sectionId: string, lesson: Lesson, selection: LessonMediaSelection) => void;
   editingFile: { file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null;
   setEditingFile: React.Dispatch<React.SetStateAction<{ file: LessonFileMedia; form: { cloudinaryPublicId: string; filename: string; mimeType: string; sizeInBytes: string; type: LessonMediaType; url: string }; lessonId: string; sectionId: string } | null>>;
   savingFileEdit: boolean;
@@ -1024,28 +973,9 @@ function LessonItem({
 
             {/* Add Media Form */}
             <div className="mt-3 flex flex-wrap items-end gap-2">
-              <label
-                className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-60"
-                htmlFor={`upload-${lesson.id}`}
-              >
-                <Upload className="size-4 mr-1" />
-                Upload file
-              </label>
-              <input
-                accept="*/*"
-                className="hidden"
-                disabled={!canEditCourse}
-                id={`upload-${lesson.id}`}
-                onChange={(
-                  event: React.ChangeEvent<HTMLInputElement>,
-                ) => {
-                  const file = event.target.files?.[0];
-                  if (file) {
-                    onSelectLessonFile(sectionId, lesson, file);
-                  }
-                  event.target.value = "";
-                }}
-                type="file"
+              <LessonMediaPicker
+                disabled={!canEditCourse || uploading !== null}
+                onSelect={(selection) => onSelectLessonFile(sectionId, lesson, selection)}
               />
 
               <input
@@ -1089,12 +1019,12 @@ function LessonItem({
 
 function LessonForm({
   sectionId,
+  canEditCourse,
   lessonDraftForm,
   setLessonDraftForm,
   creatingLessonSectionId,
   onCreateLesson,
   onCloseLessonForm,
-  onSelectNewLessonFile,
 }: {
   sectionId: string;
   canEditCourse: boolean;
@@ -1104,7 +1034,6 @@ function LessonForm({
   creatingLessonSectionId: string | null;
   onCreateLesson: (event: React.FormEvent<HTMLFormElement>, sectionId: string) => void;
   onCloseLessonForm: () => void;
-  onSelectNewLessonFile: (file: File) => void;
 }) {
   function updateLessonDraftForm(patch: Partial<LessonDraftForm>) {
     setLessonDraftForm((prev) => ({ ...prev, ...patch }));
@@ -1143,39 +1072,12 @@ function LessonForm({
           placeholder="Media filename (optional)"
           value={lessonDraftForm.mediaFilename}
         />
-        <div className="flex flex-wrap items-center gap-3">
-          <label
-            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border border-border bg-surface-pearl px-4 text-sm font-semibold"
-            htmlFor={`lesson-file-${sectionId}`}
-          >
-            {lessonDraftForm.file ? lessonDraftForm.file.name : "Attach a file"}
-          </label>
-          <input
-            accept="*/*"
-            className="hidden"
-            id={`lesson-file-${sectionId}`}
-            onChange={(
-              event: React.ChangeEvent<HTMLInputElement>,
-            ) => {
-              const file = event.target.files?.[0];
-
-              if (file) {
-                onSelectNewLessonFile(file);
-              }
-
-              event.target.value = "";
-            }}
-            type="file"
-          />
-          {lessonDraftForm.filePreviewUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              alt=""
-              className="h-14 w-24 rounded-md border border-border object-cover"
-              src={lessonDraftForm.filePreviewUrl}
-            />
-          ) : null}
-        </div>
+        <LessonMediaPicker
+          disabled={!canEditCourse || creatingLessonSectionId !== null}
+          onSelect={(attachment) => updateLessonDraftForm({ attachment })}
+          onClear={() => updateLessonDraftForm({ attachment: null })}
+          selected={lessonDraftForm.attachment}
+        />
 
         <div className="flex gap-2">
           <button

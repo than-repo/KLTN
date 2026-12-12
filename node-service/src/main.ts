@@ -1,15 +1,22 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
+import {
+  type INestApplication,
+  ValidationPipe,
+  VersioningType,
+} from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { PrismaClientExceptionFilter } from './common/filters/prisma-client-exception.filter';
 import helmet from 'helmet';
 import { urlencoded } from 'express';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import type { Server } from 'node:http';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { rawBody: true });
+  const app = await NestFactory.create<INestApplication<Server>>(AppModule, {
+    rawBody: true,
+  });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true, // strip unknown properties
@@ -49,6 +56,7 @@ async function bootstrap() {
       'http://localhost:3002',
     ],
   });
+  app.getHttpServer().requestTimeout = 30 * 60 * 1000;
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+void bootstrap();

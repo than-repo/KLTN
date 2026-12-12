@@ -2984,6 +2984,7 @@ export const FileMediaScalarFieldEnum = {
   id: 'id',
   lessonId: 'lessonId',
   cloudinaryPublicId: 'cloudinaryPublicId',
+  localStorageKey: 'localStorageKey',
   url: 'url',
   type: 'type',
   filename: 'filename',
@@ -3401,6 +3402,7 @@ export const FileMediaOrderByRelevanceFieldEnum = {
   id: 'id',
   lessonId: 'lessonId',
   cloudinaryPublicId: 'cloudinaryPublicId',
+  localStorageKey: 'localStorageKey',
   url: 'url',
   filename: 'filename',
   mimeType: 'mimeType'

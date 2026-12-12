@@ -27,10 +27,10 @@ jest.mock(
 
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { EnrollmentsService } from '../../enrollments/services/enrollments.service';
-import type { ILearningCourseV2Repository } from '../interfaces/learning-course-v2.repository.interface';
-import { LEARNING_COURSE_V2_REPOSITORY } from '../repositories/learning-course-v2.repository.token';
-import { LearningCoursesV2Service } from './learning-courses-v2.service';
+import { EnrollmentsService } from '../../../../../src/features/enrollments/services/enrollments.service';
+import type { ILearningCourseV2Repository } from '../../../../../src/features/learning/interfaces/learning-course-v2.repository.interface';
+import { LEARNING_COURSE_V2_REPOSITORY } from '../../../../../src/features/learning/repositories/learning-course-v2.repository.token';
+import { LearningCoursesV2Service } from '../../../../../src/features/learning/services/learning-courses-v2.service';
 
 type LearningCourseV2RepositoryMock = jest.Mocked<ILearningCourseV2Repository>;
 
@@ -79,6 +79,38 @@ describe('LearningCoursesV2Service', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('returns public lesson outline metadata without requiring enrollment or exposing lesson descriptions', async () => {
+    learningCourseRepository.existsSectionForLearning.mockResolvedValue(true);
+    learningCourseRepository.findLessons.mockResolvedValue({
+      total: 1,
+      data: [
+        {
+          id: lessonId,
+          title: 'An introduction',
+          lessonIndex: 0,
+          description: 'Learner-only content',
+          fileCount: 2,
+        },
+      ],
+    });
+
+    const outline = await service.getPublicCurriculumLessons(
+      courseId,
+      sectionId,
+      {},
+    );
+    expect(JSON.parse(JSON.stringify(outline))).toMatchObject({
+      data: [{ id: lessonId, title: 'An introduction', lessonIndex: 0 }],
+      meta: { total: 1 },
+    });
+    expect(Object.keys(outline.data[0]).sort()).toEqual([
+      'id',
+      'lessonIndex',
+      'title',
+    ]);
+    expect(enrollmentsService.findByCourseIdAndUserId).not.toHaveBeenCalled();
   });
 
   it('records completion for the enrolled learner and returns both timestamps', async () => {

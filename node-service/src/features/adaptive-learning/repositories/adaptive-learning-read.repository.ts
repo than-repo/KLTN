@@ -109,7 +109,7 @@ export class AdaptiveLearningReadRepository
             id: true,
             title: true,
             lessonIndex: true,
-            section: { select: { sectionIndex: true } },
+            section: { select: { id: true, title: true, sectionIndex: true } },
             skills: {
               where: { courseId, isActive: true, deletedAt: null },
               orderBy: { id: 'asc' },
@@ -119,18 +119,49 @@ export class AdaptiveLearningReadRepository
               where: { learnerId },
               select: { firstCompletedAt: true, lastCompletedAt: true },
             },
+            progress: {
+              where: {
+                completedAt: { not: null },
+                enrollment: { userId: learnerId, courseId },
+              },
+              select: { completedAt: true },
+            },
+          },
+        });
+        const assessments = await tx.assessment.findMany({
+          where: {
+            courseId,
+            type: 'QUIZ',
+            status: 'PUBLISHED',
+            isActive: true,
+            deletedAt: null,
+          },
+          orderBy: [{ order: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+          select: {
+            id: true,
+            title: true,
+            afterLessonId: true,
+            isCertificateQuiz: true,
+            availableFrom: true,
+            availableUntil: true,
           },
         });
         return {
           skills,
+          assessments,
           lessons: lessons.map((lesson) => ({
             id: lesson.id,
             title: lesson.title,
+            sectionId: lesson.section.id,
+            sectionTitle: lesson.section.title,
             sectionIndex: lesson.section.sectionIndex,
             lessonIndex: lesson.lessonIndex,
             skillIds: lesson.skills.map(({ id }) => id),
             firstCompletedAt:
-              lesson.learnerCompletions[0]?.firstCompletedAt ?? null,
+              lesson.learnerCompletions[0]?.firstCompletedAt ??
+              (lesson.skills.length === 0
+                ? (lesson.progress[0]?.completedAt ?? null)
+                : null),
             lastCompletedAt:
               lesson.learnerCompletions[0]?.lastCompletedAt ?? null,
           })),

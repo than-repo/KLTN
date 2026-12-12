@@ -10,6 +10,43 @@ import type {
 } from "../types/instructor-course";
 import { unwrapList } from "./instructor-course-api";
 
+export function getLessonVideoLibrary(accessToken: string) {
+  return apiRequest<string[]>("/instructor/lesson-media/library", {
+    accessToken,
+    cache: "no-store",
+  });
+}
+
+export function attachLessonLibraryVideo(
+  courseId: string,
+  sectionId: string,
+  lessonId: string,
+  filename: string,
+  accessToken: string,
+) {
+  return apiRequest<LessonFileMedia>(
+    `/instructor/courses/${courseId}/sections/${sectionId}/lessons/${lessonId}/files/library`,
+    { accessToken, body: { filename }, method: "POST" },
+  );
+}
+
+export function uploadLessonFile(
+  courseId: string,
+  sectionId: string,
+  lessonId: string,
+  file: File,
+  kind: "video" | "document",
+  accessToken: string,
+) {
+  const body = new FormData();
+  body.append("file", file);
+
+  return apiRequest<LessonFileMedia>(
+    `/instructor/courses/${courseId}/sections/${sectionId}/lessons/${lessonId}/files/upload/${kind}`,
+    { accessToken, body, method: "POST", timeoutMs: 30 * 60 * 1000 },
+  );
+}
+
 export function createInstructorLessonFile(
   courseId: string,
   sectionId: string,

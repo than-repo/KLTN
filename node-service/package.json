@@ -40,6 +40,7 @@
     "cloudinary": "^2.10.0",
     "cookie-parser": "^1.4.7",
     "csv-parse": "^7.0.3",
+    "file-type": "21.3.4",
     "helmet": "^8.2.0",
     "nodemailer": "^8.0.11",
     "passport": "^0.7.0",
@@ -88,15 +89,20 @@
       "json",
       "ts"
     ],
-    "rootDir": "src",
+    "rootDir": ".",
+    "roots": [
+      "<rootDir>/src",
+      "<rootDir>/test/unit/modules/adaptive-learning",
+      "<rootDir>/test/unit/modules/learning"
+    ],
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "src/**/*.(t|j)s"
     ],
-    "coverageDirectory": "../coverage",
+    "coverageDirectory": "coverage",
     "testEnvironment": "node"
   }
 }

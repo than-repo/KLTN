@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, useMemo } from "react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { isLocalLessonMediaUrl } from "@/lib/api/lesson-media-url";
 import { Toast } from "@/components/ui/toast";
 import { AssignSkillToLessonDialog } from "../../components/assign-skill-to-lesson-dialog";
 import { isCourseEditable } from "../../utils/course-status";
@@ -16,7 +17,8 @@ import type {
   Section,
   Skill,
 } from "../../types/instructor-course";
-import { SectionList } from "./SectionList";
+import { SectionList, type LessonDraftForm } from "./SectionList";
+import type { LessonMediaSelection } from "./lesson-media-picker";
 import {
   createInstructorCourseSection,
   deleteInstructorCourseSection,
@@ -35,20 +37,18 @@ import {
 } from "../../api/instructor-lesson-api";
 import { attachInstructorSkillToLesson, detachInstructorSkillFromLesson, getInstructorCourseSkills } from "../../api/instructor-skill-api";
 import {
+  attachLessonLibraryVideo,
   createInstructorLessonFile,
   deleteInstructorLessonFile,
   getInstructorLessonFiles,
-  getUploadSignature,
   updateInstructorLessonFile,
+  uploadLessonFile,
 } from "../../api/instructor-lesson-file-api";
 import {
-  getCloudinaryResourceType,
   getFilenameFromUrl,
-  getMediaTypeFromFile,
   inferMediaTypeFromUrl,
   isValidUrl,
   mediaTypeLabels,
-  uploadFileToCloudinary,
   type LessonMediaType,
 } from "../../utils/lesson-media";
 
@@ -61,26 +61,14 @@ type UploadingState = {
 } | null;
 
 type PendingUpload = {
-  file: File;
   lesson: Lesson;
-  mediaType: LessonMediaType;
-  previewUrl: string | null;
+  selection: LessonMediaSelection;
   sectionId: string;
 } | null;
 
 type MediaLinkForm = {
   filename: string;
   url: string;
-};
-
-type LessonDraftForm = {
-  description: string;
-  file: File | null;
-  fileMediaType: LessonMediaType | null;
-  filePreviewUrl: string | null;
-  mediaFilename: string;
-  mediaUrl: string;
-  title: string;
 };
 
 type FileEditState = {
@@ -109,10 +97,8 @@ function getDefaultMediaLinkForm(): MediaLinkForm {
 
 function getDefaultLessonDraftForm(): LessonDraftForm {
   return {
+    attachment: null,
     description: "",
-    file: null,
-    fileMediaType: null,
-    filePreviewUrl: null,
     mediaFilename: "",
     mediaUrl: "",
     title: "",
@@ -445,33 +431,21 @@ export function LazyCurriculumBuilder() {
     }
   }
 
-  function updateLessonDraftForm(patch: Partial<LessonDraftForm>) {
-    setLessonDraftForm((prev) => ({ ...prev, ...patch }));
-  }
-
-  function clearLessonDraftForm() {
-    if (lessonDraftForm.filePreviewUrl) {
-      URL.revokeObjectURL(lessonDraftForm.filePreviewUrl);
-    }
-    setLessonDraftForm(getDefaultLessonDraftForm());
-  }
-
   function openLessonForm(sectionId: string) {
     if (!ensureCourseEditable()) return;
-    clearLessonDraftForm();
+    setLessonDraftForm(getDefaultLessonDraftForm());
     setLessonFormSectionId(sectionId);
   }
 
   function closeLessonForm() {
-    clearLessonDraftForm();
+    setLessonDraftForm(getDefaultLessonDraftForm());
     setLessonFormSectionId(null);
   }
 
-  async function saveLessonFileFromFile(
+  async function saveLessonAttachment(
     sectionId: string,
     lesson: Lesson,
-    file: File,
-    mediaType: LessonMediaType,
+    selection: LessonMediaSelection,
   ) {
     if (!accessToken) {
       throw new Error("Your session is not ready. Please sign in again.");
@@ -479,46 +453,13 @@ export function LazyCurriculumBuilder() {
 
     setUploading({
       lessonId: lesson.id,
-      progressText: "Getting upload signature...",
+      progressText: selection.source === "library" ? "Attaching saved video…" : "Uploading file…",
     });
 
-    const resourceType = getCloudinaryResourceType(mediaType);
-    const signature = await getUploadSignature(
-      {
-        entityId: lesson.id,
-        entityType: "lesson",
-        resourceType,
-        subFolder: "files",
-      },
-      accessToken,
-    );
-
-    setUploading({
-      lessonId: lesson.id,
-      progressText: "Uploading to Cloudinary...",
-    });
-
-    const cloudinaryResult = await uploadFileToCloudinary(file, signature);
-
-    setUploading({
-      lessonId: lesson.id,
-      progressText: "Saving media information...",
-    });
-
-    return createInstructorLessonFile(
-      courseId,
-      sectionId,
-      lesson.id,
-      {
-        cloudinaryPublicId: cloudinaryResult.public_id ?? null,
-        filename: file.name,
-        mimeType: file.type || null,
-        sizeInBytes: file.size,
-        type: mediaType,
-        url: cloudinaryResult.secure_url,
-      },
-      accessToken,
-    );
+    if (selection.source === "library") {
+      return attachLessonLibraryVideo(courseId, sectionId, lesson.id, selection.filename, accessToken);
+    }
+    return uploadLessonFile(courseId, sectionId, lesson.id, selection.file, selection.kind, accessToken);
   }
 
   async function saveLessonFileFromUrl(
@@ -553,13 +494,14 @@ export function LazyCurriculumBuilder() {
   async function handleCreateLesson(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!lessonFormSectionId || !accessToken) return;
+    if (!lessonFormSectionId || !accessToken || creatingLessonSectionId || uploading) return;
     if (!ensureCourseEditable()) return;
 
     const title = lessonDraftForm.title.trim();
     const description = lessonDraftForm.description.trim();
     const mediaUrl = lessonDraftForm.mediaUrl.trim();
     const mediaFilename = lessonDraftForm.mediaFilename.trim();
+    const attachment = lessonDraftForm.attachment;
 
     if (!title) {
       showError("Lesson title is required.");
@@ -582,6 +524,7 @@ export function LazyCurriculumBuilder() {
         { description: description || null, title },
         accessToken,
       );
+      closeLessonForm();
 
       setSections((prev) =>
         prev.map((section) =>
@@ -599,29 +542,13 @@ export function LazyCurriculumBuilder() {
         ),
       );
 
-      const savedMedia: LessonFileMedia[] = [];
-
-      if (lessonDraftForm.file && lessonDraftForm.fileMediaType) {
-        const fileMedia = await saveLessonFileFromFile(
-          lessonFormSectionId,
-          createdLesson,
-          lessonDraftForm.file,
-          lessonDraftForm.fileMediaType,
-        );
-
-        savedMedia.push(fileMedia);
-      }
-
-      if (mediaUrl) {
-        const linkMedia = await saveLessonFileFromUrl(
-          lessonFormSectionId,
-          createdLesson,
-          mediaUrl,
-          mediaFilename,
-        );
-
-        savedMedia.push(linkMedia);
-      }
+      const [attachmentResult, linkResult] = await Promise.allSettled([
+        attachment ? saveLessonAttachment(lessonFormSectionId, createdLesson, attachment) : null,
+        mediaUrl ? saveLessonFileFromUrl(lessonFormSectionId, createdLesson, mediaUrl, mediaFilename) : null,
+      ]);
+      const savedMedia = [attachmentResult, linkResult].flatMap((result) =>
+        result.status === "fulfilled" && result.value ? [result.value] : [],
+      );
 
       if (savedMedia.length) {
         setUploadedFiles((prev) => ({
@@ -630,7 +557,21 @@ export function LazyCurriculumBuilder() {
         }));
       }
 
-      closeLessonForm();
+      if (linkResult.status === "rejected") {
+        setMediaLinkForms((prev) => ({
+          ...prev,
+          [createdLesson.id]: { url: mediaUrl, filename: mediaFilename },
+        }));
+      }
+      if (attachment && attachmentResult.status === "rejected") {
+        setPendingUpload({ lesson: createdLesson, sectionId: lessonFormSectionId, selection: attachment });
+        showError("Lesson created. " + getErrorMessage(attachmentResult.reason, "Could not attach the file."));
+        return;
+      }
+      if (linkResult.status === "rejected") {
+        showError("Lesson created. " + getErrorMessage(linkResult.reason, "Could not add the media link."));
+        return;
+      }
       showSuccess(
         savedMedia.length
           ? "Lesson created and media attached successfully."
@@ -644,27 +585,6 @@ export function LazyCurriculumBuilder() {
       setUploading(null);
     }
   }
-
-  function handleSelectNewLessonFile(file: File) {
-    if (!ensureCourseEditable()) return;
-
-    const mediaType = getMediaTypeFromFile(file);
-    const previewUrl =
-      mediaType === "IMAGE" || mediaType === "VIDEO"
-        ? URL.createObjectURL(file)
-        : null;
-
-    if (lessonDraftForm.filePreviewUrl) {
-      URL.revokeObjectURL(lessonDraftForm.filePreviewUrl);
-    }
-
-    updateLessonDraftForm({
-      file,
-      fileMediaType: mediaType,
-      filePreviewUrl: previewUrl,
-    });
-  }
-
 
   async function handleUpdateLesson(sectionId: string, lessonId: string) {
     if (!ensureCourseEditable() || !accessToken) return;
@@ -881,54 +801,38 @@ export function LazyCurriculumBuilder() {
   }
 
 
-  function handleSelectLessonFile(sectionId: string, lesson: Lesson, file: File) {
-    if (!ensureCourseEditable()) return;
-
-    const mediaType = getMediaTypeFromFile(file);
-    const previewUrl =
-      mediaType === "IMAGE" || mediaType === "VIDEO" ? URL.createObjectURL(file) : null;
-
-    if (pendingUpload?.previewUrl) {
-      URL.revokeObjectURL(pendingUpload.previewUrl);
-    }
-
-    setPendingUpload({ file, lesson, mediaType, previewUrl, sectionId });
+  function handleSelectLessonFile(sectionId: string, lesson: Lesson, selection: LessonMediaSelection) {
+    if (uploading || !ensureCourseEditable()) return;
+    setPendingUpload({ selection, lesson, sectionId });
     setError("");
     setSuccessMessage("");
   }
 
   function cancelPendingUpload() {
-    if (pendingUpload?.previewUrl) {
-      URL.revokeObjectURL(pendingUpload.previewUrl);
-    }
-    setPendingUpload(null);
+    if (!uploading) setPendingUpload(null);
   }
 
   async function handleConfirmUploadLessonFile() {
-    if (!pendingUpload) return;
+    if (!pendingUpload || uploading) return;
     if (!ensureCourseEditable()) return;
 
-    const { file, lesson, mediaType, sectionId } = pendingUpload;
+    const { lesson, selection, sectionId } = pendingUpload;
 
     try {
       setError("");
       setSuccessMessage("");
 
-      const savedMedia = await saveLessonFileFromFile(sectionId, lesson, file, mediaType);
+      const savedMedia = await saveLessonAttachment(sectionId, lesson, selection);
 
       setUploadedFiles((prev) => ({
         ...prev,
         [lesson.id]: [savedMedia, ...(prev[lesson.id] ?? [])],
       }));
 
-      if (pendingUpload.previewUrl) {
-        URL.revokeObjectURL(pendingUpload.previewUrl);
-      }
-
       setPendingUpload(null);
-      showSuccess("Lesson media uploaded successfully.");
+      showSuccess(selection.source === "library" ? "Saved video attached." : "Lesson file uploaded.");
     } catch (uploadError) {
-      showError(getErrorMessage(uploadError, "Failed to upload lesson media."));
+      showError(getErrorMessage(uploadError, "Could not attach lesson media."));
     } finally {
       setUploading(null);
     }
@@ -943,12 +847,13 @@ export function LazyCurriculumBuilder() {
     if (!editingFile || !accessToken) return;
     if (!ensureCourseEditable()) return;
 
-    if (!editingFile.form.url.trim()) {
+    const isLocal = isLocalLessonMediaUrl(editingFile.file.url);
+    if (!isLocal && !editingFile.form.url.trim()) {
       showError("File URL is required.");
       return;
     }
 
-    if (!isValidUrl(editingFile.form.url.trim())) {
+    if (!isLocal && !isValidUrl(editingFile.form.url.trim())) {
       showError("File URL is invalid.");
       return;
     }
@@ -958,14 +863,15 @@ export function LazyCurriculumBuilder() {
       setError("");
       setSuccessMessage("");
 
+      const filename = editingFile.form.filename.trim() || null;
       const updatedFile = await updateInstructorLessonFile(
         courseId,
         editingFile.sectionId,
         editingFile.lessonId,
         editingFile.file.id,
-        {
+        isLocal ? { filename } : {
           cloudinaryPublicId: editingFile.form.cloudinaryPublicId.trim() || null,
-          filename: editingFile.form.filename.trim() || null,
+          filename,
           mimeType: editingFile.form.mimeType.trim() || null,
           sizeInBytes: editingFile.form.sizeInBytes.trim() === "" ? null : Number(editingFile.form.sizeInBytes),
           type: editingFile.form.type as MediaType,
@@ -1104,7 +1010,6 @@ export function LazyCurriculumBuilder() {
         creatingLessonSectionId={creatingLessonSectionId}
         onCreateLesson={handleCreateLesson}
         onCloseLessonForm={closeLessonForm}
-        onSelectNewLessonFile={handleSelectNewLessonFile}
         // Lesson management props
         uploadedFiles={uploadedFiles}
         editingLessonId={editingLessonId}
@@ -1129,12 +1034,8 @@ export function LazyCurriculumBuilder() {
         setMediaLinkForms={setMediaLinkForms}
         savingMediaLinkLessonId={savingMediaLinkLessonId}
         onAttachLessonMediaUrl={handleAttachLessonMediaUrl}
-        pendingUpload={pendingUpload}
-        setPendingUpload={setPendingUpload}
         uploading={uploading}
         onSelectLessonFile={handleSelectLessonFile}
-        cancelPendingUpload={cancelPendingUpload}
-        onConfirmUploadLessonFile={handleConfirmUploadLessonFile}
         editingFile={editingFile}
         setEditingFile={setEditingFile}
         savingFileEdit={savingFileEdit}
@@ -1243,24 +1144,21 @@ export function LazyCurriculumBuilder() {
       <InstructorModal
         onClose={cancelPendingUpload}
         open={pendingUpload !== null}
-        title="Upload lesson file"
+        title={pendingUpload?.selection.source === "library" ? "Attach saved video" : "Upload lesson file"}
       >
         {pendingUpload ? (
           <div className="grid gap-3">
             <p>
-              Upload{" "}
-              <span className="font-semibold text-foreground">{pendingUpload.file.name}</span>{" "}
-              ({mediaTypeLabels[pendingUpload.mediaType]}) to{" "}
+              {pendingUpload.selection.source === "library" ? "Attach " : "Upload "}
+              <span className="font-semibold text-foreground">
+                {pendingUpload.selection.source === "library"
+                  ? pendingUpload.selection.filename
+                  : pendingUpload.selection.file.name}
+              </span>{" "}
+              to{" "}
               {pendingUpload.lesson.title}?
             </p>
-            {pendingUpload.previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                alt=""
-                className="aspect-video w-full rounded-md border border-border object-cover"
-                src={pendingUpload.previewUrl}
-              />
-            ) : null}
+            {error && <p className="text-sm text-danger" role="alert">{error}</p>}
             <div className="flex justify-end gap-2">
               <button
                 className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"
@@ -1276,7 +1174,7 @@ export function LazyCurriculumBuilder() {
                 onClick={handleConfirmUploadLessonFile}
                 type="button"
               >
-                {uploading ? uploading.progressText : "Upload"}
+                {uploading?.progressText ?? (pendingUpload.selection.source === "library" ? "Attach video" : "Upload")}
               </button>
             </div>
           </div>
@@ -1290,17 +1188,19 @@ export function LazyCurriculumBuilder() {
       >
         {editingFile ? (
           <div className="grid gap-3">
-            <div>
-              <label className="text-sm font-medium" htmlFor="file-url">
-                URL
-              </label>
-              <input
-                className={fieldClasses}
-                id="file-url"
-                onChange={(event) => updateEditingFileForm({ url: event.target.value })}
-                value={editingFile.form.url}
-              />
-            </div>
+            {!isLocalLessonMediaUrl(editingFile.file.url) && (
+              <div>
+                <label className="text-sm font-medium" htmlFor="file-url">
+                  URL
+                </label>
+                <input
+                  className={fieldClasses}
+                  id="file-url"
+                  onChange={(event) => updateEditingFileForm({ url: event.target.value })}
+                  value={editingFile.form.url}
+                />
+              </div>
+            )}
             <div>
               <label className="text-sm font-medium" htmlFor="file-filename">
                 Filename
@@ -1312,23 +1212,25 @@ export function LazyCurriculumBuilder() {
                 value={editingFile.form.filename}
               />
             </div>
-            <div>
-              <label className="text-sm font-medium" htmlFor="file-type">
-                Media type
-              </label>
-              <select
-                className={fieldClasses}
-                id="file-type"
-                onChange={(event) => updateEditingFileForm({ type: event.target.value as MediaType })}
-                value={editingFile.form.type}
-              >
-                {(["IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "OTHER"] as MediaType[]).map((type) => (
-                  <option key={type} value={type}>
-                    {mediaTypeLabels[type]}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {!isLocalLessonMediaUrl(editingFile.file.url) && (
+              <div>
+                <label className="text-sm font-medium" htmlFor="file-type">
+                  Media type
+                </label>
+                <select
+                  className={fieldClasses}
+                  id="file-type"
+                  onChange={(event) => updateEditingFileForm({ type: event.target.value as MediaType })}
+                  value={editingFile.form.type}
+                >
+                  {(["IMAGE", "VIDEO", "AUDIO", "DOCUMENT", "OTHER"] as MediaType[]).map((type) => (
+                    <option key={type} value={type}>
+                      {mediaTypeLabels[type]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="flex justify-end gap-2">
               <button
                 className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-card px-5 text-sm font-semibold"

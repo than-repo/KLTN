@@ -2,6 +2,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { FileMedia as PrismaFileMedia, Prisma } from 'generated/prisma/client';
+import { CourseStatus } from 'generated/prisma/enums';
 
 import {
   CreateFileMediaInput,
@@ -10,6 +11,8 @@ import {
   FileMediaWhereInput,
   FindManyFileMediaParams,
   IFileMediaRepository,
+  LessonMediaScope,
+  LocalLessonMedia,
   UpdateFileMediaInput,
 } from '../interfaces/file-media.repository.interface';
 import { PrismaService } from 'src/core/database/prisma.service';
@@ -26,6 +29,7 @@ export class FileMediaRepository implements IFileMediaRepository {
       id: fileMedia.id,
       lessonId: fileMedia.lessonId,
       cloudinaryPublicId: fileMedia.cloudinaryPublicId,
+      localStorageKey: fileMedia.localStorageKey,
       url: fileMedia.url,
       type: fileMedia.type,
       filename: fileMedia.filename,
@@ -109,6 +113,78 @@ export class FileMediaRepository implements IFileMediaRepository {
     });
 
     return this.toDomain(fileMedia);
+  }
+
+  async createLocal(
+    scope: LessonMediaScope,
+    input: CreateFileMediaInput & { id: string; localStorageKey: string },
+  ): Promise<FileMedia | null> {
+    return this.prisma.$transaction(async (tx) => {
+      const [lesson] = await tx.$queryRaw<{ id: string }[]>`
+        SELECT l.id
+        FROM courses AS c
+        JOIN course_instructors AS ci ON ci.courseId = c.id
+        JOIN course_sections AS cs ON cs.courseId = c.id
+        JOIN lessons AS l ON l.sectionId = cs.id
+        WHERE c.id = ${scope.courseId}
+          AND c.isActive = TRUE AND c.deletedAt IS NULL
+          AND c.status IN (${CourseStatus.DRAFT}, ${CourseStatus.CHANGES_REQUESTED})
+          AND ci.instructorId = ${scope.instructorId}
+          AND ci.isActive = TRUE AND ci.deletedAt IS NULL
+          AND cs.id = ${scope.sectionId}
+          AND cs.isActive = TRUE AND cs.deletedAt IS NULL
+          AND l.id = ${scope.lessonId} AND l.deletedAt IS NULL
+        FOR UPDATE
+      `;
+      if (!lesson) return null;
+      const media = await tx.fileMedia.create({
+        data: { ...input, lessonId: lesson.id },
+      });
+      return this.toDomain(media);
+    });
+  }
+
+  async findLocal(id: string): Promise<LocalLessonMedia | null> {
+    const media = await this.prisma.fileMedia.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+        localStorageKey: { not: null },
+        lesson: {
+          deletedAt: null,
+          section: {
+            isActive: true,
+            deletedAt: null,
+            course: { isActive: true, deletedAt: null },
+          },
+        },
+      },
+      include: {
+        lesson: {
+          select: {
+            isActive: true,
+            section: {
+              select: {
+                id: true,
+                course: { select: { id: true, status: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!media?.localStorageKey) return null;
+    const { lesson } = media;
+    return {
+      ...this.toDomain(media),
+      localStorageKey: media.localStorageKey,
+      courseId: lesson.section.course.id,
+      sectionId: lesson.section.id,
+      visibleToLearners:
+        lesson.isActive &&
+        lesson.section.course.status === CourseStatus.PUBLISHED,
+    };
   }
 
   async findById(id: string): Promise<FileMedia | null> {

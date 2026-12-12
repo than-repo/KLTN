@@ -1,3 +1,4 @@
+import { isLocalLessonMediaUrl } from "@/lib/api/lesson-media-url";
 import type {
   LearningFile,
   LearningLesson,
@@ -130,6 +131,9 @@ export function getLessonSelection(
 
 export function pickPrimaryFile(files: LearningFile[]) {
   return (
+    files.findLast(
+      (file) => file.type === "VIDEO" && isLocalLessonMediaUrl(file.url),
+    ) ??
     files.find((file) => file.type === "VIDEO") ??
     files.find((file) => file.type === "AUDIO") ??
     files.find((file) => file.type === "IMAGE") ??

@@ -1,15 +1,18 @@
-jest.mock('../../enrollments/services/enrollments.service', () => ({
-  EnrollmentsService: class {},
-}));
+jest.mock(
+  '../../../../../src/features/enrollments/services/enrollments.service',
+  () => ({
+    EnrollmentsService: class {},
+  }),
+);
 
 import {
-  ConflictException,
+  BadRequestException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import type { AdaptiveLearningPathDto } from '../dtos/adaptive-learning-path.dto';
-import type { IAdaptiveAttemptReadRepository } from '../interfaces/adaptive-learning-read.repository.interface';
-import { AdaptiveAttemptPathService } from './adaptive-attempt-path.service';
+import type { AdaptiveLearningPathDto } from '../../../../../src/features/adaptive-learning/dtos/adaptive-learning-path.dto';
+import type { IAdaptiveAttemptReadRepository } from '../../../../../src/features/adaptive-learning/interfaces/adaptive-learning-read.repository.interface';
+import { AdaptiveAttemptPathService } from '../../../../../src/features/adaptive-learning/services/adaptive-attempt-path.service';
 
 describe(AdaptiveAttemptPathService.name, () => {
   const learnerId = 'learner';
@@ -17,6 +20,8 @@ describe(AdaptiveAttemptPathService.name, () => {
   const attemptId = 'attempt';
   const path: AdaptiveLearningPathDto = {
     mode: 'INITIAL',
+    sections: [],
+    courseAssessments: [],
     masteryMap: [],
     weakness: [],
     review: [],
@@ -144,7 +149,7 @@ describe(AdaptiveAttemptPathService.name, () => {
   it('rejects attempts that are not graded quizzes', async () => {
     const { findAttemptMasteryStatus, getCoursePath, request } = setup();
     findAttemptMasteryStatus.mockResolvedValue('INELIGIBLE');
-    await expect(request()).rejects.toBeInstanceOf(ConflictException);
+    await expect(request()).rejects.toBeInstanceOf(BadRequestException);
     expect(getCoursePath).not.toHaveBeenCalled();
   });
 });

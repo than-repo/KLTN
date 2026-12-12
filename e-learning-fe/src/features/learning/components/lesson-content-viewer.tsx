@@ -1,3 +1,7 @@
+import {
+  isLocalLessonMediaUrl,
+  resolveLessonMediaUrl,
+} from "@/lib/api/lesson-media-url";
 import type {
   LearningFile,
   LearningLessonDetail,
@@ -28,6 +32,8 @@ export function LessonContentViewer({
   const primaryFile = pickPrimaryFile(lesson.files);
   const isVisual =
     primaryFile?.type === "VIDEO" || primaryFile?.type === "IMAGE";
+  const downloadsDocument =
+    primaryFile?.type === "DOCUMENT" && isLocalLessonMediaUrl(primaryFile.url);
 
   return (
     <section aria-label="Lesson content" className={`panel ${styles.viewer}`}>
@@ -36,12 +42,14 @@ export function LessonContentViewer({
           <p>{mediaTypeLabels[primaryFile.type]}</p>
           <a
             className={styles.utilityButton}
-            href={primaryFile.url}
+            href={resolveLessonMediaUrl(primaryFile.url)}
             rel="noreferrer"
-            target="_blank"
+            target={downloadsDocument ? undefined : "_blank"}
           >
-            Open original file{" "}
-            <span className="sr-only">(opens in a new tab)</span>
+            {downloadsDocument ? "Download file" : "Open original file"}
+            {!downloadsDocument && (
+              <span className="sr-only"> (opens in a new tab)</span>
+            )}
           </a>
         </div>
       )}
@@ -121,7 +129,7 @@ function PrimaryFileViewer({
           aria-label={lessonTitle}
           className="mt-6 w-full"
           controls
-          src={file.url}
+          src={resolveLessonMediaUrl(file.url)}
         />
       </div>
     );
@@ -135,12 +143,14 @@ function PrimaryFileViewer({
         <img
           alt={lessonTitle}
           className="mx-auto max-h-[70vh] w-auto rounded-md object-contain"
-          src={file.url}
+          src={resolveLessonMediaUrl(file.url)}
         />
       </div>
     );
   }
 
+  const downloadsFile =
+    file.type === "DOCUMENT" && isLocalLessonMediaUrl(file.url);
   return (
     <div className="w-full max-w-xl px-4 py-10 text-center">
       <MediaMark file={file} />
@@ -148,16 +158,20 @@ function PrimaryFileViewer({
         {lessonTitle}
       </h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-        Open this {mediaTypeLabels[file.type].toLowerCase()} in a new tab to
-        continue the lesson.
+        {downloadsFile
+          ? "Download this document to continue the lesson."
+          : `Open this ${mediaTypeLabels[file.type].toLowerCase()} in a new tab to continue the lesson.`}
       </p>
       <a
         className={`mt-6 ${styles.utilityButton}`}
-        href={file.url}
+        href={resolveLessonMediaUrl(file.url)}
         rel="noreferrer"
-        target="_blank"
+        target={downloadsFile ? undefined : "_blank"}
       >
-        Open resource <span className="sr-only">(opens in a new tab)</span>
+        {downloadsFile ? "Download resource" : "Open resource"}
+        {!downloadsFile && (
+          <span className="sr-only"> (opens in a new tab)</span>
+        )}
       </a>
     </div>
   );

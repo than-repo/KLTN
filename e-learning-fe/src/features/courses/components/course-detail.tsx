@@ -11,6 +11,7 @@ import {
   formatCoursePrice,
 } from "../utils/course-data";
 import { CourseImage } from "./course-image";
+import { CourseCurriculumOutline } from "./course-curriculum-outline";
 import { InstructorLinks } from "./instructor-links";
 import styles from "./course-detail.module.css";
 
@@ -149,6 +150,18 @@ export function CourseDetail({
               </div>
             )}
           </div>
+          <section
+            aria-labelledby="course-curriculum"
+            className="mt-8 grid gap-4"
+          >
+            <h3 className="text-xl font-semibold" id="course-curriculum">
+              Course curriculum
+            </h3>
+            <CourseCurriculumOutline
+              courseSlug={course.slug}
+              key={course.slug}
+            />
+          </section>
           <a className={styles.overviewLink} href="#enrollment-options">
             View enrollment options
           </a>

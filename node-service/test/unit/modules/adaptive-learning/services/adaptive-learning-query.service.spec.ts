@@ -1,15 +1,18 @@
-jest.mock('../../enrollments/services/enrollments.service', () => ({
-  EnrollmentsService: class {},
-}));
+jest.mock(
+  '../../../../../src/features/enrollments/services/enrollments.service',
+  () => ({
+    EnrollmentsService: class {},
+  }),
+);
 
 import { ConfigService } from '@nestjs/config';
 import type {
   AdaptiveCourseRecord,
   LinkedLessonRecord,
-} from '../interfaces/adaptive-learning-read.repository.interface';
-import { UNASSESSED_SKILL } from '../interfaces/mastery-job.repository.interface';
-import { AdaptiveLearningQueryService } from './adaptive-learning-query.service';
-import { MasteryClassificationService } from './mastery-classification.service';
+} from '../../../../../src/features/adaptive-learning/interfaces/adaptive-learning-read.repository.interface';
+import { UNASSESSED_SKILL } from '../../../../../src/features/adaptive-learning/interfaces/mastery-job.repository.interface';
+import { AdaptiveLearningQueryService } from '../../../../../src/features/adaptive-learning/services/adaptive-learning-query.service';
+import { MasteryClassificationService } from '../../../../../src/features/adaptive-learning/services/mastery-classification.service';
 
 describe('Adaptive learning path', () => {
   const lastOkayAt = new Date('2026-12-02T00:00:00.000Z');
@@ -24,6 +27,8 @@ describe('Adaptive learning path', () => {
   ): LinkedLessonRecord => ({
     id,
     title: id,
+    sectionId: 'section',
+    sectionTitle: 'Course section',
     sectionIndex: 1,
     lessonIndex,
     skillIds,
@@ -32,6 +37,7 @@ describe('Adaptive learning path', () => {
   });
 
   const course = (): AdaptiveCourseRecord => ({
+    assessments: [],
     skills: [
       {
         id: 'untouched',
@@ -97,6 +103,70 @@ describe('Adaptive learning path', () => {
       })),
     );
     expect(path.recommendations).toEqual([]);
+  });
+
+  it('groups selected lessons with their quizzes and keeps the other course quizzes accessible', async () => {
+    const data = course();
+    const shared = lesson('shared', 1, ['weak', 'review'], lastOkayAt);
+    data.lessons = [shared, lesson('later', 2, ['untouched'])];
+    data.assessments = [
+      {
+        id: 'attached',
+        title: 'Attached quiz',
+        afterLessonId: shared.id,
+        isCertificateQuiz: false,
+        availableFrom: null,
+        availableUntil: null,
+      },
+      {
+        id: 'later-quiz',
+        title: 'Later quiz',
+        afterLessonId: 'later',
+        isCertificateQuiz: false,
+        availableFrom: null,
+        availableUntil: null,
+      },
+      {
+        id: 'hidden-anchor',
+        title: 'Unplaced quiz',
+        afterLessonId: 'hidden',
+        isCertificateQuiz: false,
+        availableFrom: null,
+        availableUntil: null,
+      },
+    ];
+
+    const path = await makeService(data).getCoursePath('learner', 'course');
+    expect(path.sections).toEqual([
+      expect.objectContaining({
+        id: shared.sectionId,
+        lessons: [
+          expect.objectContaining({
+            id: shared.id,
+            assessments: [expect.objectContaining({ id: 'attached' })],
+          }),
+        ],
+      }),
+    ]);
+    expect(path.courseAssessments).toEqual([
+      expect.objectContaining({ id: 'later-quiz' }),
+      expect.objectContaining({ id: 'hidden-anchor', afterLessonId: null }),
+    ]);
+  });
+
+  it('offers lessons without skills until the learner explicitly finishes them', async () => {
+    const data = course();
+    const unlinked = lesson('unlinked', 1, []);
+    data.lessons = [unlinked, lesson('later', 2, ['untouched'])];
+    const service = makeService(data);
+
+    expect(
+      (await service.getCoursePath('learner', 'course')).sections[0].lessons,
+    ).toEqual([expect.objectContaining({ id: unlinked.id })]);
+    unlinked.firstCompletedAt = revisitedAt;
+    expect((await service.getCoursePath('learner', 'course')).sections).toEqual(
+      [],
+    );
   });
 
   it('removes only the review reason after completing a shared recommendation', async () => {

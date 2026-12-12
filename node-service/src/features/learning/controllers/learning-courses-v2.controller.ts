@@ -43,7 +43,7 @@ export class LearnerCoursesV2Controller {
   ) {}
 
   @Get(':courseId')
-  @Throttle({ default: { ttl: 60, limit: 120 } })
+  @Throttle({ default: { ttl: 60_000, limit: 120 } })
   @ApiOperation({ summary: 'Get lightweight course shell for learning' })
   @ApiOkResponse({ type: LearningCourseOverviewResponseDto })
   @ApiUnauthorizedResponse({ description: 'Invalid or missing access token' })
@@ -55,7 +55,7 @@ export class LearnerCoursesV2Controller {
   }
 
   @Get(':courseId/sections')
-  @Throttle({ default: { ttl: 60, limit: 120 } })
+  @Throttle({ default: { ttl: 60_000, limit: 120 } })
   @ApiOperation({ summary: 'Get paginated learning sections for a course' })
   @ApiOkResponse({ type: PaginatedLearningSectionsResponseDto })
   @ApiUnauthorizedResponse({ description: 'Invalid or missing access token' })
@@ -72,7 +72,7 @@ export class LearnerCoursesV2Controller {
   }
 
   @Get(':courseId/sections/:sectionId/lessons')
-  @Throttle({ default: { ttl: 60, limit: 120 } })
+  @Throttle({ default: { ttl: 60_000, limit: 120 } })
   @ApiOperation({ summary: 'Get paginated lessons for one learning section' })
   @ApiOkResponse({ type: PaginatedLearningLessonsResponseDto })
   @ApiUnauthorizedResponse({ description: 'Invalid or missing access token' })
@@ -91,7 +91,7 @@ export class LearnerCoursesV2Controller {
   }
 
   @Get(':courseId/lessons/:lessonId')
-  @Throttle({ default: { ttl: 60, limit: 120 } })
+  @Throttle({ default: { ttl: 60_000, limit: 120 } })
   @ApiOperation({ summary: 'Get one learning lesson with its files' })
   @ApiOkResponse({ type: LearningLessonDetailResponseDto })
   @ApiUnauthorizedResponse({ description: 'Invalid or missing access token' })

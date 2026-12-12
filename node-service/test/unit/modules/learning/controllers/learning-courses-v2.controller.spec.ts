@@ -48,8 +48,8 @@ jest.mock(
 );
 
 import { Test, TestingModule } from '@nestjs/testing';
-import { LearningCoursesV2Service } from '../services/learning-courses-v2.service';
-import { LearnerCoursesV2Controller } from './learning-courses-v2.controller';
+import { LearningCoursesV2Service } from '../../../../../src/features/learning/services/learning-courses-v2.service';
+import { LearnerCoursesV2Controller } from '../../../../../src/features/learning/controllers/learning-courses-v2.controller';
 
 const learnerId = '11111111-1111-4111-8111-111111111111';
 const courseId = '22222222-2222-4222-8222-222222222222';

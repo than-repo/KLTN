@@ -168,6 +168,20 @@ export class AuthService {
     }
   }
 
+  async getSessionPrincipal(refreshToken: unknown) {
+    if (typeof refreshToken !== 'string' || !refreshToken) {
+      throw new UnauthorizedException('Sign in to access lesson media');
+    }
+
+    const session =
+      await this.authRepository.findRefreshTokenByToken(refreshToken);
+    if (!session?.user?.isActive) {
+      throw new UnauthorizedException('Sign in to access lesson media');
+    }
+
+    return { id: session.user.id, role: session.user.role };
+  }
+
   //REFRESH TOKEN METHOD
   async refreshToken(
     refreshToken: string | undefined,

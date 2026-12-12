@@ -13,6 +13,8 @@ export interface AdaptiveSkillRecord {
 export interface LinkedLessonRecord {
   id: string;
   title: string;
+  sectionId: string;
+  sectionTitle: string;
   sectionIndex: number;
   lessonIndex: number;
   skillIds: string[];
@@ -20,10 +22,20 @@ export interface LinkedLessonRecord {
   lastCompletedAt: Date | null;
 }
 
+export interface AdaptiveAssessmentRecord {
+  id: string;
+  title: string;
+  afterLessonId: string | null;
+  isCertificateQuiz: boolean;
+  availableFrom: Date | null;
+  availableUntil: Date | null;
+}
+
 export interface AdaptiveCourseRecord {
   skills: AdaptiveSkillRecord[];
   /** Visible lessons in curriculum order. */
   lessons: LinkedLessonRecord[];
+  assessments: AdaptiveAssessmentRecord[];
 }
 
 export interface IAdaptiveLearningReadRepository {
