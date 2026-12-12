@@ -31,6 +31,7 @@ import {
 import { ReviewerDecisionModal } from "./reviewer-decision-modal";
 
 import { ReviewerCurriculum } from "./reviewer-curriculum";
+import { reviewerTasksHref } from "../utils/reviewer-nav";
 import {
   primaryReviewButton,
   secondaryReviewButton,
@@ -113,7 +114,7 @@ export function ReviewerWorkspaceContent() {
           <div className="mt-3 flex">
             <button
               type="button"
-              onClick={() => router.push("/reviewer/courses")}
+              onClick={() => router.push(reviewerTasksHref)}
               className={secondaryReviewButton}
             >
               Back to My Review Tasks
@@ -141,7 +142,7 @@ export function ReviewerWorkspaceContent() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link
           className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-fine:min-h-9"
-          href="/reviewer/courses"
+          href={reviewerTasksHref}
         >
           <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
           Back to tasks
@@ -331,7 +332,7 @@ export function ReviewerWorkspaceContent() {
               },
               accessToken,
             );
-            router.push("/reviewer/courses");
+            router.push(reviewerTasksHref);
           } catch (err) {
             setSubmitError(
               err instanceof Error

@@ -16,18 +16,24 @@ import { useAuth } from "@/features/auth/hooks/use-auth";
 import { ApiError } from "@/lib/api/client";
 
 import { getReviewerReviewWorkspace } from "../api/reviewer-api";
-import type { ReviewerCourseReviewWorkspace } from "../types/reviewer";
+import type {
+  ReviewerCourseReviewWorkspace,
+  ReviewerFileMedia,
+} from "../types/reviewer";
 
 type PreviewLesson = {
   id: string;
   title: string;
   description?: string | null;
+  lessonIndex?: number;
+  files?: ReviewerFileMedia[];
 };
 
 type PreviewSection = {
   id: string;
   title: string;
   description?: string | null;
+  isActive?: boolean;
   lessons: PreviewLesson[];
 };
 
@@ -71,10 +77,19 @@ function normalizeReviewerWorkspace(
         id: String(section.id ?? ""),
         title: String(section.title ?? ""),
         description: section.description as string | null | undefined,
+        isActive:
+          typeof section.isActive === "boolean" ? section.isActive : undefined,
         lessons: (rawLessons as RawLesson[]).map((lesson: RawLesson) => ({
           id: String(lesson.id ?? ""),
           title: String(lesson.title ?? ""),
           description: lesson.description as string | null | undefined,
+          lessonIndex:
+            typeof lesson.lessonIndex === "number"
+              ? lesson.lessonIndex
+              : undefined,
+          files: Array.isArray(lesson.files)
+            ? (lesson.files as ReviewerFileMedia[])
+            : undefined,
         })),
       };
     }),
