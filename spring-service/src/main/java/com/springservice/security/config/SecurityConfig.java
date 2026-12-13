@@ -65,7 +65,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/payments/**").hasRole("LEARNER")
                         .requestMatchers("/api/wishlist/**").hasRole("LEARNER")
                         .requestMatchers("/api/learning/**").hasRole("LEARNER")
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/**", "/api/admin/analytics/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .authenticationEntryPoint(new CustomAuthenticationEntryPoint())
