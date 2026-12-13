@@ -1,9 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getYoutubeEmbedUrl } from "@/features/learning/utils/media-url";
 import { isValidUrl } from "../../utils/lesson-media";
 import type { MediaType } from "../../types/instructor-course";
+
+export function LessonUploadPreview({ file }: { file: File }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const url = URL.createObjectURL(file);
+    video.src = url;
+    return () => {
+      video.removeAttribute("src");
+      video.load();
+      URL.revokeObjectURL(url);
+    };
+  }, [file]);
+
+  return (
+    <video
+      aria-label={file.name}
+      className="aspect-video w-full max-w-md rounded-md bg-black"
+      controls
+      playsInline
+      preload="metadata"
+      ref={videoRef}
+    />
+  );
+}
 
 export function LessonMediaPreview({
   url,

@@ -14,13 +14,13 @@ jest.mock(
 
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { EnrollmentsService } from '../../enrollments/services/enrollments.service';
+import { EnrollmentsService } from '../../../../../src/features/enrollments/services/enrollments.service';
 import type {
   CourseForLearningModel,
   ILearningCourseRepository,
-} from '../interfaces/learning-course.repository.interface';
-import { LEARNING_COURSE_REPOSITORY } from '../repositories/learning-course.repository.token';
-import { LearningCoursesService } from './learning-courses.service';
+} from '../../../../../src/features/learning/interfaces/learning-course.repository.interface';
+import { LEARNING_COURSE_REPOSITORY } from '../../../../../src/features/learning/repositories/learning-course.repository.token';
+import { LearningCoursesService } from '../../../../../src/features/learning/services/learning-courses.service';
 
 type LearningCourseRepositoryMock = jest.Mocked<ILearningCourseRepository>;
 

@@ -3,6 +3,10 @@
 import { useId, useState, type KeyboardEvent } from "react";
 
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
+import {
+  isLocalLessonMediaUrl,
+  resolveLessonMediaUrl,
+} from "@/lib/api/lesson-media-url";
 import type {
   LearningFile,
   LearningLessonDetail,
@@ -143,12 +147,14 @@ function LessonResources({ files }: { files: LearningFile[] }) {
 }
 
 function ResourceCard({ file, index }: { file: LearningFile; index: number }) {
+  const downloadsFile =
+    file.type === "DOCUMENT" && isLocalLessonMediaUrl(file.url);
   return (
     <a
       className="grid grid-cols-[42px_minmax(0,1fr)] gap-3 rounded-md border border-border bg-background p-3 transition-colors hover:border-primary hover:text-primary"
-      href={file.url}
+      href={resolveLessonMediaUrl(file.url)}
       rel="noreferrer"
-      target="_blank"
+      target={downloadsFile ? undefined : "_blank"}
     >
       <span
         aria-hidden="true"
@@ -161,7 +167,7 @@ function ResourceCard({ file, index }: { file: LearningFile; index: number }) {
           {mediaTypeLabels[file.type]} {index + 1}
         </span>
         <span className="mt-1 block text-sm text-muted-foreground">
-          Opens in a new tab
+          {downloadsFile ? "Downloads the file" : "Opens in a new tab"}
         </span>
       </span>
     </a>

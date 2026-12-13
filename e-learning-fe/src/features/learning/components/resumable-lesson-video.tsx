@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api/client";
 import {
+  isLocalLessonMediaUrl,
+  resolveLessonMediaUrl,
+} from "@/lib/api/lesson-media-url";
+import {
   getLearningLessonProgress,
   saveLearningPlayback,
 } from "../api/learning-progress-api";
@@ -40,6 +44,7 @@ export function ResumableLessonVideo({
   const pending = useRef<number | undefined>(undefined);
   const writing = useRef(false);
   const [message, setMessage] = useState<string>();
+  const [playbackError, setPlaybackError] = useState(false);
   const mediaId = file.id;
   const mediaVersion = progress?.mediaVersion;
 
@@ -140,10 +145,16 @@ export function ResumableLessonVideo({
       <video
         className="h-full max-h-[70vh] w-full bg-black"
         controls
+        crossOrigin={
+          isLocalLessonMediaUrl(file.url) ? "use-credentials" : undefined
+        }
+        playsInline
         preload="metadata"
         ref={videoRef}
-        src={file.url}
+        src={resolveLessonMediaUrl(file.url)}
+        onError={() => setPlaybackError(true)}
         onLoadedMetadata={({ currentTarget: video }) => {
+          setPlaybackError(false);
           if (savedPosition > 0 && Number.isFinite(video.duration)) {
             video.currentTime = Math.min(savedPosition, video.duration);
           }
@@ -164,6 +175,11 @@ export function ResumableLessonVideo({
       >
         Your browser does not support the video element.
       </video>
+      {playbackError ? (
+        <p className="px-3 py-2 text-sm" role="alert">
+          Could not load the video. Try reopening the lesson.
+        </p>
+      ) : null}
       {message && (
         <p className="px-3 py-2 text-sm" role="status">
           {message}

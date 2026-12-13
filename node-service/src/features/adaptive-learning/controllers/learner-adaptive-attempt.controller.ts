@@ -10,8 +10,8 @@ import {
 } from '@nestjs/common';
 import {
   ApiAcceptedResponse,
+  ApiBadRequestResponse,
   ApiBearerAuth,
-  ApiConflictResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -56,7 +56,7 @@ export class LearnerAdaptiveAttemptController {
   @ApiNotFoundResponse({
     description: 'Attempt not found in this course for the learner',
   })
-  @ApiConflictResponse({ description: 'Attempt is not a graded quiz' })
+  @ApiBadRequestResponse({ description: 'Attempt is not a graded quiz' })
   async getAttemptPath(
     @CurrentUser('sub') learnerId: string,
     @Param('courseId', ParseUUIDPipe) courseId: string,

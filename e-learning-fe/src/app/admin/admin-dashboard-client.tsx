@@ -3,8 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
-import { DashboardWelcomeHeader } from "@/components/layout/dashboard-welcome-header";
-import { useAuth } from "@/features/auth/hooks/use-auth";
+import { AdminAnalytics } from "@/features/admin/components/admin-analytics";
 
 import { adminNavLinks } from "@/features/admin/utils/admin-nav";
 
@@ -38,18 +37,9 @@ const workflows = [
 ];
 
 export function AdminDashboardClient() {
-  const { user } = useAuth();
-
   return (
-    <div className="grid min-w-0 gap-4">
-      <div className="[&_h2]:text-lg [&_h2]:leading-tight [&_p]:text-sm [&_p]:leading-6">
-        <DashboardWelcomeHeader
-          compact
-          role="ADMIN"
-          userName={user?.fullName}
-          userRole="ADMIN"
-        />
-      </div>
+    <div className="grid min-w-0 gap-5">
+      <AdminAnalytics />
       <div className="grid min-w-0 gap-4 @3xl:grid-cols-2">
         {workflows.map(({ title, items }) => (
           <section

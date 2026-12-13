@@ -1,5 +1,5 @@
 import { apiRequest } from "@/lib/api/client";
-import { getSpringApiBaseUrl } from "@/lib/config/env";
+import { buildLearningV2Url } from "./learning-course-api";
 import type {
   LearningCompletion,
   LearningCourseProgress,
@@ -10,10 +10,12 @@ import type {
 export function getLearningCourseProgress(
   courseId: string,
   accessToken: string,
+  signal?: AbortSignal,
 ) {
   return apiRequest<LearningCourseProgress>(courseUrl(courseId) + "/progress", {
     accessToken,
     cache: "no-store",
+    signal,
     timeoutMs: 4000,
   });
 }
@@ -23,6 +25,7 @@ export function getLearningLessonProgress(
   lessonId: string,
   accessToken: string,
   mediaId?: string,
+  signal?: AbortSignal,
 ) {
   const query = mediaId ? "?" + new URLSearchParams({ mediaId }) : "";
   return apiRequest<LearningLessonProgress>(
@@ -30,6 +33,7 @@ export function getLearningLessonProgress(
     {
       accessToken,
       cache: "no-store",
+      signal,
       timeoutMs: 4000,
     },
   );
@@ -46,17 +50,16 @@ export function recordLessonVisit(
   });
 }
 
-export function setLearningLessonCompletion(
+export function finishLearningLesson(
   courseId: string,
   lessonId: string,
   accessToken: string,
-  completed: boolean,
 ) {
   return apiRequest<LearningCompletion>(
     lessonUrl(courseId, lessonId) + "/completion",
     {
       accessToken,
-      method: completed ? "PUT" : "DELETE",
+      method: "POST",
     },
   );
 }
@@ -79,10 +82,8 @@ export function saveLearningPlayback(
 }
 
 function courseUrl(courseId: string) {
-  return (
-    getSpringApiBaseUrl() +
-    "/api/learning/courses/" +
-    encodeURIComponent(courseId)
+  return buildLearningV2Url(
+    `/learning/courses/${encodeURIComponent(courseId)}`,
   );
 }
 

@@ -1,1 +1,11 @@
 mvnw.cmd spring-boot:run
+
+pw
+$env:SERVER_ADDRESS = '127.0.0.1'
+$env:SPRING_FLYWAY_ENABLED = 'false'
+mvn spring-boot:run
+
+cmd
+set "SERVER_ADDRESS=127.0.0.1"
+set "SPRING_FLYWAY_ENABLED=false"
+mvn spring-boot:run

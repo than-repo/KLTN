@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Check, Minus, X } from "lucide-react";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { useAttemptResult } from "../hooks/use-attempt-result";
@@ -329,6 +330,12 @@ export function AttemptResult({
           <ArrowLeft aria-hidden="true" size={16} />
           Back to assessment
         </button>
+        <Link
+          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          href={`/courses/${courseSlug}/learn${result.status === "PASSED" || result.status === "FAILED" ? `?fromAttempt=${encodeURIComponent(attemptId)}` : ""}`}
+        >
+          Return to learning path
+        </Link>
         <p className="mt-2 text-sm font-medium text-muted-foreground">
           Quiz result · Attempt {result.attemptNumber}
         </p>

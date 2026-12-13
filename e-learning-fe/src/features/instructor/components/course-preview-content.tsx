@@ -8,6 +8,7 @@ import { CourseImage } from "@/features/courses/components/course-image";
 import { formatCourseLanguage } from "@/features/courses/utils/course-data";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { resolveLessonMediaUrl } from "@/lib/api/lesson-media-url";
 
 import {
   getInstructorCourseSections,
@@ -406,7 +407,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
                                   {mediaTypeLabels[file.type] ?? "File"}:{" "}
                                   <a
                                     className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
-                                    href={file.url}
+                                    href={resolveLessonMediaUrl(file.url)}
                                     rel="noreferrer"
                                     target="_blank"
                                   >
@@ -415,7 +416,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
                                   <LessonMediaDisclosure
                                     label={file.filename || "Lesson media"}
                                     type={file.type}
-                                    url={file.url}
+                                    url={resolveLessonMediaUrl(file.url)}
                                   />
                                 </li>
                               ))}

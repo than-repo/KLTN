@@ -632,16 +632,18 @@ function UsersTable({
                     <span aria-hidden="true" className={tableStyles.label}>
                       Role
                     </span>
-                    <Badge variant="action">{formatEnumLabel(user.role)}</Badge>
+                    <Badge className="whitespace-nowrap" variant="action">
+                      {formatEnumLabel(user.role)}
+                    </Badge>
                   </td>
                   <td role="cell" className="px-3 py-3">
                     <span aria-hidden="true" className={tableStyles.label}>
                       Status
                     </span>
                     <div className="flex flex-wrap gap-2">
-                      <Badge variant={user.isActive ? "action" : "neutral"}>
-                        {user.isActive ? "Active" : "Inactive"}
-                      </Badge>
+                      {!user.isActive && (
+                        <Badge variant="neutral">Inactive</Badge>
+                      )}
                       <Badge
                         variant={user.emailVerified ? "action" : "neutral"}
                       >

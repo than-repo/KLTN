@@ -25,7 +25,7 @@ jest.mock(
 );
 
 import { CourseStatus } from 'generated/prisma/enums';
-import { LearningCourseV2Repository } from './learning-course-v2.repository';
+import { LearningCourseV2Repository } from '../../../../../src/features/learning/repositories/learning-course-v2.repository';
 
 type PrismaServiceMock = {
   $transaction: jest.Mock;

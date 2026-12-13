@@ -7,6 +7,7 @@ export interface FileMedia {
   id: string;
   lessonId: string;
   cloudinaryPublicId?: string | null;
+  localStorageKey?: string | null;
   url: string;
   type: MediaTypeEnum;
   filename?: string | null;
@@ -26,6 +27,20 @@ export interface CreateFileMediaInput {
   filename?: string | null;
   mimeType?: string | null;
   sizeInBytes?: number | null;
+}
+
+export interface LessonMediaScope {
+  courseId: string;
+  sectionId: string;
+  lessonId: string;
+  instructorId: string;
+}
+
+export interface LocalLessonMedia extends FileMedia {
+  localStorageKey: string;
+  sectionId: string;
+  courseId: string;
+  visibleToLearners: boolean;
 }
 
 /** Input for updating an existing file media */
@@ -71,6 +86,13 @@ export interface FindManyFileMediaParams {
 export interface IFileMediaRepository {
   // Basic CRUD
   create(input: CreateFileMediaInput): Promise<FileMedia>;
+
+  createLocal(
+    scope: LessonMediaScope,
+    input: CreateFileMediaInput & { id: string; localStorageKey: string },
+  ): Promise<FileMedia | null>;
+
+  findLocal(id: string): Promise<LocalLessonMedia | null>;
 
   findById(id: string): Promise<FileMedia | null>;
 

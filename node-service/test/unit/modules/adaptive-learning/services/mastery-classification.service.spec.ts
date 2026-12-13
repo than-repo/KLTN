@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
-import { UNASSESSED_SKILL } from '../interfaces/mastery-job.repository.interface';
-import { MasteryClassificationService } from './mastery-classification.service';
+import { UNASSESSED_SKILL } from '../../../../../src/features/adaptive-learning/interfaces/mastery-job.repository.interface';
+import { MasteryClassificationService } from '../../../../../src/features/adaptive-learning/services/mastery-classification.service';
 
 describe('Mastery classification', () => {
   const policy = new MasteryClassificationService(

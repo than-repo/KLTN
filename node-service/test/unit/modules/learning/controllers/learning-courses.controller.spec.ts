@@ -41,9 +41,9 @@ jest.mock(
 );
 
 import { Test, TestingModule } from '@nestjs/testing';
-import { CourseLearningResponseDto } from '../dtos/course-learner-response.dto';
-import { LearningCoursesService } from '../services/learning-courses.service';
-import { LearnerCoursesController } from './learning-courses.controller';
+import { CourseLearningResponseDto } from '../../../../../src/features/learning/dtos/course-learner-response.dto';
+import { LearningCoursesService } from '../../../../../src/features/learning/services/learning-courses.service';
+import { LearnerCoursesController } from '../../../../../src/features/learning/controllers/learning-courses.controller';
 
 const learnerId = '11111111-1111-4111-8111-111111111111';
 const courseId = '22222222-2222-4222-8222-222222222222';

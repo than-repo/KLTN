@@ -7,15 +7,15 @@ export const LESSON_COMPLETION_GROUP = 'learning:lesson-completion';
 export class LearnerLessonCompletionDto {
   @ApiProperty()
   @Expose({ groups: [LESSON_COMPLETION_GROUP] })
-  lessonId: string;
+  lessonId!: string;
 
   @ApiProperty({ type: Date })
   @Expose({ groups: [LESSON_COMPLETION_GROUP] })
-  firstCompletedAt: Date;
+  firstCompletedAt!: Date;
 
   @ApiProperty({ type: Date })
   @Expose({ groups: [LESSON_COMPLETION_GROUP] })
-  lastCompletedAt: Date;
+  lastCompletedAt!: Date;
 }
 
 export class LearningPaginationMetaDto {

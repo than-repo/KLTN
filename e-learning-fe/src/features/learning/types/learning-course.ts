@@ -45,20 +45,6 @@ export type CourseLearningResponse = {
   title: string;
 };
 
-export type LearningPaginationMeta = {
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-  limit: number;
-  page: number;
-  total: number;
-  totalPages: number;
-};
-
-export type LearningPaginationQuery = {
-  limit?: number;
-  page?: number;
-};
-
 export type LearningCourseOverview = {
   contentSummary: {
     lessonCount: number;
@@ -69,14 +55,6 @@ export type LearningCourseOverview = {
   shortDescription: string;
   slug: string;
   thumbnailUrl?: string | null;
-  title: string;
-};
-
-export type LearningSectionSummary = {
-  description?: string | null;
-  id: string;
-  lessonCount: number;
-  sectionIndex: number;
   title: string;
 };
 
@@ -107,10 +85,39 @@ export type LearningPlayback = {
 };
 
 export type LearningCompletion = {
-  completedAt: string | null;
-  completedLessons: number;
-  totalLessons: number;
-  progressPercentage: number;
+  lessonId: string;
+  firstCompletedAt: string;
+  lastCompletedAt: string;
+};
+
+export type AdaptivePathAssessment = {
+  id: string;
+  title: string;
+  isCertificateQuiz: boolean;
+};
+
+export type AdaptivePathLesson = {
+  id: string;
+  title: string;
+  lessonIndex: number;
+  reasons: {
+    skillId: string;
+    skillName: string;
+    action: "BUILD_SKILL" | "REFRESH_SKILL";
+  }[];
+  relatedLessons: { lessonId: string; title: string }[];
+  assessments: AdaptivePathAssessment[];
+};
+
+export type AdaptiveLearningPath = {
+  mode: "INITIAL" | "ADAPTIVE";
+  sections: {
+    id: string;
+    title: string;
+    sectionIndex: number;
+    lessons: AdaptivePathLesson[];
+  }[];
+  courseAssessments: AdaptivePathAssessment[];
 };
 
 export type LearningCourseProgress = {
@@ -119,16 +126,6 @@ export type LearningCourseProgress = {
   totalLessons: number;
   progressPercentage: number;
   resumeLessonId: string | null;
-};
-
-export type LearningSectionsResponse = {
-  data: LearningSectionSummary[];
-  meta: LearningPaginationMeta;
-};
-
-export type LearningSectionLessonsResponse = {
-  data: LearningLessonSummary[];
-  meta: LearningPaginationMeta;
 };
 
 export type LearningAssessmentType = "QUIZ";

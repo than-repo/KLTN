@@ -38,6 +38,7 @@ export type FileMediaMinAggregateOutputType = {
   id: string | null
   lessonId: string | null
   cloudinaryPublicId: string | null
+  localStorageKey: string | null
   url: string | null
   type: $Enums.MediaTypeEnum | null
   filename: string | null
@@ -52,6 +53,7 @@ export type FileMediaMaxAggregateOutputType = {
   id: string | null
   lessonId: string | null
   cloudinaryPublicId: string | null
+  localStorageKey: string | null
   url: string | null
   type: $Enums.MediaTypeEnum | null
   filename: string | null
@@ -66,6 +68,7 @@ export type FileMediaCountAggregateOutputType = {
   id: number
   lessonId: number
   cloudinaryPublicId: number
+  localStorageKey: number
   url: number
   type: number
   filename: number
@@ -90,6 +93,7 @@ export type FileMediaMinAggregateInputType = {
   id?: true
   lessonId?: true
   cloudinaryPublicId?: true
+  localStorageKey?: true
   url?: true
   type?: true
   filename?: true
@@ -104,6 +108,7 @@ export type FileMediaMaxAggregateInputType = {
   id?: true
   lessonId?: true
   cloudinaryPublicId?: true
+  localStorageKey?: true
   url?: true
   type?: true
   filename?: true
@@ -118,6 +123,7 @@ export type FileMediaCountAggregateInputType = {
   id?: true
   lessonId?: true
   cloudinaryPublicId?: true
+  localStorageKey?: true
   url?: true
   type?: true
   filename?: true
@@ -219,6 +225,7 @@ export type FileMediaGroupByOutputType = {
   id: string
   lessonId: string
   cloudinaryPublicId: string | null
+  localStorageKey: string | null
   url: string
   type: $Enums.MediaTypeEnum
   filename: string | null
@@ -256,6 +263,7 @@ export type FileMediaWhereInput = {
   id?: Prisma.StringFilter<"FileMedia"> | string
   lessonId?: Prisma.StringFilter<"FileMedia"> | string
   cloudinaryPublicId?: Prisma.StringNullableFilter<"FileMedia"> | string | null
+  localStorageKey?: Prisma.StringNullableFilter<"FileMedia"> | string | null
   url?: Prisma.StringFilter<"FileMedia"> | string
   type?: Prisma.EnumMediaTypeEnumFilter<"FileMedia"> | $Enums.MediaTypeEnum
   filename?: Prisma.StringNullableFilter<"FileMedia"> | string | null
@@ -272,6 +280,7 @@ export type FileMediaOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   lessonId?: Prisma.SortOrder
   cloudinaryPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  localStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   filename?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -292,6 +301,7 @@ export type FileMediaWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.FileMediaWhereInput[]
   NOT?: Prisma.FileMediaWhereInput | Prisma.FileMediaWhereInput[]
   lessonId?: Prisma.StringFilter<"FileMedia"> | string
+  localStorageKey?: Prisma.StringNullableFilter<"FileMedia"> | string | null
   url?: Prisma.StringFilter<"FileMedia"> | string
   type?: Prisma.EnumMediaTypeEnumFilter<"FileMedia"> | $Enums.MediaTypeEnum
   filename?: Prisma.StringNullableFilter<"FileMedia"> | string | null
@@ -308,6 +318,7 @@ export type FileMediaOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   lessonId?: Prisma.SortOrder
   cloudinaryPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  localStorageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   filename?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -330,6 +341,7 @@ export type FileMediaScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"FileMedia"> | string
   lessonId?: Prisma.StringWithAggregatesFilter<"FileMedia"> | string
   cloudinaryPublicId?: Prisma.StringNullableWithAggregatesFilter<"FileMedia"> | string | null
+  localStorageKey?: Prisma.StringNullableWithAggregatesFilter<"FileMedia"> | string | null
   url?: Prisma.StringWithAggregatesFilter<"FileMedia"> | string
   type?: Prisma.EnumMediaTypeEnumWithAggregatesFilter<"FileMedia"> | $Enums.MediaTypeEnum
   filename?: Prisma.StringNullableWithAggregatesFilter<"FileMedia"> | string | null
@@ -343,6 +355,7 @@ export type FileMediaScalarWhereWithAggregatesInput = {
 export type FileMediaCreateInput = {
   id?: string
   cloudinaryPublicId?: string | null
+  localStorageKey?: string | null
   url: string
   type: $Enums.MediaTypeEnum
   filename?: string | null
@@ -359,6 +372,7 @@ export type FileMediaUncheckedCreateInput = {
   id?: string
   lessonId: string
   cloudinaryPublicId?: string | null
+  localStorageKey?: string | null
   url: string
   type: $Enums.MediaTypeEnum
   filename?: string | null
@@ -373,6 +387,7 @@ export type FileMediaUncheckedCreateInput = {
 export type FileMediaUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -389,6 +404,7 @@ export type FileMediaUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   lessonId?: Prisma.StringFieldUpdateOperationsInput | string
   cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -404,6 +420,7 @@ export type FileMediaCreateManyInput = {
   id?: string
   lessonId: string
   cloudinaryPublicId?: string | null
+  localStorageKey?: string | null
   url: string
   type: $Enums.MediaTypeEnum
   filename?: string | null
@@ -417,6 +434,7 @@ export type FileMediaCreateManyInput = {
 export type FileMediaUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -431,6 +449,7 @@ export type FileMediaUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   lessonId?: Prisma.StringFieldUpdateOperationsInput | string
   cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -461,6 +480,7 @@ export type FileMediaCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   lessonId?: Prisma.SortOrder
   cloudinaryPublicId?: Prisma.SortOrder
+  localStorageKey?: Prisma.SortOrder
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   filename?: Prisma.SortOrder
@@ -479,6 +499,7 @@ export type FileMediaMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   lessonId?: Prisma.SortOrder
   cloudinaryPublicId?: Prisma.SortOrder
+  localStorageKey?: Prisma.SortOrder
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   filename?: Prisma.SortOrder
@@ -493,6 +514,7 @@ export type FileMediaMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   lessonId?: Prisma.SortOrder
   cloudinaryPublicId?: Prisma.SortOrder
+  localStorageKey?: Prisma.SortOrder
   url?: Prisma.SortOrder
   type?: Prisma.SortOrder
   filename?: Prisma.SortOrder
@@ -577,6 +599,7 @@ export type FileMediaUpdateOneWithoutPlaybackProgressNestedInput = {
 export type FileMediaCreateWithoutLessonInput = {
   id?: string
   cloudinaryPublicId?: string | null
+  localStorageKey?: string | null
   url: string
   type: $Enums.MediaTypeEnum
   filename?: string | null
@@ -591,6 +614,7 @@ export type FileMediaCreateWithoutLessonInput = {
 export type FileMediaUncheckedCreateWithoutLessonInput = {
   id?: string
   cloudinaryPublicId?: string | null
+  localStorageKey?: string | null
   url: string
   type: $Enums.MediaTypeEnum
   filename?: string | null
@@ -635,6 +659,7 @@ export type FileMediaScalarWhereInput = {
   id?: Prisma.StringFilter<"FileMedia"> | string
   lessonId?: Prisma.StringFilter<"FileMedia"> | string
   cloudinaryPublicId?: Prisma.StringNullableFilter<"FileMedia"> | string | null
+  localStorageKey?: Prisma.StringNullableFilter<"FileMedia"> | string | null
   url?: Prisma.StringFilter<"FileMedia"> | string
   type?: Prisma.EnumMediaTypeEnumFilter<"FileMedia"> | $Enums.MediaTypeEnum
   filename?: Prisma.StringNullableFilter<"FileMedia"> | string | null
@@ -648,6 +673,7 @@ export type FileMediaScalarWhereInput = {
 export type FileMediaCreateWithoutPlaybackProgressInput = {
   id?: string
   cloudinaryPublicId?: string | null
+  localStorageKey?: string | null
   url: string
   type: $Enums.MediaTypeEnum
   filename?: string | null
@@ -663,6 +689,7 @@ export type FileMediaUncheckedCreateWithoutPlaybackProgressInput = {
   id?: string
   lessonId: string
   cloudinaryPublicId?: string | null
+  localStorageKey?: string | null
   url: string
   type: $Enums.MediaTypeEnum
   filename?: string | null
@@ -692,6 +719,7 @@ export type FileMediaUpdateToOneWithWhereWithoutPlaybackProgressInput = {
 export type FileMediaUpdateWithoutPlaybackProgressInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -707,6 +735,7 @@ export type FileMediaUncheckedUpdateWithoutPlaybackProgressInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   lessonId?: Prisma.StringFieldUpdateOperationsInput | string
   cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -720,6 +749,7 @@ export type FileMediaUncheckedUpdateWithoutPlaybackProgressInput = {
 export type FileMediaCreateManyLessonInput = {
   id?: string
   cloudinaryPublicId?: string | null
+  localStorageKey?: string | null
   url: string
   type: $Enums.MediaTypeEnum
   filename?: string | null
@@ -733,6 +763,7 @@ export type FileMediaCreateManyLessonInput = {
 export type FileMediaUpdateWithoutLessonInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -747,6 +778,7 @@ export type FileMediaUpdateWithoutLessonInput = {
 export type FileMediaUncheckedUpdateWithoutLessonInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -761,6 +793,7 @@ export type FileMediaUncheckedUpdateWithoutLessonInput = {
 export type FileMediaUncheckedUpdateManyWithoutLessonInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  localStorageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   url?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumMediaTypeEnumFieldUpdateOperationsInput | $Enums.MediaTypeEnum
   filename?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -806,6 +839,7 @@ export type FileMediaSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   id?: boolean
   lessonId?: boolean
   cloudinaryPublicId?: boolean
+  localStorageKey?: boolean
   url?: boolean
   type?: boolean
   filename?: boolean
@@ -825,6 +859,7 @@ export type FileMediaSelectScalar = {
   id?: boolean
   lessonId?: boolean
   cloudinaryPublicId?: boolean
+  localStorageKey?: boolean
   url?: boolean
   type?: boolean
   filename?: boolean
@@ -835,7 +870,7 @@ export type FileMediaSelectScalar = {
   deletedAt?: boolean
 }
 
-export type FileMediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lessonId" | "cloudinaryPublicId" | "url" | "type" | "filename" | "mimeType" | "sizeInBytes" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["fileMedia"]>
+export type FileMediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lessonId" | "cloudinaryPublicId" | "localStorageKey" | "url" | "type" | "filename" | "mimeType" | "sizeInBytes" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["fileMedia"]>
 export type FileMediaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lesson?: boolean | Prisma.LessonDefaultArgs<ExtArgs>
   playbackProgress?: boolean | Prisma.FileMedia$playbackProgressArgs<ExtArgs>
@@ -852,6 +887,7 @@ export type $FileMediaPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: string
     lessonId: string
     cloudinaryPublicId: string | null
+    localStorageKey: string | null
     url: string
     type: $Enums.MediaTypeEnum
     filename: string | null
@@ -1234,6 +1270,7 @@ export interface FileMediaFieldRefs {
   readonly id: Prisma.FieldRef<"FileMedia", 'String'>
   readonly lessonId: Prisma.FieldRef<"FileMedia", 'String'>
   readonly cloudinaryPublicId: Prisma.FieldRef<"FileMedia", 'String'>
+  readonly localStorageKey: Prisma.FieldRef<"FileMedia", 'String'>
   readonly url: Prisma.FieldRef<"FileMedia", 'String'>
   readonly type: Prisma.FieldRef<"FileMedia", 'MediaTypeEnum'>
   readonly filename: Prisma.FieldRef<"FileMedia", 'String'>

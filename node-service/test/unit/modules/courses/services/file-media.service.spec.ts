@@ -20,6 +20,8 @@ import type {
 } from '../../../../../src/features/courses/interfaces/file-media.repository.interface';
 import type { CourseAccessService } from '../../../../../src/features/courses/services/course-access.service';
 import { FileMediaService } from '../../../../../src/features/courses/services/file-media.service';
+import type { CoursesService } from '../../../../../src/features/courses/services/courses.service';
+import type { LessonMediaStorage } from '../../../../../src/core/storage/lesson-media/lesson-media.storage';
 
 describe('FileMediaService', () => {
   let fileMediaRepo: jest.Mocked<IFileMediaRepository>;
@@ -27,6 +29,7 @@ describe('FileMediaService', () => {
     Pick<CourseAccessService, 'ensureInstructorCanManageLesson'>
   >;
   let service: FileMediaService;
+  let storage: jest.Mocked<Pick<LessonMediaStorage, 'removeUpload'>>;
 
   const courseId = 'course-1';
   const sectionId = 'section-1';
@@ -52,6 +55,8 @@ describe('FileMediaService', () => {
   beforeEach(() => {
     fileMediaRepo = {
       create: jest.fn().mockResolvedValue(baseMedia),
+      createLocal: jest.fn(),
+      findLocal: jest.fn(),
       findById: jest.fn(),
       findByIdInLesson: jest.fn().mockResolvedValue(baseMedia),
       update: jest.fn(),
@@ -69,9 +74,14 @@ describe('FileMediaService', () => {
       ensureInstructorCanManageLesson: jest.fn().mockResolvedValue(undefined),
     };
 
+    storage = { removeUpload: jest.fn().mockResolvedValue(undefined) };
     service = new FileMediaService(
       fileMediaRepo,
       courseAccessService as unknown as CourseAccessService,
+      {
+        canEditCourse: jest.fn().mockResolvedValue(true),
+      } as unknown as CoursesService,
+      storage as unknown as LessonMediaStorage,
     );
   });
 
@@ -187,6 +197,24 @@ describe('FileMediaService', () => {
   });
 
   describe('updateFileMedia', () => {
+    it('rejects changes to the delivery URL of a local file', async () => {
+      fileMediaRepo.findByIdInLesson.mockResolvedValueOnce({
+        ...baseMedia,
+        localStorageKey: 'library/intro.mp4',
+      });
+
+      await expect(
+        service.updateFileMedia(
+          courseId,
+          sectionId,
+          lessonId,
+          fileMediaId,
+          instructorId,
+          { url: 'https://example.com/replacement.mp4' },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(fileMediaRepo.updateInLesson).not.toHaveBeenCalled();
+    });
     it('updates provided fields (including explicit nulls) via updateInLesson', async () => {
       fileMediaRepo.updateInLesson.mockResolvedValue({
         ...baseMedia,

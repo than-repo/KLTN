@@ -1,4 +1,7 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { MulterModule } from '@nestjs/platform-express';
+import { join } from 'node:path';
 import { CourseRepository } from './repositories/course.repository';
 
 import { PrismaService } from 'src/core/database/prisma.service';
@@ -30,6 +33,19 @@ import { CourseReviewAuthorizationService } from './services/course-review-autho
 import { REVIEWER_CATEGORY_AUTHORIZATION_REPOSITORY } from './repositories/reviewer-category-authorization-repository.token';
 import { ReviewerCategoryAuthorizationRepository } from './repositories/reviewer-category-authorization.repository';
 import { SkillModule } from '../skill/skill.module';
+import { AuthModule } from '../auth/auth.module';
+import { EnrollmentsModule } from '../enrollments/enrollments.module';
+import { LearningModule } from '../learning/learning.module';
+import {
+  LessonMediaStorage,
+  lessonMediaRoot,
+} from '../../core/storage/lesson-media/lesson-media.storage';
+import {
+  InstructorLessonMediaController,
+  LessonMediaContentController,
+  LessonMediaWriteGuard,
+} from './controllers/lesson-media.controller';
+import { LessonMediaService } from './services/lesson-media.service';
 
 @Module({
   providers: [
@@ -69,6 +85,9 @@ import { SkillModule } from '../skill/skill.module';
       useClass: FileMediaRepository,
     },
     FileMediaService,
+    LessonMediaStorage,
+    LessonMediaService,
+    LessonMediaWriteGuard,
 
     //Reviewer
     ReviewerCoursesService,
@@ -84,12 +103,26 @@ import { SkillModule } from '../skill/skill.module';
     },
   ],
   exports: [CourseAccessService, CoursesService],
-  imports: [PrismaModule, forwardRef(() => SkillModule)],
+  imports: [
+    PrismaModule,
+    forwardRef(() => SkillModule),
+    AuthModule,
+    EnrollmentsModule,
+    LearningModule,
+    MulterModule.registerAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        dest: join(lessonMediaRoot(config), '.staging'),
+      }),
+    }),
+  ],
   controllers: [
     PublicCoursesController,
     InstructorCoursesController,
     ReviewerCoursesController,
     AdminCoursesController,
+    InstructorLessonMediaController,
+    LessonMediaContentController,
   ],
 })
 export class CoursesModule {}

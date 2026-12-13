@@ -15,7 +15,14 @@ import {
   PaginatedLearningLessonsResponseDto,
   PaginatedLearningSectionsResponseDto,
 } from '../dtos/v2/learning-course-v2-response.dto';
-import { LearningPaginationQueryDto } from '../dtos/v2/learning-pagination-query.dto';
+import {
+  LearningPaginationQueryDto,
+  MAX_LEARNING_LIMIT,
+} from '../dtos/v2/learning-pagination-query.dto';
+import {
+  PublicCurriculumLessonsDto,
+  PublicCurriculumSectionsDto,
+} from '../dtos/public-curriculum.dto';
 import type {
   ILearningCourseV2Repository,
   PaginatedLearningRepositoryResult,
@@ -24,7 +31,6 @@ import { LEARNING_COURSE_V2_REPOSITORY } from '../repositories/learning-course-v
 
 const DEFAULT_LEARNING_PAGE = 1;
 const DEFAULT_LEARNING_LIMIT = 20;
-const MAX_LEARNING_LIMIT = 50;
 
 @Injectable()
 export class LearningCoursesV2Service {
@@ -63,6 +69,29 @@ export class LearningCoursesV2Service {
     query: LearningPaginationQueryDto,
   ): Promise<PaginatedLearningSectionsResponseDto> {
     await this.assertCanLearn(learnerId, courseId);
+    return this.findPublishedSections(
+      courseId,
+      query,
+      PaginatedLearningSectionsResponseDto,
+    );
+  }
+
+  getPublicCurriculumSections(
+    courseId: string,
+    query: LearningPaginationQueryDto,
+  ): Promise<PublicCurriculumSectionsDto> {
+    return this.findPublishedSections(
+      courseId,
+      query,
+      PublicCurriculumSectionsDto,
+    );
+  }
+
+  private async findPublishedSections<TResponse>(
+    courseId: string,
+    query: LearningPaginationQueryDto,
+    responseType: new () => TResponse,
+  ): Promise<TResponse> {
     await this.assertCourseExists(courseId);
 
     const pagination = this.normalizePagination(query);
@@ -72,7 +101,7 @@ export class LearningCoursesV2Service {
     );
 
     return this.toPaginatedResponse(
-      PaginatedLearningSectionsResponseDto,
+      responseType,
       result,
       pagination.page,
       pagination.limit,
@@ -86,6 +115,33 @@ export class LearningCoursesV2Service {
     query: LearningPaginationQueryDto,
   ): Promise<PaginatedLearningLessonsResponseDto> {
     await this.assertCanLearn(learnerId, courseId);
+    return this.findPublishedLessons(
+      courseId,
+      sectionId,
+      query,
+      PaginatedLearningLessonsResponseDto,
+    );
+  }
+
+  getPublicCurriculumLessons(
+    courseId: string,
+    sectionId: string,
+    query: LearningPaginationQueryDto,
+  ): Promise<PublicCurriculumLessonsDto> {
+    return this.findPublishedLessons(
+      courseId,
+      sectionId,
+      query,
+      PublicCurriculumLessonsDto,
+    );
+  }
+
+  private async findPublishedLessons<TResponse>(
+    courseId: string,
+    sectionId: string,
+    query: LearningPaginationQueryDto,
+    responseType: new () => TResponse,
+  ): Promise<TResponse> {
     await this.assertSectionExists(courseId, sectionId);
 
     const pagination = this.normalizePagination(query);
@@ -96,7 +152,7 @@ export class LearningCoursesV2Service {
     );
 
     return this.toPaginatedResponse(
-      PaginatedLearningLessonsResponseDto,
+      responseType,
       result,
       pagination.page,
       pagination.limit,
@@ -181,12 +237,7 @@ export class LearningCoursesV2Service {
     };
   }
 
-  private toPaginatedResponse<
-    TModel,
-    TResponse extends
-      | PaginatedLearningSectionsResponseDto
-      | PaginatedLearningLessonsResponseDto,
-  >(
+  private toPaginatedResponse<TModel, TResponse>(
     responseType: new () => TResponse,
     result: PaginatedLearningRepositoryResult<TModel>,
     page: number,
