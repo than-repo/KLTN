@@ -1,5 +1,6 @@
 package com.springservice.payment;
 
+import static org.hamcrest.Matchers.endsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -73,6 +74,8 @@ import com.springservice.payment.service.CourseService;
 class CheckoutMySqlTest {
 
     private static final String SIMULATION = "/api/payments/simulation";
+    private static final String ANALYTICS = "/api/admin/analytics";
+    private static final String OFFERS = "/api/public/course-offers";
     private static final int BASE_PRICE = 350_000;
 
     @Autowired private MockMvc mvc;
@@ -121,6 +124,71 @@ class CheckoutMySqlTest {
     }
 
     @Test
+    void reportsAdminAnalyticsByBangkokDateAndExcludesSimulatedRevenue() throws Exception {
+        jdbc.sql("UPDATE users SET createdAt = '2048-01-31 17:00:00' WHERE id IN (?, ?)")
+                .params(learnerId, instructorId).update();
+        analyticsPayment(courseId, 120, "PAID", "VNPAY", "2048-01-31 16:59:59.999");
+        analyticsPayment(courseId, 1000, "PAID", "VNPAY", "2048-01-31 17:00:00");
+        analyticsPayment(secondCourseId, 250, "PAID", "VNPAY", "2048-02-03 16:59:59.999");
+        analyticsPayment(secondCourseId, 4000, "PAID", "VNPAY", "2048-02-03 17:00:00");
+        analyticsPayment(courseId, 7000, "PAID", "SIMULATION", "2048-02-02 00:00:00");
+        analyticsPayment(secondCourseId, 2000, "FAILED", "VNPAY", "2048-02-02 00:00:00");
+        jdbc.sql("""
+                INSERT INTO enrollments (id, userId, courseId, progressPercentage, enrolledAt, updatedAt)
+                VALUES (UUID(), ?, ?, 100, '2048-02-02 17:00:00', UTC_TIMESTAMP(3))
+                """).params(learnerId, secondCourseId).update();
+
+        var admin = jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        String period = "?from=2048-02-01&to=2048-02-03";
+        for (String endpoint : new String[]{"/overview", "/trends", "/courses"}) {
+            mvc.perform(get(ANALYTICS + endpoint + period)).andExpect(status().isUnauthorized());
+            mvc.perform(get(ANALYTICS + endpoint + period).with(instructor(instructorId))).andExpect(status().isForbidden());
+        }
+        mvc.perform(get(ANALYTICS + "/overview" + period).with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.timeZone").value("Asia/Bangkok"))
+                .andExpect(jsonPath("$.current.revenue").value(1250))
+                .andExpect(jsonPath("$.current.paidTransactions").value(2))
+                .andExpect(jsonPath("$.current.newLearners").value(1))
+                .andExpect(jsonPath("$.current.enrollments").value(1))
+                .andExpect(jsonPath("$.previousPeriod.to").value("2048-01-31"))
+                .andExpect(jsonPath("$.previous.revenue").value(120));
+        mvc.perform(get(ANALYTICS + "/trends" + period).with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items.length()").value(3))
+                .andExpect(jsonPath("$.items[0].periodStart").value("2048-02-01"))
+                .andExpect(jsonPath("$.items[0].metrics.revenue").value(1000))
+                .andExpect(jsonPath("$.items[1].metrics.revenue").value(0))
+                .andExpect(jsonPath("$.items[2].metrics.enrollments").value(1));
+        mvc.perform(get(ANALYTICS + "/trends?from=2048-01-31&to=2048-02-03&granularity=MONTH").with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].periodStart").value("2048-01-01"))
+                .andExpect(jsonPath("$.items[0].metrics.revenue").value(120))
+                .andExpect(jsonPath("$.items[1].metrics.revenue").value(1250));
+        mvc.perform(get(ANALYTICS + "/courses" + period + "&size=1").with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].courseId").value(courseId))
+                .andExpect(jsonPath("$.hasNext").value(true));
+        mvc.perform(get(ANALYTICS + "/courses" + period + "&size=1&page=1").with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].courseId").value(secondCourseId))
+                .andExpect(jsonPath("$.hasNext").value(false));
+        mvc.perform(get(ANALYTICS + "/courses" + period + "&sort=ENROLLMENTS").with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].courseId").value(secondCourseId))
+                .andExpect(jsonPath("$.items[0].fullProgressEnrollments").value(1));
+        mvc.perform(get(ANALYTICS + "/overview?from=2048-02-03&to=2048-02-01").with(admin))
+                .andExpect(status().isBadRequest());
+    }
+
+    private void analyticsPayment(String course, int amount, String status, String method, String paidAt) {
+        jdbc.sql("""
+                INSERT INTO payments (id, userId, courseId, amount, status, paymentMethod, paidAt, updatedAt)
+                VALUES (UUID(), ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))
+                """).params(learnerId, course, amount, status, method, paidAt).update();
+    }
+
+    @Test
     void chargesTheMysqlBasePriceAndKeepsItWhenConfirmingAnExistingPayment() throws Exception {
         createPayment(courseId).andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.amount").value(BASE_PRICE))
@@ -132,6 +200,7 @@ class CheckoutMySqlTest {
         jdbc.sql("UPDATE courses SET price = 400000.00 WHERE id = ?").param(courseId).update();
         mvc.perform(post(SIMULATION + "/{paymentId}/confirm", paymentId).with(learner()))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payment.paidAt").value(endsWith("Z")))
                 .andExpect(jsonPath("$.payment.amount").value(BASE_PRICE))
                 .andExpect(jsonPath("$.payment.status").value("PAID"));
         assertEquals(BASE_PRICE, jdbc.sql("SELECT amount FROM payments WHERE id = ?")
@@ -188,6 +257,20 @@ class CheckoutMySqlTest {
                 .andReturn().getResponse().getHeader("Location");
         int discountedPrice = 262_500;
         assertEquals(new BigDecimal("150000"), courseService.getCoursePrice(secondCourseId).price());
+        mvc.perform(get(OFFERS).param("ids", courseId, secondCourseId, UUID.randomUUID().toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(get(OFFERS).param("ids", courseId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].courseId").value(courseId))
+                .andExpect(jsonPath("$[0].originalPrice").value(BASE_PRICE))
+                .andExpect(jsonPath("$[0].salePrice").value(discountedPrice))
+                .andExpect(jsonPath("$[0].discountPercent").value(25));
+
+        jdbc.sql("UPDATE courses SET status = 'DRAFT' WHERE id = ?").param(secondCourseId).update();
+        mvc.perform(get(OFFERS).param("ids", secondCourseId))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        jdbc.sql("UPDATE courses SET status = 'PUBLISHED' WHERE id = ?").param(secondCourseId).update();
 
         createPayment(courseId).andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.amount").value(discountedPrice))
@@ -203,11 +286,33 @@ class CheckoutMySqlTest {
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
         assertEquals(new BigDecimal("350000.00"), courseService.getCoursePrice(courseId).price());
         assertEquals(new BigDecimal("200000.00"), courseService.getCoursePrice(secondCourseId).price());
+        mvc.perform(get(OFFERS).param("ids", courseId + "," + secondCourseId))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
 
         mvc.perform(post(SIMULATION + "/{paymentId}/confirm", paymentId).with(learner()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.amount").value(discountedPrice))
                 .andExpect(jsonPath("$.payment.status").value("PAID"));
+    }
+
+    @Test
+    void listsFeaturedActiveOffersIndependentlyOfCoursePublicationOrder() throws Exception {
+        Instant end = Instant.now().plusSeconds(3600);
+        createPromotion(10, null, end, courseId).andExpect(status().isCreated());
+        createPromotion(25, null, end, secondCourseId).andExpect(status().isCreated());
+
+        mvc.perform(get(OFFERS + "/featured").param("limit", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].courseId").value(secondCourseId))
+                .andExpect(jsonPath("$[0].salePrice").value(150000));
+
+        jdbc.sql("UPDATE courses SET isActive = FALSE WHERE id = ?").param(secondCourseId).update();
+        mvc.perform(get(OFFERS + "/featured"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].courseId").value(courseId));
+        mvc.perform(get(OFFERS + "/featured").param("limit", "0")).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -247,6 +352,8 @@ class CheckoutMySqlTest {
         mvc.perform(get(promotionsPath() + "/courses").with(instructor(instructorId))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
 
+        mvc.perform(get(OFFERS).param("ids", courseId))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
         createPayment(courseId).andExpect(status().isOk()).andExpect(jsonPath("$.payment.amount").value(BASE_PRICE));
     }
 

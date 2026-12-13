@@ -1,6 +1,7 @@
 package com.springservice.payment.service;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ public class CourseService {
     private final CheckoutCourseRepository checkoutCourseRepository;
 
     public record CoursePrice(String id, BigDecimal price, String currency) {}
+    public record CourseOffer(String courseId, BigDecimal originalPrice, BigDecimal salePrice, int discountPercent) {}
 
     public CoursePrice getCoursePrice(String courseId) {
         CoursePriceRow course = checkoutCourseRepository.findPublishedPrice(courseId)
@@ -35,11 +37,37 @@ public class CourseService {
             throw new CourseUnavailableException(courseId, "Invalid course price");
         }
 
-        BigDecimal price = course.price();
-        if (course.discountPercent() != null && price.stripTrailingZeros().scale() <= 0) {
-            price = CoursePricing.discountedVnd(price, course.discountPercent());
-        }
-        return new CoursePrice(course.id(), price, "VND");
+        return new CoursePrice(course.id(), effectivePrice(course), "VND");
+    }
+
+    public List<CourseOffer> getPublishedOffers(List<String> courseIds) {
+        var requested = new HashSet<>(courseIds);
+        return checkoutCourseRepository.findPublishedPrices(courseIds).stream()
+                .filter(course -> requested.contains(course.id()) && hasDiscount(course))
+                .map(CourseService::toOffer)
+                .toList();
+    }
+
+    public List<CourseOffer> getFeaturedOffers(int limit) {
+        return checkoutCourseRepository.findActiveOffers(limit).stream()
+                .filter(CourseService::hasDiscount)
+                .map(CourseService::toOffer)
+                .toList();
+    }
+
+    private static CourseOffer toOffer(CoursePriceRow course) {
+        return new CourseOffer(course.id(), course.price(), effectivePrice(course), course.discountPercent());
+    }
+
+    private static BigDecimal effectivePrice(CoursePriceRow course) {
+        return hasDiscount(course)
+                ? CoursePricing.discountedVnd(course.price(), course.discountPercent())
+                : course.price();
+    }
+
+    private static boolean hasDiscount(CoursePriceRow course) {
+        return course.discountPercent() != null && course.price() != null
+                && course.price().compareTo(BigDecimal.ONE) > 0 && course.price().stripTrailingZeros().scale() <= 0;
     }
 
     public boolean hasActivePaymentForCourse(String userId, String courseId) {

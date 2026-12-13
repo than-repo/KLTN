@@ -1,7 +1,9 @@
 package com.springservice.payment.service;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,7 +66,7 @@ public class PaymentService {
     public void recoverCheckoutEnrollment(String userId, String courseId) {
         Payment payment = findCheckoutPayment(userId, courseId, PaymentStatus.PAID)
                 .orElseThrow(() -> new PaymentNotFoundException("No paid payment for course", courseId));
-        LocalDateTime enrolledAt = payment.getPaidAt() != null ? payment.getPaidAt() : LocalDateTime.now();
+        LocalDateTime enrolledAt = payment.getPaidAt() != null ? payment.getPaidAt() : LocalDateTime.now(ZoneOffset.UTC);
         enrollmentService.restoreMissingEnrollmentForPayment(payment, enrolledAt);
     }
 
@@ -192,7 +194,7 @@ public class PaymentService {
             throw new InvalidPaymentStateException("Payment cannot be confirmed");
         }
 
-        LocalDateTime confirmedAt = LocalDateTime.now();
+        LocalDateTime confirmedAt = LocalDateTime.now(ZoneOffset.UTC);
         int updated = settlementService.settlePending(
                 paymentId, "SIM-" + payment.getTxnRef(),
                 "{\"provider\":\"SIMULATION\",\"action\":\"confirm\",\"confirmedAt\":\"" + confirmedAt + "\"}",
@@ -351,7 +353,7 @@ public class PaymentService {
         // Step 6: Atomic settlement - only transitions PENDING -> PAID
         String providerPaymentId = request.getTransaction() != null ? request.getTransaction().getTransactionId() : null;
         String providerMetadata = "{\"provider\":\"SEPAY\",\"notificationType\":\"ORDER_PAID\"}";
-        LocalDateTime paidAt = LocalDateTime.now();
+        LocalDateTime paidAt = LocalDateTime.now(ZoneOffset.UTC);
 
         int updated = settlementService.settlePending(payment.getId(), providerPaymentId, providerMetadata, paidAt);
 
@@ -469,7 +471,7 @@ public class PaymentService {
     private boolean activateEnrollmentSafely(Payment payment, LocalDateTime enrolledAt) {
         try {
             enrollmentService.activateEnrollmentForPayment(
-                    payment, enrolledAt != null ? enrolledAt : LocalDateTime.now());
+                    payment, enrolledAt != null ? enrolledAt : LocalDateTime.now(ZoneOffset.UTC));
             return true;
         } catch (Exception e) {
             log.error("Failed to activate enrollment for payment {}", payment.getId(), e);
@@ -480,7 +482,7 @@ public class PaymentService {
     private boolean ensureEnrollmentSafely(Payment payment, LocalDateTime enrolledAt) {
         try {
             enrollmentService.ensureEnrollmentForPayment(
-                    payment, enrolledAt != null ? enrolledAt : LocalDateTime.now());
+                    payment, enrolledAt != null ? enrolledAt : LocalDateTime.now(ZoneOffset.UTC));
             return true;
         } catch (Exception e) {
             log.error("Failed to retry enrollment activation for payment {}", payment.getId(), e);
@@ -524,7 +526,7 @@ public class PaymentService {
                 .provider(payment.getProvider())
                 .txnRef(payment.getTxnRef())
                 .providerPaymentId(payment.getProviderPaymentId())
-                .paidAt(payment.getPaidAt())
+                .paidAt(paidAtInstant(payment))
                 .createdAt(payment.getCreatedAt())
                 .updatedAt(payment.getUpdatedAt())
                 .build();
@@ -539,7 +541,7 @@ public class PaymentService {
                 .currency(payment.getCurrency())
                 .paymentMethod(payment.getPaymentMethod())
                 .status(payment.getStatus())
-                .paidAt(payment.getPaidAt())
+                .paidAt(paidAtInstant(payment))
                 .createdAt(payment.getCreatedAt())
                 .course(new LearnerPaymentItem.CourseSummary(
                         payment.getCourseId(),
@@ -548,5 +550,9 @@ public class PaymentService {
                         null // thumbnailUrl
                 ))
                 .build();
+    }
+
+    private static Instant paidAtInstant(Payment payment) {
+        return payment.getPaidAt() == null ? null : payment.getPaidAt().toInstant(ZoneOffset.UTC);
     }
 }
