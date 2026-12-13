@@ -3,12 +3,9 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { WishlistToggleButton } from "@/features/wishlist/components/wishlist-toggle-button";
 import type { PublicCourse } from "../types/course";
-import {
-  formatCourseDuration,
-  formatCourseLevel,
-  formatCoursePrice,
-} from "../utils/course-data";
+import { formatCourseDuration, formatCourseLevel } from "../utils/course-data";
 import { CourseImage } from "./course-image";
+import { CoursePrice } from "./course-price";
 import { InstructorLinks } from "./instructor-links";
 import styles from "./catalog.module.css";
 
@@ -110,9 +107,11 @@ export function CourseCard({
           </div>
           <div className="flex items-center justify-between gap-3">
             <span>Price</span>
-            <span className="font-semibold text-foreground tabular-nums">
-              {formatCoursePrice(course.price)}
-            </span>
+            <CoursePrice
+              price={course.price}
+              offer={course.offer}
+              className="justify-end font-semibold text-foreground"
+            />
           </div>
           <div className="flex items-center justify-between gap-3">
             <span>{instructors.length > 1 ? "Instructors" : "Instructor"}</span>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, LibraryBig } from "lucide-react";
+import { ArrowUpRight, ChevronDown, LibraryBig } from "lucide-react";
 import { CourseCard } from "@/features/courses/components/course-card";
 import type {
   CategoryTreeNode,
@@ -14,6 +14,35 @@ type FeaturedCoursesSectionProps = {
   courses: PublicCourse[];
   isUnavailable: boolean;
 };
+
+export function CoursesOnSaleSection({ courses }: { courses: PublicCourse[] }) {
+  if (!courses.length) return null;
+
+  const firstRow = courses.slice(0, 3);
+  const remainingCourses = courses.slice(3);
+
+  return (
+    <section
+      aria-labelledby="courses-on-sale-title"
+      className={`${styles.featured} ${styles.onSale}`}
+      data-has-courses="true"
+      id="courses-on-sale"
+    >
+      <div className={`wrap ${styles.wrap}`}>
+        <h2 id="courses-on-sale-title">Courses on Sale</h2>
+        <CourseRow courses={firstRow} />
+        {remainingCourses.length > 0 && (
+          <details className={styles.moreSaleCourses}>
+            <summary className={styles.textLink}>
+              More courses on sale <ChevronDown aria-hidden="true" size={16} />
+            </summary>
+            <CourseRow courses={remainingCourses} />
+          </details>
+        )}
+      </div>
+    </section>
+  );
+}
 
 export function FeaturedCoursesSection({
   categories,
@@ -86,7 +115,7 @@ export function FeaturedCoursesSection({
 
 function CourseRow({ courses }: { courses: PublicCourse[] }) {
   return (
-    <div className={`grid ${styles.courseGrid}`} data-count={courses.length}>
+    <div className={styles.courseGrid}>
       {courses.map((course) => (
         <CourseCard
           compact

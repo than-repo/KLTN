@@ -26,6 +26,13 @@ export type CourseInstructorSummary = {
   id: string;
 };
 
+export type CourseOffer = {
+  courseId: string;
+  originalPrice: number;
+  salePrice: number;
+  discountPercent: number;
+};
+
 export type PublicCourse = {
   categories?: CourseCategorySummary[];
   certificateEnabled: boolean;
@@ -35,6 +42,7 @@ export type PublicCourse = {
   instructors?: CourseInstructorSummary[];
   language?: string | null;
   level: CourseLevel;
+  offer?: CourseOffer;
   price?: number | null;
   requirements?: string[] | null;
   shortDescription: string;

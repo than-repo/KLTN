@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { LearningLibraryShell } from "@/app/_components/learning-library-shell";
-import { getPublicCourseBySlug } from "@/features/courses/api/course-api";
+import { getPublicCourseWithOfferBySlug } from "@/features/courses/api/course-api";
 import { SepayCheckout } from "@/features/payments/components/sepay-checkout";
 import { ApiError } from "@/lib/api/client";
 
@@ -37,7 +37,7 @@ export default async function CoursePaymentPage({
 
 async function getCourseOrNotFound(slug: string) {
   try {
-    return await getPublicCourseBySlug(slug);
+    return await getPublicCourseWithOfferBySlug(slug);
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 404) {
       notFound();

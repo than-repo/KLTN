@@ -123,6 +123,21 @@ export type CourseInstructor = Prisma.CourseInstructorModel
  */
 export type Course = Prisma.CourseModel
 /**
+ * Model PromotionCampaign
+ *
+ */
+export type PromotionCampaign = Prisma.PromotionCampaignModel
+/**
+ * Model PromotionCampaignCourse
+ *
+ */
+export type PromotionCampaignCourse = Prisma.PromotionCampaignCourseModel
+/**
+ * Model EmailOutbox
+ *
+ */
+export type EmailOutbox = Prisma.EmailOutboxModel
+/**
  * Model Category
  * 
  */

@@ -281,6 +281,8 @@ export type UserWhereInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   assessmentAttempts?: Prisma.AssessmentAttemptListRelationFilter
   wishlistEntries?: Prisma.WishlistListRelationFilter
+  promotionCampaigns?: Prisma.PromotionCampaignListRelationFilter
+  queuedEmails?: Prisma.EmailOutboxListRelationFilter
   skillMastery?: Prisma.LearnerSkillMasteryListRelationFilter
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListListRelationFilter
   lessonCompletions?: Prisma.LearnerLessonCompletionListRelationFilter
@@ -314,6 +316,8 @@ export type UserOrderByWithRelationInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenOrderByRelationAggregateInput
   assessmentAttempts?: Prisma.AssessmentAttemptOrderByRelationAggregateInput
   wishlistEntries?: Prisma.wishlistOrderByRelationAggregateInput
+  promotionCampaigns?: Prisma.PromotionCampaignOrderByRelationAggregateInput
+  queuedEmails?: Prisma.EmailOutboxOrderByRelationAggregateInput
   skillMastery?: Prisma.LearnerSkillMasteryOrderByRelationAggregateInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListOrderByRelationAggregateInput
   lessonCompletions?: Prisma.LearnerLessonCompletionOrderByRelationAggregateInput
@@ -351,6 +355,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   passwordResetTokens?: Prisma.PasswordResetTokenListRelationFilter
   assessmentAttempts?: Prisma.AssessmentAttemptListRelationFilter
   wishlistEntries?: Prisma.WishlistListRelationFilter
+  promotionCampaigns?: Prisma.PromotionCampaignListRelationFilter
+  queuedEmails?: Prisma.EmailOutboxListRelationFilter
   skillMastery?: Prisma.LearnerSkillMasteryListRelationFilter
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListListRelationFilter
   lessonCompletions?: Prisma.LearnerLessonCompletionListRelationFilter
@@ -428,6 +434,8 @@ export type UserCreateInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -461,6 +469,8 @@ export type UserUncheckedCreateInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -494,6 +504,8 @@ export type UserUpdateInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -527,6 +539,8 @@ export type UserUncheckedUpdateInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -826,6 +840,34 @@ export type UserUpdateOneWithoutClaimedReviewCoursesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutClaimedReviewCoursesInput, Prisma.UserUpdateWithoutClaimedReviewCoursesInput>, Prisma.UserUncheckedUpdateWithoutClaimedReviewCoursesInput>
 }
 
+export type UserCreateNestedOneWithoutPromotionCampaignsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPromotionCampaignsInput, Prisma.UserUncheckedCreateWithoutPromotionCampaignsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPromotionCampaignsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPromotionCampaignsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPromotionCampaignsInput, Prisma.UserUncheckedCreateWithoutPromotionCampaignsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPromotionCampaignsInput
+  upsert?: Prisma.UserUpsertWithoutPromotionCampaignsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPromotionCampaignsInput, Prisma.UserUpdateWithoutPromotionCampaignsInput>, Prisma.UserUncheckedUpdateWithoutPromotionCampaignsInput>
+}
+
+export type UserCreateNestedOneWithoutQueuedEmailsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQueuedEmailsInput, Prisma.UserUncheckedCreateWithoutQueuedEmailsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQueuedEmailsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutQueuedEmailsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQueuedEmailsInput, Prisma.UserUncheckedCreateWithoutQueuedEmailsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQueuedEmailsInput
+  upsert?: Prisma.UserUpsertWithoutQueuedEmailsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutQueuedEmailsInput, Prisma.UserUpdateWithoutQueuedEmailsInput>, Prisma.UserUncheckedUpdateWithoutQueuedEmailsInput>
+}
+
 export type UserCreateNestedOneWithoutEnrollmentsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutEnrollmentsInput, Prisma.UserUncheckedCreateWithoutEnrollmentsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutEnrollmentsInput
@@ -896,6 +938,8 @@ export type UserCreateWithoutSkillMasteryInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
 }
@@ -928,6 +972,8 @@ export type UserUncheckedCreateWithoutSkillMasteryInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
 }
@@ -976,6 +1022,8 @@ export type UserUpdateWithoutSkillMasteryInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
 }
@@ -1008,6 +1056,8 @@ export type UserUncheckedUpdateWithoutSkillMasteryInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
 }
@@ -1040,6 +1090,8 @@ export type UserCreateWithoutSkillAdaptiveListsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
 }
@@ -1072,6 +1124,8 @@ export type UserUncheckedCreateWithoutSkillAdaptiveListsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
 }
@@ -1120,6 +1174,8 @@ export type UserUpdateWithoutSkillAdaptiveListsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
 }
@@ -1152,6 +1208,8 @@ export type UserUncheckedUpdateWithoutSkillAdaptiveListsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
 }
@@ -1184,6 +1242,8 @@ export type UserCreateWithoutLessonCompletionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
 }
@@ -1216,6 +1276,8 @@ export type UserUncheckedCreateWithoutLessonCompletionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
 }
@@ -1264,6 +1326,8 @@ export type UserUpdateWithoutLessonCompletionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
 }
@@ -1296,6 +1360,8 @@ export type UserUncheckedUpdateWithoutLessonCompletionsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
 }
@@ -1327,6 +1393,8 @@ export type UserCreateWithoutAssessmentAttemptsInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -1359,6 +1427,8 @@ export type UserUncheckedCreateWithoutAssessmentAttemptsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -1407,6 +1477,8 @@ export type UserUpdateWithoutAssessmentAttemptsInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -1439,6 +1511,8 @@ export type UserUncheckedUpdateWithoutAssessmentAttemptsInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -1471,6 +1545,8 @@ export type UserCreateWithoutIdentitiesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -1503,6 +1579,8 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -1551,6 +1629,8 @@ export type UserUpdateWithoutIdentitiesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -1583,6 +1663,8 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -1615,6 +1697,8 @@ export type UserCreateWithoutRefreshTokensInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -1647,6 +1731,8 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -1695,6 +1781,8 @@ export type UserUpdateWithoutRefreshTokensInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -1727,6 +1815,8 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -1759,6 +1849,8 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -1791,6 +1883,8 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -1839,6 +1933,8 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -1871,6 +1967,8 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -1903,6 +2001,8 @@ export type UserCreateWithoutCourseReviewsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -1935,6 +2035,8 @@ export type UserUncheckedCreateWithoutCourseReviewsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -1983,6 +2085,8 @@ export type UserUpdateWithoutCourseReviewsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -2015,6 +2119,8 @@ export type UserUncheckedUpdateWithoutCourseReviewsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -2047,6 +2153,8 @@ export type UserCreateWithoutAssignedReviewCategoriesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -2079,6 +2187,8 @@ export type UserUncheckedCreateWithoutAssignedReviewCategoriesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -2127,6 +2237,8 @@ export type UserUpdateWithoutAssignedReviewCategoriesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -2159,6 +2271,8 @@ export type UserUncheckedUpdateWithoutAssignedReviewCategoriesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -2191,6 +2305,8 @@ export type UserCreateWithoutCourseInstructorsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -2223,6 +2339,8 @@ export type UserUncheckedCreateWithoutCourseInstructorsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -2271,6 +2389,8 @@ export type UserUpdateWithoutCourseInstructorsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -2303,6 +2423,8 @@ export type UserUncheckedUpdateWithoutCourseInstructorsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -2335,6 +2457,8 @@ export type UserCreateWithoutClaimedReviewCoursesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -2367,6 +2491,8 @@ export type UserUncheckedCreateWithoutClaimedReviewCoursesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -2415,6 +2541,8 @@ export type UserUpdateWithoutClaimedReviewCoursesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -2447,6 +2575,312 @@ export type UserUncheckedUpdateWithoutClaimedReviewCoursesInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
+  skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+}
+
+export type UserCreateWithoutPromotionCampaignsInput = {
+  id?: string
+  fullName: string
+  email: string
+  passwordHash?: string | null
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.GenderEnum | null
+  avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  courseInstructors?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryCreateNestedManyWithoutReviewerInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutReviewerInput
+  claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
+  skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+}
+
+export type UserUncheckedCreateWithoutPromotionCampaignsInput = {
+  id?: string
+  fullName: string
+  email: string
+  passwordHash?: string | null
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.GenderEnum | null
+  avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  courseInstructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUncheckedCreateNestedManyWithoutReviewerInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutReviewerInput
+  claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
+  skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+}
+
+export type UserCreateOrConnectWithoutPromotionCampaignsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPromotionCampaignsInput, Prisma.UserUncheckedCreateWithoutPromotionCampaignsInput>
+}
+
+export type UserUpsertWithoutPromotionCampaignsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPromotionCampaignsInput, Prisma.UserUncheckedUpdateWithoutPromotionCampaignsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPromotionCampaignsInput, Prisma.UserUncheckedCreateWithoutPromotionCampaignsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPromotionCampaignsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPromotionCampaignsInput, Prisma.UserUncheckedUpdateWithoutPromotionCampaignsInput>
+}
+
+export type UserUpdateWithoutPromotionCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  courseInstructors?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUpdateManyWithoutReviewerNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutReviewerNestedInput
+  claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
+  skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPromotionCampaignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  courseInstructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUncheckedUpdateManyWithoutReviewerNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
+  skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+}
+
+export type UserCreateWithoutQueuedEmailsInput = {
+  id?: string
+  fullName: string
+  email: string
+  passwordHash?: string | null
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.GenderEnum | null
+  avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  courseInstructors?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryCreateNestedManyWithoutReviewerInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutReviewerInput
+  claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+}
+
+export type UserUncheckedCreateWithoutQueuedEmailsInput = {
+  id?: string
+  fullName: string
+  email: string
+  passwordHash?: string | null
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.GenderEnum | null
+  avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  courseInstructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUncheckedCreateNestedManyWithoutReviewerInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutReviewerInput
+  claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+}
+
+export type UserCreateOrConnectWithoutQueuedEmailsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutQueuedEmailsInput, Prisma.UserUncheckedCreateWithoutQueuedEmailsInput>
+}
+
+export type UserUpsertWithoutQueuedEmailsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutQueuedEmailsInput, Prisma.UserUncheckedUpdateWithoutQueuedEmailsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutQueuedEmailsInput, Prisma.UserUncheckedCreateWithoutQueuedEmailsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutQueuedEmailsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutQueuedEmailsInput, Prisma.UserUncheckedUpdateWithoutQueuedEmailsInput>
+}
+
+export type UserUpdateWithoutQueuedEmailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  courseInstructors?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUpdateManyWithoutReviewerNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutReviewerNestedInput
+  claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutQueuedEmailsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  courseInstructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUncheckedUpdateManyWithoutReviewerNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -2479,6 +2913,8 @@ export type UserCreateWithoutEnrollmentsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -2511,6 +2947,8 @@ export type UserUncheckedCreateWithoutEnrollmentsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -2559,6 +2997,8 @@ export type UserUpdateWithoutEnrollmentsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -2591,6 +3031,8 @@ export type UserUncheckedUpdateWithoutEnrollmentsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -2623,6 +3065,8 @@ export type UserCreateWithoutPaymentsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -2655,6 +3099,8 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
   wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -2703,6 +3149,8 @@ export type UserUpdateWithoutPaymentsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -2735,6 +3183,8 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
   wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -2767,6 +3217,8 @@ export type UserCreateWithoutWishlistEntriesInput = {
   claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
@@ -2799,6 +3251,8 @@ export type UserUncheckedCreateWithoutWishlistEntriesInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
@@ -2847,6 +3301,8 @@ export type UserUpdateWithoutWishlistEntriesInput = {
   claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
@@ -2879,6 +3335,8 @@ export type UserUncheckedUpdateWithoutWishlistEntriesInput = {
   claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
   passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
   assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
@@ -2901,6 +3359,8 @@ export type UserCountOutputType = {
   passwordResetTokens: number
   assessmentAttempts: number
   wishlistEntries: number
+  promotionCampaigns: number
+  queuedEmails: number
   skillMastery: number
   skillAdaptiveLists: number
   lessonCompletions: number
@@ -2918,6 +3378,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
   assessmentAttempts?: boolean | UserCountOutputTypeCountAssessmentAttemptsArgs
   wishlistEntries?: boolean | UserCountOutputTypeCountWishlistEntriesArgs
+  promotionCampaigns?: boolean | UserCountOutputTypeCountPromotionCampaignsArgs
+  queuedEmails?: boolean | UserCountOutputTypeCountQueuedEmailsArgs
   skillMastery?: boolean | UserCountOutputTypeCountSkillMasteryArgs
   skillAdaptiveLists?: boolean | UserCountOutputTypeCountSkillAdaptiveListsArgs
   lessonCompletions?: boolean | UserCountOutputTypeCountLessonCompletionsArgs
@@ -3013,6 +3475,20 @@ export type UserCountOutputTypeCountWishlistEntriesArgs<ExtArgs extends runtime.
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountPromotionCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PromotionCampaignWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountQueuedEmailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailOutboxWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountSkillMasteryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LearnerSkillMasteryWhereInput
 }
@@ -3060,6 +3536,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   assessmentAttempts?: boolean | Prisma.User$assessmentAttemptsArgs<ExtArgs>
   wishlistEntries?: boolean | Prisma.User$wishlistEntriesArgs<ExtArgs>
+  promotionCampaigns?: boolean | Prisma.User$promotionCampaignsArgs<ExtArgs>
+  queuedEmails?: boolean | Prisma.User$queuedEmailsArgs<ExtArgs>
   skillMastery?: boolean | Prisma.User$skillMasteryArgs<ExtArgs>
   skillAdaptiveLists?: boolean | Prisma.User$skillAdaptiveListsArgs<ExtArgs>
   lessonCompletions?: boolean | Prisma.User$lessonCompletionsArgs<ExtArgs>
@@ -3100,6 +3578,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   passwordResetTokens?: boolean | Prisma.User$passwordResetTokensArgs<ExtArgs>
   assessmentAttempts?: boolean | Prisma.User$assessmentAttemptsArgs<ExtArgs>
   wishlistEntries?: boolean | Prisma.User$wishlistEntriesArgs<ExtArgs>
+  promotionCampaigns?: boolean | Prisma.User$promotionCampaignsArgs<ExtArgs>
+  queuedEmails?: boolean | Prisma.User$queuedEmailsArgs<ExtArgs>
   skillMastery?: boolean | Prisma.User$skillMasteryArgs<ExtArgs>
   skillAdaptiveLists?: boolean | Prisma.User$skillAdaptiveListsArgs<ExtArgs>
   lessonCompletions?: boolean | Prisma.User$lessonCompletionsArgs<ExtArgs>
@@ -3120,6 +3600,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
     assessmentAttempts: Prisma.$AssessmentAttemptPayload<ExtArgs>[]
     wishlistEntries: Prisma.$wishlistPayload<ExtArgs>[]
+    promotionCampaigns: Prisma.$PromotionCampaignPayload<ExtArgs>[]
+    queuedEmails: Prisma.$EmailOutboxPayload<ExtArgs>[]
     skillMastery: Prisma.$LearnerSkillMasteryPayload<ExtArgs>[]
     skillAdaptiveLists: Prisma.$LearnerSkillAdaptiveListPayload<ExtArgs>[]
     lessonCompletions: Prisma.$LearnerLessonCompletionPayload<ExtArgs>[]
@@ -3492,6 +3974,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   passwordResetTokens<T extends Prisma.User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assessmentAttempts<T extends Prisma.User$assessmentAttemptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assessmentAttemptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   wishlistEntries<T extends Prisma.User$wishlistEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$wishlistEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$wishlistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  promotionCampaigns<T extends Prisma.User$promotionCampaignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$promotionCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  queuedEmails<T extends Prisma.User$queuedEmailsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$queuedEmailsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailOutboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   skillMastery<T extends Prisma.User$skillMasteryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$skillMasteryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerSkillMasteryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   skillAdaptiveLists<T extends Prisma.User$skillAdaptiveListsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$skillAdaptiveListsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerSkillAdaptiveListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lessonCompletions<T extends Prisma.User$lessonCompletionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$lessonCompletionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerLessonCompletionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4149,6 +4633,54 @@ export type User$wishlistEntriesArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.WishlistScalarFieldEnum | Prisma.WishlistScalarFieldEnum[]
+}
+
+/**
+ * User.promotionCampaigns
+ */
+export type User$promotionCampaignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionCampaign
+   */
+  select?: Prisma.PromotionCampaignSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionCampaign
+   */
+  omit?: Prisma.PromotionCampaignOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionCampaignInclude<ExtArgs> | null
+  where?: Prisma.PromotionCampaignWhereInput
+  orderBy?: Prisma.PromotionCampaignOrderByWithRelationInput | Prisma.PromotionCampaignOrderByWithRelationInput[]
+  cursor?: Prisma.PromotionCampaignWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PromotionCampaignScalarFieldEnum | Prisma.PromotionCampaignScalarFieldEnum[]
+}
+
+/**
+ * User.queuedEmails
+ */
+export type User$queuedEmailsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailOutbox
+   */
+  select?: Prisma.EmailOutboxSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailOutbox
+   */
+  omit?: Prisma.EmailOutboxOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailOutboxInclude<ExtArgs> | null
+  where?: Prisma.EmailOutboxWhereInput
+  orderBy?: Prisma.EmailOutboxOrderByWithRelationInput | Prisma.EmailOutboxOrderByWithRelationInput[]
+  cursor?: Prisma.EmailOutboxWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailOutboxScalarFieldEnum | Prisma.EmailOutboxScalarFieldEnum[]
 }
 
 /**

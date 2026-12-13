@@ -8,11 +8,9 @@ import { formatPaymentMethod } from "@/features/payments/utils/payment-labels";
 import { RoleProtectedRoute } from "@/features/auth/components/role-protected-route";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { CourseImage } from "@/features/courses/components/course-image";
+import { CoursePrice } from "@/features/courses/components/course-price";
 import type { PublicCourse } from "@/features/courses/types/course";
-import {
-  formatCourseDuration,
-  formatCoursePrice,
-} from "@/features/courses/utils/course-data";
+import { formatCourseDuration } from "@/features/courses/utils/course-data";
 import {
   enrollInCourse,
   getCourseEnrollmentStatus,
@@ -461,7 +459,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
-      <header className="lg:col-span-full">
+      <header className="order-1 lg:col-span-full">
         <p className="text-sm font-semibold text-primary">
           {isFree ? "Free enrollment" : "Course payment"}
         </p>
@@ -475,7 +473,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
         </p>
       </header>
 
-      <div className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6 lg:col-span-7">
+      <div className="order-3 min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6 lg:order-2 lg:col-span-7">
         {!isFree ? (
           <section>
             <h2 className="text-lg font-semibold">Payment method</h2>
@@ -628,7 +626,7 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
         </form>
       </div>
 
-      <aside className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 sm:p-6 lg:col-span-5">
+      <aside className="order-2 flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 sm:p-6 lg:order-3 lg:col-span-5">
         <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
           <div className="overflow-hidden rounded-lg">
             <CourseImage course={course} uploadedOnly />
@@ -669,9 +667,11 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
           <span className="text-sm font-semibold text-muted-foreground">
             Total
           </span>
-          <span className="text-3xl font-semibold text-primary tabular-nums">
-            {formatCoursePrice(course.price)}
-          </span>
+          <CoursePrice
+            className="text-2xl font-semibold text-primary sm:text-3xl"
+            price={activePayment?.amount ?? course.price}
+            offer={activePayment ? undefined : course.offer}
+          />
         </div>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
           Paid enrollment is activated after the selected payment flow confirms.

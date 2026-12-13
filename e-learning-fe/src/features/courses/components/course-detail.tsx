@@ -8,9 +8,9 @@ import {
   formatCourseDuration,
   formatCourseLanguage,
   formatCourseLevel,
-  formatCoursePrice,
 } from "../utils/course-data";
 import { CourseImage } from "./course-image";
+import { CoursePrice } from "./course-price";
 import { CourseCurriculumOutline } from "./course-curriculum-outline";
 import { InstructorLinks } from "./instructor-links";
 import styles from "./course-detail.module.css";
@@ -57,7 +57,7 @@ export function CourseDetail({
               <div className={styles.enrollmentBody}>
                 <p className={styles.price}>
                   <span className="sr-only">Course price </span>
-                  {formatCoursePrice(course.price)}
+                  <CoursePrice price={course.price} offer={course.offer} />
                 </p>
                 {enrollmentNotice && (
                   <p className={styles.notice} role="status">

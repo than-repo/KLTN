@@ -85,8 +85,7 @@ function CourseThumbnail({
     source &&
     canUseNextImage(source) &&
     !(uploadedOnly && source.startsWith("/") && source.includes("?"));
-  const showPlaceholder =
-    !source || status === "failed" || (!uploadedOnly && status === "loading");
+  const showPlaceholder = !source || status !== "loaded";
   const imageSizing = uploadedOnly
     ? { width: 800, height: 480 }
     : {

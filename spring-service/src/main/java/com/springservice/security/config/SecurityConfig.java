@@ -61,10 +61,12 @@ public class SecurityConfig {
                         .requestMatchers("/api/payments/sepay/**").hasRole("LEARNER")
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/course-offers", "/api/public/course-offers/featured").permitAll()
                         .requestMatchers("/api/payments/admin").hasRole("ADMIN")
                         .requestMatchers("/api/payments/**").hasRole("LEARNER")
                         .requestMatchers("/api/wishlist/**").hasRole("LEARNER")
                         .requestMatchers("/api/learning/**").hasRole("LEARNER")
+                        .requestMatchers("/api/instructor/promotions", "/api/instructor/promotions/**").hasRole("INSTRUCTOR")
                         .requestMatchers("/admin/**", "/api/admin/analytics/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer

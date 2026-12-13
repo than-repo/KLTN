@@ -1,5 +1,6 @@
 import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
 import {
+  getFeaturedCoursesOnSale,
   getPublicCategoryTree,
   getPublicCourses,
 } from "@/features/courses/api/course-api";
@@ -11,7 +12,10 @@ import type {
 
 import { brandLabel, footerContent, navLinks } from "./home-content";
 import styles from "./home-page.module.css";
-import { FeaturedCoursesSection } from "./sections/featured-courses-section";
+import {
+  CoursesOnSaleSection,
+  FeaturedCoursesSection,
+} from "./sections/featured-courses-section";
 import { FooterSection } from "./sections/footer-section";
 import { HeroSection } from "./sections/hero-section";
 
@@ -23,7 +27,10 @@ const featuredCourseQuery: PublicCourseQuery = {
 };
 
 export async function HomePage() {
-  const { categories, courses, error } = await getHomeCatalogData();
+  const [{ categories, courses, error }, saleCourses] = await Promise.all([
+    getHomeCatalogData(),
+    getFeaturedCoursesOnSale(),
+  ]);
   const topCategories = categories.slice(0, 10);
 
   return (
@@ -47,6 +54,7 @@ export async function HomePage() {
         tabIndex={-1}
       >
         <HeroSection publishedCount={courses?.meta.total} />
+        <CoursesOnSaleSection courses={saleCourses} />
         <FeaturedCoursesSection
           categories={topCategories}
           courses={courses?.data ?? []}
