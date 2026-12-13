@@ -64,7 +64,7 @@ final class EmailTemplates {
         String subject = simulated ? "[Test] Payment receipt" : "Payment receipt";
         String headline = simulated ? "Simulated payment receipt" : "Payment confirmed";
         String amount = money(receipt.amount(), receipt.currency());
-        String paidAt = receipt.paidAt().format(TIME);
+        String paidAt = receipt.paidAt().format(TIME) + " UTC";
         String text = """
                 %s
 
