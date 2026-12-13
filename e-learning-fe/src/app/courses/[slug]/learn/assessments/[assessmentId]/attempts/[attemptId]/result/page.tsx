@@ -30,13 +30,13 @@ export default async function AttemptResultRoute({
       attemptId={attemptId}
       courseId={course.id}
       courseSlug={course.slug}
+      courseTitle={course.title}
     />
   );
 }
 
 async function getCourseOrNotFound(slug: string) {
   try {
-
     return await getPublicCourseBySlug(slug);
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 404) {

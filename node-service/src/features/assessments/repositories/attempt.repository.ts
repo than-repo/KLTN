@@ -2,6 +2,11 @@
 
 import { Injectable } from '@nestjs/common';
 import { Prisma } from 'generated/prisma/client';
+import {
+  buildCertificationSession,
+  lockCertificationSession,
+} from './course-certification.repository';
+import type { EvaluateCourseCertification } from '../interfaces/course-certification.repository.interface';
 
 import {
   ActiveAttemptDetailRecord,
@@ -313,7 +318,7 @@ export class AttemptRepository implements IAttemptRepository {
     const { courseId, learnerId } = scope;
     return this.prisma.$transaction(
       async (tx) => {
-        const enrollments = await tx.$queryRaw<{ id: string }[]>`
+        const [enrollment] = await tx.$queryRaw<{ id: string }[]>`
        SELECT id
         FROM enrollments
         WHERE courseId = ${courseId}
@@ -321,16 +326,20 @@ export class AttemptRepository implements IAttemptRepository {
           AND status = ${EnrollmentStatus.ACTIVE}
           AND isActive = true
           AND deletedAt IS NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM course_certificates c WHERE c.enrollmentId = enrollments.id
+          )
         FOR UPDATE
       `;
 
-        if (enrollments.length === 0) {
+        if (!enrollment) {
           return null;
         }
-        return work(this.buildCreateOrResumeSession(tx, scope));
+        return work(this.buildCreateOrResumeSession(tx, scope, enrollment.id));
       },
       {
-        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        // Read attempts from the committed state after acquiring the enrollment lock.
+        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
       },
     );
   }
@@ -338,6 +347,7 @@ export class AttemptRepository implements IAttemptRepository {
   private buildCreateOrResumeSession(
     tx: Prisma.TransactionClient,
     scope: { courseId: string; assessmentId: string; learnerId: string },
+    enrollmentId: string,
   ): CreateOrResumeSession {
     const { courseId, assessmentId, learnerId } = scope;
 
@@ -399,6 +409,8 @@ export class AttemptRepository implements IAttemptRepository {
     };
 
     return {
+      getCertificationProgress: () =>
+        buildCertificationSession(tx, { courseId, learnerId }, enrollmentId),
       getAssessment: () =>
         tx.assessment.findFirst({
           where: { id: assessmentId, courseId },
@@ -890,6 +902,7 @@ export class AttemptRepository implements IAttemptRepository {
 
             title: true,
             type: true,
+            isCertificateQuiz: true,
             status: true,
 
             isActive: true,
@@ -992,6 +1005,7 @@ export class AttemptRepository implements IAttemptRepository {
 
         title: attempt.assessment.title,
         type: attempt.assessment.type,
+        isCertificateQuiz: attempt.assessment.isCertificateQuiz,
         status: attempt.assessment.status,
 
         isActive: attempt.assessment.isActive,
@@ -1019,6 +1033,7 @@ export class AttemptRepository implements IAttemptRepository {
   async finalizeAttemptTransaction(
     attemptId: string,
     decide: AttemptFinalizationCallback,
+    certify?: EvaluateCourseCertification,
   ): Promise<FinalizedAttemptRecord | null> {
     return this.prisma.$transaction(
       async (tx) => {
@@ -1032,6 +1047,13 @@ export class AttemptRepository implements IAttemptRepository {
         if (!snapshot) return null;
         const write = decide(snapshot);
         if (!write) return null;
+        const certification =
+          certify && snapshot.assessment.isCertificateQuiz
+            ? await lockCertificationSession(tx, {
+                learnerId: snapshot.learnerId,
+                courseId: snapshot.assessment.courseId,
+              })
+            : null;
         for (const answer of write.gradedAnswers) {
           const updated = await tx.assessmentAttemptAnswer.updateMany({
             where: { id: answer.attemptAnswerId, attemptId },
@@ -1065,7 +1087,14 @@ export class AttemptRepository implements IAttemptRepository {
             submittedAt: true,
           },
         });
-        return { snapshot, attempt, gradedAnswers: write.gradedAnswers };
+        const certificateAwarded =
+          certification && certify ? await certify(certification) : false;
+        return {
+          snapshot,
+          attempt,
+          gradedAnswers: write.gradedAnswers,
+          certificateAwarded,
+        };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
     );

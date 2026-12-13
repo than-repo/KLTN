@@ -1,6 +1,6 @@
 jest.mock(
   'generated/prisma/enums',
-  () => jest.requireActual('../../../generated/prisma/enums'),
+  () => jest.requireActual('../../../../../generated/prisma/enums'),
   { virtual: true },
 );
 jest.mock(
@@ -24,17 +24,17 @@ import {
 import type {
   IAssessmentAccessRepository,
   LearnerCourseAccessRecord,
-} from './interfaces/assessment-access.repository.interface';
+} from '../../../../../src/features/assessments/interfaces/assessment-access.repository.interface';
 import type {
   CreateOrResumeAssessmentRecord,
   CreateOrResumeSession,
   IAttemptRepository,
   LearnerAssessmentEntryRecord,
-} from './interfaces/attempt.repository.interface';
-import { AssessmentAccessRepository } from './repositories/assessment-access.repository';
-import { AssessmentAccessService } from './services/assessment-access.service';
-import { LearnerAssessmentsService } from './services/learner-assessments.service';
-import { AttemptFinalizationService } from './services/attempt-finalization.service';
+} from '../../../../../src/features/assessments/interfaces/attempt.repository.interface';
+import { AssessmentAccessRepository } from '../../../../../src/features/assessments/repositories/assessment-access.repository';
+import { AssessmentAccessService } from '../../../../../src/features/assessments/services/assessment-access.service';
+import { LearnerAssessmentsService } from '../../../../../src/features/assessments/services/learner-assessments.service';
+import { AttemptFinalizationService } from '../../../../../src/features/assessments/services/attempt-finalization.service';
 
 const learnerId = 'learner';
 const courseId = 'course';
@@ -372,6 +372,7 @@ describe('Learner assessment access policy', () => {
     };
     const session: jest.Mocked<CreateOrResumeSession> = {
       getAssessment: jest.fn().mockResolvedValue(entry),
+      getCertificationProgress: jest.fn().mockResolvedValue(null),
       findInProgressAttempt: jest.fn().mockResolvedValue(null),
       findLatestAttemptNumber: jest.fn(),
       findUnusedQuestions: jest.fn(),
@@ -417,7 +418,10 @@ describe('Learner access repository scoping', () => {
     ).toEqual(enrollment);
     expect(prisma.enrollment.findUnique).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { userId_courseId: { userId: learnerId, courseId } },
+        where: {
+          userId_courseId: { userId: learnerId, courseId },
+          certificate: null,
+        },
         select: expect.objectContaining({
           course: { select: { isActive: true, deletedAt: true, status: true } },
         }),

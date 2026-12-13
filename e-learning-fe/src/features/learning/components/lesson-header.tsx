@@ -1,82 +1,112 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
 import Link from "next/link";
 
-import { LearningSpotlight } from "@/components/layout/learning-spotlight";
-
 import type {
+  AdaptivePathLesson,
   LearningLessonDetail,
-  LearningLessonSummary,
+  LearningMediaType,
 } from "../types/learning-course";
+import { getLessonHref, mediaTypeLabels } from "../utils/learning-course";
+import { LessonPathLabels } from "./lesson-path-labels";
 import styles from "./learning-workspace.module.css";
 
 type LessonHeaderProps = {
-  lesson: LearningLessonDetail;
-  lessonNumber: number;
-  sectionNumber?: number;
-  sectionTitle: string;
-};
-
-type LessonNavigationProps = {
+  completed: boolean;
   courseSlug: string;
-  nextLesson: Pick<LearningLessonSummary, "id" | "title"> | null;
-  previousLesson: Pick<LearningLessonSummary, "id" | "title"> | null;
+  isRecommendedNext: boolean;
+  isReview: boolean;
+  lesson: LearningLessonDetail;
+  mediaType?: LearningMediaType;
+  next?: AdaptivePathLesson;
+  onFinish: () => void;
+  pending: boolean;
+  previous?: AdaptivePathLesson;
+  recommendationReasons?: AdaptivePathLesson["reasons"];
+  sectionIndex?: number;
+  sectionTitle?: string;
 };
 
 export function LessonHeader({
+  completed,
+  courseSlug,
+  isRecommendedNext,
+  isReview,
   lesson,
-  lessonNumber,
-  sectionNumber,
+  mediaType,
+  next,
+  onFinish,
+  pending,
+  previous,
+  recommendationReasons,
+  sectionIndex,
   sectionTitle,
 }: LessonHeaderProps) {
   return (
     <section
       aria-labelledby="current-lesson-title"
-      className={`hero ${styles.lessonHeading}`}
-      data-enter
+      className={styles.lessonHeading}
     >
-      <LearningSpotlight className={styles.lessonHeadingInner}>
-        <p className={styles.lessonPosition}>
-          {sectionNumber ? `Section ${sectionNumber} · ` : ""}Lesson{" "}
-          {lessonNumber}
-          {sectionNumber ? ` · ${sectionTitle}` : ""}
-        </p>
+      <div className="min-w-0">
+        <div className={styles.lessonMetadata}>
+          <span>
+            {sectionIndex === undefined
+              ? null
+              : `Section ${sectionIndex + 1} · `}
+            Lesson {lesson.lessonIndex + 1}
+            {sectionTitle ? ` · ${sectionTitle}` : null}
+          </span>
+          {mediaType && (
+            <span className={styles.mediaBadge}>
+              {mediaTypeLabels[mediaType]}
+            </span>
+          )}
+          {completed && (
+            <span className={styles.completedBadge}>
+              <CircleCheck aria-hidden="true" size={14} /> Completed
+            </span>
+          )}
+        </div>
         <h2 id="current-lesson-title">{lesson.title}</h2>
-      </LearningSpotlight>
+        <LessonPathLabels
+          className="mt-2.5"
+          isNext={isRecommendedNext}
+          reasons={recommendationReasons}
+        />
+      </div>
+      <nav aria-label="Lesson actions" className={styles.lessonNavigation}>
+        {previous && (
+          <Link
+            aria-label={`Previous lesson, ${previous.title}`}
+            className={styles.utilityButton}
+            href={getLessonHref(courseSlug, previous.id)}
+            rel="prev"
+            title={previous.title}
+          >
+            <ChevronLeft aria-hidden="true" size={18} /> Prev
+          </Link>
+        )}
+        <button
+          aria-busy={pending}
+          className={styles.completionButton}
+          disabled={pending}
+          onClick={onFinish}
+          type="button"
+        >
+          <CircleCheck aria-hidden="true" size={18} />
+          {isReview ? "Finish review" : "Finish lesson"}
+        </button>
+        {next && (
+          <Link
+            aria-label={`Next lesson, ${next.title}`}
+            className={styles.utilityButton}
+            href={getLessonHref(courseSlug, next.id)}
+            rel="next"
+            title={next.title}
+          >
+            Next <ChevronRight aria-hidden="true" size={18} />
+          </Link>
+        )}
+      </nav>
     </section>
   );
-}
-
-export function LessonNavigation({
-  courseSlug,
-  nextLesson,
-  previousLesson,
-}: LessonNavigationProps) {
-  if (!previousLesson && !nextLesson) return null;
-
-  return (
-    <nav aria-label="Lesson navigation" className={styles.lessonNavigation}>
-      {previousLesson && (
-        <Link href={getLessonHref(courseSlug, previousLesson.id)} rel="prev">
-          <ArrowLeft aria-hidden="true" size={18} />
-          <span>
-            <small>Previous lesson</small>
-            {previousLesson.title}
-          </span>
-        </Link>
-      )}
-      {nextLesson && (
-        <Link href={getLessonHref(courseSlug, nextLesson.id)} rel="next">
-          <span>
-            <small>Next lesson</small>
-            {nextLesson.title}
-          </span>
-          <ArrowRight aria-hidden="true" size={18} />
-        </Link>
-      )}
-    </nav>
-  );
-}
-
-function getLessonHref(courseSlug: string, lessonId: string) {
-  return `/courses/${courseSlug}/learn?lesson=${encodeURIComponent(lessonId)}`;
 }

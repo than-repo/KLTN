@@ -144,11 +144,24 @@ export class AdaptiveLearningReadRepository
             isCertificateQuiz: true,
             availableFrom: true,
             availableUntil: true,
+            attempts: {
+              where: { learnerId, submittedAt: { not: null } },
+              select: { id: true },
+              take: 1,
+            },
           },
         });
+        const submittedAssessmentIds = new Set<string>();
+        const assessmentSummaries = assessments.map(
+          ({ attempts, ...assessment }) => {
+            if (attempts.length > 0) submittedAssessmentIds.add(assessment.id);
+            return assessment;
+          },
+        );
         return {
           skills,
-          assessments,
+          assessments: assessmentSummaries,
+          submittedAssessmentIds,
           lessons: lessons.map((lesson) => ({
             id: lesson.id,
             title: lesson.title,

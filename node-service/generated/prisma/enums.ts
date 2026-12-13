@@ -208,6 +208,15 @@ export const OutboxEmailStatus = {
 export type OutboxEmailStatus = (typeof OutboxEmailStatus)[keyof typeof OutboxEmailStatus]
 
 
+export const CourseCertificateLevel = {
+  PASS: 'PASS',
+  GOOD: 'GOOD',
+  EXCELLENT: 'EXCELLENT'
+} as const
+
+export type CourseCertificateLevel = (typeof CourseCertificateLevel)[keyof typeof CourseCertificateLevel]
+
+
 export const PaymentMethod = {
   VNPAY: 'VNPAY',
   SIMULATION: 'SIMULATION',

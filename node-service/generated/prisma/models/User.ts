@@ -286,6 +286,7 @@ export type UserWhereInput = {
   skillMastery?: Prisma.LearnerSkillMasteryListRelationFilter
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListListRelationFilter
   lessonCompletions?: Prisma.LearnerLessonCompletionListRelationFilter
+  courseStudyDays?: Prisma.LearnerCourseStudyDayListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -321,6 +322,7 @@ export type UserOrderByWithRelationInput = {
   skillMastery?: Prisma.LearnerSkillMasteryOrderByRelationAggregateInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListOrderByRelationAggregateInput
   lessonCompletions?: Prisma.LearnerLessonCompletionOrderByRelationAggregateInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -360,6 +362,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   skillMastery?: Prisma.LearnerSkillMasteryListRelationFilter
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListListRelationFilter
   lessonCompletions?: Prisma.LearnerLessonCompletionListRelationFilter
+  courseStudyDays?: Prisma.LearnerCourseStudyDayListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -439,6 +442,7 @@ export type UserCreateInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -474,6 +478,7 @@ export type UserUncheckedCreateInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUpdateInput = {
@@ -509,6 +514,7 @@ export type UserUpdateInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -544,6 +550,7 @@ export type UserUncheckedUpdateInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -716,6 +723,20 @@ export type UserUpdateOneRequiredWithoutLessonCompletionsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutLessonCompletionsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLessonCompletionsInput, Prisma.UserUpdateWithoutLessonCompletionsInput>, Prisma.UserUncheckedUpdateWithoutLessonCompletionsInput>
+}
+
+export type UserCreateNestedOneWithoutCourseStudyDaysInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCourseStudyDaysInput, Prisma.UserUncheckedCreateWithoutCourseStudyDaysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCourseStudyDaysInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCourseStudyDaysNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCourseStudyDaysInput, Prisma.UserUncheckedCreateWithoutCourseStudyDaysInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCourseStudyDaysInput
+  upsert?: Prisma.UserUpsertWithoutCourseStudyDaysInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCourseStudyDaysInput, Prisma.UserUpdateWithoutCourseStudyDaysInput>, Prisma.UserUncheckedUpdateWithoutCourseStudyDaysInput>
 }
 
 export type UserCreateNestedOneWithoutAssessmentAttemptsInput = {
@@ -942,6 +963,7 @@ export type UserCreateWithoutSkillMasteryInput = {
   queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutSkillMasteryInput = {
@@ -976,6 +998,7 @@ export type UserUncheckedCreateWithoutSkillMasteryInput = {
   queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutSkillMasteryInput = {
@@ -1026,6 +1049,7 @@ export type UserUpdateWithoutSkillMasteryInput = {
   queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSkillMasteryInput = {
@@ -1060,6 +1084,7 @@ export type UserUncheckedUpdateWithoutSkillMasteryInput = {
   queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutSkillAdaptiveListsInput = {
@@ -1094,6 +1119,7 @@ export type UserCreateWithoutSkillAdaptiveListsInput = {
   queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutSkillAdaptiveListsInput = {
@@ -1128,6 +1154,7 @@ export type UserUncheckedCreateWithoutSkillAdaptiveListsInput = {
   queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutSkillAdaptiveListsInput = {
@@ -1178,6 +1205,7 @@ export type UserUpdateWithoutSkillAdaptiveListsInput = {
   queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSkillAdaptiveListsInput = {
@@ -1212,6 +1240,7 @@ export type UserUncheckedUpdateWithoutSkillAdaptiveListsInput = {
   queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutLessonCompletionsInput = {
@@ -1246,6 +1275,7 @@ export type UserCreateWithoutLessonCompletionsInput = {
   queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutLessonCompletionsInput = {
@@ -1280,6 +1310,7 @@ export type UserUncheckedCreateWithoutLessonCompletionsInput = {
   queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutLessonCompletionsInput = {
@@ -1330,6 +1361,7 @@ export type UserUpdateWithoutLessonCompletionsInput = {
   queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLessonCompletionsInput = {
@@ -1364,6 +1396,163 @@ export type UserUncheckedUpdateWithoutLessonCompletionsInput = {
   queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
+}
+
+export type UserCreateWithoutCourseStudyDaysInput = {
+  id?: string
+  fullName: string
+  email: string
+  passwordHash?: string | null
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.GenderEnum | null
+  avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  identities?: Prisma.UserIdentityCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutUserInput
+  courseInstructors?: Prisma.CourseInstructorCreateNestedManyWithoutInstructorInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryCreateNestedManyWithoutReviewerInput
+  courseReviews?: Prisma.CourseReviewCreateNestedManyWithoutReviewerInput
+  claimedReviewCourses?: Prisma.CourseCreateNestedManyWithoutReviewClaimedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenCreateNestedManyWithoutUserInput
+  assessmentAttempts?: Prisma.AssessmentAttemptCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxCreateNestedManyWithoutRecipientInput
+  skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+}
+
+export type UserUncheckedCreateWithoutCourseStudyDaysInput = {
+  id?: string
+  fullName: string
+  email: string
+  passwordHash?: string | null
+  phoneNumber?: string | null
+  dateOfBirth?: Date | string | null
+  gender?: $Enums.GenderEnum | null
+  avatarUrl?: string | null
+  headline?: string | null
+  bio?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  emailVerified?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lastLoginAt?: Date | string | null
+  identities?: Prisma.UserIdentityUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  enrollments?: Prisma.EnrollmentUncheckedCreateNestedManyWithoutUserInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutUserInput
+  courseInstructors?: Prisma.CourseInstructorUncheckedCreateNestedManyWithoutInstructorInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUncheckedCreateNestedManyWithoutReviewerInput
+  courseReviews?: Prisma.CourseReviewUncheckedCreateNestedManyWithoutReviewerInput
+  claimedReviewCourses?: Prisma.CourseUncheckedCreateNestedManyWithoutReviewClaimedByInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUncheckedCreateNestedManyWithoutLearnerInput
+  wishlistEntries?: Prisma.wishlistUncheckedCreateNestedManyWithoutUserInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedCreateNestedManyWithoutRecipientInput
+  skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+}
+
+export type UserCreateOrConnectWithoutCourseStudyDaysInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCourseStudyDaysInput, Prisma.UserUncheckedCreateWithoutCourseStudyDaysInput>
+}
+
+export type UserUpsertWithoutCourseStudyDaysInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCourseStudyDaysInput, Prisma.UserUncheckedUpdateWithoutCourseStudyDaysInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCourseStudyDaysInput, Prisma.UserUncheckedCreateWithoutCourseStudyDaysInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCourseStudyDaysInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCourseStudyDaysInput, Prisma.UserUncheckedUpdateWithoutCourseStudyDaysInput>
+}
+
+export type UserUpdateWithoutCourseStudyDaysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.UserIdentityUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutUserNestedInput
+  courseInstructors?: Prisma.CourseInstructorUpdateManyWithoutInstructorNestedInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUpdateManyWithoutReviewerNestedInput
+  courseReviews?: Prisma.CourseReviewUpdateManyWithoutReviewerNestedInput
+  claimedReviewCourses?: Prisma.CourseUpdateManyWithoutReviewClaimedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUpdateManyWithoutUserNestedInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUpdateManyWithoutRecipientNestedInput
+  skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCourseStudyDaysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phoneNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableEnumGenderEnumFieldUpdateOperationsInput | $Enums.GenderEnum | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  headline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  identities?: Prisma.UserIdentityUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  enrollments?: Prisma.EnrollmentUncheckedUpdateManyWithoutUserNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutUserNestedInput
+  courseInstructors?: Prisma.CourseInstructorUncheckedUpdateManyWithoutInstructorNestedInput
+  assignedReviewCategories?: Prisma.CourseReviewerCategoryUncheckedUpdateManyWithoutReviewerNestedInput
+  courseReviews?: Prisma.CourseReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  claimedReviewCourses?: Prisma.CourseUncheckedUpdateManyWithoutReviewClaimedByNestedInput
+  passwordResetTokens?: Prisma.PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+  assessmentAttempts?: Prisma.AssessmentAttemptUncheckedUpdateManyWithoutLearnerNestedInput
+  wishlistEntries?: Prisma.wishlistUncheckedUpdateManyWithoutUserNestedInput
+  promotionCampaigns?: Prisma.PromotionCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  queuedEmails?: Prisma.EmailOutboxUncheckedUpdateManyWithoutRecipientNestedInput
+  skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
+  skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
+  lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutAssessmentAttemptsInput = {
@@ -1398,6 +1587,7 @@ export type UserCreateWithoutAssessmentAttemptsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutAssessmentAttemptsInput = {
@@ -1432,6 +1622,7 @@ export type UserUncheckedCreateWithoutAssessmentAttemptsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutAssessmentAttemptsInput = {
@@ -1482,6 +1673,7 @@ export type UserUpdateWithoutAssessmentAttemptsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssessmentAttemptsInput = {
@@ -1516,6 +1708,7 @@ export type UserUncheckedUpdateWithoutAssessmentAttemptsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutIdentitiesInput = {
@@ -1550,6 +1743,7 @@ export type UserCreateWithoutIdentitiesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutIdentitiesInput = {
@@ -1584,6 +1778,7 @@ export type UserUncheckedCreateWithoutIdentitiesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutIdentitiesInput = {
@@ -1634,6 +1829,7 @@ export type UserUpdateWithoutIdentitiesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutIdentitiesInput = {
@@ -1668,6 +1864,7 @@ export type UserUncheckedUpdateWithoutIdentitiesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutRefreshTokensInput = {
@@ -1702,6 +1899,7 @@ export type UserCreateWithoutRefreshTokensInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -1736,6 +1934,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -1786,6 +1985,7 @@ export type UserUpdateWithoutRefreshTokensInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -1820,6 +2020,7 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutPasswordResetTokensInput = {
@@ -1854,6 +2055,7 @@ export type UserCreateWithoutPasswordResetTokensInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
@@ -1888,6 +2090,7 @@ export type UserUncheckedCreateWithoutPasswordResetTokensInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetTokensInput = {
@@ -1938,6 +2141,7 @@ export type UserUpdateWithoutPasswordResetTokensInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
@@ -1972,6 +2176,7 @@ export type UserUncheckedUpdateWithoutPasswordResetTokensInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutCourseReviewsInput = {
@@ -2006,6 +2211,7 @@ export type UserCreateWithoutCourseReviewsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutCourseReviewsInput = {
@@ -2040,6 +2246,7 @@ export type UserUncheckedCreateWithoutCourseReviewsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutCourseReviewsInput = {
@@ -2090,6 +2297,7 @@ export type UserUpdateWithoutCourseReviewsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCourseReviewsInput = {
@@ -2124,6 +2332,7 @@ export type UserUncheckedUpdateWithoutCourseReviewsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutAssignedReviewCategoriesInput = {
@@ -2158,6 +2367,7 @@ export type UserCreateWithoutAssignedReviewCategoriesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutAssignedReviewCategoriesInput = {
@@ -2192,6 +2402,7 @@ export type UserUncheckedCreateWithoutAssignedReviewCategoriesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutAssignedReviewCategoriesInput = {
@@ -2242,6 +2453,7 @@ export type UserUpdateWithoutAssignedReviewCategoriesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedReviewCategoriesInput = {
@@ -2276,6 +2488,7 @@ export type UserUncheckedUpdateWithoutAssignedReviewCategoriesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutCourseInstructorsInput = {
@@ -2310,6 +2523,7 @@ export type UserCreateWithoutCourseInstructorsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutCourseInstructorsInput = {
@@ -2344,6 +2558,7 @@ export type UserUncheckedCreateWithoutCourseInstructorsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutCourseInstructorsInput = {
@@ -2394,6 +2609,7 @@ export type UserUpdateWithoutCourseInstructorsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCourseInstructorsInput = {
@@ -2428,6 +2644,7 @@ export type UserUncheckedUpdateWithoutCourseInstructorsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutClaimedReviewCoursesInput = {
@@ -2462,6 +2679,7 @@ export type UserCreateWithoutClaimedReviewCoursesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutClaimedReviewCoursesInput = {
@@ -2496,6 +2714,7 @@ export type UserUncheckedCreateWithoutClaimedReviewCoursesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutClaimedReviewCoursesInput = {
@@ -2546,6 +2765,7 @@ export type UserUpdateWithoutClaimedReviewCoursesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClaimedReviewCoursesInput = {
@@ -2580,6 +2800,7 @@ export type UserUncheckedUpdateWithoutClaimedReviewCoursesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutPromotionCampaignsInput = {
@@ -2614,6 +2835,7 @@ export type UserCreateWithoutPromotionCampaignsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutPromotionCampaignsInput = {
@@ -2648,6 +2870,7 @@ export type UserUncheckedCreateWithoutPromotionCampaignsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutPromotionCampaignsInput = {
@@ -2698,6 +2921,7 @@ export type UserUpdateWithoutPromotionCampaignsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPromotionCampaignsInput = {
@@ -2732,6 +2956,7 @@ export type UserUncheckedUpdateWithoutPromotionCampaignsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutQueuedEmailsInput = {
@@ -2766,6 +2991,7 @@ export type UserCreateWithoutQueuedEmailsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutQueuedEmailsInput = {
@@ -2800,6 +3026,7 @@ export type UserUncheckedCreateWithoutQueuedEmailsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutQueuedEmailsInput = {
@@ -2850,6 +3077,7 @@ export type UserUpdateWithoutQueuedEmailsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQueuedEmailsInput = {
@@ -2884,6 +3112,7 @@ export type UserUncheckedUpdateWithoutQueuedEmailsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutEnrollmentsInput = {
@@ -2918,6 +3147,7 @@ export type UserCreateWithoutEnrollmentsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutEnrollmentsInput = {
@@ -2952,6 +3182,7 @@ export type UserUncheckedCreateWithoutEnrollmentsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutEnrollmentsInput = {
@@ -3002,6 +3233,7 @@ export type UserUpdateWithoutEnrollmentsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnrollmentsInput = {
@@ -3036,6 +3268,7 @@ export type UserUncheckedUpdateWithoutEnrollmentsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutPaymentsInput = {
@@ -3070,6 +3303,7 @@ export type UserCreateWithoutPaymentsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutPaymentsInput = {
@@ -3104,6 +3338,7 @@ export type UserUncheckedCreateWithoutPaymentsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutPaymentsInput = {
@@ -3154,6 +3389,7 @@ export type UserUpdateWithoutPaymentsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentsInput = {
@@ -3188,6 +3424,7 @@ export type UserUncheckedUpdateWithoutPaymentsInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserCreateWithoutWishlistEntriesInput = {
@@ -3222,6 +3459,7 @@ export type UserCreateWithoutWishlistEntriesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayCreateNestedManyWithoutLearnerInput
 }
 
 export type UserUncheckedCreateWithoutWishlistEntriesInput = {
@@ -3256,6 +3494,7 @@ export type UserUncheckedCreateWithoutWishlistEntriesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedCreateNestedManyWithoutLearnerInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedCreateNestedManyWithoutLearnerInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedCreateNestedManyWithoutLearnerInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedCreateNestedManyWithoutLearnerInput
 }
 
 export type UserCreateOrConnectWithoutWishlistEntriesInput = {
@@ -3306,6 +3545,7 @@ export type UserUpdateWithoutWishlistEntriesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUpdateManyWithoutLearnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWishlistEntriesInput = {
@@ -3340,6 +3580,7 @@ export type UserUncheckedUpdateWithoutWishlistEntriesInput = {
   skillMastery?: Prisma.LearnerSkillMasteryUncheckedUpdateManyWithoutLearnerNestedInput
   skillAdaptiveLists?: Prisma.LearnerSkillAdaptiveListUncheckedUpdateManyWithoutLearnerNestedInput
   lessonCompletions?: Prisma.LearnerLessonCompletionUncheckedUpdateManyWithoutLearnerNestedInput
+  courseStudyDays?: Prisma.LearnerCourseStudyDayUncheckedUpdateManyWithoutLearnerNestedInput
 }
 
 
@@ -3364,6 +3605,7 @@ export type UserCountOutputType = {
   skillMastery: number
   skillAdaptiveLists: number
   lessonCompletions: number
+  courseStudyDays: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3383,6 +3625,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   skillMastery?: boolean | UserCountOutputTypeCountSkillMasteryArgs
   skillAdaptiveLists?: boolean | UserCountOutputTypeCountSkillAdaptiveListsArgs
   lessonCompletions?: boolean | UserCountOutputTypeCountLessonCompletionsArgs
+  courseStudyDays?: boolean | UserCountOutputTypeCountCourseStudyDaysArgs
 }
 
 /**
@@ -3507,6 +3750,13 @@ export type UserCountOutputTypeCountLessonCompletionsArgs<ExtArgs extends runtim
   where?: Prisma.LearnerLessonCompletionWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCourseStudyDaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LearnerCourseStudyDayWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3541,6 +3791,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   skillMastery?: boolean | Prisma.User$skillMasteryArgs<ExtArgs>
   skillAdaptiveLists?: boolean | Prisma.User$skillAdaptiveListsArgs<ExtArgs>
   lessonCompletions?: boolean | Prisma.User$lessonCompletionsArgs<ExtArgs>
+  courseStudyDays?: boolean | Prisma.User$courseStudyDaysArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3583,6 +3834,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   skillMastery?: boolean | Prisma.User$skillMasteryArgs<ExtArgs>
   skillAdaptiveLists?: boolean | Prisma.User$skillAdaptiveListsArgs<ExtArgs>
   lessonCompletions?: boolean | Prisma.User$lessonCompletionsArgs<ExtArgs>
+  courseStudyDays?: boolean | Prisma.User$courseStudyDaysArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -3605,6 +3857,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     skillMastery: Prisma.$LearnerSkillMasteryPayload<ExtArgs>[]
     skillAdaptiveLists: Prisma.$LearnerSkillAdaptiveListPayload<ExtArgs>[]
     lessonCompletions: Prisma.$LearnerLessonCompletionPayload<ExtArgs>[]
+    courseStudyDays: Prisma.$LearnerCourseStudyDayPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3979,6 +4232,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   skillMastery<T extends Prisma.User$skillMasteryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$skillMasteryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerSkillMasteryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   skillAdaptiveLists<T extends Prisma.User$skillAdaptiveListsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$skillAdaptiveListsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerSkillAdaptiveListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lessonCompletions<T extends Prisma.User$lessonCompletionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$lessonCompletionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerLessonCompletionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  courseStudyDays<T extends Prisma.User$courseStudyDaysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$courseStudyDaysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerCourseStudyDayPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4753,6 +5007,30 @@ export type User$lessonCompletionsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.LearnerLessonCompletionScalarFieldEnum | Prisma.LearnerLessonCompletionScalarFieldEnum[]
+}
+
+/**
+ * User.courseStudyDays
+ */
+export type User$courseStudyDaysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LearnerCourseStudyDay
+   */
+  select?: Prisma.LearnerCourseStudyDaySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LearnerCourseStudyDay
+   */
+  omit?: Prisma.LearnerCourseStudyDayOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LearnerCourseStudyDayInclude<ExtArgs> | null
+  where?: Prisma.LearnerCourseStudyDayWhereInput
+  orderBy?: Prisma.LearnerCourseStudyDayOrderByWithRelationInput | Prisma.LearnerCourseStudyDayOrderByWithRelationInput[]
+  cursor?: Prisma.LearnerCourseStudyDayWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LearnerCourseStudyDayScalarFieldEnum | Prisma.LearnerCourseStudyDayScalarFieldEnum[]
 }
 
 /**

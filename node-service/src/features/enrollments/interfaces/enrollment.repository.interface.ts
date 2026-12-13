@@ -19,6 +19,7 @@ export interface ActivateEnrollmentByPaymentInput {
 
 export interface EnrollmentCourseModel {
   id: string;
+  certificateEnabled?: boolean;
   title: string;
   slug: string;
   shortDescription: string;
@@ -45,6 +46,7 @@ export interface EnrollmentModel {
   progressPercentage: number;
   enrolledAt: Date | null;
   completedAt: Date | null;
+  hasCertificate?: boolean;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

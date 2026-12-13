@@ -65,6 +65,7 @@ import { SubmitProjectResponseDto } from '../dtos/attempts/submit-project.dto';
 import { LearnerCourseAssessmentsDto } from '../dtos/attempts/learner-course-assessments.dto';
 import { AssessmentAccessService } from './assessment-access.service';
 import { AttemptFinalizationService } from './attempt-finalization.service';
+import { assertFinalCertificateQuizUnlocked } from './course-certification.service';
 import {
   getAttemptDeadline,
   getRemainingSeconds,
@@ -351,6 +352,15 @@ export class LearnerAssessmentsService {
               }
 
               assertInsideAvailabilityWindow(now);
+              if (assessment.isCertificateQuiz) {
+                const certification = await session.getCertificationProgress();
+                if (certification) {
+                  await assertFinalCertificateQuizUnlocked(
+                    certification,
+                    assessmentId,
+                  );
+                }
+              }
 
               if (activeAttempt) {
                 return { kind: 'RESUMED', attempt: activeAttempt, assessment };
@@ -1118,6 +1128,7 @@ export class LearnerAssessmentsService {
       snapshot: attempt,
       attempt: submittedAttempt,
       gradedAnswers,
+      certificateAwarded,
     } = finalized;
 
     const assessment = attempt.assessment;
@@ -1133,24 +1144,28 @@ export class LearnerAssessmentsService {
 
     const now = new Date();
 
-    const canRetake = this.computeCanRetake({
-      assessmentStatus: assessment.status,
-      assessmentIsActive: assessment.isActive,
-      assessmentDeletedAt: assessment.deletedAt,
-      maxAttempts: assessment.maxAttempts,
-      attemptsUsed,
-      now,
-      availableFrom: assessment.availableFrom,
-      availableUntil: assessment.availableUntil,
-      hasActiveAttempt: activeAttempt !== null,
-    });
+    const canRetake =
+      !certificateAwarded &&
+      this.computeCanRetake({
+        assessmentStatus: assessment.status,
+        assessmentIsActive: assessment.isActive,
+        assessmentDeletedAt: assessment.deletedAt,
+        maxAttempts: assessment.maxAttempts,
+        attemptsUsed,
+        now,
+        availableFrom: assessment.availableFrom,
+        availableUntil: assessment.availableUntil,
+        hasActiveAttempt: activeAttempt !== null,
+      });
 
-    const canReview = this.computeCanReview({
-      attemptStatus: submittedAttempt.status,
-      reviewTiming: assessment.reviewTiming,
-      now,
-      assessmentAvailableUntil: assessment.availableUntil,
-    });
+    const canReview =
+      !certificateAwarded &&
+      this.computeCanReview({
+        attemptStatus: submittedAttempt.status,
+        reviewTiming: assessment.reviewTiming,
+        now,
+        assessmentAvailableUntil: assessment.availableUntil,
+      });
 
     const gradedAnswerByAttemptAnswerId = new Map(
       gradedAnswers.map((answer) => [answer.attemptAnswerId, answer]),

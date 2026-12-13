@@ -15,6 +15,7 @@ import {
   type SavePlaybackInput,
 } from '../interfaces/learning-progress.repository.interface';
 import { LEARNING_COURSE_V2_REPOSITORY } from '../repositories/learning-course-v2.repository.token';
+import { summarizeLessonProgress } from '../utils/lesson-completion';
 
 @Injectable()
 export class LearningProgressService {
@@ -38,11 +39,6 @@ export class LearningProgressService {
       learnerId,
       enrollmentId,
     );
-    const completedLessonIds = lessons
-      .filter((lesson) => this.isCompleted(lesson))
-      .map(({ id }) => id);
-    const totalLessons = lessons.length;
-    const completedLessons = completedLessonIds.length;
     let lastVisited: LessonProgressRecord | undefined;
     for (const lesson of lessons) {
       if (
@@ -54,12 +50,7 @@ export class LearningProgressService {
       }
     }
     return {
-      completedLessons,
-      totalLessons,
-      completedLessonIds,
-      progressPercentage: totalLessons
-        ? (completedLessons * 100) / totalLessons
-        : 0,
+      ...summarizeLessonProgress(lessons),
       resumeLessonId: lastVisited?.id ?? null,
     };
   }
@@ -117,12 +108,6 @@ export class LearningProgressService {
         'The video or its saved position has changed.',
       );
     return result;
-  }
-
-  private isCompleted(lesson: LessonProgressRecord): boolean {
-    return lesson.skills.length
-      ? lesson.skills.every(({ attained }) => attained)
-      : lesson.completedAt !== null;
   }
 
   private async requireAccess(

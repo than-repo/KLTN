@@ -51,6 +51,7 @@ describe('LearningCoursesV2Service', () => {
       existsCourseForLearning: jest.fn(),
       existsSectionForLearning: jest.fn(),
       findCourseOverview: jest.fn(),
+      findSyllabus: jest.fn(),
       findSections: jest.fn(),
       findLessons: jest.fn(),
       findLessonDetail: jest.fn(),
@@ -79,6 +80,42 @@ describe('LearningCoursesV2Service', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('returns only section and lesson metadata in the enrolled learner syllabus', async () => {
+    enrollmentsService.findByCourseIdAndUserId.mockResolvedValue(
+      makeEnrollment(),
+    );
+    const lesson = {
+      id: lessonId,
+      title: 'Introduction',
+      files: [{ url: 'private' }],
+    };
+    learningCourseRepository.findSyllabus.mockResolvedValue([
+      { id: sectionId, title: 'Basics', lessons: [lesson] },
+    ]);
+
+    await expect(service.getSyllabus(learnerId, courseId)).resolves.toEqual({
+      sections: [
+        {
+          id: sectionId,
+          title: 'Basics',
+          lessons: [{ id: lessonId, title: 'Introduction' }],
+        },
+      ],
+    });
+    expect(learningCourseRepository.findSyllabus).toHaveBeenCalledWith(
+      courseId,
+    );
+  });
+
+  it('rejects syllabus requests before reading lessons when the learner is not enrolled', async () => {
+    enrollmentsService.findByCourseIdAndUserId.mockResolvedValue(null);
+
+    await expect(
+      service.getSyllabus(learnerId, courseId),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(learningCourseRepository.findSyllabus).not.toHaveBeenCalled();
   });
 
   it('returns public lesson outline metadata without requiring enrollment or exposing lesson descriptions', async () => {

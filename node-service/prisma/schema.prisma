@@ -112,6 +112,7 @@ model User {
   skillMastery       LearnerSkillMastery[]
   skillAdaptiveLists LearnerSkillAdaptiveList[]
   lessonCompletions  LearnerLessonCompletion[]
+  courseStudyDays    LearnerCourseStudyDay[]
 
   @@map("users")
 }
@@ -267,6 +268,7 @@ model Course {
   promotionCampaigns PromotionCampaignCourse[]
   instructors      CourseInstructor[]
   courseCategories CourseCategory[]
+  studyDays        LearnerCourseStudyDay[]
 
   // Reviewer
   reviews         CourseReview[]
@@ -468,12 +470,46 @@ model Enrollment {
   payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   user    User     @relation(fields: [userId], references: [id], onDelete: Restrict)
   lessonProgress LessonProgress[]
+  certificate CourseCertificate?
 
   @@unique([userId, courseId])
   @@index([userId])
   @@index([courseId])
   @@index([status])
   @@map("enrollments")
+}
+
+enum CourseCertificateLevel {
+  PASS
+  GOOD
+  EXCELLENT
+}
+
+model CourseCertificate {
+  id           String                 @id @default(uuid())
+  enrollmentId String                 @unique
+  learnerName  String
+  courseTitle  String
+  averageScore Float
+  level        CourseCertificateLevel
+  issuedAt     DateTime               @default(now())
+
+  enrollment Enrollment            @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  feedback   LearnerCourseFeedback?
+
+  @@map("course_certificates")
+}
+
+model LearnerCourseFeedback {
+  certificateId String   @id
+  rating        Int
+  comment       String?  @db.Text
+  submittedAt   DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  certificate CourseCertificate @relation(fields: [certificateId], references: [id], onDelete: Cascade)
+
+  @@map("learner_course_feedback")
 }
 
 model LessonProgress {

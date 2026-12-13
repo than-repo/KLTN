@@ -12,6 +12,7 @@ import {
   LearnerLessonCompletionDto,
   LearningCourseOverviewResponseDto,
   LearningLessonDetailResponseDto,
+  LearningSyllabusResponseDto,
   PaginatedLearningLessonsResponseDto,
   PaginatedLearningSectionsResponseDto,
 } from '../dtos/v2/learning-course-v2-response.dto';
@@ -59,6 +60,21 @@ export class LearningCoursesV2Service {
         ...course,
         progressPercentage: enrollment.progressPercentage,
       },
+      { excludeExtraneousValues: true },
+    );
+  }
+
+  async getSyllabus(
+    learnerId: string,
+    courseId: string,
+  ): Promise<LearningSyllabusResponseDto> {
+    await this.assertCanLearn(learnerId, courseId);
+    const sections = await this.learningCourseRepository.findSyllabus(courseId);
+    if (!sections) throw new NotFoundException('Course not found');
+
+    return plainToInstance(
+      LearningSyllabusResponseDto,
+      { sections },
       { excludeExtraneousValues: true },
     );
   }

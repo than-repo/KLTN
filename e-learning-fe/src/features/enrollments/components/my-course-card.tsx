@@ -1,5 +1,4 @@
 import Link from "next/link";
-
 import { formatEnumLabel } from "@/lib/format-enum-label";
 import { CourseImage } from "@/features/courses/components/course-image";
 import { formatCourseLevel } from "@/features/courses/utils/course-data";
@@ -7,15 +6,27 @@ import { formatCourseLevel } from "@/features/courses/utils/course-data";
 import type { Enrollment } from "../types/enrollment";
 
 type MyCourseCardProps = {
+  continueError?: string;
   enrollment: Enrollment;
+  isOpening: boolean;
+  onContinue: (courseId: string, courseSlug: string) => void;
 };
 
-export function MyCourseCard({ enrollment }: MyCourseCardProps) {
+const courseAction =
+  "inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-70";
+
+export function MyCourseCard({
+  continueError,
+  enrollment,
+  isOpening,
+  onContinue,
+}: MyCourseCardProps) {
   const course = enrollment.course;
 
   if (!course) {
     return null;
   }
+  const certificateHref = `/my-courses/certificate/${encodeURIComponent(enrollment.courseId)}`;
 
   return (
     <article className="card grid min-w-0 gap-4 border-b border-border py-4 sm:grid-cols-[minmax(9rem,23%)_minmax(0,1fr)] sm:items-start sm:gap-6">
@@ -64,12 +75,36 @@ export function MyCourseCard({ enrollment }: MyCourseCardProps) {
           />
         </div>
 
-        <Link
-          className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:justify-self-start"
-          href={`/courses/${course.slug}/learn`}
-        >
-          Continue learning
-        </Link>
+        <div className="grid justify-items-start gap-2">
+          {enrollment.hasCertificate ? (
+            <Link className={courseAction} href={certificateHref}>
+              View certificate
+            </Link>
+          ) : (
+            <button
+              aria-busy={isOpening}
+              className={courseAction}
+              disabled={isOpening}
+              onClick={() => onContinue(enrollment.courseId, course.slug)}
+              type="button"
+            >
+              {isOpening ? "Opening course…" : "Continue learning"}
+            </button>
+          )}
+          {!enrollment.hasCertificate && course.certificateEnabled ? (
+            <Link
+              className="text-sm font-semibold text-primary"
+              href={certificateHref}
+            >
+              Check certificate
+            </Link>
+          ) : null}
+          {continueError && (
+            <p className="max-w-48 text-sm text-danger" role="status">
+              {continueError}
+            </p>
+          )}
+        </div>
       </div>
     </article>
   );

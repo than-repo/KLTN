@@ -29,6 +29,10 @@ import { AttemptFinalizationService } from './services/attempt-finalization.serv
 import { AssessmentExpiryService } from './services/assessment-expiry.service';
 import { InstructorQuestionBankController } from './controllers/instructor-question-bank.controller';
 import { AssessmentBlueprintService } from './services/assessment-blueprint.service';
+import { LearnerCourseCertificationController } from './controllers/learner-course-certification.controller';
+import { CourseCertificationService } from './services/course-certification.service';
+import { CourseCertificationRepository } from './repositories/course-certification.repository';
+import { COURSE_CERTIFICATION_REPOSITORY } from './interfaces/course-certification.repository.interface';
 
 @Module({
   providers: [
@@ -40,6 +44,11 @@ import { AssessmentBlueprintService } from './services/assessment-blueprint.serv
 
     AttemptFinalizationService,
     AssessmentExpiryService,
+    CourseCertificationService,
+    {
+      provide: COURSE_CERTIFICATION_REPOSITORY,
+      useClass: CourseCertificationRepository,
+    },
     {
       provide: ASSESSMENT_REPOSITORY,
       useClass: AssessmentRepository,
@@ -74,6 +83,7 @@ import { AssessmentBlueprintService } from './services/assessment-blueprint.serv
   controllers: [
     InstructorAssessmentsController,
     LearnerAssessmentsController,
+    LearnerCourseCertificationController,
     InstructorQuestionBankController,
   ],
   exports: [AssessmentQuestionsService, AssessmentAccessService],

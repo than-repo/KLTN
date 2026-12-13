@@ -7,6 +7,10 @@ import {
   ProjectSubmissionStatus,
 } from 'generated/prisma/enums';
 import { AssessmentQuestionType } from './assessment-questions.repository.interface';
+import type {
+  CertificationProgressReader,
+  EvaluateCourseCertification,
+} from './course-certification.repository.interface';
 
 import {
   AssessmentReviewContent,
@@ -288,6 +292,7 @@ export interface SubmitQuizAttemptRecord {
 
     title: string;
     type: AssessmentType;
+    isCertificateQuiz: boolean;
     status: AssessmentStatus;
 
     isActive: boolean;
@@ -330,6 +335,7 @@ export interface FinalizedAttemptRecord {
   snapshot: SubmitQuizAttemptRecord;
   attempt: SubmittedAttemptRecord;
   gradedAnswers: GradedAttemptAnswerWrite[];
+  certificateAwarded: boolean;
 }
 
 export type AttemptFinalizationCallback = (
@@ -514,6 +520,7 @@ export interface CreateOrResumeSessionResult {
 }
 export interface CreateOrResumeSession {
   getAssessment(): Promise<CreateOrResumeAssessmentRecord | null>;
+  getCertificationProgress(): Promise<CertificationProgressReader | null>;
   findInProgressAttempt(): Promise<CreatedAttemptRecord | null>;
   findLatestAttemptNumber(): Promise<number | null>;
   findUnusedQuestions(): Promise<AttemptQuestionCandidate[]>;
@@ -594,6 +601,7 @@ export interface IAttemptRepository {
   finalizeAttemptTransaction(
     attemptId: string,
     decide: AttemptFinalizationCallback,
+    certify?: EvaluateCourseCertification,
   ): Promise<FinalizedAttemptRecord | null>;
 
   upsertAttemptAnswer(

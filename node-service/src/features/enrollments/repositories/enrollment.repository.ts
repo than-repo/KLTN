@@ -18,9 +18,11 @@ import type {
 } from '../interfaces/enrollment.repository.interface';
 
 const enrollmentInclude = {
+  certificate: { select: { id: true } },
   course: {
     select: {
       id: true,
+      certificateEnabled: true,
       title: true,
       slug: true,
       shortDescription: true,
@@ -369,9 +371,11 @@ export class EnrollmentRepository implements IEnrollmentRepository {
 
     if (params.progress === 'not-started') {
       where.progressPercentage = 0;
+      where.certificate = null;
     }
 
     if (params.progress === 'in-progress') {
+      where.certificate = null;
       where.progressPercentage = {
         gt: 0,
         lt: 100,
@@ -379,9 +383,10 @@ export class EnrollmentRepository implements IEnrollmentRepository {
     }
 
     if (params.progress === 'completed') {
-      where.progressPercentage = {
-        gte: 100,
-      };
+      where.OR = [
+        { progressPercentage: { gte: 100 } },
+        { certificate: { isNot: null } },
+      ];
     }
 
     const courseFilters: Prisma.CourseWhereInput[] = [];
@@ -482,12 +487,14 @@ export class EnrollmentRepository implements IEnrollmentRepository {
       progressPercentage: enrollment.progressPercentage,
       enrolledAt: enrollment.enrolledAt,
       completedAt: enrollment.completedAt,
+      hasCertificate: Boolean(enrollment.certificate),
       isActive: enrollment.isActive,
       createdAt: enrollment.createdAt,
       updatedAt: enrollment.updatedAt,
       deletedAt: enrollment.deletedAt,
       course: {
         id: enrollment.course.id,
+        certificateEnabled: enrollment.course.certificateEnabled,
         title: enrollment.course.title,
         slug: enrollment.course.slug,
         shortDescription: enrollment.course.shortDescription,

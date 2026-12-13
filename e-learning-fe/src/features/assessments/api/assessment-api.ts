@@ -87,12 +87,14 @@ function instructorAssessmentsPath(courseId: string) {
 export async function getLearnerCourseAssessments(
   accessToken: string,
   courseId: string,
+  signal?: AbortSignal,
 ) {
   const response = await apiRequest<LearnerCourseAssessments>(
     `${learnerAssessmentsPath(courseId)}`,
     {
       accessToken,
       method: "GET",
+      signal,
     },
   );
 

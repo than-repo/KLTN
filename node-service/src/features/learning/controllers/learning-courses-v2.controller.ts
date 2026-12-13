@@ -26,6 +26,7 @@ import {
   LearnerLessonCompletionDto,
   LearningCourseOverviewResponseDto,
   LearningLessonDetailResponseDto,
+  LearningSyllabusResponseDto,
   PaginatedLearningLessonsResponseDto,
   PaginatedLearningSectionsResponseDto,
 } from '../dtos/v2/learning-course-v2-response.dto';
@@ -69,6 +70,20 @@ export class LearnerCoursesV2Controller {
       courseId,
       query,
     );
+  }
+
+  @Get(':courseId/syllabus')
+  @Throttle({ default: { ttl: 60_000, limit: 120 } })
+  @ApiOperation({
+    summary: 'Get section and lesson names for the full syllabus',
+  })
+  @ApiOkResponse({ type: LearningSyllabusResponseDto })
+  @ApiUnauthorizedResponse({ description: 'Invalid or missing access token' })
+  async getSyllabus(
+    @CurrentUser('sub') learnerId: string,
+    @Param('courseId', ParseUUIDPipe) courseId: string,
+  ): Promise<LearningSyllabusResponseDto> {
+    return this.learningCoursesV2Service.getSyllabus(learnerId, courseId);
   }
 
   @Get(':courseId/sections/:sectionId/lessons')

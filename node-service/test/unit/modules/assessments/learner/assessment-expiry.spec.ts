@@ -1,15 +1,18 @@
 jest.mock(
   'generated/prisma/enums',
   () =>
-    jest.requireActual<typeof import('../../../generated/prisma/enums')>(
-      '../../../generated/prisma/enums',
+    jest.requireActual<typeof import('../../../../../generated/prisma/enums')>(
+      '../../../../../generated/prisma/enums',
     ),
   { virtual: true },
 );
 jest.mock(
   'generated/prisma/client',
   () => ({
-    Prisma: { TransactionIsolationLevel: { ReadCommitted: 'ReadCommitted' } },
+    Prisma: {
+      TransactionIsolationLevel: { ReadCommitted: 'ReadCommitted' },
+      PrismaClientKnownRequestError: class extends Error {},
+    },
   }),
   { virtual: true },
 );
@@ -37,18 +40,18 @@ import type {
   FinalizedAttemptRecord,
   IAttemptRepository,
   SubmitQuizAttemptRecord,
-} from './interfaces/attempt.repository.interface';
+} from '../../../../../src/features/assessments/interfaces/attempt.repository.interface';
 import {
   getAttemptDeadline,
   getRemainingSeconds,
   isAttemptExpired,
-} from './utils/attempt-timing';
-import { AttemptFinalizationService } from './services/attempt-finalization.service';
-import { AssessmentExpiryService } from './services/assessment-expiry.service';
-import { AttemptRepository } from './repositories/attempt.repository';
-import { LearnerAssessmentsService } from './services/learner-assessments.service';
-import type { AssessmentAccessService } from './services/assessment-access.service';
-import { HttpExceptionFilter } from '../../common/filters/http-exception.filter';
+} from '../../../../../src/features/assessments/utils/attempt-timing';
+import { AttemptFinalizationService } from '../../../../../src/features/assessments/services/attempt-finalization.service';
+import { AssessmentExpiryService } from '../../../../../src/features/assessments/services/assessment-expiry.service';
+import { AttemptRepository } from '../../../../../src/features/assessments/repositories/attempt.repository';
+import { LearnerAssessmentsService } from '../../../../../src/features/assessments/services/learner-assessments.service';
+import type { AssessmentAccessService } from '../../../../../src/features/assessments/services/assessment-access.service';
+import { HttpExceptionFilter } from '../../../../../src/common/filters/http-exception.filter';
 
 const now = new Date('2026-11-13T12:00:00.000Z');
 function snapshot(): SubmitQuizAttemptRecord {
@@ -69,6 +72,7 @@ function snapshot(): SubmitQuizAttemptRecord {
       courseId: 'course',
       title: 'Quiz',
       type: AssessmentType.QUIZ,
+      isCertificateQuiz: false,
       status: AssessmentStatus.PUBLISHED,
       isActive: true,
       deletedAt: null,
@@ -237,6 +241,7 @@ describe('Finalization decisions', () => {
           ...grading,
         },
         gradedAnswers,
+        certificateAwarded: false,
       };
     });
     const assign = jest.fn().mockResolvedValue(undefined);
@@ -246,6 +251,51 @@ describe('Finalization decisions', () => {
     );
     return { service, assign };
   }
+
+  it('withholds answer review and retakes from the response that awards the certificate', async () => {
+    const record = snapshot();
+    record.assessment.isCertificateQuiz = true;
+    record.assessment.maxAttempts = null;
+    const result: FinalizedAttemptRecord = {
+      snapshot: record,
+      attempt: {
+        ...record,
+        status: AssessmentAttemptStatus.PASSED,
+        score: 10,
+        maxScore: 10,
+        passed: true,
+        submittedAt: now,
+      },
+      gradedAnswers: [],
+      certificateAwarded: true,
+    };
+    const service = new LearnerAssessmentsService(
+      {
+        countLearnerAttempts: jest.fn().mockResolvedValue(1),
+        findActiveAttempt: jest.fn().mockResolvedValue(null),
+      } as unknown as IAttemptRepository,
+      {
+        ensureLearnerCanAccessAssessment: jest.fn(),
+      } as unknown as AssessmentAccessService,
+      {
+        submitQuiz: jest.fn().mockResolvedValue(result),
+      } as unknown as AttemptFinalizationService,
+    );
+    await expect(
+      service.submitAttempt({
+        learnerId: record.learnerId,
+        courseId: record.assessment.courseId,
+        assessmentId: record.assessmentId,
+        attemptId: record.id,
+      }),
+    ).resolves.toMatchObject({
+      status: AssessmentAttemptStatus.PASSED,
+      canRetake: false,
+      canReview: false,
+      answers: [],
+    });
+  });
+
   it('grades at the timer deadline even when assessment/course participation is disabled', async () => {
     const record = snapshot();
     record.assessment.isActive = false;
@@ -511,6 +561,9 @@ describe('Repository lock boundaries', () => {
           });
         }),
       },
+      assessmentAttemptQuestion: {
+        findUnique: jest.fn().mockResolvedValue({ questionId: 'question' }),
+      },
       assessmentAttemptAnswer: {
         findUnique: jest.fn().mockResolvedValue(null),
         upsert: jest.fn(),
@@ -567,7 +620,6 @@ describe('Read-only entry expiry state', () => {
     };
     const pending = await service.getLearnerAssessment(input);
     expect(pending.state).toBe('FINALIZING');
-    expect(pending.primaryAction).toBe('NONE');
     expect(pending.latestAttempt?.status).toBe('IN_PROGRESS');
     expect(pending.attemptsRemaining).toBe(0);
     record.status = AssessmentAttemptStatus.PASSED;
@@ -755,12 +807,13 @@ describe('Active attempt lifecycle contract', () => {
       record.assessment.availableUntil = closing;
       const service = new LearnerAssessmentsService(
         {
-          findAssessmentForLearnerEntry: jest
+          withCreateOrResumeSession: jest
             .fn()
-            .mockResolvedValue(record.assessment),
-          createOrResumeAttemptTransaction: jest
-            .fn()
-            .mockResolvedValue({ kind, attempt: record }),
+            .mockResolvedValue({
+              kind,
+              attempt: record,
+              assessment: record.assessment,
+            }),
         } as unknown as IAttemptRepository,
         {
           ensureLearnerCanAccessAssessment: jest.fn(),

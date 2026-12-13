@@ -25,6 +25,7 @@ import { ATTEMPT_REPOSITORY } from '../repositories/attempt.repository.token';
 import { getAttemptDeadline, isAttemptExpired } from '../utils/attempt-timing';
 
 import { AssessmentQuestionType } from '../interfaces/assessment-questions.repository.interface';
+import { evaluateCourseCertification } from './course-certification.service';
 
 export interface QuizGrade {
   score: number;
@@ -150,6 +151,7 @@ export class AttemptFinalizationService {
     const finalized = await this.repository.finalizeAttemptTransaction(
       attemptId,
       decide,
+      evaluateCourseCertification,
     );
     if (finalized?.snapshot.assessment.type === AssessmentType.QUIZ) {
       try {

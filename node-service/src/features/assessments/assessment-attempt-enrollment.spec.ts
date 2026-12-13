@@ -1,7 +1,7 @@
 jest.mock(
   'generated/prisma/client',
   () => ({
-    Prisma: { TransactionIsolationLevel: { Serializable: 'Serializable' } },
+    Prisma: { TransactionIsolationLevel: { ReadCommitted: 'ReadCommitted' } },
   }),
   { virtual: true },
 );
@@ -40,16 +40,20 @@ describe('Assessment attempt enrollment lock', () => {
       prisma as unknown as ConstructorParameters<typeof AttemptRepository>[0],
     );
 
-    return { repository, queryRaw };
+    return { repository, queryRaw, transaction: prisma.$transaction };
   }
 
-  it('locks the active enrollment by course and user before opening a session', async () => {
-    const { repository, queryRaw } = setup([{ id: 'enrollment' }]);
+  it('locks the active enrollment at Read Committed before opening a session', async () => {
+    const { repository, queryRaw, transaction } = setup([{ id: 'enrollment' }]);
     const work = jest.fn().mockResolvedValue('attempt');
 
     await expect(
       repository.withCreateOrResumeSession(scope, work),
     ).resolves.toBe('attempt');
+
+    expect(transaction).toHaveBeenCalledWith(expect.any(Function), {
+      isolationLevel: 'ReadCommitted',
+    });
 
     const [template, ...parameters] = queryRaw.mock.calls[0];
     const sql = template.join('?');

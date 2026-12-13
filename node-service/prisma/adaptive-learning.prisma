@@ -129,3 +129,19 @@ model LearnerLessonCompletion {
   @@index([lessonId])
   @@map("learner_lesson_completions")
 }
+
+model LearnerCourseStudyDay {
+  learnerId          String
+  courseId           String
+  activityDate       DateTime @db.Date
+  activeMilliseconds Int      @default(0)
+  heartbeatAt        DateTime @db.DateTime(3)
+  heartbeatCursor    String   @db.Char(36)
+
+  learner User   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([learnerId, courseId, activityDate])
+  @@index([courseId])
+  @@map("learner_course_study_days")
+}

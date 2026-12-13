@@ -68,6 +68,14 @@ export type LearningLessonSummary = {
   skills?: LearningSkill[];
 };
 
+export type LearningSyllabus = {
+  sections: {
+    id: string;
+    title: string;
+    lessons: Pick<LearningLessonSummary, "id" | "title">[];
+  }[];
+};
+
 export type LearningLessonDetail = LearningLesson;
 
 export type LearningLessonProgress = {
@@ -111,6 +119,7 @@ export type AdaptivePathLesson = {
 
 export type AdaptiveLearningPath = {
   mode: "INITIAL" | "ADAPTIVE";
+  nextLessons: { lessonId: string }[];
   sections: {
     id: string;
     title: string;
@@ -118,6 +127,7 @@ export type AdaptiveLearningPath = {
     lessons: AdaptivePathLesson[];
   }[];
   courseAssessments: AdaptivePathAssessment[];
+  pendingAssessments?: AdaptivePathAssessment[];
 };
 
 export type LearningCourseProgress = {

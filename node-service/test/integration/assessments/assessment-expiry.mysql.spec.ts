@@ -1,4 +1,3 @@
-// Opt-in: use a dedicated disposable database, never the application database.
 jest.mock(
   'generated/prisma/client',
   () => ({
@@ -24,12 +23,17 @@ import { randomUUID } from 'node:crypto';
 import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 import type { PrismaClient } from 'generated/prisma/client';
-import type { AttemptWriteContext } from './interfaces/attempt.repository.interface';
-import { AttemptRepository } from './repositories/attempt.repository';
-import { AttemptFinalizationService } from './services/attempt-finalization.service';
-import { LearnerAssessmentsService } from './services/learner-assessments.service';
-import type { AssessmentAccessService } from './services/assessment-access.service';
-import { isAttemptExpired } from './utils/attempt-timing';
+import type { AttemptWriteContext } from '../../../src/features/assessments/interfaces/attempt.repository.interface';
+import { AttemptRepository } from '../../../src/features/assessments/repositories/attempt.repository';
+import { AttemptFinalizationService } from '../../../src/features/assessments/services/attempt-finalization.service';
+import { CourseCertificationService } from '../../../src/features/assessments/services/course-certification.service';
+import { CourseCertificationRepository } from '../../../src/features/assessments/repositories/course-certification.repository';
+import { AssessmentAccessRepository } from '../../../src/features/assessments/repositories/assessment-access.repository';
+import { LearningProgressRepository } from '../../../src/features/learning/repositories/learning-progress.repository';
+import { EnrollmentRepository } from '../../../src/features/enrollments/repositories/enrollment.repository';
+import { LearnerAssessmentsService } from '../../../src/features/assessments/services/learner-assessments.service';
+import type { AssessmentAccessService } from '../../../src/features/assessments/services/assessment-access.service';
+import { isAttemptExpired } from '../../../src/features/assessments/utils/attempt-timing';
 
 const testUrl = process.env.ASSESSMENT_EXPIRY_TEST_DATABASE_URL;
 const mysqlTests = testUrl ? describe : describe.skip;
@@ -47,6 +51,7 @@ mysqlTests(
     let questionId: string;
     let attemptId: string;
     let answerId: string;
+    let certificateEnrollmentId: string | undefined;
     let startedAt: Date;
 
     const assertOpen = (context: AttemptWriteContext): void => {
@@ -182,6 +187,15 @@ mysqlTests(
     });
 
     afterEach(async () => {
+      if (certificateEnrollmentId) {
+        await prisma.courseCertificate.deleteMany({
+          where: { enrollmentId: certificateEnrollmentId },
+        });
+        await prisma.enrollment.delete({
+          where: { id: certificateEnrollmentId },
+        });
+        certificateEnrollmentId = undefined;
+      }
       if (attemptId)
         await prisma.assessmentAttempt.deleteMany({ where: { id: attemptId } });
       if (courseId) await prisma.course.deleteMany({ where: { id: courseId } });
@@ -189,6 +203,138 @@ mysqlTests(
     });
     afterAll(async () => {
       if (prisma) await prisma.$disconnect();
+    });
+
+    it('issues one certificate when two required quizzes finish together and requires feedback', async () => {
+      const enrollment = await prisma.enrollment.create({
+        data: { courseId, userId: learnerId },
+      });
+      certificateEnrollmentId = enrollment.id;
+      await prisma.course.update({
+        where: { id: courseId },
+        data: { certificateEnabled: true },
+      });
+      await prisma.assessment.update({
+        where: { id: assessmentId },
+        data: { isCertificateQuiz: true },
+      });
+      const section = await prisma.courseSection.create({
+        data: { courseId, title: 'Section', sectionIndex: 1 },
+      });
+      const lessons = Array.from({ length: 5 }, (_, index) => ({
+        id: randomUUID(),
+        sectionId: section.id,
+        title: `Lesson ${index + 1}`,
+        lessonIndex: index + 1,
+      }));
+      await prisma.lesson.createMany({ data: lessons });
+      await prisma.learnerLessonCompletion.createMany({
+        data: lessons.slice(0, 4).map(({ id }) => ({
+          learnerId,
+          lessonId: id,
+          firstCompletedAt: startedAt,
+          lastCompletedAt: startedAt,
+        })),
+      });
+      const otherQuiz = await prisma.assessment.create({
+        data: {
+          courseId,
+          title: 'Other certificate quiz',
+          type: 'QUIZ',
+          status: 'PUBLISHED',
+          isCertificateQuiz: true,
+          timeLimitMinutes: 1,
+          questions: {
+            create: {
+              questionText: 'Correct?',
+              type: 'MULTIPLE_CHOICE',
+              points: 1,
+              answers: {
+                create: { correctOptionAnswer: 'Yes', wrongAnswers: ['No'] },
+              },
+            },
+          },
+        },
+        include: { questions: true },
+      });
+      const otherQuestionId = otherQuiz.questions[0].id;
+      const otherAttempt = await prisma.assessmentAttempt.create({
+        data: {
+          assessmentId: otherQuiz.id,
+          learnerId,
+          attemptNumber: 1,
+          startedAt,
+          questions: { create: { questionId: otherQuestionId, position: 0 } },
+          answers: {
+            create: { questionId: otherQuestionId, textAnswer: 'Yes' },
+          },
+        },
+      });
+
+      const finalized = await Promise.all([
+        finalization.finalizeExpired(attemptId),
+        finalization.finalizeExpired(otherAttempt.id),
+      ]);
+      expect(
+        finalized.filter((result) => result?.certificateAwarded),
+      ).toHaveLength(1);
+
+      const client = prisma as unknown as ConstructorParameters<
+        typeof AttemptRepository
+      >[0];
+      const certification = new CourseCertificationService(
+        new CourseCertificationRepository(client),
+      );
+      const scope = { learnerId, courseId };
+      await expect(
+        prisma.courseCertificate.count({
+          where: { enrollmentId: enrollment.id },
+        }),
+      ).resolves.toBe(1);
+      await expect(certification.getStatus(scope)).resolves.toEqual({
+        status: 'FEEDBACK_REQUIRED',
+        certificate: null,
+      });
+      await expect(
+        new AssessmentAccessRepository(client).findLearnerCourseAccess(
+          learnerId,
+          courseId,
+        ),
+      ).resolves.toBeNull();
+      await expect(
+        new LearningProgressRepository(client).findEnrollmentId(
+          learnerId,
+          courseId,
+        ),
+      ).resolves.toBeNull();
+      const enrollments = new EnrollmentRepository(client);
+      await expect(
+        enrollments.findManyByUser({
+          userId: learnerId,
+          progress: 'completed',
+          limit: 10,
+          offset: 0,
+        }),
+      ).resolves.toMatchObject([
+        { courseId, progressPercentage: 80, hasCertificate: true },
+      ]);
+      await expect(
+        enrollments.findManyByUser({
+          userId: learnerId,
+          progress: 'in-progress',
+          limit: 10,
+          offset: 0,
+        }),
+      ).resolves.toEqual([]);
+      await expect(
+        certification.getStatus({ learnerId: randomUUID(), courseId }),
+      ).resolves.toEqual({ status: 'IN_PROGRESS', certificate: null });
+      await expect(
+        certification.submitFeedback(scope, { rating: 5 }),
+      ).resolves.toMatchObject({
+        status: 'ISSUED',
+        certificate: { averageScore: 10, level: 'EXCELLENT' },
+      });
     });
 
     it('finds timed expired attempts and grades after parent participation is disabled', async () => {

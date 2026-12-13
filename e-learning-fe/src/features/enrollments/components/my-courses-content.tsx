@@ -12,6 +12,7 @@ import { formatCourseLevel } from "@/features/courses/utils/course-data";
 import styles from "@/features/courses/components/catalog.module.css";
 import { ApiError } from "@/lib/api/client";
 import { getMyEnrollments } from "../api/enrollment-api";
+import { useContinueLearning } from "../hooks/use-continue-learning";
 import type {
   EnrollmentStatus,
   MyEnrollmentsProgressFilter,
@@ -78,6 +79,11 @@ export function MyCoursesContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { accessToken, status } = useAuth();
+  const {
+    error: continueError,
+    openCourse,
+    openingCourseId,
+  } = useContinueLearning(accessToken);
 
   const [result, setResult] = useState<PaginatedEnrollments | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -325,7 +331,17 @@ export function MyCoursesContent() {
       ) : (
         <div aria-busy={isLoading} className="min-w-0 border-t border-border">
           {result.data.map((enrollment) => (
-            <MyCourseCard enrollment={enrollment} key={enrollment.id} />
+            <MyCourseCard
+              continueError={
+                continueError?.courseId === enrollment.courseId
+                  ? continueError.message
+                  : undefined
+              }
+              enrollment={enrollment}
+              isOpening={openingCourseId === enrollment.courseId}
+              key={enrollment.id}
+              onContinue={openCourse}
+            />
           ))}
         </div>
       )}

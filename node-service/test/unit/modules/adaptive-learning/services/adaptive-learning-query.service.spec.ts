@@ -7,6 +7,7 @@ jest.mock(
 
 import { ConfigService } from '@nestjs/config';
 import type {
+  AdaptiveAssessmentRecord,
   AdaptiveCourseRecord,
   LinkedLessonRecord,
 } from '../../../../../src/features/adaptive-learning/interfaces/adaptive-learning-read.repository.interface';
@@ -38,6 +39,7 @@ describe('Adaptive learning path', () => {
 
   const course = (): AdaptiveCourseRecord => ({
     assessments: [],
+    submittedAssessmentIds: new Set(),
     skills: [
       {
         id: 'untouched',
@@ -151,6 +153,84 @@ describe('Adaptive learning path', () => {
     expect(path.courseAssessments).toEqual([
       expect.objectContaining({ id: 'later-quiz' }),
       expect.objectContaining({ id: 'hidden-anchor', afterLessonId: null }),
+    ]);
+    expect(path.pendingAssessments).toEqual([]);
+  });
+
+  it('keeps the cumulative quiz pending when its completed lesson leaves the path', async () => {
+    const data = course();
+    const lesson3 = lesson('lesson-3', 3, []);
+    data.lessons = [
+      lesson('lesson-1', 1, []),
+      lesson('lesson-2', 2, []),
+      lesson3,
+    ];
+    data.skills = [];
+    const combinationQuiz: AdaptiveAssessmentRecord = {
+      id: 'combination-quiz',
+      title: 'Lessons 1–3',
+      afterLessonId: lesson3.id,
+      isCertificateQuiz: false,
+      availableFrom: null,
+      availableUntil: null,
+    };
+    data.assessments = [combinationQuiz];
+    const service = makeService(data);
+
+    const before = await service.getCoursePath('learner', 'course');
+    expect(before.sections[0].lessons[2].assessments).toEqual([
+      combinationQuiz,
+    ]);
+    expect(before.pendingAssessments).toEqual([]);
+
+    lesson3.firstCompletedAt = firstCompletedAt;
+    lesson3.lastCompletedAt = firstCompletedAt;
+    const completed = await service.getCoursePath('learner', 'course');
+    expect(completed.sections[0].lessons.map(({ id }) => id)).toEqual([
+      'lesson-1',
+      'lesson-2',
+    ]);
+    expect(completed.pendingAssessments).toEqual([combinationQuiz]);
+    expect(completed.courseAssessments).toEqual([combinationQuiz]);
+
+    data.submittedAssessmentIds = new Set([combinationQuiz.id]);
+    const submitted = await service.getCoursePath('learner', 'course');
+    expect(submitted.pendingAssessments).toEqual([]);
+    expect(submitted.courseAssessments).toEqual([combinationQuiz]);
+  });
+
+  it('qualifies an off-path quiz only after every linked skill has reached mastery', async () => {
+    const data = course();
+    data.lessons = [
+      lesson('mastered', 1, ['review']),
+      lesson(
+        'partially-mastered',
+        2,
+        ['review', 'untouched'],
+        firstCompletedAt,
+      ),
+    ];
+    data.assessments = data.lessons.map(({ id }) => ({
+      id: `${id}-quiz`,
+      title: `${id} quiz`,
+      afterLessonId: id,
+      isCertificateQuiz: false,
+      availableFrom: null,
+      availableUntil: null,
+    }));
+    const reviewSkill = data.skills.find(({ id }) => id === 'review');
+    if (!reviewSkill?.classification)
+      throw new Error('Expected a reviewed skill');
+    reviewSkill.classification.status = 'OKAY';
+    reviewSkill.classification.evaluatedMastery = 0.8;
+
+    const path = await makeService(data).getCoursePath('learner', 'course');
+    expect(path.pendingAssessments.map(({ id }) => id)).toEqual([
+      'mastered-quiz',
+    ]);
+    expect(path.courseAssessments.map(({ id }) => id)).toEqual([
+      'mastered-quiz',
+      'partially-mastered-quiz',
     ]);
   });
 

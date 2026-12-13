@@ -1,0 +1,314 @@
+.frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #000;
+  color: #fff;
+  color-scheme: dark;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  max-height: 70dvh;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+  object-fit: contain;
+}
+
+.header {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px clamp(8px, 2vw, 16px);
+  background: #000;
+}
+
+.headerOverlay {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 85%), transparent);
+}
+
+.videoIdentity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.videoTitle {
+  min-width: 0;
+  overflow: hidden;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resolution,
+.resumeTime {
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: rgb(0 0 0 / 72%);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.resolution {
+  border: 1px solid rgb(255 255 255 / 26%);
+}
+
+.playOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.centerPlay {
+  display: grid;
+  width: clamp(48px, 8vw, 64px);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 50%;
+  background: var(--action);
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.centerPlay svg {
+  margin-inline-start: 2px;
+}
+
+.centerPlay:hover {
+  background: var(--action-hover);
+}
+
+.frame[data-playing="true"] .playOverlay:not(:has(:focus-visible)) {
+  opacity: 0;
+}
+
+.frame[data-playing="true"] .centerPlay {
+  pointer-events: none;
+}
+
+.controls {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 12px clamp(8px, 2vw, 16px) 4px;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 98%),
+    rgb(0 0 0 / 76%) 75%,
+    transparent
+  );
+}
+
+.scrubber {
+  display: block;
+  width: 100%;
+  height: 22px;
+  appearance: none;
+  border-radius: 4px;
+  color: var(--action);
+  cursor: pointer;
+  background: transparent;
+}
+
+.scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    currentcolor var(--played),
+    rgb(255 255 255 / 36%) var(--played)
+  );
+}
+
+.scrubber::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    currentcolor var(--played),
+    rgb(255 255 255 / 36%) var(--played)
+  );
+}
+
+.scrubber::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  appearance: none;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.scrubber::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.controlRow,
+.controlGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.controlRow {
+  justify-content: space-between;
+}
+
+.controlGroup {
+  min-width: 0;
+}
+
+.control {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.control:hover:enabled,
+a.control:hover {
+  background: rgb(255 255 255 / 12%);
+  color: #c7d2fe;
+}
+
+.control:disabled,
+.scrubber:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.playIcon {
+  fill: currentcolor;
+}
+
+.time {
+  padding-inline: 3px;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.time span {
+  color: #cbd5e1;
+}
+
+.volume {
+  width: 56px;
+  margin-inline-end: 6px;
+  accent-color: var(--action);
+}
+
+.setting {
+  width: auto;
+  max-width: 7rem;
+  min-width: 44px;
+  min-height: 44px;
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0 4px;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.setting:hover {
+  border-color: rgb(255 255 255 / 26%);
+  background: rgb(255 255 255 / 12%);
+}
+
+.setting option {
+  background: #171717;
+  color: #fff;
+}
+
+.frame :is(button, input, select, a):focus-visible {
+  outline: 2px solid #c7d2fe;
+  outline-offset: -2px;
+}
+
+.frame:fullscreen {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.frame:fullscreen .viewport {
+  height: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+.message {
+  padding: 8px 4px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 42rem) and (hover: hover) {
+  .frame[data-playing="true"]:not(:hover):not(:focus-within)
+    :is(.headerOverlay, .controls) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 41.99rem) {
+  .controls {
+    position: relative;
+    padding-top: 0;
+    background: #000;
+  }
+
+  .frame:fullscreen .controls {
+    position: absolute;
+  }
+
+  .volume {
+    display: none;
+  }
+}

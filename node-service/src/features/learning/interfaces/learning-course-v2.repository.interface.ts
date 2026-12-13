@@ -39,6 +39,12 @@ export interface LearningLessonSummaryModel {
   fileCount: number;
 }
 
+export interface LearningSyllabusSectionModel {
+  id: string;
+  title: string;
+  lessons: Pick<LearningLessonSummaryModel, 'id' | 'title'>[];
+}
+
 export interface LearningLessonDetailModel {
   id: string;
   title: string;
@@ -81,6 +87,9 @@ export interface ILearningCourseV2Repository {
   findCourseOverview(
     courseId: string,
   ): Promise<LearningCourseOverviewModel | null>;
+  findSyllabus(
+    courseId: string,
+  ): Promise<LearningSyllabusSectionModel[] | null>;
 
   findSections(
     courseId: string,

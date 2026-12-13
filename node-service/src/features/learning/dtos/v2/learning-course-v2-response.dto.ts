@@ -107,6 +107,38 @@ export class LearningSectionSummaryDto {
   lessonCount!: number;
 }
 
+class LearningSyllabusLessonDto {
+  @ApiProperty()
+  @Expose()
+  id!: string;
+
+  @ApiProperty()
+  @Expose()
+  title!: string;
+}
+
+class LearningSyllabusSectionDto {
+  @ApiProperty()
+  @Expose()
+  id!: string;
+
+  @ApiProperty()
+  @Expose()
+  title!: string;
+
+  @ApiProperty({ type: [LearningSyllabusLessonDto] })
+  @Expose()
+  @Type(() => LearningSyllabusLessonDto)
+  lessons!: LearningSyllabusLessonDto[];
+}
+
+export class LearningSyllabusResponseDto {
+  @ApiProperty({ type: [LearningSyllabusSectionDto] })
+  @Expose()
+  @Type(() => LearningSyllabusSectionDto)
+  sections!: LearningSyllabusSectionDto[];
+}
+
 export class PaginatedLearningSectionsResponseDto {
   @ApiProperty({ type: [LearningSectionSummaryDto] })
   @Expose()

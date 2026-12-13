@@ -83,6 +83,42 @@ describe('LearningCourseV2Repository', () => {
     jest.clearAllMocks();
   });
 
+  it('reads only the names of published syllabus entries in course order', async () => {
+    const sections = [
+      {
+        id: sectionId,
+        title: 'Basics',
+        lessons: [{ id: lessonId, title: 'Introduction' }],
+      },
+    ];
+    prisma.course.findFirst.mockResolvedValue({ sections });
+
+    await expect(repository.findSyllabus(courseId)).resolves.toEqual(sections);
+    expect(prisma.course.findFirst).toHaveBeenCalledWith({
+      where: {
+        id: courseId,
+        isActive: true,
+        deletedAt: null,
+        status: CourseStatus.PUBLISHED,
+      },
+      select: {
+        sections: {
+          where: { isActive: true, deletedAt: null },
+          orderBy: { sectionIndex: 'asc' },
+          select: {
+            id: true,
+            title: true,
+            lessons: {
+              where: { isActive: true, deletedAt: null },
+              orderBy: { lessonIndex: 'asc' },
+              select: { id: true, title: true },
+            },
+          },
+        },
+      },
+    });
+  });
+
   it('returns a course overview without loading nested content', async () => {
     prisma.course.findFirst.mockResolvedValue({
       id: courseId,

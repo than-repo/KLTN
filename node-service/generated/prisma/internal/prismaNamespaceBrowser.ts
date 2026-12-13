@@ -57,6 +57,7 @@ export const ModelName = {
   LearnerSkillMasteryHistory: 'LearnerSkillMasteryHistory',
   LearnerSkillAdaptiveList: 'LearnerSkillAdaptiveList',
   LearnerLessonCompletion: 'LearnerLessonCompletion',
+  LearnerCourseStudyDay: 'LearnerCourseStudyDay',
   Assessment: 'Assessment',
   AssessmentQuestion: 'AssessmentQuestion',
   AssessmentAnswer: 'AssessmentAnswer',
@@ -81,6 +82,8 @@ export const ModelName = {
   Lesson: 'Lesson',
   FileMedia: 'FileMedia',
   Enrollment: 'Enrollment',
+  CourseCertificate: 'CourseCertificate',
+  LearnerCourseFeedback: 'LearnerCourseFeedback',
   LessonProgress: 'LessonProgress',
   Payment: 'Payment',
   wishlist: 'wishlist',
@@ -191,6 +194,18 @@ export const LearnerLessonCompletionScalarFieldEnum = {
 } as const
 
 export type LearnerLessonCompletionScalarFieldEnum = (typeof LearnerLessonCompletionScalarFieldEnum)[keyof typeof LearnerLessonCompletionScalarFieldEnum]
+
+
+export const LearnerCourseStudyDayScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  activityDate: 'activityDate',
+  activeMilliseconds: 'activeMilliseconds',
+  heartbeatAt: 'heartbeatAt',
+  heartbeatCursor: 'heartbeatCursor'
+} as const
+
+export type LearnerCourseStudyDayScalarFieldEnum = (typeof LearnerCourseStudyDayScalarFieldEnum)[keyof typeof LearnerCourseStudyDayScalarFieldEnum]
 
 
 export const AssessmentScalarFieldEnum = {
@@ -572,6 +587,30 @@ export const EnrollmentScalarFieldEnum = {
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
 
 
+export const CourseCertificateScalarFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  learnerName: 'learnerName',
+  courseTitle: 'courseTitle',
+  averageScore: 'averageScore',
+  level: 'level',
+  issuedAt: 'issuedAt'
+} as const
+
+export type CourseCertificateScalarFieldEnum = (typeof CourseCertificateScalarFieldEnum)[keyof typeof CourseCertificateScalarFieldEnum]
+
+
+export const LearnerCourseFeedbackScalarFieldEnum = {
+  certificateId: 'certificateId',
+  rating: 'rating',
+  comment: 'comment',
+  submittedAt: 'submittedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LearnerCourseFeedbackScalarFieldEnum = (typeof LearnerCourseFeedbackScalarFieldEnum)[keyof typeof LearnerCourseFeedbackScalarFieldEnum]
+
+
 export const LessonProgressScalarFieldEnum = {
   enrollmentId: 'enrollmentId',
   lessonId: 'lessonId',
@@ -753,6 +792,15 @@ export const LearnerLessonCompletionOrderByRelevanceFieldEnum = {
 } as const
 
 export type LearnerLessonCompletionOrderByRelevanceFieldEnum = (typeof LearnerLessonCompletionOrderByRelevanceFieldEnum)[keyof typeof LearnerLessonCompletionOrderByRelevanceFieldEnum]
+
+
+export const LearnerCourseStudyDayOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  heartbeatCursor: 'heartbeatCursor'
+} as const
+
+export type LearnerCourseStudyDayOrderByRelevanceFieldEnum = (typeof LearnerCourseStudyDayOrderByRelevanceFieldEnum)[keyof typeof LearnerCourseStudyDayOrderByRelevanceFieldEnum]
 
 
 export const AssessmentOrderByRelevanceFieldEnum = {
@@ -1002,6 +1050,24 @@ export const EnrollmentOrderByRelevanceFieldEnum = {
 } as const
 
 export type EnrollmentOrderByRelevanceFieldEnum = (typeof EnrollmentOrderByRelevanceFieldEnum)[keyof typeof EnrollmentOrderByRelevanceFieldEnum]
+
+
+export const CourseCertificateOrderByRelevanceFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  learnerName: 'learnerName',
+  courseTitle: 'courseTitle'
+} as const
+
+export type CourseCertificateOrderByRelevanceFieldEnum = (typeof CourseCertificateOrderByRelevanceFieldEnum)[keyof typeof CourseCertificateOrderByRelevanceFieldEnum]
+
+
+export const LearnerCourseFeedbackOrderByRelevanceFieldEnum = {
+  certificateId: 'certificateId',
+  comment: 'comment'
+} as const
+
+export type LearnerCourseFeedbackOrderByRelevanceFieldEnum = (typeof LearnerCourseFeedbackOrderByRelevanceFieldEnum)[keyof typeof LearnerCourseFeedbackOrderByRelevanceFieldEnum]
 
 
 export const LessonProgressOrderByRelevanceFieldEnum = {

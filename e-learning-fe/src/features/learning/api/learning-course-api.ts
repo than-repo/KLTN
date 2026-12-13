@@ -3,6 +3,7 @@ import { getApiBaseUrl } from "@/lib/config/env";
 import type {
   LearningCourseOverview,
   LearningLessonDetail,
+  LearningSyllabus,
 } from "../types/learning-course";
 
 export function getLearningCourseOverview(
@@ -26,6 +27,19 @@ export function getLearningLessonDetail(
       `/learning/courses/${encodeURIComponent(courseId)}/lessons/${encodeURIComponent(lessonId)}`,
     ),
     { accessToken, signal },
+  );
+}
+
+export function getLearningSyllabus(
+  courseId: string,
+  accessToken: string,
+  signal: AbortSignal,
+) {
+  return apiRequest<LearningSyllabus>(
+    buildLearningV2Url(
+      `/learning/courses/${encodeURIComponent(courseId)}/syllabus`,
+    ),
+    { accessToken, cache: "no-store", signal },
   );
 }
 

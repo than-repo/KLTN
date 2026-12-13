@@ -14,6 +14,7 @@ import type {
   LearningFile,
   LearningLessonProgress,
 } from "../types/learning-course";
+import { LessonVideoPlayer } from "./learning-space/lesson-video-player";
 
 const CHECKPOINT_INTERVAL_MS = 15_000;
 
@@ -23,12 +24,14 @@ export function ResumableLessonVideo({
   file,
   lessonId,
   progress,
+  title,
 }: {
   accessToken: string;
   courseId: string;
   file: LearningFile;
   lessonId: string;
   progress: LearningLessonProgress | null;
+  title: string;
 }) {
   const savedPosition =
     progress?.playback?.mediaId === file.id &&
@@ -44,7 +47,6 @@ export function ResumableLessonVideo({
   const pending = useRef<number | undefined>(undefined);
   const writing = useRef(false);
   const [message, setMessage] = useState<string>();
-  const [playbackError, setPlaybackError] = useState(false);
   const mediaId = file.id;
   const mediaVersion = progress?.mediaVersion;
 
@@ -142,19 +144,14 @@ export function ResumableLessonVideo({
 
   return (
     <div className="w-full">
-      <video
-        className="h-full max-h-[70vh] w-full bg-black"
-        controls
+      <LessonVideoPlayer
         crossOrigin={
           isLocalLessonMediaUrl(file.url) ? "use-credentials" : undefined
         }
-        playsInline
-        preload="metadata"
-        ref={videoRef}
         src={resolveLessonMediaUrl(file.url)}
-        onError={() => setPlaybackError(true)}
+        title={title}
+        videoRef={videoRef}
         onLoadedMetadata={({ currentTarget: video }) => {
-          setPlaybackError(false);
           if (savedPosition > 0 && Number.isFinite(video.duration)) {
             video.currentTime = Math.min(savedPosition, video.duration);
           }
@@ -172,14 +169,7 @@ export function ResumableLessonVideo({
         onPause={({ currentTarget }) => checkpoint(currentTarget)}
         onSeeked={({ currentTarget }) => checkpoint(currentTarget)}
         onEnded={({ currentTarget }) => checkpoint(currentTarget)}
-      >
-        Your browser does not support the video element.
-      </video>
-      {playbackError ? (
-        <p className="px-3 py-2 text-sm" role="alert">
-          Could not load the video. Try reopening the lesson.
-        </p>
-      ) : null}
+      />
       {message && (
         <p className="px-3 py-2 text-sm" role="status">
           {message}

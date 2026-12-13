@@ -1,0 +1,358 @@
+.entry {
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(12px, 2vw, 20px);
+  min-width: 0;
+}
+
+.panel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.back,
+.primaryButton,
+.secondaryButton,
+.textButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding-inline: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.back {
+  justify-self: start;
+  margin-block: -6px;
+  margin-inline-start: -6px;
+  padding-inline: 6px;
+  color: var(--muted-foreground);
+}
+
+.primaryButton {
+  margin-top: 18px;
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.primaryButton:not(:disabled):hover {
+  border-color: var(--action-hover);
+  background: var(--action-hover);
+}
+
+.secondaryButton {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.textButton {
+  padding-inline: 8px;
+  color: var(--primary);
+}
+
+.back:hover,
+.secondaryButton:not(:disabled):hover,
+.textButton:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.overview {
+  display: grid;
+  gap: 14px 18px;
+  padding: var(--inset);
+}
+
+.quizMark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--action-soft);
+  color: var(--primary);
+}
+
+.overviewMeta,
+.attemptMeta,
+.attemptActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.overviewMeta {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.status[data-tone="active"] {
+  background: var(--action-soft);
+  color: var(--primary);
+}
+
+.status[data-tone="success"] {
+  background: color-mix(in srgb, var(--success-mark) 12%, var(--card));
+  color: var(--success);
+}
+
+.status[data-tone="danger"] {
+  background: color-mix(in srgb, var(--danger) 10%, var(--card));
+  color: var(--danger);
+}
+
+.title {
+  max-width: 38ch;
+  margin-top: 7px;
+  font-size: clamp(1.375rem, 4.5cqi, 2rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.description {
+  max-width: 62ch;
+  margin-top: 9px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: grid;
+  border-block-start: 1px solid var(--border);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+  background: color-mix(in srgb, var(--muted) 55%, var(--card));
+}
+
+.details:has(+ .availability) {
+  border-radius: 0;
+}
+
+.detail {
+  position: relative;
+  min-width: 0;
+  padding: 10px var(--inset) 10px calc(var(--inset) + 28px);
+  overflow-wrap: anywhere;
+}
+
+.detail + .detail {
+  border-block-start: 1px solid var(--border);
+}
+
+.detail svg,
+.availability svg,
+.historyHeader svg {
+  color: var(--primary);
+}
+
+.detail svg {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--inset);
+  translate: 0 -50%;
+}
+
+.detail dt {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.detail dd {
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.availability,
+.historyHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px var(--inset);
+}
+
+.availability {
+  border-block-start: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.availability > div {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.availability svg {
+  flex: none;
+}
+
+.availability time {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.latest,
+.historyRow {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.latest {
+  border-inline-start: 3px solid var(--action);
+  padding: 14px var(--inset);
+}
+
+.sectionTitle {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.attemptDetails > p,
+.latest .attemptMeta {
+  margin-top: 4px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.attemptActions {
+  gap: 6px 16px;
+}
+
+.score {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ungraded {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.historyList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyRow,
+.historyEmpty,
+.pagination {
+  border-block-start: 1px solid var(--border);
+  padding: 8px var(--inset);
+}
+
+.historyRow {
+  padding-block: 10px;
+  font-size: 0.875rem;
+}
+
+.historyEmpty {
+  padding-block: 18px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.loadState {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: var(--inset);
+}
+
+.loadState > div {
+  width: 100%;
+}
+
+.loadState [role="alert"] {
+  color: var(--danger);
+}
+
+@container (min-width: 20rem) {
+  .details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .detail + .detail {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--border);
+  }
+}
+
+@container (20rem <= width < 31rem) {
+  .detail {
+    padding-inline: 10px;
+  }
+
+  .detail svg {
+    position: static;
+    margin-bottom: 4px;
+    translate: none;
+  }
+}
+
+@container (min-width: 31rem) {
+  .overview {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .detail {
+    padding-block: 12px;
+  }
+
+  .latest,
+  .historyRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

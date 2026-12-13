@@ -52,6 +52,7 @@ describe('AttemptFinalizationService', () => {
       submittedAt: null,
       projectSubmission: null,
       assessment: {
+        isCertificateQuiz: false,
         id: assessmentId,
         courseId,
         title: 'Unit Test Quiz',
@@ -135,6 +136,7 @@ describe('AttemptFinalizationService', () => {
             submittedAt: write.submittedAt,
           },
           gradedAnswers: write.gradedAnswers,
+          certificateAwarded: false,
         } satisfies FinalizedAttemptRecord;
       },
     );

@@ -36,6 +36,7 @@ export interface AdaptiveCourseRecord {
   /** Visible lessons in curriculum order. */
   lessons: LinkedLessonRecord[];
   assessments: AdaptiveAssessmentRecord[];
+  submittedAssessmentIds: ReadonlySet<string>;
 }
 
 export interface IAdaptiveLearningReadRepository {

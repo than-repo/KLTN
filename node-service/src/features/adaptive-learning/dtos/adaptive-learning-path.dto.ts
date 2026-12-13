@@ -235,6 +235,11 @@ export class AdaptiveLearningPathDto {
   @Expose({ groups })
   courseAssessments!: AdaptivePathAssessmentDto[];
 
+  @ApiProperty({ type: [AdaptivePathAssessmentDto] })
+  @Type(() => AdaptivePathAssessmentDto)
+  @Expose({ groups })
+  pendingAssessments!: AdaptivePathAssessmentDto[];
+
   @ApiProperty({ type: [AdaptiveNextLessonDto] })
   @Type(() => AdaptiveNextLessonDto)
   @Expose({ groups })

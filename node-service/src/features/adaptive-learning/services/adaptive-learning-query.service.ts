@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { EnrollmentsService } from '../../enrollments/services/enrollments.service';
+import { isLessonComplete } from '../../learning/utils/lesson-completion';
 import {
   ADAPTIVE_PATH_GROUP,
   AdaptiveLearningPathDto,
@@ -116,9 +117,14 @@ export class AdaptiveLearningQueryService {
       );
     const weakness = flagged.filter(({ status }) => status === 'WEAK');
     const review = flagged.filter(({ status }) => status === 'REVIEW');
+    const attainedSkillIds = new Set(
+      masteryMap
+        .filter(({ lastOkayAt }) => lastOkayAt !== null)
+        .map(({ skillId }) => skillId),
+    );
     const nextLessons = this.nextLessons(
       course,
-      masteryMap,
+      attainedSkillIds,
       mode,
       weakness.length > 0,
     );
@@ -137,6 +143,7 @@ export class AdaptiveLearningQueryService {
           mode,
           nextLessons,
           recommendations.recommendations,
+          attainedSkillIds,
         ),
       },
       { groups: [ADAPTIVE_PATH_GROUP], excludeExtraneousValues: true },
@@ -148,7 +155,11 @@ export class AdaptiveLearningQueryService {
     mode: AdaptiveLearningPathDto['mode'],
     nextLessons: AdaptiveNextLessonDto[],
     recommendations: Recommendations['recommendations'],
-  ): Pick<AdaptiveLearningPathDto, 'sections' | 'courseAssessments'> {
+    attainedSkillIds: ReadonlySet<string>,
+  ): Pick<
+    AdaptiveLearningPathDto,
+    'sections' | 'courseAssessments' | 'pendingAssessments'
+  > {
     const visibleNext =
       mode === 'INITIAL'
         ? course.lessons
@@ -170,7 +181,9 @@ export class AdaptiveLearningQueryService {
     const recommendedById = new Map(
       recommendations.map((lesson) => [lesson.lessonId, lesson]),
     );
-    const visibleLessonIds = new Set(course.lessons.map(({ id }) => id));
+    const visibleLessons = new Map(
+      course.lessons.map((lesson) => [lesson.id, lesson]),
+    );
     const sections = new Map<string, AdaptivePathSectionDto>();
     const selectedLessons = new Map<string, AdaptivePathLessonDto>();
     for (const lesson of course.lessons) {
@@ -197,6 +210,7 @@ export class AdaptiveLearningQueryService {
     }
 
     const courseAssessments: AdaptiveAssessmentRecord[] = [];
+    const pendingAssessments: AdaptiveAssessmentRecord[] = [];
     for (const assessment of course.assessments) {
       const { afterLessonId } = assessment;
       const lesson = afterLessonId
@@ -204,22 +218,39 @@ export class AdaptiveLearningQueryService {
         : undefined;
       if (lesson) {
         lesson.assessments.push(assessment);
-      } else {
-        courseAssessments.push({
-          ...assessment,
-          afterLessonId:
-            afterLessonId && visibleLessonIds.has(afterLessonId)
-              ? afterLessonId
-              : null,
-        });
+        continue;
+      }
+
+      const linkedLesson = afterLessonId
+        ? visibleLessons.get(afterLessonId)
+        : undefined;
+      const courseAssessment = {
+        ...assessment,
+        afterLessonId: linkedLesson?.id ?? null,
+      };
+      courseAssessments.push(courseAssessment);
+      if (
+        linkedLesson &&
+        !course.submittedAssessmentIds.has(assessment.id) &&
+        isLessonComplete(
+          linkedLesson.skillIds,
+          linkedLesson.firstCompletedAt !== null,
+          (skillId) => attainedSkillIds.has(skillId),
+        )
+      ) {
+        pendingAssessments.push(courseAssessment);
       }
     }
-    return { sections: [...sections.values()], courseAssessments };
+    return {
+      sections: [...sections.values()],
+      courseAssessments,
+      pendingAssessments,
+    };
   }
 
   private nextLessons(
     course: AdaptiveCourseRecord,
-    masteryMap: AdaptiveSkillDto[],
+    attainedSkillIds: ReadonlySet<string>,
     mode: AdaptiveLearningPathDto['mode'],
     hasWeakness: boolean,
   ): AdaptiveNextLessonDto[] {
@@ -228,13 +259,8 @@ export class AdaptiveLearningQueryService {
     }
     if (hasWeakness) return [];
 
-    const mastered = new Set(
-      masteryMap
-        .filter(({ lastOkayAt }) => lastOkayAt !== null)
-        .map(({ skillId }) => skillId),
-    );
     const nextIndex = course.lessons.findIndex(({ skillIds }) =>
-      skillIds.some((skillId) => !mastered.has(skillId)),
+      skillIds.some((skillId) => !attainedSkillIds.has(skillId)),
     );
     if (nextIndex < 0) return [];
 
@@ -246,7 +272,7 @@ export class AdaptiveLearningQueryService {
     for (const lesson of course.lessons.slice(0, nextIndex)) {
       if (
         lesson.skillIds.length === 0 ||
-        !lesson.skillIds.every((skillId) => mastered.has(skillId))
+        !lesson.skillIds.every((skillId) => attainedSkillIds.has(skillId))
       ) {
         continue;
       }

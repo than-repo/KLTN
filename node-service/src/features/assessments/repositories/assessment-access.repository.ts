@@ -15,7 +15,10 @@ export class AssessmentAccessRepository implements IAssessmentAccessRepository {
     courseId: string,
   ): Promise<LearnerCourseAccessRecord | null> {
     return this.prisma.enrollment.findUnique({
-      where: { userId_courseId: { userId: learnerId, courseId } },
+      where: {
+        userId_courseId: { userId: learnerId, courseId },
+        certificate: null,
+      },
       select: {
         isActive: true,
         deletedAt: true,

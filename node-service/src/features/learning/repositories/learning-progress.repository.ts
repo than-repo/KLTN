@@ -28,6 +28,7 @@ export class LearningProgressRepository implements ILearningProgressRepository {
         isActive: true,
         deletedAt: null,
         status: { in: ['ACTIVE', 'COMPLETED'] },
+        certificate: null,
         user: { isActive: true, role: 'LEARNER' },
       },
       select: { id: true },
@@ -41,7 +42,10 @@ export class LearningProgressRepository implements ILearningProgressRepository {
     db: Pick<Prisma.TransactionClient, 'lesson'> = this.prisma,
   ): Promise<boolean> {
     const lesson = await db.lesson.findFirst({
-      where: { ...this.visibleLessons(courseId), id: lessonId },
+      where: {
+        ...LearningProgressRepository.visibleLessons(courseId),
+        id: lessonId,
+      },
       select: { id: true },
     });
     return lesson !== null;
@@ -52,7 +56,21 @@ export class LearningProgressRepository implements ILearningProgressRepository {
     learnerId: string,
     enrollmentId: string,
   ): Promise<LessonProgressRecord[]> {
-    const lessons = await this.prisma.lesson.findMany({
+    return LearningProgressRepository.readCourseLessons(
+      this.prisma,
+      courseId,
+      learnerId,
+      enrollmentId,
+    );
+  }
+
+  static async readCourseLessons(
+    db: Pick<Prisma.TransactionClient, 'lesson'>,
+    courseId: string,
+    learnerId: string,
+    enrollmentId: string,
+  ): Promise<LessonProgressRecord[]> {
+    const lessons = await db.lesson.findMany({
       where: this.visibleLessons(courseId),
       orderBy: [
         { section: { sectionIndex: 'asc' } },
@@ -219,6 +237,9 @@ export class LearningProgressRepository implements ILearningProgressRepository {
       WHERE e.id = ${enrollmentId} AND e.isActive = TRUE AND e.deletedAt IS NULL
         AND e.userId = ${learnerId} AND e.courseId = ${courseId}
         AND e.status IN ('ACTIVE', 'COMPLETED')
+        AND NOT EXISTS (
+          SELECT 1 FROM course_certificates c WHERE c.enrollmentId = e.id
+        )
         AND EXISTS (
           SELECT 1 FROM users u WHERE u.id = e.userId AND u.isActive = TRUE AND u.role = 'LEARNER'
         )
@@ -228,7 +249,7 @@ export class LearningProgressRepository implements ILearningProgressRepository {
     return (await this.existsLesson(courseId, lessonId, tx)) ? null : 'lesson';
   }
 
-  private visibleLessons(courseId: string): Prisma.LessonWhereInput {
+  private static visibleLessons(courseId: string): Prisma.LessonWhereInput {
     return {
       isActive: true,
       deletedAt: null,

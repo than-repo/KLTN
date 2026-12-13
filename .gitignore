@@ -4,3 +4,5 @@ start.bat
 ## some private files
 /diagrams/
 /docs/
+
+/.codex-video-verify-*/

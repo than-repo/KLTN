@@ -1,107 +1,204 @@
 .workspace {
-  --background: var(--learning-paper);
-  --foreground: var(--learning-ink);
-  --muted: var(--learning-tint);
-  --muted-foreground: var(--learning-quiet);
-  --border: var(--learning-line);
-  --input: var(--learning-line);
-  --primary: var(--learning-accent);
-  --primary-focus: var(--learning-hover);
-  --ring: var(--learning-ring);
-  --surface-pearl: var(--learning-paper);
-  --ink: var(--learning-ink);
-  min-height: 100vh;
+  color-scheme: light;
+  --background: #f8fafc;
+  --card: #fff;
+  --muted: #f1f5f9;
+  --border: #e2e8f0;
+  --foreground: #0f172a;
+  --muted-foreground: #475569;
+  --primary: #4f46e5;
+  --primary-foreground: #fff;
+  --action: #4f46e5;
+  --action-text: #fff;
+  --action-hover: #4338ca;
+  --primary-focus: var(--action-hover);
+  --action-soft: #eef2ff;
+  --momentum: #f97316;
+  --momentum-text: #9a3412;
+  --success: #047857;
+  --success-mark: #10b981;
+  --warning: var(--momentum-text);
+  --danger: #b42318;
+  --ring: var(--action);
+  --input: var(--border);
+  --surface-pearl: var(--muted);
+  --ink-muted: var(--muted-foreground);
+  --ink: var(--foreground);
+  --card-foreground: var(--foreground);
+  --inset: clamp(16px, 2.5vw, 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
   background: var(--background);
   color: var(--foreground);
+  font:
+    400 1rem/1.625 Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
 }
 
-.workspace :is(a, button, summary, [role="tabpanel"]):focus-visible {
+.workspace[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b0f19;
+  --card: #131a2b;
+  --muted: #1e293b;
+  --border: #263248;
+  --foreground: #f8fafc;
+  --muted-foreground: #94a3b8;
+  --primary: #a5b4fc;
+  --primary-foreground: #0b0f19;
+  --action: #6366f1;
+  --action-text: #000;
+  --action-hover: #818cf8;
+  --action-soft: rgb(99 102 241 / 16%);
+  --momentum: #fb923c;
+  --momentum-text: #fdba74;
+  --success: #34d399;
+  --success-mark: #34d399;
+  --danger: #fda4af;
+}
+
+.workspace :is(a, button, input, summary, [role="tabpanel"]):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
 .topBar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  position: relative;
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 2vw, 24px);
+  padding: 8px var(--inset);
   border-bottom: 1px solid var(--border);
-  background: var(--background);
+  background: var(--card);
 }
 
-.topBarInner {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+.courseIdentity,
+.topBarActions {
+  display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 5px 12px;
-  padding-block: 8px;
+  gap: clamp(4px, 1.2vw, 12px);
+}
+
+.topBarActions {
+  flex: none;
 }
 
 .courseTitle {
-  grid-column: 1 / -1;
-  grid-row: 2;
   min-width: 0;
-  padding-bottom: 3px;
-  font-size: 0.975rem;
-  font-weight: 660;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  font-size: clamp(0.875rem, 1.8vw, 1rem);
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .backLink,
 .utilityButton,
-.completionButton {
+.completionButton,
+.themeButton {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 999px;
-  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding-inline: 12px;
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .backLink {
-  justify-self: start;
-  padding-inline: 0;
-  color: var(--primary);
-  text-underline-offset: 4px;
+  flex: none;
+  padding-inline: 6px;
+  color: var(--muted-foreground);
 }
 
-.backLink:hover {
-  text-decoration: underline;
-}
-
-.utilityButton {
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--primary);
-}
-
-.utilityButton:hover {
-  border-color: var(--primary);
+.backLink:hover,
+.utilityButton:hover,
+.themeButton:hover {
   background: var(--muted);
+  color: var(--foreground);
 }
 
-.outlineToggle {
-  justify-self: end;
-  grid-column: 3;
-  grid-row: 1;
+.utilityButton,
+.themeButton {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.themeButton {
+  width: 44px;
+  padding: 0;
+}
+
+.completionButton {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.completionButton:not(:disabled):hover {
+  border-color: var(--action-hover);
+  background: var(--action-hover);
+}
+
+.completionButton:disabled {
+  opacity: 0.65;
+}
+
+.skipLink {
+  position: absolute;
+  inset: 8px auto auto var(--inset);
+  z-index: 2;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  padding: 8px 16px;
+  background: var(--action);
+  color: var(--action-text);
+  font-size: 0.875rem;
+}
+
+.skipLink:focus {
+  transform: none;
+}
+
+.headerProgress {
+  display: none;
+  min-width: 10rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--background);
 }
 
 .courseProgress {
   display: grid;
-  grid-column: 1 / -1;
-  grid-row: 3;
-  gap: 4px;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
   color: var(--muted-foreground);
-  font-size: 0.8rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+}
+
+.courseProgress strong {
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-weight: 600;
 }
 
 .courseProgress progress {
+  grid-column: 1 / -1;
   width: 100%;
   height: 6px;
   appearance: none;
@@ -109,8 +206,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--muted);
-  color: var(--primary);
-  accent-color: var(--primary);
+  accent-color: var(--momentum);
 }
 
 .courseProgress progress::-webkit-progress-bar {
@@ -119,244 +215,417 @@
 
 .courseProgress progress::-webkit-progress-value {
   border-radius: 999px;
-  background: var(--primary);
+  background: var(--momentum);
 }
 
 .courseProgress progress::-moz-progress-bar {
   border-radius: 999px;
-  background: var(--primary);
+  background: var(--momentum);
 }
 
-.skipLink {
-  position: absolute;
-  top: 6px;
-  left: 0;
-  z-index: 2;
-  transform: translateY(-160%);
+.streakBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid color-mix(in srgb, var(--momentum) 34%, transparent);
   border-radius: 999px;
-  padding: 10px 16px;
-  background: var(--primary);
-  color: white;
-  font-size: 0.875rem;
-  font-weight: 650;
+  padding: 4px 8px;
+  background: color-mix(in srgb, var(--momentum) 12%, var(--card));
+  color: var(--momentum-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.skipLink:focus {
-  transform: none;
+.streakBadge svg {
+  fill: var(--momentum);
+}
+
+.streakRetry {
+  min-height: 44px;
+}
+
+.streakRetry:hover {
+  border-color: var(--momentum);
+}
+
+.themeButton .sunIcon,
+.workspace[data-theme="dark"] .moonIcon {
+  display: none;
+}
+
+.workspace[data-theme="dark"] .sunIcon {
+  display: block;
 }
 
 .layout {
   display: grid;
-  align-items: start;
-  gap: 24px;
-  padding-block: clamp(16px, 3vw, 36px) 40px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
 }
 
-.main {
+.main,
+.syllabusBody {
   min-width: 0;
-  scroll-margin-top: 170px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
 }
 
-.lesson {
-  --lesson-inset: clamp(14px, 2vw, 22px);
+.main:focus-visible {
+  outline-offset: -3px;
+}
+
+.stage {
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: var(--inset) var(--inset) 48px;
+}
+
+.lesson,
+.pathHome {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 20px);
 }
 
-.lessonHeadingInner {
-  --mo-light: #e4f1e9;
-  overflow: hidden;
-  border-radius: 14px;
-  padding: 18px var(--lesson-inset);
-  background: var(--muted);
+.lesson > .backLink {
+  margin-block: -6px;
+  margin-inline-start: -6px;
 }
 
-.lessonPosition {
+.lessonHeading,
+.stageCard,
+.tabCard,
+.viewer,
+.pathHome .syllabusPanel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.lessonHeading,
+.pathHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.lessonHeading,
+.stageCard {
+  padding: var(--inset);
+}
+
+.lessonHeading > div {
+  flex: 1 1 15rem;
+}
+
+.lessonMetadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
   color: var(--muted-foreground);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.mediaBadge,
+.completedBadge,
+.tabCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mediaBadge {
+  background: var(--action-soft);
+  color: var(--primary);
+}
+
+.completedBadge {
+  background: color-mix(in srgb, var(--success-mark) 12%, var(--card));
+  color: var(--success);
+}
+
+.completedBadge svg {
+  color: var(--success-mark);
+}
+
+.lessonHeading h2,
+.pathHeading h2 {
+  font-size: clamp(1.25rem, 2.3vw, 1.625rem);
   font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 
 .lessonHeading h2 {
-  margin-top: 7px;
-  font-size: clamp(1.65rem, 3.5vw, 2.75rem);
-  font-weight: 680;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  overflow-wrap: anywhere;
+  margin-top: 6px;
+}
+
+.lessonNavigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lessonNavigation :is(a, button) {
+  white-space: nowrap;
+}
+
+.lessonFeedback {
+  padding-inline: 2px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.lessonFeedback p[role="alert"] {
+  color: var(--danger);
 }
 
 .viewer,
 .tabCard {
   overflow: hidden;
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--card);
 }
 
 .viewerToolbar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  padding: 10px var(--lesson-inset);
-  border-bottom: 1px solid var(--border);
-  color: var(--muted-foreground);
-  font-size: 0.9rem;
-  font-weight: 650;
+  justify-content: flex-end;
+  padding: 0 var(--inset);
+  border-top: 1px solid var(--border);
+  background: var(--card);
 }
 
-.visualMedia {
-  display: grid;
-  place-items: center;
-  background: #111c1c;
-  color: #fff;
+.viewerToolbar a {
+  min-height: 44px;
 }
 
 .resourceMedia {
   display: grid;
   place-items: center;
-  background: var(--background);
+  background: var(--card);
+  color: var(--foreground);
 }
 
-.completion {
+.viewerEmpty {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 14px;
-}
-
-.completion p {
+  gap: 12px;
+  padding: var(--inset);
   color: var(--muted-foreground);
   font-size: 0.875rem;
 }
 
-.completion p[role="alert"] {
-  color: var(--danger);
-}
-
-.completionButton {
-  border: 1px solid var(--primary);
-  background: var(--primary);
-  color: white;
-}
-
-.completionButton[aria-pressed="true"] {
-  border-color: var(--border);
-  background: var(--muted);
+.fileIcon {
+  margin-inline: auto;
   color: var(--primary);
-}
-
-.completionButton:enabled:hover {
-  border-color: var(--primary-focus);
-  background: var(--primary-focus);
-  color: white;
-}
-
-.completionButton:disabled {
-  opacity: 0.7;
-}
-
-.lessonNavigation {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
-  gap: 10px;
-}
-
-.lessonNavigation a {
-  display: flex;
-  min-width: 0;
-  min-height: 58px;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
-  font-size: 0.9rem;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-
-.lessonNavigation a[rel="next"] {
-  justify-content: space-between;
-}
-
-.lessonNavigation a:hover {
-  border-color: var(--primary);
-}
-
-.lessonNavigation svg {
-  flex: none;
-  color: var(--primary);
-}
-
-.lessonNavigation small {
-  display: block;
-  color: var(--muted-foreground);
-  font-size: 0.78rem;
 }
 
 .tabList {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  padding-inline: var(--lesson-inset);
+  gap: 4px;
+  overflow-x: auto;
+  padding-inline: clamp(6px, 2vw, 16px);
   border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 65%, var(--card));
 }
 
 .tabList button {
-  min-height: 44px;
+  display: inline-flex;
+  min-height: 48px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
   border-block: 2px solid transparent;
-  padding-inline: 6px;
+  padding-inline: clamp(7px, 1.7vw, 16px);
   color: var(--muted-foreground);
-  font-size: 0.9rem;
-  font-weight: 650;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .tabList button[aria-selected="true"] {
-  border-bottom-color: var(--primary);
+  border-bottom-color: var(--action);
   color: var(--primary);
 }
 
 .tabList button:hover {
+  background: var(--muted);
   color: var(--primary);
 }
 
+.tabCount {
+  padding: 0 6px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
 .tabPanel {
-  padding: var(--lesson-inset);
+  padding: var(--inset);
 }
 
 .workspace :is(.tabList button, .tabPanel):focus-visible {
   outline-offset: -2px;
 }
 
-.sidebar {
-  display: none;
-  min-width: 0;
+.resourceCard {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  font-size: 0.875rem;
 }
 
-.outline {
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+.resourceCard:hover {
+  border-color: var(--action);
+}
+
+.resourceMark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--action-soft);
+  color: var(--primary);
+  font-family: var(--font-mono);
+}
+
+.sidebar {
+  display: none;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--background);
+}
+
+.syllabusHeader {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
   background: var(--card);
+}
+
+.syllabusTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.syllabusTitle h2 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.syllabusHeader p {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.syllabusBody {
+  flex: 1;
+}
+
+.syllabusModes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 12px 16px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--muted);
+}
+
+.syllabusModes button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px 6px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.syllabusModes button:hover {
+  color: var(--foreground);
+}
+
+.syllabusModes button[aria-pressed="true"] {
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--primary);
+}
+
+.syllabusSearch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 12px 16px;
+  color: var(--muted-foreground);
+}
+
+.syllabusSearch svg {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+}
+
+.syllabusSearch input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px 8px 36px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+
+.syllabusSearch input::placeholder {
+  color: var(--muted-foreground);
 }
 
 .outlineGroup {
   border-top: 1px solid var(--border);
-  padding-top: 6px;
+  background: var(--background);
 }
 
 .outlineSummary {
+  display: flex;
   min-height: 44px;
-  padding: 6px 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--card);
   cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
   list-style: none;
-  border-radius: 7px;
 }
 
 .outlineSummary::-webkit-details-marker {
@@ -367,117 +636,195 @@
   background: var(--muted);
 }
 
-.outlineChevron {
-  flex: none;
+.sectionCount {
+  display: block;
+  width: fit-content;
+  margin-top: 3px;
   color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
-.outlineGroup[open] .outlineChevron {
-  transform: rotate(180deg);
+.sectionCount[data-complete="true"] {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success-mark) 12%, var(--card));
+  color: var(--success);
+}
+
+.syllabusLessons {
+  padding-block: 4px;
+  border-top: 1px solid var(--border);
 }
 
 .outlineLesson {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  min-height: 50px;
+  min-height: 44px;
+  grid-template-columns: 16px minmax(0, 1fr);
   align-items: start;
-  gap: 8px;
-  padding: 8px;
-  border: 1px solid transparent;
-  border-radius: 9px;
+  gap: 10px;
+  padding: 10px 16px 10px 13px;
+  border-left: 3px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-.outlineLesson:hover {
+a.outlineLesson:hover {
   background: var(--muted);
+}
+
+.syllabusOverviewRow {
+  color: var(--muted-foreground);
 }
 
 .outlineLesson[aria-current="page"] {
-  border-color: var(--primary);
-  background: var(--muted);
+  border-left-color: var(--action);
+  background: var(--action-soft);
+}
+
+.workspace :is(.outlineLesson, .outlineSummary):focus-visible {
+  outline-offset: -2px;
+}
+
+.lessonStatusIcon,
+.quizIcon {
+  margin-top: 2px;
+  color: var(--muted-foreground);
+}
+
+.outlineLesson[aria-current="page"] .lessonStatusIcon {
+  color: var(--primary);
+}
+
+.outlineLesson .lessonStatusIcon[data-completed="true"] {
+  color: var(--success-mark);
+}
+
+.quizIcon {
+  color: var(--momentum-text);
+}
+
+.pathReason[data-action="REFRESH_SKILL"] {
+  color: var(--momentum-text);
+}
+
+.relatedLessons,
+.nestedAssessment {
+  margin-inline-start: 23px;
+}
+
+.relatedLessons {
+  margin-inline-end: 12px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.relatedLessons summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+}
+
+.relatedLessons ul {
+  padding-inline: 12px;
+}
+
+.outlineLabel {
+  padding: 10px 16px 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.outlineMessage {
+  padding: 10px 16px;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.textLink {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
 .dialog {
   position: fixed;
-  inset: 0;
-  width: min(calc(100% - 24px), 560px);
-  max-height: calc(100dvh - 24px);
-  margin: auto;
+  inset: 0 0 0 auto;
+  width: min(90vw, 25rem);
+  height: 100%;
+  max-height: none;
+  margin: 0;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--card);
+  border-left: 1px solid var(--border);
+  background: var(--background);
   color: var(--foreground);
 }
 
-.dialog[open] {
+.drawerPanel {
   display: flex;
+  height: 100%;
   flex-direction: column;
 }
 
 .dialog::backdrop {
-  background: rgb(12 25 24 / 65%);
+  background: rgb(0 0 0 / 55%);
 }
 
-.dialogHeader {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
+@media (max-width: 37.99rem) {
+  .courseIdentity .backLink span,
+  .outlineToggle span {
+    display: none;
+  }
+
+  .courseIdentity .backLink,
+  .outlineToggle {
+    width: 44px;
+    padding-inline: 0;
+  }
+}
+
+@media (max-width: 24rem) {
+  .streakBadge span:not(:global(.sr-only)) {
+    font-size: 0.6875rem;
+  }
+
+  .streakBadge svg {
+    width: 12px;
+  }
+}
+
+@media (min-width: 48rem) {
+  .headerProgress {
+    display: block;
+  }
+
+  .courseIdentity .backLink {
+    margin-inline-end: 4px;
+    padding-inline: 0 12px;
+    border-inline-end-color: var(--border);
+    border-radius: 0;
+  }
 }
 
 @media (min-width: 64rem) {
-  .topBarInner {
-    grid-template-columns: auto minmax(0, 1fr) minmax(125px, 16%);
-    gap: 24px;
-    padding-block: 9px;
+  .layout[data-syllabus="true"] {
+    grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 28rem);
   }
 
-  .courseTitle,
-  .courseProgress {
-    grid-column: auto;
-    grid-row: auto;
-  }
-
-  .courseTitle {
-    padding: 0;
-    font-size: 1.125rem;
+  .sidebar {
+    display: flex;
+    flex-direction: column;
   }
 
   .outlineToggle {
     display: none;
-  }
-
-  .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 31%);
-  }
-
-  .main {
-    scroll-margin-top: 83px;
-  }
-
-  .sidebar {
-    position: sticky;
-    top: 81px;
-    display: block;
-    max-height: calc(100svh - 96px);
-    overflow: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :global(html.m-enter) .lessonHeadingInner {
-    animation: lesson-enter 260ms ease-out both;
-  }
-
-  @keyframes lesson-enter {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
   }
 }

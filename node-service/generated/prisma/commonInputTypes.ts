@@ -721,6 +721,23 @@ export type EnumEnrollmentStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumEnrollmentStatusFilter<$PrismaModel>
 }
 
+export type EnumCourseCertificateLevelFilter<$PrismaModel = never> = {
+  equals?: $Enums.CourseCertificateLevel | Prisma.EnumCourseCertificateLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.CourseCertificateLevel[]
+  notIn?: $Enums.CourseCertificateLevel[]
+  not?: Prisma.NestedEnumCourseCertificateLevelFilter<$PrismaModel> | $Enums.CourseCertificateLevel
+}
+
+export type EnumCourseCertificateLevelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CourseCertificateLevel | Prisma.EnumCourseCertificateLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.CourseCertificateLevel[]
+  notIn?: $Enums.CourseCertificateLevel[]
+  not?: Prisma.NestedEnumCourseCertificateLevelWithAggregatesFilter<$PrismaModel> | $Enums.CourseCertificateLevel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCourseCertificateLevelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCourseCertificateLevelFilter<$PrismaModel>
+}
+
 export type EnumPaymentMethodFilter<$PrismaModel = never> = {
   equals?: $Enums.PaymentMethod | Prisma.EnumPaymentMethodFieldRefInput<$PrismaModel>
   in?: $Enums.PaymentMethod[]
@@ -1418,6 +1435,23 @@ export type NestedEnumEnrollmentStatusWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEnrollmentStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEnrollmentStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumCourseCertificateLevelFilter<$PrismaModel = never> = {
+  equals?: $Enums.CourseCertificateLevel | Prisma.EnumCourseCertificateLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.CourseCertificateLevel[]
+  notIn?: $Enums.CourseCertificateLevel[]
+  not?: Prisma.NestedEnumCourseCertificateLevelFilter<$PrismaModel> | $Enums.CourseCertificateLevel
+}
+
+export type NestedEnumCourseCertificateLevelWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CourseCertificateLevel | Prisma.EnumCourseCertificateLevelFieldRefInput<$PrismaModel>
+  in?: $Enums.CourseCertificateLevel[]
+  notIn?: $Enums.CourseCertificateLevel[]
+  not?: Prisma.NestedEnumCourseCertificateLevelWithAggregatesFilter<$PrismaModel> | $Enums.CourseCertificateLevel
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCourseCertificateLevelFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCourseCertificateLevelFilter<$PrismaModel>
 }
 
 export type NestedEnumPaymentMethodFilter<$PrismaModel = never> = {

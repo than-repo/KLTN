@@ -1,3 +1,5 @@
+import { Download, ExternalLink, FileText, FolderOpen } from "lucide-react";
+
 import {
   isLocalLessonMediaUrl,
   resolveLessonMediaUrl,
@@ -8,17 +10,15 @@ import type {
   LearningLessonProgress,
 } from "../types/learning-course";
 import { getYoutubeEmbedUrl } from "../utils/media-url";
-import {
-  mediaTypeLabels,
-  mediaTypeMarks,
-  pickPrimaryFile,
-} from "../utils/learning-course";
+import { mediaTypeLabels, mediaTypeMarks } from "../utils/learning-course";
+import { EmbeddedLessonVideo } from "./learning-space/lesson-video-frame";
 import { ResumableLessonVideo } from "./resumable-lesson-video";
 import styles from "./learning-workspace.module.css";
 
 type LessonContentViewerProps = {
   accessToken: string;
   courseId: string;
+  file: LearningFile | null;
   lesson: LearningLessonDetail;
   progress: LearningLessonProgress | null;
 };
@@ -26,87 +26,19 @@ type LessonContentViewerProps = {
 export function LessonContentViewer({
   accessToken,
   courseId,
-  lesson,
-  progress,
-}: LessonContentViewerProps) {
-  const primaryFile = pickPrimaryFile(lesson.files);
-  const isVisual =
-    primaryFile?.type === "VIDEO" || primaryFile?.type === "IMAGE";
-  const downloadsDocument =
-    primaryFile?.type === "DOCUMENT" && isLocalLessonMediaUrl(primaryFile.url);
-
-  return (
-    <section aria-label="Lesson content" className={`panel ${styles.viewer}`}>
-      {primaryFile && (
-        <div className={styles.viewerToolbar}>
-          <p>{mediaTypeLabels[primaryFile.type]}</p>
-          <a
-            className={styles.utilityButton}
-            href={resolveLessonMediaUrl(primaryFile.url)}
-            rel="noreferrer"
-            target={downloadsDocument ? undefined : "_blank"}
-          >
-            {downloadsDocument ? "Download file" : "Open original file"}
-            {!downloadsDocument && (
-              <span className="sr-only"> (opens in a new tab)</span>
-            )}
-          </a>
-        </div>
-      )}
-
-      <div className={isVisual ? styles.visualMedia : styles.resourceMedia}>
-        <PrimaryFileViewer
-          accessToken={accessToken}
-          courseId={courseId}
-          file={primaryFile}
-          lesson={lesson}
-          progress={progress}
-        />
-      </div>
-    </section>
-  );
-}
-
-function PrimaryFileViewer({
-  accessToken,
-  courseId,
   file,
   lesson,
   progress,
-}: {
-  accessToken: string;
-  courseId: string;
-  file: LearningFile | null;
-  lesson: LearningLessonDetail;
-  progress: LearningLessonProgress | null;
-}) {
-  const lessonTitle = lesson.title;
-  if (!file) {
-    return (
-      <EmptyViewer
-        message="This lesson does not have learning content yet."
-        title={lessonTitle}
+}: LessonContentViewerProps) {
+  if (file?.type === "VIDEO") {
+    const embedUrl = getYoutubeEmbedUrl(file.url);
+    return embedUrl ? (
+      <EmbeddedLessonVideo
+        embedUrl={embedUrl}
+        originalUrl={resolveLessonMediaUrl(file.url)}
+        title={lesson.title}
       />
-    );
-  }
-
-  if (file.type === "VIDEO") {
-    const youtubeEmbedUrl = getYoutubeEmbedUrl(file.url);
-
-    if (youtubeEmbedUrl) {
-      return (
-        <iframe
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          className="block aspect-video w-full"
-          referrerPolicy="strict-origin-when-cross-origin"
-          src={youtubeEmbedUrl}
-          title={lessonTitle}
-        />
-      );
-    }
-
-    return (
+    ) : (
       <ResumableLessonVideo
         key={file.id + ":" + progress?.mediaVersion}
         accessToken={accessToken}
@@ -114,7 +46,48 @@ function PrimaryFileViewer({
         file={file}
         lessonId={lesson.id}
         progress={progress}
+        title={lesson.title}
       />
+    );
+  }
+
+  const showsInline = file?.type === "IMAGE" || file?.type === "AUDIO";
+
+  return (
+    <section aria-label="Lesson content" className={styles.viewer}>
+      <div className={styles.resourceMedia}>
+        <PrimaryFileViewer file={file} lessonTitle={lesson.title} />
+      </div>
+      {showsInline && (
+        <div className={styles.viewerToolbar}>
+          <a
+            className={styles.textLink}
+            href={resolveLessonMediaUrl(file.url)}
+            rel="noreferrer"
+            target="_blank"
+          >
+            Open original file <ExternalLink aria-hidden="true" size={14} />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PrimaryFileViewer({
+  file,
+  lessonTitle,
+}: {
+  file: LearningFile | null;
+  lessonTitle: string;
+}) {
+  if (!file) {
+    return (
+      <p className={styles.viewerEmpty}>
+        <FolderOpen aria-hidden="true" size={20} /> No learning files have been
+        added to this lesson.
+      </p>
     );
   }
 
@@ -153,11 +126,9 @@ function PrimaryFileViewer({
     file.type === "DOCUMENT" && isLocalLessonMediaUrl(file.url);
   return (
     <div className="w-full max-w-xl px-4 py-10 text-center">
-      <MediaMark file={file} />
-      <h2 className="mt-4 break-words text-2xl font-semibold leading-tight">
-        {lessonTitle}
-      </h2>
-      <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
+      <FileText aria-hidden="true" className={styles.fileIcon} size={24} />
+      <p className="mt-4 text-lg font-semibold">{mediaTypeLabels[file.type]}</p>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
         {downloadsFile
           ? "Download this document to continue the lesson."
           : `Open this ${mediaTypeLabels[file.type].toLowerCase()} in a new tab to continue the lesson.`}
@@ -168,24 +139,16 @@ function PrimaryFileViewer({
         rel="noreferrer"
         target={downloadsFile ? undefined : "_blank"}
       >
+        {downloadsFile ? (
+          <Download aria-hidden="true" size={16} />
+        ) : (
+          <ExternalLink aria-hidden="true" size={16} />
+        )}
         {downloadsFile ? "Download resource" : "Open resource"}
         {!downloadsFile && (
           <span className="sr-only"> (opens in a new tab)</span>
         )}
       </a>
-    </div>
-  );
-}
-
-function EmptyViewer({ message, title }: { message: string; title: string }) {
-  return (
-    <div className="w-full max-w-xl px-4 py-10 text-center">
-      <h2 className="mt-4 break-words text-2xl font-semibold leading-tight">
-        {title}
-      </h2>
-      <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
-        {message}
-      </p>
     </div>
   );
 }

@@ -9,6 +9,10 @@ import {
 import { PaginationMetaDto } from '../../courses/dtos/paginated-response.dto';
 
 export class EnrollmentCourseSummaryDto {
+  @ApiPropertyOptional()
+  @Expose()
+  certificateEnabled?: boolean;
+
   @ApiProperty()
   @Expose()
   id!: string;
@@ -76,6 +80,12 @@ export class EnrollmentResponseDto {
   @ApiProperty({ enum: EnrollmentStatus })
   @Expose()
   status!: EnrollmentStatus;
+
+  @ApiProperty({
+    description: 'A certificate was awarded and course content is locked',
+  })
+  @Expose()
+  hasCertificate!: boolean;
 
   @ApiProperty()
   @Expose()

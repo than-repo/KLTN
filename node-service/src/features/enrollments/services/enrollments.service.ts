@@ -111,7 +111,11 @@ export class EnrollmentsService {
       courseId,
     );
 
-    if (!enrollment || !this.isEnrolled(enrollment)) {
+    if (
+      !enrollment ||
+      !this.isEnrolled(enrollment) ||
+      enrollment.hasCertificate
+    ) {
       return null;
     }
 
@@ -126,7 +130,7 @@ export class EnrollmentsService {
       courseId,
     );
 
-    return this.isEnrolled(enrollment);
+    return this.isEnrolled(enrollment) && !enrollment?.hasCertificate;
   }
 
   //use inside Payment Service

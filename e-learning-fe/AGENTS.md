@@ -44,6 +44,28 @@ This version has breaking changes — APIs, conventions, and file structure may 
 10. `public/images/` and `public/icons/`
     public/ is for static app assets, not dynamic user-uploaded files.
 
-## Style UI
+Extra rules:
+## Component Modularity & Decomposition
+- **Single Responsibility:** Decompose complex views into small, focused, single-responsibility components rather than building monolithic files.
+- **Size & Complexity Limit:** Keep each component concise (ideally under 150 lines of JSX/UI markup). If a component renders multiple distinct sections, repeated cards, or independent interactive states, extract them into dedicated child components.
+- **Directory & File Co-location:** Group feature-specific subcomponents inside a dedicated feature folder (e.g., `components/learning-space/VideoStage.tsx`, `CurriculumSidebar.tsx`, `LessonItem.tsx`, `LessonTabs.tsx`) while keeping reusable primitives in `components/ui/`.
+- **Clean Orchestration:** Parent page/layout components should act only as thin orchestrators that manage layout grid and state wiring, delegating rendering details to smaller child components.
 
-Udemy
+```
+## Color System: Focused Studio + Energetic
+
+### Neutral Surfaces (85% of UI — Low Glare)
+- **Light Mode:** Canvas `#F8FAFC`, Surface `#FFFFFF`, Subtle `#F1F5F9`, Hairline Border `#E2E8F0`, Primary Text `#0F172A`, Secondary Text `#475569`.
+- **Dark Mode:** Canvas `#0B0F19`, Surface `#131A2B`, Subtle `#1E293B`, Hairline Border `#263248`, Primary Text `#F8FAFC`, Secondary Text `#94A3B8`.
+
+### Energetic Accents (15% of UI — Focus & Momentum)
+- **Primary Action (`#4F46E5` light / `#6366F1` dark):** Primary buttons ("Next Lesson", "Complete & Continue"), focus rings, and active tab indicators.
+- **Energy / Momentum (`#F97316` light / `#FB923C` dark):** Course progress bar fill, streak/milestone badges, and interactive quiz highlights.
+- **Active Syllabus Item:** Background `#EEF2FF` (light) or `rgba(99, 102, 241, 0.16)` (dark) with a `3px` left border in Primary Action (`#4F46E5`).
+- **Completed State (`#10B981` light / `#34D399` dark):** Completed lesson checkmarks and section completion pills.
+
+### Strict Color Guardrails
+- Keep the document/markdown reading surface pure `#FFFFFF` (light) or `#131A2B` (dark) with `#0F172A` / `#F8FAFC` text—never tint reading backgrounds with Indigo or Orange.
+- Keep video player containers `#000000` in both light and dark modes.
+- Never place white text on `#F97316` for small body copy; use `#F97316` for progress bars, icons, badges with dark text (`#0F172A`), or bold large labels.
+```

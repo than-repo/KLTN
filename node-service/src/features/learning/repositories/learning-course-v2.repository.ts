@@ -10,6 +10,7 @@ import {
   LearningLessonSummaryModel,
   LearningPaginationParams,
   LearningSectionSummaryModel,
+  LearningSyllabusSectionModel,
   PaginatedLearningRepositoryResult,
 } from '../interfaces/learning-course-v2.repository.interface';
 
@@ -141,6 +142,31 @@ export class LearningCourseV2Repository implements ILearningCourseV2Repository {
     }
 
     return this.toCourseOverviewModel(course, sectionCount, lessonCount);
+  }
+
+  async findSyllabus(
+    courseId: string,
+  ): Promise<LearningSyllabusSectionModel[] | null> {
+    const course = await this.prisma.course.findFirst({
+      where: this.buildCourseWhere(courseId),
+      select: {
+        sections: {
+          where: { isActive: true, deletedAt: null },
+          orderBy: { sectionIndex: 'asc' },
+          select: {
+            id: true,
+            title: true,
+            lessons: {
+              where: { isActive: true, deletedAt: null },
+              orderBy: { lessonIndex: 'asc' },
+              select: { id: true, title: true },
+            },
+          },
+        },
+      },
+    });
+
+    return course?.sections ?? null;
   }
 
   async findSections(

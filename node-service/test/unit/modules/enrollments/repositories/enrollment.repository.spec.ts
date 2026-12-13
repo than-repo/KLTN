@@ -42,7 +42,7 @@ jest.mock(
 );
 
 import { CourseLevel, EnrollmentStatus } from 'generated/prisma/enums';
-import { EnrollmentRepository } from './enrollment.repository';
+import { EnrollmentRepository } from '../../../../../src/features/enrollments/repositories/enrollment.repository';
 
 type PrismaServiceMock = {
   enrollment: {
@@ -105,6 +105,7 @@ describe('EnrollmentRepository', () => {
           isActive: true,
           deletedAt: null,
           status: EnrollmentStatus.ACTIVE,
+          certificate: null,
           progressPercentage: {
             gt: 0,
             lt: 100,
@@ -153,9 +154,10 @@ describe('EnrollmentRepository', () => {
         isActive: true,
         deletedAt: null,
         status: EnrollmentStatus.COMPLETED,
-        progressPercentage: {
-          gte: 100,
-        },
+        OR: [
+          { progressPercentage: { gte: 100 } },
+          { certificate: { isNot: null } },
+        ],
         course: {
           OR: [
             {

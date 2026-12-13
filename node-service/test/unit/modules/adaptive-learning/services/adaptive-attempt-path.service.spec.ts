@@ -22,6 +22,7 @@ describe(AdaptiveAttemptPathService.name, () => {
     mode: 'INITIAL',
     sections: [],
     courseAssessments: [],
+    pendingAssessments: [],
     masteryMap: [],
     weakness: [],
     review: [],

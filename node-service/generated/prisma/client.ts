@@ -70,6 +70,11 @@ export type LearnerSkillAdaptiveList = Prisma.LearnerSkillAdaptiveListModel
  */
 export type LearnerLessonCompletion = Prisma.LearnerLessonCompletionModel
 /**
+ * Model LearnerCourseStudyDay
+ * 
+ */
+export type LearnerCourseStudyDay = Prisma.LearnerCourseStudyDayModel
+/**
  * Model Assessment
  * 
  */
@@ -146,17 +151,17 @@ export type CourseInstructor = Prisma.CourseInstructorModel
 export type Course = Prisma.CourseModel
 /**
  * Model PromotionCampaign
- *
+ * 
  */
 export type PromotionCampaign = Prisma.PromotionCampaignModel
 /**
  * Model PromotionCampaignCourse
- *
+ * 
  */
 export type PromotionCampaignCourse = Prisma.PromotionCampaignCourseModel
 /**
  * Model EmailOutbox
- *
+ * 
  */
 export type EmailOutbox = Prisma.EmailOutboxModel
 /**
@@ -189,6 +194,16 @@ export type FileMedia = Prisma.FileMediaModel
  * 
  */
 export type Enrollment = Prisma.EnrollmentModel
+/**
+ * Model CourseCertificate
+ * 
+ */
+export type CourseCertificate = Prisma.CourseCertificateModel
+/**
+ * Model LearnerCourseFeedback
+ * 
+ */
+export type LearnerCourseFeedback = Prisma.LearnerCourseFeedbackModel
 /**
  * Model LessonProgress
  * 

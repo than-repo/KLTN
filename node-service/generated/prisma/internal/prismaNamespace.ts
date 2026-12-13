@@ -390,6 +390,7 @@ export const ModelName = {
   LearnerSkillMasteryHistory: 'LearnerSkillMasteryHistory',
   LearnerSkillAdaptiveList: 'LearnerSkillAdaptiveList',
   LearnerLessonCompletion: 'LearnerLessonCompletion',
+  LearnerCourseStudyDay: 'LearnerCourseStudyDay',
   Assessment: 'Assessment',
   AssessmentQuestion: 'AssessmentQuestion',
   AssessmentAnswer: 'AssessmentAnswer',
@@ -414,6 +415,8 @@ export const ModelName = {
   Lesson: 'Lesson',
   FileMedia: 'FileMedia',
   Enrollment: 'Enrollment',
+  CourseCertificate: 'CourseCertificate',
+  LearnerCourseFeedback: 'LearnerCourseFeedback',
   LessonProgress: 'LessonProgress',
   Payment: 'Payment',
   wishlist: 'wishlist',
@@ -434,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "masteryQueue" | "masteryJob" | "learnerSkillMastery" | "learnerSkillMasteryHistory" | "learnerSkillAdaptiveList" | "learnerLessonCompletion" | "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptQuestion" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "promotionCampaign" | "promotionCampaignCourse" | "emailOutbox" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "lessonProgress" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
+    modelProps: "masteryQueue" | "masteryJob" | "learnerSkillMastery" | "learnerSkillMasteryHistory" | "learnerSkillAdaptiveList" | "learnerLessonCompletion" | "learnerCourseStudyDay" | "assessment" | "assessmentQuestion" | "assessmentAnswer" | "assessmentAttempt" | "assessmentAttemptQuestion" | "assessmentAttemptAnswer" | "projectSubmission" | "user" | "userIdentity" | "refreshToken" | "passwordResetToken" | "courseReview" | "courseReviewerCategory" | "courseInstructor" | "course" | "promotionCampaign" | "promotionCampaignCourse" | "emailOutbox" | "category" | "courseCategory" | "courseSection" | "lesson" | "fileMedia" | "enrollment" | "courseCertificate" | "learnerCourseFeedback" | "lessonProgress" | "payment" | "wishlist" | "flyway_schema_history" | "skill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -831,6 +834,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.LearnerLessonCompletionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.LearnerLessonCompletionCountAggregateOutputType> | number
+        }
+      }
+    }
+    LearnerCourseStudyDay: {
+      payload: Prisma.$LearnerCourseStudyDayPayload<ExtArgs>
+      fields: Prisma.LearnerCourseStudyDayFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LearnerCourseStudyDayFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseStudyDayPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LearnerCourseStudyDayFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseStudyDayPayload>
+        }
+        findFirst: {
+          args: Prisma.LearnerCourseStudyDayFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseStudyDayPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LearnerCourseStudyDayFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseStudyDayPayload>
+        }
+        findMany: {
+          args: Prisma.LearnerCourseStudyDayFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseStudyDayPayload>[]
+        }
+        create: {
+          args: Prisma.LearnerCourseStudyDayCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseStudyDayPayload>
+        }
+        createMany: {
+          args: Prisma.LearnerCourseStudyDayCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LearnerCourseStudyDayDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseStudyDayPayload>
+        }
+        update: {
+          args: Prisma.LearnerCourseStudyDayUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseStudyDayPayload>
+        }
+        deleteMany: {
+          args: Prisma.LearnerCourseStudyDayDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LearnerCourseStudyDayUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LearnerCourseStudyDayUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseStudyDayPayload>
+        }
+        aggregate: {
+          args: Prisma.LearnerCourseStudyDayAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLearnerCourseStudyDay>
+        }
+        groupBy: {
+          args: Prisma.LearnerCourseStudyDayGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerCourseStudyDayGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LearnerCourseStudyDayCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerCourseStudyDayCountAggregateOutputType> | number
         }
       }
     }
@@ -2418,6 +2487,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    CourseCertificate: {
+      payload: Prisma.$CourseCertificatePayload<ExtArgs>
+      fields: Prisma.CourseCertificateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CourseCertificateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourseCertificatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CourseCertificateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourseCertificatePayload>
+        }
+        findFirst: {
+          args: Prisma.CourseCertificateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourseCertificatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CourseCertificateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourseCertificatePayload>
+        }
+        findMany: {
+          args: Prisma.CourseCertificateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourseCertificatePayload>[]
+        }
+        create: {
+          args: Prisma.CourseCertificateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourseCertificatePayload>
+        }
+        createMany: {
+          args: Prisma.CourseCertificateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.CourseCertificateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourseCertificatePayload>
+        }
+        update: {
+          args: Prisma.CourseCertificateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourseCertificatePayload>
+        }
+        deleteMany: {
+          args: Prisma.CourseCertificateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CourseCertificateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.CourseCertificateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CourseCertificatePayload>
+        }
+        aggregate: {
+          args: Prisma.CourseCertificateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCourseCertificate>
+        }
+        groupBy: {
+          args: Prisma.CourseCertificateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CourseCertificateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CourseCertificateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CourseCertificateCountAggregateOutputType> | number
+        }
+      }
+    }
+    LearnerCourseFeedback: {
+      payload: Prisma.$LearnerCourseFeedbackPayload<ExtArgs>
+      fields: Prisma.LearnerCourseFeedbackFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LearnerCourseFeedbackFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseFeedbackPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LearnerCourseFeedbackFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseFeedbackPayload>
+        }
+        findFirst: {
+          args: Prisma.LearnerCourseFeedbackFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseFeedbackPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LearnerCourseFeedbackFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseFeedbackPayload>
+        }
+        findMany: {
+          args: Prisma.LearnerCourseFeedbackFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseFeedbackPayload>[]
+        }
+        create: {
+          args: Prisma.LearnerCourseFeedbackCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseFeedbackPayload>
+        }
+        createMany: {
+          args: Prisma.LearnerCourseFeedbackCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.LearnerCourseFeedbackDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseFeedbackPayload>
+        }
+        update: {
+          args: Prisma.LearnerCourseFeedbackUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseFeedbackPayload>
+        }
+        deleteMany: {
+          args: Prisma.LearnerCourseFeedbackDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LearnerCourseFeedbackUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.LearnerCourseFeedbackUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LearnerCourseFeedbackPayload>
+        }
+        aggregate: {
+          args: Prisma.LearnerCourseFeedbackAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLearnerCourseFeedback>
+        }
+        groupBy: {
+          args: Prisma.LearnerCourseFeedbackGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerCourseFeedbackGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LearnerCourseFeedbackCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LearnerCourseFeedbackCountAggregateOutputType> | number
+        }
+      }
+    }
     LessonProgress: {
       payload: Prisma.$LessonProgressPayload<ExtArgs>
       fields: Prisma.LessonProgressFieldRefs
@@ -2876,6 +3077,18 @@ export const LearnerLessonCompletionScalarFieldEnum = {
 export type LearnerLessonCompletionScalarFieldEnum = (typeof LearnerLessonCompletionScalarFieldEnum)[keyof typeof LearnerLessonCompletionScalarFieldEnum]
 
 
+export const LearnerCourseStudyDayScalarFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  activityDate: 'activityDate',
+  activeMilliseconds: 'activeMilliseconds',
+  heartbeatAt: 'heartbeatAt',
+  heartbeatCursor: 'heartbeatCursor'
+} as const
+
+export type LearnerCourseStudyDayScalarFieldEnum = (typeof LearnerCourseStudyDayScalarFieldEnum)[keyof typeof LearnerCourseStudyDayScalarFieldEnum]
+
+
 export const AssessmentScalarFieldEnum = {
   id: 'id',
   courseId: 'courseId',
@@ -3255,6 +3468,30 @@ export const EnrollmentScalarFieldEnum = {
 export type EnrollmentScalarFieldEnum = (typeof EnrollmentScalarFieldEnum)[keyof typeof EnrollmentScalarFieldEnum]
 
 
+export const CourseCertificateScalarFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  learnerName: 'learnerName',
+  courseTitle: 'courseTitle',
+  averageScore: 'averageScore',
+  level: 'level',
+  issuedAt: 'issuedAt'
+} as const
+
+export type CourseCertificateScalarFieldEnum = (typeof CourseCertificateScalarFieldEnum)[keyof typeof CourseCertificateScalarFieldEnum]
+
+
+export const LearnerCourseFeedbackScalarFieldEnum = {
+  certificateId: 'certificateId',
+  rating: 'rating',
+  comment: 'comment',
+  submittedAt: 'submittedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LearnerCourseFeedbackScalarFieldEnum = (typeof LearnerCourseFeedbackScalarFieldEnum)[keyof typeof LearnerCourseFeedbackScalarFieldEnum]
+
+
 export const LessonProgressScalarFieldEnum = {
   enrollmentId: 'enrollmentId',
   lessonId: 'lessonId',
@@ -3436,6 +3673,15 @@ export const LearnerLessonCompletionOrderByRelevanceFieldEnum = {
 } as const
 
 export type LearnerLessonCompletionOrderByRelevanceFieldEnum = (typeof LearnerLessonCompletionOrderByRelevanceFieldEnum)[keyof typeof LearnerLessonCompletionOrderByRelevanceFieldEnum]
+
+
+export const LearnerCourseStudyDayOrderByRelevanceFieldEnum = {
+  learnerId: 'learnerId',
+  courseId: 'courseId',
+  heartbeatCursor: 'heartbeatCursor'
+} as const
+
+export type LearnerCourseStudyDayOrderByRelevanceFieldEnum = (typeof LearnerCourseStudyDayOrderByRelevanceFieldEnum)[keyof typeof LearnerCourseStudyDayOrderByRelevanceFieldEnum]
 
 
 export const AssessmentOrderByRelevanceFieldEnum = {
@@ -3687,6 +3933,24 @@ export const EnrollmentOrderByRelevanceFieldEnum = {
 export type EnrollmentOrderByRelevanceFieldEnum = (typeof EnrollmentOrderByRelevanceFieldEnum)[keyof typeof EnrollmentOrderByRelevanceFieldEnum]
 
 
+export const CourseCertificateOrderByRelevanceFieldEnum = {
+  id: 'id',
+  enrollmentId: 'enrollmentId',
+  learnerName: 'learnerName',
+  courseTitle: 'courseTitle'
+} as const
+
+export type CourseCertificateOrderByRelevanceFieldEnum = (typeof CourseCertificateOrderByRelevanceFieldEnum)[keyof typeof CourseCertificateOrderByRelevanceFieldEnum]
+
+
+export const LearnerCourseFeedbackOrderByRelevanceFieldEnum = {
+  certificateId: 'certificateId',
+  comment: 'comment'
+} as const
+
+export type LearnerCourseFeedbackOrderByRelevanceFieldEnum = (typeof LearnerCourseFeedbackOrderByRelevanceFieldEnum)[keyof typeof LearnerCourseFeedbackOrderByRelevanceFieldEnum]
+
+
 export const LessonProgressOrderByRelevanceFieldEnum = {
   enrollmentId: 'enrollmentId',
   lessonId: 'lessonId',
@@ -3911,14 +4175,14 @@ export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
  * Reference to a field of type 'OutboxEmailType'
  */
 export type EnumOutboxEmailTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutboxEmailType'>
-
+    
 
 
 /**
  * Reference to a field of type 'OutboxEmailStatus'
  */
 export type EnumOutboxEmailStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutboxEmailStatus'>
-
+    
 
 
 /**
@@ -3932,6 +4196,13 @@ export type EnumMediaTypeEnumFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'EnrollmentStatus'
  */
 export type EnumEnrollmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EnrollmentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CourseCertificateLevel'
+ */
+export type EnumCourseCertificateLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CourseCertificateLevel'>
     
 
 
@@ -4071,6 +4342,7 @@ export type GlobalOmitConfig = {
   learnerSkillMasteryHistory?: Prisma.LearnerSkillMasteryHistoryOmit
   learnerSkillAdaptiveList?: Prisma.LearnerSkillAdaptiveListOmit
   learnerLessonCompletion?: Prisma.LearnerLessonCompletionOmit
+  learnerCourseStudyDay?: Prisma.LearnerCourseStudyDayOmit
   assessment?: Prisma.AssessmentOmit
   assessmentQuestion?: Prisma.AssessmentQuestionOmit
   assessmentAnswer?: Prisma.AssessmentAnswerOmit
@@ -4095,6 +4367,8 @@ export type GlobalOmitConfig = {
   lesson?: Prisma.LessonOmit
   fileMedia?: Prisma.FileMediaOmit
   enrollment?: Prisma.EnrollmentOmit
+  courseCertificate?: Prisma.CourseCertificateOmit
+  learnerCourseFeedback?: Prisma.LearnerCourseFeedbackOmit
   lessonProgress?: Prisma.LessonProgressOmit
   payment?: Prisma.PaymentOmit
   wishlist?: Prisma.wishlistOmit

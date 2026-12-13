@@ -276,6 +276,7 @@ export type EnrollmentWhereInput = {
   payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   lessonProgress?: Prisma.LessonProgressListRelationFilter
+  certificate?: Prisma.XOR<Prisma.CourseCertificateNullableScalarRelationFilter, Prisma.CourseCertificateWhereInput> | null
 }
 
 export type EnrollmentOrderByWithRelationInput = {
@@ -295,6 +296,7 @@ export type EnrollmentOrderByWithRelationInput = {
   payment?: Prisma.PaymentOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   lessonProgress?: Prisma.LessonProgressOrderByRelationAggregateInput
+  certificate?: Prisma.CourseCertificateOrderByWithRelationInput
   _relevance?: Prisma.EnrollmentOrderByRelevanceInput
 }
 
@@ -319,6 +321,7 @@ export type EnrollmentWhereUniqueInput = Prisma.AtLeast<{
   payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   lessonProgress?: Prisma.LessonProgressListRelationFilter
+  certificate?: Prisma.XOR<Prisma.CourseCertificateNullableScalarRelationFilter, Prisma.CourseCertificateWhereInput> | null
 }, "id" | "paymentId" | "userId_courseId">
 
 export type EnrollmentOrderByWithAggregationInput = {
@@ -373,6 +376,7 @@ export type EnrollmentCreateInput = {
   payment?: Prisma.PaymentCreateNestedOneWithoutEnrollmentInput
   user: Prisma.UserCreateNestedOneWithoutEnrollmentsInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateInput = {
@@ -389,6 +393,7 @@ export type EnrollmentUncheckedCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateUncheckedCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentUpdateInput = {
@@ -405,6 +410,7 @@ export type EnrollmentUpdateInput = {
   payment?: Prisma.PaymentUpdateOneWithoutEnrollmentNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutEnrollmentsNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateInput = {
@@ -421,6 +427,7 @@ export type EnrollmentUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateManyInput = {
@@ -637,6 +644,20 @@ export type EnumEnrollmentStatusFieldUpdateOperationsInput = {
   set?: $Enums.EnrollmentStatus
 }
 
+export type EnrollmentCreateNestedOneWithoutCertificateInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutCertificateInput, Prisma.EnrollmentUncheckedCreateWithoutCertificateInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutCertificateInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+}
+
+export type EnrollmentUpdateOneRequiredWithoutCertificateNestedInput = {
+  create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutCertificateInput, Prisma.EnrollmentUncheckedCreateWithoutCertificateInput>
+  connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutCertificateInput
+  upsert?: Prisma.EnrollmentUpsertWithoutCertificateInput
+  connect?: Prisma.EnrollmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EnrollmentUpdateToOneWithWhereWithoutCertificateInput, Prisma.EnrollmentUpdateWithoutCertificateInput>, Prisma.EnrollmentUncheckedUpdateWithoutCertificateInput>
+}
+
 export type EnrollmentCreateNestedOneWithoutLessonProgressInput = {
   create?: Prisma.XOR<Prisma.EnrollmentCreateWithoutLessonProgressInput, Prisma.EnrollmentUncheckedCreateWithoutLessonProgressInput>
   connectOrCreate?: Prisma.EnrollmentCreateOrConnectWithoutLessonProgressInput
@@ -696,6 +717,7 @@ export type EnrollmentCreateWithoutUserInput = {
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   payment?: Prisma.PaymentCreateNestedOneWithoutEnrollmentInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutUserInput = {
@@ -711,6 +733,7 @@ export type EnrollmentUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateUncheckedCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutUserInput = {
@@ -770,6 +793,7 @@ export type EnrollmentCreateWithoutCourseInput = {
   payment?: Prisma.PaymentCreateNestedOneWithoutEnrollmentInput
   user: Prisma.UserCreateNestedOneWithoutEnrollmentsInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutCourseInput = {
@@ -785,6 +809,7 @@ export type EnrollmentUncheckedCreateWithoutCourseInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateUncheckedCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutCourseInput = {
@@ -813,6 +838,86 @@ export type EnrollmentUpdateManyWithWhereWithoutCourseInput = {
   data: Prisma.XOR<Prisma.EnrollmentUpdateManyMutationInput, Prisma.EnrollmentUncheckedUpdateManyWithoutCourseInput>
 }
 
+export type EnrollmentCreateWithoutCertificateInput = {
+  id?: string
+  status?: $Enums.EnrollmentStatus
+  progressPercentage?: number
+  enrolledAt?: Date | string | null
+  completedAt?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
+  payment?: Prisma.PaymentCreateNestedOneWithoutEnrollmentInput
+  user: Prisma.UserCreateNestedOneWithoutEnrollmentsInput
+  lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentUncheckedCreateWithoutCertificateInput = {
+  id?: string
+  userId: string
+  courseId: string
+  paymentId?: string | null
+  status?: $Enums.EnrollmentStatus
+  progressPercentage?: number
+  enrolledAt?: Date | string | null
+  completedAt?: Date | string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutEnrollmentInput
+}
+
+export type EnrollmentCreateOrConnectWithoutCertificateInput = {
+  where: Prisma.EnrollmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutCertificateInput, Prisma.EnrollmentUncheckedCreateWithoutCertificateInput>
+}
+
+export type EnrollmentUpsertWithoutCertificateInput = {
+  update: Prisma.XOR<Prisma.EnrollmentUpdateWithoutCertificateInput, Prisma.EnrollmentUncheckedUpdateWithoutCertificateInput>
+  create: Prisma.XOR<Prisma.EnrollmentCreateWithoutCertificateInput, Prisma.EnrollmentUncheckedCreateWithoutCertificateInput>
+  where?: Prisma.EnrollmentWhereInput
+}
+
+export type EnrollmentUpdateToOneWithWhereWithoutCertificateInput = {
+  where?: Prisma.EnrollmentWhereInput
+  data: Prisma.XOR<Prisma.EnrollmentUpdateWithoutCertificateInput, Prisma.EnrollmentUncheckedUpdateWithoutCertificateInput>
+}
+
+export type EnrollmentUpdateWithoutCertificateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  progressPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
+  enrolledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
+  payment?: Prisma.PaymentUpdateOneWithoutEnrollmentNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutEnrollmentsNestedInput
+  lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
+}
+
+export type EnrollmentUncheckedUpdateWithoutCertificateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumEnrollmentStatusFieldUpdateOperationsInput | $Enums.EnrollmentStatus
+  progressPercentage?: Prisma.FloatFieldUpdateOperationsInput | number
+  enrolledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutEnrollmentNestedInput
+}
+
 export type EnrollmentCreateWithoutLessonProgressInput = {
   id?: string
   status?: $Enums.EnrollmentStatus
@@ -826,6 +931,7 @@ export type EnrollmentCreateWithoutLessonProgressInput = {
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   payment?: Prisma.PaymentCreateNestedOneWithoutEnrollmentInput
   user: Prisma.UserCreateNestedOneWithoutEnrollmentsInput
+  certificate?: Prisma.CourseCertificateCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutLessonProgressInput = {
@@ -841,6 +947,7 @@ export type EnrollmentUncheckedCreateWithoutLessonProgressInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  certificate?: Prisma.CourseCertificateUncheckedCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutLessonProgressInput = {
@@ -872,6 +979,7 @@ export type EnrollmentUpdateWithoutLessonProgressInput = {
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   payment?: Prisma.PaymentUpdateOneWithoutEnrollmentNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutEnrollmentsNestedInput
+  certificate?: Prisma.CourseCertificateUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutLessonProgressInput = {
@@ -887,6 +995,7 @@ export type EnrollmentUncheckedUpdateWithoutLessonProgressInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  certificate?: Prisma.CourseCertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateWithoutPaymentInput = {
@@ -902,6 +1011,7 @@ export type EnrollmentCreateWithoutPaymentInput = {
   course: Prisma.CourseCreateNestedOneWithoutEnrollmentsInput
   user: Prisma.UserCreateNestedOneWithoutEnrollmentsInput
   lessonProgress?: Prisma.LessonProgressCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentUncheckedCreateWithoutPaymentInput = {
@@ -917,6 +1027,7 @@ export type EnrollmentUncheckedCreateWithoutPaymentInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   lessonProgress?: Prisma.LessonProgressUncheckedCreateNestedManyWithoutEnrollmentInput
+  certificate?: Prisma.CourseCertificateUncheckedCreateNestedOneWithoutEnrollmentInput
 }
 
 export type EnrollmentCreateOrConnectWithoutPaymentInput = {
@@ -948,6 +1059,7 @@ export type EnrollmentUpdateWithoutPaymentInput = {
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutEnrollmentsNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutPaymentInput = {
@@ -963,6 +1075,7 @@ export type EnrollmentUncheckedUpdateWithoutPaymentInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentCreateManyUserInput = {
@@ -992,6 +1105,7 @@ export type EnrollmentUpdateWithoutUserInput = {
   course?: Prisma.CourseUpdateOneRequiredWithoutEnrollmentsNestedInput
   payment?: Prisma.PaymentUpdateOneWithoutEnrollmentNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutUserInput = {
@@ -1007,6 +1121,7 @@ export type EnrollmentUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutUserInput = {
@@ -1050,6 +1165,7 @@ export type EnrollmentUpdateWithoutCourseInput = {
   payment?: Prisma.PaymentUpdateOneWithoutEnrollmentNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutEnrollmentsNestedInput
   lessonProgress?: Prisma.LessonProgressUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateWithoutCourseInput = {
@@ -1065,6 +1181,7 @@ export type EnrollmentUncheckedUpdateWithoutCourseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lessonProgress?: Prisma.LessonProgressUncheckedUpdateManyWithoutEnrollmentNestedInput
+  certificate?: Prisma.CourseCertificateUncheckedUpdateOneWithoutEnrollmentNestedInput
 }
 
 export type EnrollmentUncheckedUpdateManyWithoutCourseInput = {
@@ -1129,6 +1246,7 @@ export type EnrollmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   payment?: boolean | Prisma.Enrollment$paymentArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   lessonProgress?: boolean | Prisma.Enrollment$lessonProgressArgs<ExtArgs>
+  certificate?: boolean | Prisma.Enrollment$certificateArgs<ExtArgs>
   _count?: boolean | Prisma.EnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["enrollment"]>
 
@@ -1155,6 +1273,7 @@ export type EnrollmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   payment?: boolean | Prisma.Enrollment$paymentArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   lessonProgress?: boolean | Prisma.Enrollment$lessonProgressArgs<ExtArgs>
+  certificate?: boolean | Prisma.Enrollment$certificateArgs<ExtArgs>
   _count?: boolean | Prisma.EnrollmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1165,6 +1284,7 @@ export type $EnrollmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     payment: Prisma.$PaymentPayload<ExtArgs> | null
     user: Prisma.$UserPayload<ExtArgs>
     lessonProgress: Prisma.$LessonProgressPayload<ExtArgs>[]
+    certificate: Prisma.$CourseCertificatePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1523,6 +1643,7 @@ export interface Prisma__EnrollmentClient<T, Null = never, ExtArgs extends runti
   payment<T extends Prisma.Enrollment$paymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$paymentArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   lessonProgress<T extends Prisma.Enrollment$lessonProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$lessonProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  certificate<T extends Prisma.Enrollment$certificateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Enrollment$certificateArgs<ExtArgs>>): Prisma.Prisma__CourseCertificateClient<runtime.Types.Result.GetResult<Prisma.$CourseCertificatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1952,6 +2073,25 @@ export type Enrollment$lessonProgressArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.LessonProgressScalarFieldEnum | Prisma.LessonProgressScalarFieldEnum[]
+}
+
+/**
+ * Enrollment.certificate
+ */
+export type Enrollment$certificateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourseCertificate
+   */
+  select?: Prisma.CourseCertificateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourseCertificate
+   */
+  omit?: Prisma.CourseCertificateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseCertificateInclude<ExtArgs> | null
+  where?: Prisma.CourseCertificateWhereInput
 }
 
 /**

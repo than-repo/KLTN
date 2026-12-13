@@ -15,6 +15,10 @@ export function getAssessmentLessonId(assessment: {
     : assessment.afterLesson;
 }
 
+export function getLessonHref(courseSlug: string, lessonId: string) {
+  return `/courses/${courseSlug}/learn?lesson=${encodeURIComponent(lessonId)}`;
+}
+
 export type LessonBundle = {
   lesson: LearningLesson;
   lessonNumber: number;
