@@ -38,18 +38,69 @@ const secondary =
 const surface = "rounded-2xl border border-border bg-card";
 const field =
   "mt-2 block min-h-11 w-full min-w-0 rounded-lg border border-border bg-card px-3 text-sm";
+type LocalDateTimeInput = { date: string; time: string };
+const midnight: LocalDateTimeInput = { date: "", time: "00:00" };
 const initialForm = {
   name: "",
   discount: "",
-  start: "",
-  end: "",
+  start: midnight,
+  end: midnight,
   courseIds: [] as string[],
 };
 
 function toLocalInput(iso: string) {
   const date = new Date(iso);
   const offset = date.getTimezoneOffset() * 60_000;
-  return new Date(date.getTime() - offset).toISOString().slice(0, 16);
+  const local = new Date(date.getTime() - offset).toISOString();
+  return { date: local.slice(0, 10), time: local.slice(11, 16) };
+}
+
+function dateTimeValue(input: LocalDateTimeInput) {
+  return `${input.date}T${input.time}`;
+}
+
+function PromotionDateTime({
+  label,
+  minimumDate,
+  required,
+  value,
+  onChange,
+}: {
+  label: string;
+  minimumDate: string;
+  required: boolean;
+  value: LocalDateTimeInput;
+  onChange: (value: LocalDateTimeInput) => void;
+}) {
+  return (
+    <fieldset
+      className="grid min-w-0 gap-2 min-[390px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+      aria-describedby="promotion-time-help"
+    >
+      <legend className="text-sm font-semibold">{label}</legend>
+      <label className="min-w-0 text-sm text-ink-muted">
+        <span className="sr-only">{label} date</span>
+        <input
+          className={field}
+          type="date"
+          min={minimumDate}
+          required={required}
+          value={value.date}
+          onChange={(event) => onChange({ ...value, date: event.target.value })}
+        />
+      </label>
+      <label className="min-w-0 text-sm text-ink-muted">
+        <span className="sr-only">{label} time</span>
+        <input
+          className={field}
+          type="time"
+          required={required || Boolean(value.date)}
+          value={value.time}
+          onChange={(event) => onChange({ ...value, time: event.target.value })}
+        />
+      </label>
+    </fieldset>
+  );
 }
 
 function PromotionCoursePicker({
@@ -310,16 +361,18 @@ export function InstructorPromotions() {
       );
       return;
     }
+    const startValue = dateTimeValue(form.start);
+    const endValue = dateTimeValue(form.end);
     const startChanged =
-      form.start &&
+      form.start.date &&
       (!editor.promotion ||
-        form.start !== toLocalInput(editor.promotion.startsAt));
+        startValue !== dateTimeValue(toLocalInput(editor.promotion.startsAt)));
     const originalEnd = editor.promotion?.endsAt;
-    const start = startChanged ? new Date(form.start) : null;
+    const start = startChanged ? new Date(startValue) : null;
     const end = new Date(
-      originalEnd && form.end === toLocalInput(originalEnd)
+      originalEnd && endValue === dateTimeValue(toLocalInput(originalEnd))
         ? originalEnd
-        : form.end,
+        : endValue,
     );
     const effectiveStart =
       start?.getTime() ??
@@ -463,37 +516,29 @@ export function InstructorPromotions() {
                 }
               />
             </label>
-            <label className="min-w-0 text-sm font-medium">
-              Starts at
-              <input
-                className={field}
-                type="datetime-local"
-                aria-describedby="promotion-time-help"
-                required={Boolean(editor.promotion)}
-                value={form.start}
-                onChange={(event) =>
-                  setForm({ ...form, start: event.target.value })
-                }
-              />
-            </label>
-            <label className="min-w-0 text-sm font-medium">
-              Ends at
-              <input
-                className={field}
-                type="datetime-local"
-                aria-describedby="promotion-time-help"
-                required
-                value={form.end}
-                onChange={(event) =>
-                  setForm({ ...form, end: event.target.value })
-                }
-              />
-            </label>
+            <PromotionDateTime
+              label="Starts at"
+              minimumDate={toLocalInput(new Date().toISOString()).date}
+              required={Boolean(editor.promotion)}
+              value={form.start}
+              onChange={(start) =>
+                setForm((current) => ({ ...current, start }))
+              }
+            />
+            <PromotionDateTime
+              label="Ends at"
+              minimumDate={
+                form.start.date || toLocalInput(new Date().toISOString()).date
+              }
+              required
+              value={form.end}
+              onChange={(end) => setForm((current) => ({ ...current, end }))}
+            />
           </fieldset>
           <p id="promotion-time-help" className="text-sm text-ink-muted">
             Times use your local time zone.
             {!editor.promotion &&
-              " Leave the start blank to start immediately."}
+              " Leave the start date blank to start immediately."}
           </p>
           {!courseOptions ? (
             <p role="status" className="text-sm text-ink-muted">
