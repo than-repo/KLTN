@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
 import { CourseDetail } from "@/features/courses/components/course-detail";
 import styles from "@/features/courses/components/course-detail.module.css";
-import { getPublicCourseBySlug } from "@/features/courses/api/course-api";
+import {
+  getPublicCourseBySlug,
+  getPublicCourseWithOfferBySlug,
+} from "@/features/courses/api/course-api";
 import { EnrollmentCta } from "@/features/enrollments/components/enrollment-cta";
 import { WishlistToggleButton } from "@/features/wishlist/components/wishlist-toggle-button";
 import { ApiError } from "@/lib/api/client";
@@ -103,7 +106,7 @@ export default async function CourseDetailPage({
 
 async function getCourseOrNotFound(slug: string) {
   try {
-    return await getPublicCourseBySlug(slug);
+    return await getPublicCourseWithOfferBySlug(slug);
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 404) {
       notFound();

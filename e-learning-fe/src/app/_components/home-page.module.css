@@ -30,12 +30,19 @@ body:has(> .page) {
 }
 
 .navbar input {
-  min-height: 20px;
-  padding-inline: 0;
+  min-height: 44px;
+  padding: 13px 0 0;
 }
 
 .navbar :global(.nav-search__field) {
+  position: relative;
   margin-right: 8px;
+}
+
+.navbar :global(.nav-search__label) {
+  position: absolute;
+  top: 3px;
+  left: 0;
 }
 
 .navbar :global(.nav-search__label),
@@ -466,11 +473,37 @@ body:has(> .page) {
   background: white;
 }
 
+.onSale {
+  background: var(--tint);
+}
+
+.moreSaleCourses {
+  margin-top: 12px;
+}
+
+.moreSaleCourses > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.moreSaleCourses:not([open]) > .courseGrid {
+  display: none;
+}
+
+.moreSaleCourses[open] > summary {
+  margin-bottom: 12px;
+}
+
+.moreSaleCourses[open] > summary svg {
+  transform: rotate(180deg);
+}
+
 .featured[data-has-courses="false"],
 .moreCourses {
   background: var(--paper);
 }
 
+.onSale h2,
 .moreCourses h2 {
   margin-bottom: clamp(24px, 4vw, 44px);
 }
@@ -497,10 +530,6 @@ body:has(> .page) {
   gap: var(--home-gap);
 }
 
-.courseGrid:is([data-count="1"], [data-count="2"]) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .courseGrid > article {
   border-radius: 12px;
   box-shadow: none;
@@ -519,6 +548,10 @@ body:has(> .page) {
   background-image:
     repeating-linear-gradient(135deg, transparent 0 22px, #377d731c 23px 24px),
     linear-gradient(125deg, #ebf5ec, #c3dfd6);
+}
+
+.courseGrid :global(.course-card__cover img) {
+  scroll-margin-top: var(--home-nav-space);
 }
 
 .courseGrid :global(.course-card__cover-fallback) {
@@ -816,8 +849,7 @@ body:has(> .page) {
     --topic-columns: 3;
   }
 
-  .courseGrid,
-  .courseGrid:is([data-count="1"], [data-count="2"]) {
+  .courseGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -935,6 +967,7 @@ body:has(> .page) {
     padding-block: 10px;
   }
 
+  .onSale h2,
   .moreCourses h2 {
     margin-bottom: 20px;
   }
@@ -947,13 +980,12 @@ body:has(> .page) {
     display: none;
   }
 
-  .courseGrid,
-  .courseGrid:is([data-count="1"], [data-count="2"]) {
+  .courseGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
-  .featured:has(.courseGrid[data-count="3"]) {
+  .featured:has(.courseGrid > :nth-child(3)) {
     min-height: 200svh;
   }
 
@@ -990,18 +1022,17 @@ body:has(> .page) {
     display: none;
   }
 
-  .courseGrid :global(.course-card__facts) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 10px;
-  }
-
-  .courseGrid :global(.course-card__facts) > div:last-child {
-    grid-column: 1 / -1;
-  }
-
   .courseGrid :global(.course-card__facts) > div:not(:last-child) {
     flex-wrap: wrap;
     gap: 1px 4px;
+  }
+
+  .footer .footerGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer .footerBrand span {
+    display: none;
   }
 }
 
@@ -1109,5 +1140,23 @@ body:has(> .page) {
 @media (prefers-reduced-motion: reduce) {
   :is(.page, .footer, .navbar) :is(a, button, article) {
     transition: none;
+  }
+}
+
+@media (max-width: 360px) and (max-height: 700px) {
+  .hero {
+    padding-block: calc(var(--home-nav-space) + 8px) 12px;
+  }
+
+  .heroGrid {
+    gap: 12px;
+  }
+
+  .hero .search {
+    display: none;
+  }
+
+  .hero .actions {
+    margin-top: 12px;
   }
 }
