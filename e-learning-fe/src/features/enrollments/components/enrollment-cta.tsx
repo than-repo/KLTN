@@ -18,7 +18,7 @@ type EnrollmentCtaProps = {
 export function EnrollmentCta({ course }: EnrollmentCtaProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { accessToken, status, user } = useAuth();
+  const { accessToken, invalidateSession, status, user } = useAuth();
   const [enrollmentStatus, setEnrollmentStatus] =
     useState<EnrollmentStatusResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,18 +49,31 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
         }
 
         if (statusError instanceof ApiError && statusError.statusCode === 401) {
-          router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
+          if (invalidateSession(accessToken)) {
+            router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
+          }
           return;
         }
 
-        setError("Unable to check enrollment status.");
+        setError(
+          statusError instanceof ApiError && statusError.statusCode === 429
+            ? "Too many requests. Please wait before trying again."
+            : "Unable to check enrollment status.",
+        );
       })
       .finally(() => undefined);
 
     return () => {
       isMounted = false;
     };
-  }, [accessToken, course.id, pathname, router, shouldCheckEnrollment]);
+  }, [
+    accessToken,
+    course.id,
+    invalidateSession,
+    pathname,
+    router,
+    shouldCheckEnrollment,
+  ]);
 
   if (status === "loading" || isChecking) {
     return <CtaShell message="Checking your enrollment..." />;
@@ -102,7 +115,11 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
           : null)
       }
     >
-      <Link className={primaryButtonClasses} href={paymentHref}>
+      <Link
+        className={primaryButtonClasses}
+        href={paymentHref}
+        prefetch={false}
+      >
         {course.price && course.price > 0 ? "Go to payment" : "Enroll for free"}
       </Link>
     </CtaShell>

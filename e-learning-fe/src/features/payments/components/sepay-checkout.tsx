@@ -61,7 +61,7 @@ export function SepayCheckout({ course }: SepayCheckoutProps) {
 
 function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
   const router = useRouter();
-  const { accessToken, user } = useAuth();
+  const { accessToken, invalidateSession, user } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [sepayRetry, setSepayRetry] =
     useState<ReturnType<typeof getSepayRetry>>(null);
@@ -152,11 +152,15 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
         }
 
         if (statusError instanceof ApiError && statusError.statusCode === 401) {
-          router.replace(`/auth?next=${encodeURIComponent(paymentHref)}`);
+          invalidateSession(accessToken);
           return;
         }
 
-        setError("Unable to check your enrollment or payment status.");
+        setError(
+          statusError instanceof ApiError && statusError.statusCode === 429
+            ? "Too many requests. Please wait before trying again."
+            : "Unable to check your enrollment or payment status.",
+        );
       })
       .finally(() => {
         if (isMounted) {
@@ -172,8 +176,8 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
     applyCheckoutPayment,
     course.id,
     course.slug,
+    invalidateSession,
     isFree,
-    paymentHref,
     router,
     user?.id,
   ]);
@@ -441,14 +445,16 @@ function PaymentCheckoutContent({ course }: SepayCheckoutProps) {
 
   function handleCheckoutError(paymentError: unknown) {
     if (paymentError instanceof ApiError && paymentError.statusCode === 401) {
-      router.replace(`/auth?next=${encodeURIComponent(paymentHref)}`);
+      if (accessToken) invalidateSession(accessToken);
       return;
     }
 
     setError(
-      paymentError instanceof Error
-        ? paymentError.message
-        : "Payment could not be processed.",
+      paymentError instanceof ApiError && paymentError.statusCode === 429
+        ? "Too many requests. Please wait before trying again."
+        : paymentError instanceof Error
+          ? paymentError.message
+          : "Payment could not be processed.",
     );
   }
 

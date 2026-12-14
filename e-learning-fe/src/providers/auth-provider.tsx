@@ -24,13 +24,15 @@ export type AuthStatus = "authenticated" | "guest" | "loading";
 export type AuthContextValue = {
   accessToken: string | null;
   error: string | null;
+  hasLoadedCurrentUser: boolean;
+  invalidateSession: (rejectedAccessToken: string) => boolean;
   login: (input: LoginInput) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<boolean>;
   register: (input: RegisterInput) => Promise<void>;
   replaceAccessToken: (nextAccessToken: string) => void;
   status: AuthStatus;
-  updateUser: (nextUser: Partial<CurrentUser>) => void;
+  updateUser: (nextUser: CurrentUser, token: string) => void;
   user: CurrentUser | null;
 };
 
@@ -78,16 +80,33 @@ function withSessionTimeout<T>(promise: Promise<T>): Promise<T> {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [hasLoadedCurrentUser, setHasLoadedCurrentUser] = useState(false);
   const [status, setStatus] = useState<AuthStatus>("loading");
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [user, setUser] = useState<CurrentUser | null>(null);
 
   const sessionVersion = useRef(0);
+  const currentAccessToken = useRef<string | null>(null);
   const sessionCheckStarted = useRef(false);
+  const updateAccessToken = useCallback((nextAccessToken: string | null) => {
+    currentAccessToken.current = nextAccessToken;
+    setAccessToken(nextAccessToken);
+  }, []);
   const clearSession = useCallback(() => {
-    setAccessToken(null);
+    updateAccessToken(null);
+    setHasLoadedCurrentUser(false);
     setUser(null);
     setStatus("guest");
-  }, []);
+  }, [updateAccessToken]);
+  const invalidateSession = useCallback(
+    (rejectedAccessToken: string) => {
+      if (currentAccessToken.current !== rejectedAccessToken) return false;
+
+      clearSession();
+      setError(null);
+      return true;
+    },
+    [clearSession],
+  );
   const setAuthenticatedSession = useCallback(
     async (
       nextAccessToken: string,
@@ -96,46 +115,43 @@ export function AuthProvider({ children }: AuthProviderProps) {
     ): Promise<boolean> => {
       if (version !== sessionVersion.current) return false;
 
-      let nextUser: CurrentUser;
+      let nextUser: CurrentUser | null = null;
 
       try {
         nextUser = await withSessionTimeout(
           authApi.getCurrentUser(nextAccessToken),
         );
       } catch {
-        // Preserves your existing fallback behavior.
-        nextUser = fallbackUser;
+        // The session response can supply the account while its profile is unavailable.
       }
 
       // Another operation may have started while we were waiting.
       if (version !== sessionVersion.current) return false;
 
-      setAccessToken(nextAccessToken);
-      setUser(normalizeUser(nextUser));
+      updateAccessToken(nextAccessToken);
+      setUser(normalizeUser(nextUser ?? fallbackUser));
+      setHasLoadedCurrentUser(nextUser !== null);
       setStatus("authenticated");
       setError(null);
 
       return true;
     },
-    [],
+    [updateAccessToken],
   );
 
-  const replaceAccessToken = useCallback((nextAccessToken: string) => {
-    setAccessToken(nextAccessToken);
-    setStatus("authenticated");
-    setError(null);
-  }, []);
+  const replaceAccessToken = useCallback(
+    (nextAccessToken: string) => {
+      updateAccessToken(nextAccessToken);
+      setStatus("authenticated");
+      setError(null);
+    },
+    [updateAccessToken],
+  );
 
-  const updateUser = useCallback((nextUser: Partial<CurrentUser>) => {
-    setUser((prevUser) => {
-      if (!prevUser) {
-        return prevUser;
-      }
-      return normalizeUser({
-        ...prevUser,
-        ...nextUser,
-      });
-    });
+  const updateUser = useCallback((nextUser: CurrentUser, token: string) => {
+    if (currentAccessToken.current !== token) return;
+    setUser(normalizeUser(nextUser));
+    setHasLoadedCurrentUser(true);
   }, []);
 
   const refresh = useCallback(async (): Promise<boolean> => {
@@ -241,6 +257,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     () => ({
       accessToken,
       error,
+      hasLoadedCurrentUser,
+      invalidateSession,
       login,
       logout,
       refresh,
@@ -253,6 +271,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [
       accessToken,
       error,
+      hasLoadedCurrentUser,
+      invalidateSession,
       login,
       logout,
       refresh,
