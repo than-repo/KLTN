@@ -39,11 +39,15 @@ import {
 import type {
   EnrollmentModel,
   IEnrollmentRepository,
-} from '../interfaces/enrollment.repository.interface';
-import { ENROLLMENT_REPOSITORY } from '../repositories/enrollment-repository.token';
-import { EnrollmentsService } from './enrollments.service';
+} from '../../../../../src/features/enrollments/interfaces/enrollment.repository.interface';
+import { ENROLLMENT_REPOSITORY } from '../../../../../src/features/enrollments/repositories/enrollment-repository.token';
+import { EnrollmentsService } from '../../../../../src/features/enrollments/services/enrollments.service';
 
-type EnrollmentRepositoryMock = jest.Mocked<IEnrollmentRepository>;
+type EnrollmentRepositoryMock = {
+  [
+    Method in Exclude<keyof IEnrollmentRepository, 'activateByPaidPayment'>
+  ]: jest.MockedFunction<IEnrollmentRepository[Method]>;
+};
 
 const userId = '11111111-1111-4111-8111-111111111111';
 const courseId = '22222222-2222-4222-8222-222222222222';

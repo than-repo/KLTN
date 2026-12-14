@@ -7,7 +7,7 @@ jest.mock(
 );
 jest.mock(
   'generated/prisma/enums',
-  () => jest.requireActual('../../../generated/prisma/enums'),
+  () => jest.requireActual('../../../../generated/prisma/enums'),
   { virtual: true },
 );
 jest.mock(
@@ -17,7 +17,7 @@ jest.mock(
 );
 
 import { EnrollmentStatus } from 'generated/prisma/enums';
-import { AttemptRepository } from './repositories/attempt.repository';
+import { AttemptRepository } from '../../../../src/features/assessments/repositories/attempt.repository';
 
 describe('Assessment attempt enrollment lock', () => {
   const scope = {

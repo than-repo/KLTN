@@ -22,7 +22,7 @@ jest.mock(
 
 import { AuthProviderEnum } from 'generated/prisma/enums';
 
-import { AuthRepository } from './auth.repository';
+import { AuthRepository } from '../../../../../src/features/auth/repositories/auth.repository';
 
 type PasswordResetTokenDelegateMock = {
   create: jest.Mock;
@@ -133,7 +133,7 @@ describe('AuthRepository password reset', () => {
         usedAt: null,
       },
       data: {
-        usedAt: expect.any(Date),
+        usedAt: expect.any(Date) as unknown,
       },
     });
   });
@@ -157,7 +157,7 @@ describe('AuthRepository password reset', () => {
         tokenHash: 'token-hash',
         usedAt: null,
         expiresAt: {
-          gt: expect.any(Date),
+          gt: expect.any(Date) as unknown,
         },
         user: {
           isActive: true,
@@ -181,11 +181,11 @@ describe('AuthRepository password reset', () => {
         id: resetTokenId,
         usedAt: null,
         expiresAt: {
-          gt: expect.any(Date),
+          gt: expect.any(Date) as unknown,
         },
       },
       data: {
-        usedAt: expect.any(Date),
+        usedAt: expect.any(Date) as unknown,
       },
     });
     expect(tx.user.update).toHaveBeenCalledWith({

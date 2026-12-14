@@ -1,8 +1,8 @@
 jest.mock(
   'generated/prisma/enums',
   () =>
-    jest.requireActual<typeof import('../../../generated/prisma/enums')>(
-      '../../../generated/prisma/enums',
+    jest.requireActual<typeof import('../../../../generated/prisma/enums')>(
+      '../../../../generated/prisma/enums',
     ),
   { virtual: true },
 );
@@ -10,8 +10,8 @@ jest.mock(
 jest.mock(
   'generated/prisma/client',
   () =>
-    jest.requireActual<typeof import('../../../generated/prisma/enums')>(
-      '../../../generated/prisma/enums',
+    jest.requireActual<typeof import('../../../../generated/prisma/enums')>(
+      '../../../../generated/prisma/enums',
     ),
   { virtual: true },
 );
@@ -32,21 +32,21 @@ import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { Difficulty } from 'generated/prisma/enums';
-import { DetailedAssessmentDto } from './dtos/assessment/detailed-assessment.dto';
-import { ASSESSMENT_VIEW_GROUPS } from './dtos/assessment/assessment-response';
+import { DetailedAssessmentDto } from '../../../../src/features/assessments/dtos/assessment/detailed-assessment.dto';
+import { ASSESSMENT_VIEW_GROUPS } from '../../../../src/features/assessments/dtos/assessment/assessment-response';
 import {
   CreateAssessmentQuestionDto,
   UpdateAssessmentQuestionDto,
-} from './dtos/questions/assessment-question.dto';
-import { AssessmentQuestionResponseDto } from './dtos/questions/assessment-question-response.dto';
-import { AssessmentQuestionType } from './interfaces/assessment-questions.repository.interface';
+} from '../../../../src/features/assessments/dtos/questions/assessment-question.dto';
+import { AssessmentQuestionResponseDto } from '../../../../src/features/assessments/dtos/questions/assessment-question-response.dto';
+import { AssessmentQuestionType } from '../../../../src/features/assessments/interfaces/assessment-questions.repository.interface';
 import {
   AssessmentStatus,
   AssessmentType,
-} from './interfaces/assessment.repository.interface';
-import { AssessmentQuestionsRepository } from './repositories/assessment-questions.repository';
-import { DetailedAssessmentRepository } from './repositories/detailed-assessment.repository';
-import { AssessmentQuestionsService } from './services/assessment-questions.service';
+} from '../../../../src/features/assessments/interfaces/assessment.repository.interface';
+import { AssessmentQuestionsRepository } from '../../../../src/features/assessments/repositories/assessment-questions.repository';
+import { DetailedAssessmentRepository } from '../../../../src/features/assessments/repositories/detailed-assessment.repository';
+import { AssessmentQuestionsService } from '../../../../src/features/assessments/services/assessment-questions.service';
 
 const now = new Date('2026-01-01T00:00:00Z');
 const skill = {
@@ -125,7 +125,6 @@ describe('Question skill persistence', () => {
       create: jest.fn<Promise<typeof question>, [unknown]>(),
       findFirst: jest.fn(),
       update: jest.fn<Promise<typeof question>, [unknown]>(),
-      aggregate: jest.fn(),
     },
     assessment: { update: jest.fn() },
   };
@@ -145,11 +144,10 @@ describe('Question skill persistence', () => {
     tx.assessmentQuestion.create.mockResolvedValue(question);
     tx.assessmentQuestion.findFirst.mockResolvedValue({ id: question.id });
     tx.assessmentQuestion.update.mockResolvedValue(question);
-    tx.assessmentQuestion.aggregate.mockResolvedValue({ _sum: { points: 1 } });
   });
 
-  it('creates skill assignments and returns them while synchronizing points', async () => {
-    const result = await repository.createQuestionAndSyncTotalPoints({
+  it('creates and returns skill assignments without changing the quiz blueprint', async () => {
+    const result = await repository.createQuestion({
       assessmentId: question.assessmentId,
       questionText: question.questionText,
       type: question.type,
@@ -162,14 +160,11 @@ describe('Question skill persistence', () => {
       include: { skills: true },
     });
     expect(result.skills).toEqual([skill]);
-    expect(tx.assessment.update).toHaveBeenCalledWith({
-      where: { id: question.assessmentId },
-      data: { totalPoints: 1 },
-    });
+    expect(tx.assessment.update).not.toHaveBeenCalled();
   });
 
   it('replaces the complete skill selection and returns assigned skills', async () => {
-    const result = await repository.updateQuestionAndSyncTotalPoints(
+    const result = await repository.updateQuestion(
       question.id,
       question.assessmentId,
       { skillIds: [skill.id] },
@@ -190,7 +185,7 @@ describe('Question skill persistence', () => {
   });
 
   it('preserves assignments when an update omits skillIds', async () => {
-    await repository.updateQuestionAndSyncTotalPoints(
+    await repository.updateQuestion(
       question.id,
       question.assessmentId,
       { questionText: 'Updated question' },
@@ -201,11 +196,11 @@ describe('Question skill persistence', () => {
     });
   });
 
-  it('does not write or synchronize points for a missing or unavailable question', async () => {
+  it('does not write for a missing or unavailable question', async () => {
     tx.assessmentQuestion.findFirst.mockResolvedValue(null);
 
     await expect(
-      repository.updateQuestionAndSyncTotalPoints(
+      repository.updateQuestion(
         question.id,
         question.assessmentId,
         { skillIds: [skill.id] },
@@ -220,7 +215,7 @@ describe('Question skill service behavior', () => {
   const assessments = { findAssessmentById: jest.fn() };
   const questions = {
     findQuestionById: jest.fn(),
-    updateQuestionAndSyncTotalPoints: jest.fn(),
+    updateQuestion: jest.fn(),
   };
   const access = { ensureInstructorCanManageQuestion: jest.fn() };
   const skills = { getSkillsByCourseId: jest.fn() };
@@ -247,7 +242,7 @@ describe('Question skill service behavior', () => {
       type: AssessmentType.QUIZ,
     });
     questions.findQuestionById.mockResolvedValue(question);
-    questions.updateQuestionAndSyncTotalPoints.mockResolvedValue(question);
+    questions.updateQuestion.mockResolvedValue(question);
     access.ensureInstructorCanManageQuestion.mockResolvedValue(undefined);
     skills.getSkillsByCourseId.mockResolvedValue([skill]);
   });
@@ -266,7 +261,7 @@ describe('Question skill service behavior', () => {
         dto,
       );
 
-      expect(questions.updateQuestionAndSyncTotalPoints).toHaveBeenCalledWith(
+      expect(questions.updateQuestion).toHaveBeenCalledWith(
         question.id,
         question.assessmentId,
         expect.objectContaining({ skillIds: undefined }),
@@ -288,7 +283,7 @@ describe('Question skill service behavior', () => {
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(skills.getSkillsByCourseId).toHaveBeenCalledWith(skill.courseId);
-    expect(questions.updateQuestionAndSyncTotalPoints).not.toHaveBeenCalled();
+    expect(questions.updateQuestion).not.toHaveBeenCalled();
   });
 
   it('preserves ownership and draft-only restrictions', async () => {
@@ -318,7 +313,7 @@ describe('Question skill service behavior', () => {
         {},
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
-    expect(questions.updateQuestionAndSyncTotalPoints).not.toHaveBeenCalled();
+    expect(questions.updateQuestion).not.toHaveBeenCalled();
   });
 });
 

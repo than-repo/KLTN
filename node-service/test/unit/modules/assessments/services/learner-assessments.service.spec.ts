@@ -22,14 +22,12 @@ import {
   ProjectSubmissionStatus,
 } from 'generated/prisma/enums';
 import { CreateAttemptAction } from '../../../../../src/features/assessments/dtos/attempts/create-attempt.dto';
-import {
-  LearnerAssessmentAction,
-  LearnerAssessmentState,
-} from '../../../../../src/features/assessments/dtos/attempts/learner-assessment.dto';
+import { LearnerAssessmentState } from '../../../../../src/features/assessments/dtos/attempts/learner-assessment.dto';
 import type {
   ActiveAttemptDetailRecord,
   AttemptResultRecord,
   AttemptWriteContext,
+  CreateOrResumeSession,
   IAttemptRepository,
   LearnerAssessmentEntryRecord,
   LearnerAttemptSummaryRecord,
@@ -111,7 +109,7 @@ describe('LearnerAssessmentsService', () => {
       findActiveAttempt: jest.fn().mockResolvedValue(null),
       findLatestAttempt: jest.fn().mockResolvedValue(null),
       createAttempt: jest.fn(),
-      createOrResumeAttemptTransaction: jest.fn(),
+      withCreateOrResumeSession: jest.fn(),
       findActiveAttemptDetail: jest.fn(),
       findSaveAnswerContext: jest.fn(),
       findExpiredAttemptIds: jest.fn(),
@@ -224,27 +222,25 @@ describe('LearnerAssessmentsService', () => {
       );
     });
 
-    it('returns CAN_START / START when learner has no attempts', async () => {
+    it('returns CAN_START when learner has no attempts', async () => {
       const result = await service.getLearnerAssessment(input);
 
       expect(result.state).toBe(LearnerAssessmentState.CAN_START);
-      expect(result.primaryAction).toBe(LearnerAssessmentAction.START);
       expect(result.attemptsUsed).toBe(0);
       expect(result.attemptsRemaining).toBe(2);
       expect(result.latestAttempt).toBeNull();
     });
 
-    it('returns CAN_CONTINUE / CONTINUE when an unexpired IN_PROGRESS attempt exists', async () => {
+    it('returns CAN_CONTINUE when an unexpired IN_PROGRESS attempt exists', async () => {
       attemptRepo.findLearnerAttempts.mockResolvedValue([makeSummary()]);
 
       const result = await service.getLearnerAssessment(input);
 
       expect(result.state).toBe(LearnerAssessmentState.CAN_CONTINUE);
-      expect(result.primaryAction).toBe(LearnerAssessmentAction.CONTINUE);
-      expect(result.latestAttempt?.remainingSeconds).toBe(540);
+      expect(result.latestAttempt?.attemptId).toBe(attemptId);
     });
 
-    it('returns FINALIZING / NONE when an IN_PROGRESS attempt is expired', async () => {
+    it('returns FINALIZING when an IN_PROGRESS attempt is expired', async () => {
       attemptRepo.findLearnerAttempts.mockResolvedValue([
         makeSummary({ startedAt: new Date(now.getTime() - 10 * 60_000) }),
       ]);
@@ -252,22 +248,21 @@ describe('LearnerAssessmentsService', () => {
       const result = await service.getLearnerAssessment(input);
 
       expect(result.state).toBe(LearnerAssessmentState.FINALIZING);
-      expect(result.primaryAction).toBe(LearnerAssessmentAction.NONE);
     });
 
-    it('returns LOCKED / NONE when assessment is not published', async () => {
+    it('denies access when an assessment is not published', async () => {
       attemptRepo.findAssessmentForLearnerEntry.mockResolvedValue({
         ...baseEntry,
         status: AssessmentStatus.ARCHIVED,
       });
 
-      const result = await service.getLearnerAssessment(input);
-
-      expect(result.state).toBe(LearnerAssessmentState.LOCKED);
-      expect(result.primaryAction).toBe(LearnerAssessmentAction.NONE);
+      await expect(service.getLearnerAssessment(input)).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(attemptRepo.findLearnerAttempts).not.toHaveBeenCalled();
     });
 
-    it('returns NOT_AVAILABLE / NONE outside the availability window', async () => {
+    it('returns NOT_AVAILABLE outside the availability window', async () => {
       attemptRepo.findAssessmentForLearnerEntry.mockResolvedValue({
         ...baseEntry,
         availableFrom: new Date(now.getTime() + 60_000),
@@ -276,10 +271,9 @@ describe('LearnerAssessmentsService', () => {
       const result = await service.getLearnerAssessment(input);
 
       expect(result.state).toBe(LearnerAssessmentState.NOT_AVAILABLE);
-      expect(result.primaryAction).toBe(LearnerAssessmentAction.NONE);
     });
 
-    it('returns MAX_ATTEMPTS_REACHED / NONE when maxAttempts is exhausted', async () => {
+    it('returns MAX_ATTEMPTS_REACHED when maxAttempts is exhausted', async () => {
       attemptRepo.findLearnerAttempts.mockResolvedValue([
         makeSummary({
           id: 'a-1',
@@ -296,11 +290,10 @@ describe('LearnerAssessmentsService', () => {
       const result = await service.getLearnerAssessment(input);
 
       expect(result.state).toBe(LearnerAssessmentState.MAX_ATTEMPTS_REACHED);
-      expect(result.primaryAction).toBe(LearnerAssessmentAction.NONE);
       expect(result.attemptsRemaining).toBe(0);
     });
 
-    it('returns COMPLETED / VIEW_RESULT when latest attempt is finished and retakes remain', async () => {
+    it('allows a retake and includes the result of the latest attempt', async () => {
       attemptRepo.findLearnerAttempts.mockResolvedValue([
         makeSummary({
           status: AssessmentAttemptStatus.PASSED,
@@ -312,64 +305,94 @@ describe('LearnerAssessmentsService', () => {
 
       const result = await service.getLearnerAssessment(input);
 
-      expect(result.state).toBe(LearnerAssessmentState.COMPLETED);
-      expect(result.primaryAction).toBe(LearnerAssessmentAction.VIEW_RESULT);
+      expect(result.state).toBe(LearnerAssessmentState.CAN_START);
+      expect(result.latestAttempt).toMatchObject({
+        attemptId,
+        status: AssessmentAttemptStatus.PASSED,
+      });
       expect(result.attemptsRemaining).toBe(1);
     });
   });
 
   describe('createOrResumeAttempt', () => {
     const input = { courseId, assessmentId, learnerId };
+    const assessment = {
+      ...baseEntry,
+      easyQuestionCount: 1,
+      mediumQuestionCount: 0,
+      hardQuestionCount: 0,
+    };
+    let session: jest.Mocked<CreateOrResumeSession>;
 
-    it('creates a new attempt when transaction returns CREATED', async () => {
-      attemptRepo.createOrResumeAttemptTransaction.mockResolvedValue({
-        kind: 'CREATED',
-        attempt: makeSummary({ startedAt: now }),
-      });
+    beforeEach(() => {
+      session = {
+        getAssessment: jest.fn().mockResolvedValue(assessment),
+        getCertificationProgress: jest.fn().mockResolvedValue(null),
+        findInProgressAttempt: jest.fn().mockResolvedValue(null),
+        findLatestAttemptNumber: jest.fn().mockResolvedValue(null),
+        findUnusedQuestions: jest
+          .fn()
+          .mockResolvedValue([
+            { id: questionId, difficulty: 'EASY', points: 1 },
+          ]),
+        findAllQuestions: jest.fn(),
+        createAttempt: jest
+          .fn()
+          .mockImplementation(async (_data, assertCanInsert) => {
+            assertCanInsert();
+            return makeSummary({ startedAt: now });
+          }),
+      };
+      attemptRepo.withCreateOrResumeSession.mockImplementation(
+        async (_scope, work) => work(session),
+      );
+    });
 
+    it('creates an attempt using the unused questions and blueprint', async () => {
       const result = await service.createOrResumeAttempt(input);
 
       expect(result.action).toBe(CreateAttemptAction.CREATED);
       expect(result.attemptId).toBe(attemptId);
       expect(result.remainingSeconds).toBe(600);
+      expect(session.createAttempt).toHaveBeenCalledWith(
+        { attemptNumber: 1, questionIds: [questionId], maxScore: 1 },
+        expect.any(Function),
+      );
     });
 
-    it('resumes an unexpired attempt when transaction returns RESUMED', async () => {
-      attemptRepo.createOrResumeAttemptTransaction.mockResolvedValue({
-        kind: 'RESUMED',
-        attempt: makeSummary({ startedAt: new Date(now.getTime() - 60_000) }),
-      });
+    it('resumes an unexpired attempt', async () => {
+      session.findInProgressAttempt.mockResolvedValue(makeSummary());
 
       const result = await service.createOrResumeAttempt(input);
 
       expect(result.action).toBe(CreateAttemptAction.RESUMED);
       expect(result.remainingSeconds).toBe(540);
+      expect(session.createAttempt).not.toHaveBeenCalled();
     });
 
-    it('throws ForbiddenException when resumed attempt is already expired', async () => {
-      attemptRepo.createOrResumeAttemptTransaction.mockResolvedValue({
-        kind: 'RESUMED',
-        attempt: makeSummary({
-          startedAt: new Date(now.getTime() - 10 * 60_000),
-        }),
-      });
-
-      await expect(service.createOrResumeAttempt(input)).rejects.toThrow(
-        new ForbiddenException('Attempt has expired. Finalization is pending.'),
+    it('asks the learner to refresh if an expired attempt could not be finalized', async () => {
+      session.findInProgressAttempt.mockResolvedValue(
+        makeSummary({ startedAt: new Date(now.getTime() - 10 * 60_000) }),
       );
+      finalizationService.finalizeExpired.mockResolvedValue(null);
+
+      await expect(service.createOrResumeAttempt(input)).rejects.toMatchObject({
+        response: { error: 'ATTEMPT_STATE_CHANGED', attemptId },
+      });
+      expect(finalizationService.finalizeExpired).toHaveBeenCalledWith(
+        attemptId,
+      );
+      expect(session.createAttempt).not.toHaveBeenCalled();
     });
 
     it('throws ForbiddenException when MAX_ATTEMPTS_REACHED or outside window', async () => {
-      attemptRepo.createOrResumeAttemptTransaction.mockResolvedValueOnce({
-        kind: 'MAX_ATTEMPTS_REACHED',
-        attempt: null,
-      });
+      session.findLatestAttemptNumber.mockResolvedValue(2);
       await expect(service.createOrResumeAttempt(input)).rejects.toThrow(
         new ForbiddenException('Maximum attempt limit reached.'),
       );
 
-      attemptRepo.findAssessmentForLearnerEntry.mockResolvedValueOnce({
-        ...baseEntry,
+      session.getAssessment.mockResolvedValueOnce({
+        ...assessment,
         availableUntil: now,
       });
       await expect(service.createOrResumeAttempt(input)).rejects.toThrow(
@@ -429,16 +452,6 @@ describe('LearnerAssessmentsService', () => {
               correctTextAnswer: null,
               wrongAnswers: ['Wrong 1', 'Wrong 2'],
             },
-          },
-          {
-            id: 'q-deleted',
-            questionText: 'Deleted Question',
-            type: AssessmentQuestionType.FILL_IN_THE_BLANK,
-            points: 5,
-            order: 0,
-            isActive: false,
-            deletedAt: now,
-            answer: null,
           },
         ],
         savedAnswers: [
@@ -580,9 +593,12 @@ describe('LearnerAssessmentsService', () => {
           };
           assertAllowed(writeCtx, prevSavedAt);
           return {
-            ...params,
-            createdAt: prevSavedAt,
-            updatedAt: now,
+            kind: 'SAVED',
+            answer: {
+              ...params,
+              createdAt: prevSavedAt,
+              updatedAt: now,
+            },
           };
         },
       );
@@ -618,7 +634,7 @@ describe('LearnerAssessmentsService', () => {
             { startedAt: ctx.startedAt, assessment: ctx.assessment },
             prevSavedAt,
           );
-          return null;
+          return { kind: 'ATTEMPT_NOT_IN_PROGRESS' };
         },
       );
 
@@ -668,9 +684,11 @@ describe('LearnerAssessmentsService', () => {
       );
     });
 
-    it('throws BadRequestException when upsertAttemptAnswer returns null', async () => {
+    it('rejects a write when the attempt is no longer in progress', async () => {
       attemptRepo.findSaveAnswerContext.mockResolvedValue(makeSaveContext());
-      attemptRepo.upsertAttemptAnswer.mockResolvedValue(null);
+      attemptRepo.upsertAttemptAnswer.mockResolvedValue({
+        kind: 'ATTEMPT_NOT_IN_PROGRESS',
+      });
 
       await expect(
         service.saveAttemptAnswer({
@@ -841,7 +859,7 @@ describe('LearnerAssessmentsService', () => {
       expect(result.status).toBe(AssessmentAttemptStatus.PASSED);
     });
 
-    it('hides score, passed, and answers and masks status to GRADED when reviewTiming is NEVER', async () => {
+    it('shows the graded quiz result and hides answers when reviewTiming is NEVER', async () => {
       const record = makeResultRecord();
       record.assessment.reviewTiming = AssessmentReviewTiming.NEVER;
       attemptRepo.findAttemptResult.mockResolvedValue(record);
@@ -849,9 +867,9 @@ describe('LearnerAssessmentsService', () => {
       const result = await service.getAttemptResult(input);
 
       expect(result.canReview).toBe(false);
-      expect(result.status).toBe(AssessmentAttemptStatus.GRADED);
-      expect(result.score).toBeNull();
-      expect(result.passed).toBeNull();
+      expect(result.status).toBe(AssessmentAttemptStatus.PASSED);
+      expect(result.score).toBe(10);
+      expect(result.passed).toBe(true);
       expect(result.answers).toEqual([]);
     });
 

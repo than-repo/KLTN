@@ -70,7 +70,7 @@ export class VnpayService {
   }
 
   verifyReturnUrl(query: Record<string, any>): boolean {
-    const copiedQuery = { ...query };
+    const copiedQuery: Record<string, unknown> = { ...query };
 
     const secureHash = copiedQuery.vnp_SecureHash;
 

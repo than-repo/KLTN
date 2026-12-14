@@ -61,7 +61,9 @@ export class MyEnrollmentsQueryDto {
     example: 'nestjs',
     maxLength: 100,
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsString()
   @MaxLength(100)

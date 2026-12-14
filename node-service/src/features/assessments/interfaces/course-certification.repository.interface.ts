@@ -56,7 +56,7 @@ export interface ICourseCertificationRepository {
     decide: EvaluateCourseCertification,
   ): Promise<void>;
   saveFeedback(
-    certificateId: string,
+    scope: CertificationScope,
     feedback: CourseFeedbackInput,
-  ): Promise<void>;
+  ): Promise<boolean>;
 }

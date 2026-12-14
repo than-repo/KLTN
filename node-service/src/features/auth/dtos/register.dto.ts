@@ -18,13 +18,17 @@ export class RegisterDto {
   @IsString()
   @MinLength(2, { message: 'Full name must be at least 2 characters' })
   @MaxLength(100, { message: 'Full name cannot exceed 100 characters' })
-  @Transform(({ value }) => (value ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   fullName!: string;
 
   @IsNotEmpty({ message: 'Email is required' })
   @IsEmail({}, { message: 'Please provide a valid email address' })
   @MaxLength(255)
-  @Transform(({ value }) => (value ? value.toLowerCase().trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.toLowerCase().trim() : value,
+  )
   email!: string;
 
   @IsNotEmpty({ message: 'Password is required' })
@@ -44,7 +48,9 @@ export class RegisterDto {
   @IsString()
   @MinLength(10)
   @MaxLength(20)
-  @Transform(({ value }) => value?.trim())
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   phoneNumber?: string;
 
   @IsOptional()

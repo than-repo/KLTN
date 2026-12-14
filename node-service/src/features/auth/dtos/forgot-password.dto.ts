@@ -7,7 +7,7 @@ export class ForgotPasswordDto {
   @IsEmail()
   @IsNotEmpty()
   @MaxLength(100)
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.toLowerCase().trim() : value,
   )
   email!: string;

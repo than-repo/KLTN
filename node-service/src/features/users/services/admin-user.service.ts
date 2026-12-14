@@ -4,12 +4,14 @@ import { ConfigService } from '@nestjs/config';
 import {
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import * as bcrypt from 'bcrypt';
-import { UsersRepository } from '../repositories/users.repository';
+import type { IAdminUsersRepository } from '../interfaces/admin-users.repository.interface';
+import { ADMIN_USERS_REPOSITORY } from '../repositories/admin-users.repository.token';
 import { CreateUserDto } from '../dtos/create-user.dto';
 import { UpdateUserDto } from '../dtos/update-user.dto';
 import { FindAllUsersQuery } from '../dtos/find-all-users-query.dto';
@@ -21,14 +23,12 @@ import { UserRole } from 'generated/prisma/enums';
 import { PrismaErrorHandler } from 'src/common/utils/prisma-error.util';
 import { CreateUserPayload } from '../interfaces/create-user-payload.interface';
 
-import { GetUsersPayload } from '../interfaces/get-users-payload.interface';
-import { Prisma } from 'generated/prisma/client';
-
 @Injectable()
 export class AdminUsersService {
   private readonly saltRounds: number;
   constructor(
-    private readonly usersRepository: UsersRepository,
+    @Inject(ADMIN_USERS_REPOSITORY)
+    private readonly usersRepository: IAdminUsersRepository,
     private readonly configService: ConfigService,
   ) {
     const rounds = parseInt(
@@ -87,46 +87,19 @@ export class AdminUsersService {
       sortOrder = 'desc',
     } = query;
 
-    const skip: number = (page - 1) * limit;
-    const take: number = limit;
-    //condition
-    const where: Prisma.UserWhereInput = {};
-    if (search?.trim()) {
-      const term = search.trim();
-      where.OR = [
-        { fullName: { contains: term } },
-        { email: { contains: term } },
-        { phoneNumber: { contains: term } },
-      ];
-    }
-    if (role) {
-      where.role = role;
-    }
-
-    if (isActive !== undefined) {
-      where.isActive = isActive;
-    }
-
-    if (emailVerified !== undefined) {
-      where.emailVerified = emailVerified;
-    }
-
-    // Safe date handling
-    if (createdAfter) {
-      where.createdAt = where.createdAt || {};
-      (where.createdAt as any).gte = new Date(createdAfter);
-    }
-    if (createdBefore) {
-      where.createdAt = where.createdAt || {};
-      (where.createdAt as any).lte = new Date(createdBefore);
-    }
-    const orderBy: Prisma.UserOrderByWithRelationInput = {
-      [sortBy]: sortOrder,
-    };
     try {
-      const getUserPayload: GetUsersPayload = { skip, take, where, orderBy };
-      const result = await this.usersRepository.findAll(getUserPayload);
-      const { users, total } = result;
+      const { users, total } = await this.usersRepository.findAll({
+        skip: (page - 1) * limit,
+        take: limit,
+        search: search?.trim() || undefined,
+        role,
+        isActive,
+        emailVerified,
+        createdAfter: createdAfter ? new Date(createdAfter) : undefined,
+        createdBefore: createdBefore ? new Date(createdBefore) : undefined,
+        sortBy,
+        sortOrder,
+      });
       const totalPages: number = Math.ceil(total / limit);
       return {
         data: plainToInstance(UserResponseDto, users),
@@ -163,14 +136,10 @@ export class AdminUsersService {
       }
     }
 
-    //Check if user exists
     const userExists = await this.usersRepository.findById(id);
     if (!userExists) {
       throw new NotFoundException('User not found');
     }
-    //Prevent deactivating last Admin Account
-    //If someone removes or bypasses the self-protection in the future,
-    //this check still protects the system
     if (dto.isActive === false && userExists.role === UserRole.ADMIN) {
       const activeAdminCount = await this.usersRepository.countActiveAdmins();
       if (activeAdminCount <= 1) {
@@ -179,8 +148,6 @@ export class AdminUsersService {
         );
       }
     }
-    // Check email Exist
-    // It can have race condition
     if (dto.email) {
       const newEmail = dto.email?.toLowerCase().trim();
       if (newEmail !== userExists.email) {

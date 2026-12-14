@@ -807,13 +807,11 @@ describe('Active attempt lifecycle contract', () => {
       record.assessment.availableUntil = closing;
       const service = new LearnerAssessmentsService(
         {
-          withCreateOrResumeSession: jest
-            .fn()
-            .mockResolvedValue({
-              kind,
-              attempt: record,
-              assessment: record.assessment,
-            }),
+          withCreateOrResumeSession: jest.fn().mockResolvedValue({
+            kind,
+            attempt: record,
+            assessment: record.assessment,
+          }),
         } as unknown as IAttemptRepository,
         {
           ensureLearnerCanAccessAssessment: jest.fn(),

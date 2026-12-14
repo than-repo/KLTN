@@ -13,7 +13,9 @@ export class ResetPasswordDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(500)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   token!: string;
 
   @ApiProperty({ description: 'New password', example: '@Abcd123' })

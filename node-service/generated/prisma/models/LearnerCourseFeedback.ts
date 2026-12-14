@@ -35,7 +35,8 @@ export type LearnerCourseFeedbackSumAggregateOutputType = {
 }
 
 export type LearnerCourseFeedbackMinAggregateOutputType = {
-  certificateId: string | null
+  courseId: string | null
+  learnerId: string | null
   rating: number | null
   comment: string | null
   submittedAt: Date | null
@@ -43,7 +44,8 @@ export type LearnerCourseFeedbackMinAggregateOutputType = {
 }
 
 export type LearnerCourseFeedbackMaxAggregateOutputType = {
-  certificateId: string | null
+  courseId: string | null
+  learnerId: string | null
   rating: number | null
   comment: string | null
   submittedAt: Date | null
@@ -51,7 +53,8 @@ export type LearnerCourseFeedbackMaxAggregateOutputType = {
 }
 
 export type LearnerCourseFeedbackCountAggregateOutputType = {
-  certificateId: number
+  courseId: number
+  learnerId: number
   rating: number
   comment: number
   submittedAt: number
@@ -69,7 +72,8 @@ export type LearnerCourseFeedbackSumAggregateInputType = {
 }
 
 export type LearnerCourseFeedbackMinAggregateInputType = {
-  certificateId?: true
+  courseId?: true
+  learnerId?: true
   rating?: true
   comment?: true
   submittedAt?: true
@@ -77,7 +81,8 @@ export type LearnerCourseFeedbackMinAggregateInputType = {
 }
 
 export type LearnerCourseFeedbackMaxAggregateInputType = {
-  certificateId?: true
+  courseId?: true
+  learnerId?: true
   rating?: true
   comment?: true
   submittedAt?: true
@@ -85,7 +90,8 @@ export type LearnerCourseFeedbackMaxAggregateInputType = {
 }
 
 export type LearnerCourseFeedbackCountAggregateInputType = {
-  certificateId?: true
+  courseId?: true
+  learnerId?: true
   rating?: true
   comment?: true
   submittedAt?: true
@@ -180,7 +186,8 @@ export type LearnerCourseFeedbackGroupByArgs<ExtArgs extends runtime.Types.Exten
 }
 
 export type LearnerCourseFeedbackGroupByOutputType = {
-  certificateId: string
+  courseId: string
+  learnerId: string
   rating: number
   comment: string | null
   submittedAt: Date
@@ -211,38 +218,46 @@ export type LearnerCourseFeedbackWhereInput = {
   AND?: Prisma.LearnerCourseFeedbackWhereInput | Prisma.LearnerCourseFeedbackWhereInput[]
   OR?: Prisma.LearnerCourseFeedbackWhereInput[]
   NOT?: Prisma.LearnerCourseFeedbackWhereInput | Prisma.LearnerCourseFeedbackWhereInput[]
-  certificateId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
+  courseId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
+  learnerId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
   rating?: Prisma.IntFilter<"LearnerCourseFeedback"> | number
   comment?: Prisma.StringNullableFilter<"LearnerCourseFeedback"> | string | null
   submittedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
-  certificate?: Prisma.XOR<Prisma.CourseCertificateScalarRelationFilter, Prisma.CourseCertificateWhereInput>
+  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
+  learner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type LearnerCourseFeedbackOrderByWithRelationInput = {
-  certificateId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
+  learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-  certificate?: Prisma.CourseCertificateOrderByWithRelationInput
+  course?: Prisma.CourseOrderByWithRelationInput
+  learner?: Prisma.UserOrderByWithRelationInput
   _relevance?: Prisma.LearnerCourseFeedbackOrderByRelevanceInput
 }
 
 export type LearnerCourseFeedbackWhereUniqueInput = Prisma.AtLeast<{
-  certificateId?: string
+  courseId_learnerId?: Prisma.LearnerCourseFeedbackCourseIdLearnerIdCompoundUniqueInput
   AND?: Prisma.LearnerCourseFeedbackWhereInput | Prisma.LearnerCourseFeedbackWhereInput[]
   OR?: Prisma.LearnerCourseFeedbackWhereInput[]
   NOT?: Prisma.LearnerCourseFeedbackWhereInput | Prisma.LearnerCourseFeedbackWhereInput[]
+  courseId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
+  learnerId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
   rating?: Prisma.IntFilter<"LearnerCourseFeedback"> | number
   comment?: Prisma.StringNullableFilter<"LearnerCourseFeedback"> | string | null
   submittedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
-  certificate?: Prisma.XOR<Prisma.CourseCertificateScalarRelationFilter, Prisma.CourseCertificateWhereInput>
-}, "certificateId">
+  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
+  learner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+}, "courseId_learnerId">
 
 export type LearnerCourseFeedbackOrderByWithAggregationInput = {
-  certificateId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
+  learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
@@ -258,7 +273,8 @@ export type LearnerCourseFeedbackScalarWhereWithAggregatesInput = {
   AND?: Prisma.LearnerCourseFeedbackScalarWhereWithAggregatesInput | Prisma.LearnerCourseFeedbackScalarWhereWithAggregatesInput[]
   OR?: Prisma.LearnerCourseFeedbackScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LearnerCourseFeedbackScalarWhereWithAggregatesInput | Prisma.LearnerCourseFeedbackScalarWhereWithAggregatesInput[]
-  certificateId?: Prisma.StringWithAggregatesFilter<"LearnerCourseFeedback"> | string
+  courseId?: Prisma.StringWithAggregatesFilter<"LearnerCourseFeedback"> | string
+  learnerId?: Prisma.StringWithAggregatesFilter<"LearnerCourseFeedback"> | string
   rating?: Prisma.IntWithAggregatesFilter<"LearnerCourseFeedback"> | number
   comment?: Prisma.StringNullableWithAggregatesFilter<"LearnerCourseFeedback"> | string | null
   submittedAt?: Prisma.DateTimeWithAggregatesFilter<"LearnerCourseFeedback"> | Date | string
@@ -270,11 +286,13 @@ export type LearnerCourseFeedbackCreateInput = {
   comment?: string | null
   submittedAt?: Date | string
   updatedAt?: Date | string
-  certificate: Prisma.CourseCertificateCreateNestedOneWithoutFeedbackInput
+  course: Prisma.CourseCreateNestedOneWithoutFeedbackInput
+  learner: Prisma.UserCreateNestedOneWithoutCourseFeedbackInput
 }
 
 export type LearnerCourseFeedbackUncheckedCreateInput = {
-  certificateId: string
+  courseId: string
+  learnerId: string
   rating: number
   comment?: string | null
   submittedAt?: Date | string
@@ -286,11 +304,13 @@ export type LearnerCourseFeedbackUpdateInput = {
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  certificate?: Prisma.CourseCertificateUpdateOneRequiredWithoutFeedbackNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutFeedbackNestedInput
+  learner?: Prisma.UserUpdateOneRequiredWithoutCourseFeedbackNestedInput
 }
 
 export type LearnerCourseFeedbackUncheckedUpdateInput = {
-  certificateId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  learnerId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -298,7 +318,8 @@ export type LearnerCourseFeedbackUncheckedUpdateInput = {
 }
 
 export type LearnerCourseFeedbackCreateManyInput = {
-  certificateId: string
+  courseId: string
+  learnerId: string
   rating: number
   comment?: string | null
   submittedAt?: Date | string
@@ -313,16 +334,22 @@ export type LearnerCourseFeedbackUpdateManyMutationInput = {
 }
 
 export type LearnerCourseFeedbackUncheckedUpdateManyInput = {
-  certificateId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  learnerId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type LearnerCourseFeedbackNullableScalarRelationFilter = {
-  is?: Prisma.LearnerCourseFeedbackWhereInput | null
-  isNot?: Prisma.LearnerCourseFeedbackWhereInput | null
+export type LearnerCourseFeedbackListRelationFilter = {
+  every?: Prisma.LearnerCourseFeedbackWhereInput
+  some?: Prisma.LearnerCourseFeedbackWhereInput
+  none?: Prisma.LearnerCourseFeedbackWhereInput
+}
+
+export type LearnerCourseFeedbackOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type LearnerCourseFeedbackOrderByRelevanceInput = {
@@ -331,8 +358,14 @@ export type LearnerCourseFeedbackOrderByRelevanceInput = {
   search: string
 }
 
+export type LearnerCourseFeedbackCourseIdLearnerIdCompoundUniqueInput = {
+  courseId: string
+  learnerId: string
+}
+
 export type LearnerCourseFeedbackCountOrderByAggregateInput = {
-  certificateId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
+  learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
@@ -344,7 +377,8 @@ export type LearnerCourseFeedbackAvgOrderByAggregateInput = {
 }
 
 export type LearnerCourseFeedbackMaxOrderByAggregateInput = {
-  certificateId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
+  learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
@@ -352,7 +386,8 @@ export type LearnerCourseFeedbackMaxOrderByAggregateInput = {
 }
 
 export type LearnerCourseFeedbackMinOrderByAggregateInput = {
-  certificateId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrder
+  learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
@@ -363,76 +398,244 @@ export type LearnerCourseFeedbackSumOrderByAggregateInput = {
   rating?: Prisma.SortOrder
 }
 
-export type LearnerCourseFeedbackCreateNestedOneWithoutCertificateInput = {
-  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCertificateInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCertificateInput>
-  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCertificateInput
-  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput
+export type LearnerCourseFeedbackCreateNestedManyWithoutLearnerInput = {
+  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput> | Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput[] | Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput[]
+  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutLearnerInput | Prisma.LearnerCourseFeedbackCreateOrConnectWithoutLearnerInput[]
+  createMany?: Prisma.LearnerCourseFeedbackCreateManyLearnerInputEnvelope
+  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
 }
 
-export type LearnerCourseFeedbackUncheckedCreateNestedOneWithoutCertificateInput = {
-  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCertificateInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCertificateInput>
-  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCertificateInput
-  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput
+export type LearnerCourseFeedbackUncheckedCreateNestedManyWithoutLearnerInput = {
+  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput> | Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput[] | Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput[]
+  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutLearnerInput | Prisma.LearnerCourseFeedbackCreateOrConnectWithoutLearnerInput[]
+  createMany?: Prisma.LearnerCourseFeedbackCreateManyLearnerInputEnvelope
+  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
 }
 
-export type LearnerCourseFeedbackUpdateOneWithoutCertificateNestedInput = {
-  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCertificateInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCertificateInput>
-  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCertificateInput
-  upsert?: Prisma.LearnerCourseFeedbackUpsertWithoutCertificateInput
-  disconnect?: Prisma.LearnerCourseFeedbackWhereInput | boolean
-  delete?: Prisma.LearnerCourseFeedbackWhereInput | boolean
-  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateToOneWithWhereWithoutCertificateInput, Prisma.LearnerCourseFeedbackUpdateWithoutCertificateInput>, Prisma.LearnerCourseFeedbackUncheckedUpdateWithoutCertificateInput>
+export type LearnerCourseFeedbackUpdateManyWithoutLearnerNestedInput = {
+  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput> | Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput[] | Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput[]
+  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutLearnerInput | Prisma.LearnerCourseFeedbackCreateOrConnectWithoutLearnerInput[]
+  upsert?: Prisma.LearnerCourseFeedbackUpsertWithWhereUniqueWithoutLearnerInput | Prisma.LearnerCourseFeedbackUpsertWithWhereUniqueWithoutLearnerInput[]
+  createMany?: Prisma.LearnerCourseFeedbackCreateManyLearnerInputEnvelope
+  set?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  disconnect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  delete?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  update?: Prisma.LearnerCourseFeedbackUpdateWithWhereUniqueWithoutLearnerInput | Prisma.LearnerCourseFeedbackUpdateWithWhereUniqueWithoutLearnerInput[]
+  updateMany?: Prisma.LearnerCourseFeedbackUpdateManyWithWhereWithoutLearnerInput | Prisma.LearnerCourseFeedbackUpdateManyWithWhereWithoutLearnerInput[]
+  deleteMany?: Prisma.LearnerCourseFeedbackScalarWhereInput | Prisma.LearnerCourseFeedbackScalarWhereInput[]
 }
 
-export type LearnerCourseFeedbackUncheckedUpdateOneWithoutCertificateNestedInput = {
-  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCertificateInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCertificateInput>
-  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCertificateInput
-  upsert?: Prisma.LearnerCourseFeedbackUpsertWithoutCertificateInput
-  disconnect?: Prisma.LearnerCourseFeedbackWhereInput | boolean
-  delete?: Prisma.LearnerCourseFeedbackWhereInput | boolean
-  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateToOneWithWhereWithoutCertificateInput, Prisma.LearnerCourseFeedbackUpdateWithoutCertificateInput>, Prisma.LearnerCourseFeedbackUncheckedUpdateWithoutCertificateInput>
+export type LearnerCourseFeedbackUncheckedUpdateManyWithoutLearnerNestedInput = {
+  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput> | Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput[] | Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput[]
+  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutLearnerInput | Prisma.LearnerCourseFeedbackCreateOrConnectWithoutLearnerInput[]
+  upsert?: Prisma.LearnerCourseFeedbackUpsertWithWhereUniqueWithoutLearnerInput | Prisma.LearnerCourseFeedbackUpsertWithWhereUniqueWithoutLearnerInput[]
+  createMany?: Prisma.LearnerCourseFeedbackCreateManyLearnerInputEnvelope
+  set?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  disconnect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  delete?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  update?: Prisma.LearnerCourseFeedbackUpdateWithWhereUniqueWithoutLearnerInput | Prisma.LearnerCourseFeedbackUpdateWithWhereUniqueWithoutLearnerInput[]
+  updateMany?: Prisma.LearnerCourseFeedbackUpdateManyWithWhereWithoutLearnerInput | Prisma.LearnerCourseFeedbackUpdateManyWithWhereWithoutLearnerInput[]
+  deleteMany?: Prisma.LearnerCourseFeedbackScalarWhereInput | Prisma.LearnerCourseFeedbackScalarWhereInput[]
 }
 
-export type LearnerCourseFeedbackCreateWithoutCertificateInput = {
+export type LearnerCourseFeedbackCreateNestedManyWithoutCourseInput = {
+  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCourseInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput> | Prisma.LearnerCourseFeedbackCreateWithoutCourseInput[] | Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCourseInput | Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCourseInput[]
+  createMany?: Prisma.LearnerCourseFeedbackCreateManyCourseInputEnvelope
+  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+}
+
+export type LearnerCourseFeedbackUncheckedCreateNestedManyWithoutCourseInput = {
+  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCourseInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput> | Prisma.LearnerCourseFeedbackCreateWithoutCourseInput[] | Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCourseInput | Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCourseInput[]
+  createMany?: Prisma.LearnerCourseFeedbackCreateManyCourseInputEnvelope
+  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+}
+
+export type LearnerCourseFeedbackUpdateManyWithoutCourseNestedInput = {
+  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCourseInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput> | Prisma.LearnerCourseFeedbackCreateWithoutCourseInput[] | Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCourseInput | Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCourseInput[]
+  upsert?: Prisma.LearnerCourseFeedbackUpsertWithWhereUniqueWithoutCourseInput | Prisma.LearnerCourseFeedbackUpsertWithWhereUniqueWithoutCourseInput[]
+  createMany?: Prisma.LearnerCourseFeedbackCreateManyCourseInputEnvelope
+  set?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  disconnect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  delete?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  update?: Prisma.LearnerCourseFeedbackUpdateWithWhereUniqueWithoutCourseInput | Prisma.LearnerCourseFeedbackUpdateWithWhereUniqueWithoutCourseInput[]
+  updateMany?: Prisma.LearnerCourseFeedbackUpdateManyWithWhereWithoutCourseInput | Prisma.LearnerCourseFeedbackUpdateManyWithWhereWithoutCourseInput[]
+  deleteMany?: Prisma.LearnerCourseFeedbackScalarWhereInput | Prisma.LearnerCourseFeedbackScalarWhereInput[]
+}
+
+export type LearnerCourseFeedbackUncheckedUpdateManyWithoutCourseNestedInput = {
+  create?: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCourseInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput> | Prisma.LearnerCourseFeedbackCreateWithoutCourseInput[] | Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput[]
+  connectOrCreate?: Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCourseInput | Prisma.LearnerCourseFeedbackCreateOrConnectWithoutCourseInput[]
+  upsert?: Prisma.LearnerCourseFeedbackUpsertWithWhereUniqueWithoutCourseInput | Prisma.LearnerCourseFeedbackUpsertWithWhereUniqueWithoutCourseInput[]
+  createMany?: Prisma.LearnerCourseFeedbackCreateManyCourseInputEnvelope
+  set?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  disconnect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  delete?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  connect?: Prisma.LearnerCourseFeedbackWhereUniqueInput | Prisma.LearnerCourseFeedbackWhereUniqueInput[]
+  update?: Prisma.LearnerCourseFeedbackUpdateWithWhereUniqueWithoutCourseInput | Prisma.LearnerCourseFeedbackUpdateWithWhereUniqueWithoutCourseInput[]
+  updateMany?: Prisma.LearnerCourseFeedbackUpdateManyWithWhereWithoutCourseInput | Prisma.LearnerCourseFeedbackUpdateManyWithWhereWithoutCourseInput[]
+  deleteMany?: Prisma.LearnerCourseFeedbackScalarWhereInput | Prisma.LearnerCourseFeedbackScalarWhereInput[]
+}
+
+export type LearnerCourseFeedbackCreateWithoutLearnerInput = {
+  rating: number
+  comment?: string | null
+  submittedAt?: Date | string
+  updatedAt?: Date | string
+  course: Prisma.CourseCreateNestedOneWithoutFeedbackInput
+}
+
+export type LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput = {
+  courseId: string
   rating: number
   comment?: string | null
   submittedAt?: Date | string
   updatedAt?: Date | string
 }
 
-export type LearnerCourseFeedbackUncheckedCreateWithoutCertificateInput = {
-  rating: number
-  comment?: string | null
-  submittedAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type LearnerCourseFeedbackCreateOrConnectWithoutCertificateInput = {
+export type LearnerCourseFeedbackCreateOrConnectWithoutLearnerInput = {
   where: Prisma.LearnerCourseFeedbackWhereUniqueInput
-  create: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCertificateInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCertificateInput>
+  create: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput>
 }
 
-export type LearnerCourseFeedbackUpsertWithoutCertificateInput = {
-  update: Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateWithoutCertificateInput, Prisma.LearnerCourseFeedbackUncheckedUpdateWithoutCertificateInput>
-  create: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCertificateInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCertificateInput>
-  where?: Prisma.LearnerCourseFeedbackWhereInput
+export type LearnerCourseFeedbackCreateManyLearnerInputEnvelope = {
+  data: Prisma.LearnerCourseFeedbackCreateManyLearnerInput | Prisma.LearnerCourseFeedbackCreateManyLearnerInput[]
+  skipDuplicates?: boolean
 }
 
-export type LearnerCourseFeedbackUpdateToOneWithWhereWithoutCertificateInput = {
-  where?: Prisma.LearnerCourseFeedbackWhereInput
-  data: Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateWithoutCertificateInput, Prisma.LearnerCourseFeedbackUncheckedUpdateWithoutCertificateInput>
+export type LearnerCourseFeedbackUpsertWithWhereUniqueWithoutLearnerInput = {
+  where: Prisma.LearnerCourseFeedbackWhereUniqueInput
+  update: Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateWithoutLearnerInput, Prisma.LearnerCourseFeedbackUncheckedUpdateWithoutLearnerInput>
+  create: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutLearnerInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput>
 }
 
-export type LearnerCourseFeedbackUpdateWithoutCertificateInput = {
+export type LearnerCourseFeedbackUpdateWithWhereUniqueWithoutLearnerInput = {
+  where: Prisma.LearnerCourseFeedbackWhereUniqueInput
+  data: Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateWithoutLearnerInput, Prisma.LearnerCourseFeedbackUncheckedUpdateWithoutLearnerInput>
+}
+
+export type LearnerCourseFeedbackUpdateManyWithWhereWithoutLearnerInput = {
+  where: Prisma.LearnerCourseFeedbackScalarWhereInput
+  data: Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateManyMutationInput, Prisma.LearnerCourseFeedbackUncheckedUpdateManyWithoutLearnerInput>
+}
+
+export type LearnerCourseFeedbackScalarWhereInput = {
+  AND?: Prisma.LearnerCourseFeedbackScalarWhereInput | Prisma.LearnerCourseFeedbackScalarWhereInput[]
+  OR?: Prisma.LearnerCourseFeedbackScalarWhereInput[]
+  NOT?: Prisma.LearnerCourseFeedbackScalarWhereInput | Prisma.LearnerCourseFeedbackScalarWhereInput[]
+  courseId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
+  learnerId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
+  rating?: Prisma.IntFilter<"LearnerCourseFeedback"> | number
+  comment?: Prisma.StringNullableFilter<"LearnerCourseFeedback"> | string | null
+  submittedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
+}
+
+export type LearnerCourseFeedbackCreateWithoutCourseInput = {
+  rating: number
+  comment?: string | null
+  submittedAt?: Date | string
+  updatedAt?: Date | string
+  learner: Prisma.UserCreateNestedOneWithoutCourseFeedbackInput
+}
+
+export type LearnerCourseFeedbackUncheckedCreateWithoutCourseInput = {
+  learnerId: string
+  rating: number
+  comment?: string | null
+  submittedAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LearnerCourseFeedbackCreateOrConnectWithoutCourseInput = {
+  where: Prisma.LearnerCourseFeedbackWhereUniqueInput
+  create: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCourseInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput>
+}
+
+export type LearnerCourseFeedbackCreateManyCourseInputEnvelope = {
+  data: Prisma.LearnerCourseFeedbackCreateManyCourseInput | Prisma.LearnerCourseFeedbackCreateManyCourseInput[]
+  skipDuplicates?: boolean
+}
+
+export type LearnerCourseFeedbackUpsertWithWhereUniqueWithoutCourseInput = {
+  where: Prisma.LearnerCourseFeedbackWhereUniqueInput
+  update: Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateWithoutCourseInput, Prisma.LearnerCourseFeedbackUncheckedUpdateWithoutCourseInput>
+  create: Prisma.XOR<Prisma.LearnerCourseFeedbackCreateWithoutCourseInput, Prisma.LearnerCourseFeedbackUncheckedCreateWithoutCourseInput>
+}
+
+export type LearnerCourseFeedbackUpdateWithWhereUniqueWithoutCourseInput = {
+  where: Prisma.LearnerCourseFeedbackWhereUniqueInput
+  data: Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateWithoutCourseInput, Prisma.LearnerCourseFeedbackUncheckedUpdateWithoutCourseInput>
+}
+
+export type LearnerCourseFeedbackUpdateManyWithWhereWithoutCourseInput = {
+  where: Prisma.LearnerCourseFeedbackScalarWhereInput
+  data: Prisma.XOR<Prisma.LearnerCourseFeedbackUpdateManyMutationInput, Prisma.LearnerCourseFeedbackUncheckedUpdateManyWithoutCourseInput>
+}
+
+export type LearnerCourseFeedbackCreateManyLearnerInput = {
+  courseId: string
+  rating: number
+  comment?: string | null
+  submittedAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LearnerCourseFeedbackUpdateWithoutLearnerInput = {
+  rating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  course?: Prisma.CourseUpdateOneRequiredWithoutFeedbackNestedInput
+}
+
+export type LearnerCourseFeedbackUncheckedUpdateWithoutLearnerInput = {
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
-export type LearnerCourseFeedbackUncheckedUpdateWithoutCertificateInput = {
+export type LearnerCourseFeedbackUncheckedUpdateManyWithoutLearnerInput = {
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LearnerCourseFeedbackCreateManyCourseInput = {
+  learnerId: string
+  rating: number
+  comment?: string | null
+  submittedAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type LearnerCourseFeedbackUpdateWithoutCourseInput = {
+  rating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  learner?: Prisma.UserUpdateOneRequiredWithoutCourseFeedbackNestedInput
+}
+
+export type LearnerCourseFeedbackUncheckedUpdateWithoutCourseInput = {
+  learnerId?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.IntFieldUpdateOperationsInput | number
+  comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type LearnerCourseFeedbackUncheckedUpdateManyWithoutCourseInput = {
+  learnerId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -442,36 +645,42 @@ export type LearnerCourseFeedbackUncheckedUpdateWithoutCertificateInput = {
 
 
 export type LearnerCourseFeedbackSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  certificateId?: boolean
+  courseId?: boolean
+  learnerId?: boolean
   rating?: boolean
   comment?: boolean
   submittedAt?: boolean
   updatedAt?: boolean
-  certificate?: boolean | Prisma.CourseCertificateDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  learner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["learnerCourseFeedback"]>
 
 
 
 export type LearnerCourseFeedbackSelectScalar = {
-  certificateId?: boolean
+  courseId?: boolean
+  learnerId?: boolean
   rating?: boolean
   comment?: boolean
   submittedAt?: boolean
   updatedAt?: boolean
 }
 
-export type LearnerCourseFeedbackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"certificateId" | "rating" | "comment" | "submittedAt" | "updatedAt", ExtArgs["result"]["learnerCourseFeedback"]>
+export type LearnerCourseFeedbackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"courseId" | "learnerId" | "rating" | "comment" | "submittedAt" | "updatedAt", ExtArgs["result"]["learnerCourseFeedback"]>
 export type LearnerCourseFeedbackInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  certificate?: boolean | Prisma.CourseCertificateDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  learner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $LearnerCourseFeedbackPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "LearnerCourseFeedback"
   objects: {
-    certificate: Prisma.$CourseCertificatePayload<ExtArgs>
+    course: Prisma.$CoursePayload<ExtArgs>
+    learner: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    certificateId: string
+    courseId: string
+    learnerId: string
     rating: number
     comment: string | null
     submittedAt: Date
@@ -559,8 +768,8 @@ export interface LearnerCourseFeedbackDelegate<ExtArgs extends runtime.Types.Ext
    * // Get first 10 LearnerCourseFeedbacks
    * const learnerCourseFeedbacks = await prisma.learnerCourseFeedback.findMany({ take: 10 })
    * 
-   * // Only select the `certificateId`
-   * const learnerCourseFeedbackWithCertificateIdOnly = await prisma.learnerCourseFeedback.findMany({ select: { certificateId: true } })
+   * // Only select the `courseId`
+   * const learnerCourseFeedbackWithCourseIdOnly = await prisma.learnerCourseFeedback.findMany({ select: { courseId: true } })
    * 
    */
   findMany<T extends LearnerCourseFeedbackFindManyArgs>(args?: Prisma.SelectSubset<T, LearnerCourseFeedbackFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LearnerCourseFeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -816,7 +1025,8 @@ readonly fields: LearnerCourseFeedbackFieldRefs;
  */
 export interface Prisma__LearnerCourseFeedbackClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  certificate<T extends Prisma.CourseCertificateDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseCertificateDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseCertificateClient<runtime.Types.Result.GetResult<Prisma.$CourseCertificatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  learner<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -846,7 +1056,8 @@ export interface Prisma__LearnerCourseFeedbackClient<T, Null = never, ExtArgs ex
  * Fields of the LearnerCourseFeedback model
  */
 export interface LearnerCourseFeedbackFieldRefs {
-  readonly certificateId: Prisma.FieldRef<"LearnerCourseFeedback", 'String'>
+  readonly courseId: Prisma.FieldRef<"LearnerCourseFeedback", 'String'>
+  readonly learnerId: Prisma.FieldRef<"LearnerCourseFeedback", 'String'>
   readonly rating: Prisma.FieldRef<"LearnerCourseFeedback", 'Int'>
   readonly comment: Prisma.FieldRef<"LearnerCourseFeedback", 'String'>
   readonly submittedAt: Prisma.FieldRef<"LearnerCourseFeedback", 'DateTime'>

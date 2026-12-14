@@ -114,7 +114,7 @@ describe('Certificate feedback gate', () => {
   const createRepository = (): jest.Mocked<ICourseCertificationRepository> => ({
     findCertificate: jest.fn().mockResolvedValue(certificate),
     withIssuanceSession: jest.fn(),
-    saveFeedback: jest.fn(),
+    saveFeedback: jest.fn().mockResolvedValue(true),
   });
 
   it('withholds certificate data until feedback has been saved', async () => {
@@ -138,7 +138,7 @@ describe('Certificate feedback gate', () => {
       certificate: { id: certificate.id, level: 'GOOD' },
     });
     expect(repository.findCertificate).toHaveBeenCalledWith(scope);
-    expect(repository.saveFeedback).toHaveBeenCalledWith(certificate.id, {
+    expect(repository.saveFeedback).toHaveBeenCalledWith(scope, {
       rating: 4,
     });
   });

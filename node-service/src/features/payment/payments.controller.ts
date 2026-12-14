@@ -126,6 +126,7 @@ export class PaymentsController {
     }
 
     res.redirect(302, redirectUrl.toString());
+    return Promise.resolve();
   }
 
   @Get('vnpay/verify-return')

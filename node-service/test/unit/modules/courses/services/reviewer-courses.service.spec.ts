@@ -259,7 +259,9 @@ describe('ReviewerCoursesService', () => {
       const result = await service.getReviewWorkspace(reviewerId, reviewId);
 
       expect(result.reviewId).toBe(reviewId);
-      expect(result.course.assessments).toEqual(workspaceModel.course.assessments);
+      expect(result.course.assessments).toEqual(
+        workspaceModel.course.assessments,
+      );
       expect(result.course.sections).toHaveLength(1);
       expect(result.course.sections[0].lessons[0].files).toHaveLength(1);
       expect(result).not.toHaveProperty('isReviewerAuthorized');

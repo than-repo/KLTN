@@ -39,7 +39,7 @@ import {
   PaymentStatus,
 } from 'generated/prisma/client';
 
-import { PaymentRepository } from './payment.repository';
+import { PaymentRepository } from '../../../../../src/features/payment/repositories/payment.repository';
 
 type PaymentDelegateMock = {
   create: jest.Mock;

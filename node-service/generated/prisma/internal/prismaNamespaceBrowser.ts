@@ -601,7 +601,8 @@ export type CourseCertificateScalarFieldEnum = (typeof CourseCertificateScalarFi
 
 
 export const LearnerCourseFeedbackScalarFieldEnum = {
-  certificateId: 'certificateId',
+  courseId: 'courseId',
+  learnerId: 'learnerId',
   rating: 'rating',
   comment: 'comment',
   submittedAt: 'submittedAt',
@@ -1063,7 +1064,8 @@ export type CourseCertificateOrderByRelevanceFieldEnum = (typeof CourseCertifica
 
 
 export const LearnerCourseFeedbackOrderByRelevanceFieldEnum = {
-  certificateId: 'certificateId',
+  courseId: 'courseId',
+  learnerId: 'learnerId',
   comment: 'comment'
 } as const
 

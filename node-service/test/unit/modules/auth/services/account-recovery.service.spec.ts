@@ -39,8 +39,8 @@ import * as bcrypt from 'bcrypt';
 import { createHash } from 'crypto';
 import { AuthProviderEnum } from 'generated/prisma/enums';
 
-import { AuthRepository } from '../repositories/auth.repository';
-import { AccountRecoveryService } from './account-recovery.service';
+import { AuthRepository } from '../../../../../src/features/auth/repositories/auth.repository';
+import { AccountRecoveryService } from '../../../../../src/features/auth/services/account-recovery.service';
 import { MailerService } from 'src/core/mailer/mailer.service';
 
 type AuthRepositoryMock = jest.Mocked<
@@ -156,7 +156,7 @@ describe('AccountRecoveryService', () => {
     ).toHaveBeenCalledWith(userId);
     expect(authRepository.createPasswordResetToken).toHaveBeenCalledWith({
       userId,
-      tokenHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      tokenHash: expect.stringMatching(/^[a-f0-9]{64}$/) as unknown,
       expiresAt: new Date('2026-01-01T00:15:00.000Z'),
     });
     expect(mailerService.sendPasswordResetEmail).toHaveBeenCalledWith(

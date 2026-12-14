@@ -126,17 +126,17 @@ describe('AssessmentQuestionsService', () => {
     };
 
     questionRepo = {
-      createQuestionAndSyncTotalPoints: jest
+      createQuestion: jest
         .fn()
         .mockResolvedValue(baseQuestion),
       getNextOrder: jest.fn().mockResolvedValue(0),
       findQuestionById: jest.fn().mockResolvedValue(baseQuestion),
       findMany: jest.fn().mockResolvedValue([baseQuestion]),
       count: jest.fn(),
-      updateQuestionAndSyncTotalPoints: jest
+      updateQuestion: jest
         .fn()
         .mockResolvedValue(baseQuestion),
-      softDeleteQuestionAndSyncTotalPoints: jest.fn().mockResolvedValue(true),
+      softDeleteQuestion: jest.fn().mockResolvedValue(true),
       countActiveQuestions: jest.fn().mockResolvedValue(0),
       sumActiveQuestionPoints: jest.fn(),
       syncAssessmentTotalPointsTx: jest.fn(),
@@ -181,7 +181,7 @@ describe('AssessmentQuestionsService', () => {
         accessService.ensureInstructorCanManageAssessment,
       ).toHaveBeenCalledWith(instructorId, courseId, assessmentId);
       expect(
-        questionRepo.createQuestionAndSyncTotalPoints,
+        questionRepo.createQuestion,
       ).toHaveBeenCalledWith({
         assessmentId,
         questionText: 'What is unknown in TypeScript?',
@@ -217,7 +217,7 @@ describe('AssessmentQuestionsService', () => {
         assessmentId,
       );
       expect(
-        questionRepo.createQuestionAndSyncTotalPoints,
+        questionRepo.createQuestion,
       ).toHaveBeenCalledWith(
         expect.objectContaining({
           type: AssessmentQuestionType.PROJECT,
@@ -236,7 +236,7 @@ describe('AssessmentQuestionsService', () => {
         }),
       ).rejects.toThrow(new BadRequestException('Invalid skill ids'));
       expect(
-        questionRepo.createQuestionAndSyncTotalPoints,
+        questionRepo.createQuestion,
       ).not.toHaveBeenCalled();
     });
 
@@ -348,7 +348,7 @@ describe('AssessmentQuestionsService', () => {
         accessService.ensureInstructorCanManageQuestion,
       ).toHaveBeenCalledWith(instructorId, courseId, assessmentId, questionId);
       expect(
-        questionRepo.updateQuestionAndSyncTotalPoints,
+        questionRepo.updateQuestion,
       ).toHaveBeenCalledWith(questionId, assessmentId, {
         questionText: 'Updated question',
         explanation: 'Updated explanation',
@@ -368,7 +368,7 @@ describe('AssessmentQuestionsService', () => {
       );
 
       expect(
-        questionRepo.updateQuestionAndSyncTotalPoints,
+        questionRepo.updateQuestion,
       ).toHaveBeenCalledWith(
         questionId,
         assessmentId,
@@ -411,7 +411,7 @@ describe('AssessmentQuestionsService', () => {
         ),
       ).rejects.toThrow(new NotFoundException('Assessment not found'));
 
-      questionRepo.updateQuestionAndSyncTotalPoints.mockResolvedValueOnce(null);
+      questionRepo.updateQuestion.mockResolvedValueOnce(null);
       await expect(
         service.updateQuestion(
           instructorId,
@@ -481,7 +481,7 @@ describe('AssessmentQuestionsService', () => {
       ).resolves.toEqual({ deleted: true });
 
       expect(
-        questionRepo.softDeleteQuestionAndSyncTotalPoints,
+        questionRepo.softDeleteQuestion,
       ).toHaveBeenCalledWith(assessmentId, questionId);
     });
 
@@ -506,7 +506,7 @@ describe('AssessmentQuestionsService', () => {
         ),
       ).rejects.toThrow(new NotFoundException('Assessment not found'));
 
-      questionRepo.softDeleteQuestionAndSyncTotalPoints.mockResolvedValueOnce(
+      questionRepo.softDeleteQuestion.mockResolvedValueOnce(
         false,
       );
       await expect(

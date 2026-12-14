@@ -111,7 +111,7 @@ export class CourseCertificationRepository implements ICourseCertificationReposi
   constructor(private readonly prisma: PrismaService) {}
 
   async findCertificate({ learnerId, courseId }: CertificationScope) {
-    const result = await this.prisma.courseCertificate.findFirst({
+    const certificate = await this.prisma.courseCertificate.findFirst({
       where: { enrollment: { userId: learnerId, courseId } },
       select: {
         id: true,
@@ -120,11 +120,13 @@ export class CourseCertificationRepository implements ICourseCertificationReposi
         level: true,
         averageScore: true,
         issuedAt: true,
-        feedback: { select: { certificateId: true } },
       },
     });
-    if (!result) return null;
-    const { feedback, ...certificate } = result;
+    if (!certificate) return null;
+    const feedback = await this.prisma.learnerCourseFeedback.findUnique({
+      where: { courseId_learnerId: { courseId, learnerId } },
+      select: { learnerId: true },
+    });
     return { ...certificate, feedbackSubmitted: feedback !== null };
   }
 
@@ -142,19 +144,24 @@ export class CourseCertificationRepository implements ICourseCertificationReposi
   }
 
   async saveFeedback(
-    certificateId: string,
+    { courseId, learnerId }: CertificationScope,
     { rating, comment }: CourseFeedbackInput,
-  ) {
+  ): Promise<boolean> {
+    const scope = { courseId, learnerId };
     const feedback = { rating, comment: comment ?? null };
-    await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`
-        SELECT id FROM course_certificates WHERE id = ${certificateId} FOR UPDATE
+    return this.prisma.$transaction(async (tx) => {
+      const [enrollment] = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM enrollments
+        WHERE courseId = ${courseId} AND userId = ${learnerId}
+        FOR UPDATE
       `;
+      if (!enrollment) return false;
       await tx.learnerCourseFeedback.upsert({
-        where: { certificateId },
-        create: { certificateId, ...feedback },
+        where: { courseId_learnerId: scope },
+        create: { ...scope, ...feedback },
         update: feedback,
       });
+      return true;
     });
   }
 }

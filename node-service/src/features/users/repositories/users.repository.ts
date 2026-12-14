@@ -2,16 +2,21 @@
 import { ConfigService } from '@nestjs/config';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../../core/database/prisma.service';
+import type { Prisma } from 'generated/prisma/client';
 
+import type { IAdminUsersRepository } from '../interfaces/admin-users.repository.interface';
 import { UserSelectResult } from '../interfaces/user-select-result.interface';
 import { UpdateUserPayload } from '../interfaces/update-user-payload.interface';
 import { UserRole } from 'generated/prisma/enums';
 import { CreateUserPayload } from '../interfaces/create-user-payload.interface';
-import { GetUsersPayload } from '../interfaces/get-users-payload.interface';
+import type {
+  GetUsersPayload,
+  ResultGetUserPayload,
+} from '../interfaces/get-users-payload.interface';
 import { UserUpdateInput } from 'generated/prisma/models';
 
 @Injectable()
-export class UsersRepository {
+export class UsersRepository implements IAdminUsersRepository {
   private readonly saltRounds: number;
 
   constructor(
@@ -51,8 +56,38 @@ export class UsersRepository {
     });
   }
 
-  async findAll(getUserPayload: GetUsersPayload) {
-    const { skip, take, where, orderBy } = getUserPayload;
+  async findAll(query: GetUsersPayload): Promise<ResultGetUserPayload> {
+    const {
+      skip,
+      take,
+      search,
+      role,
+      isActive,
+      emailVerified,
+      createdAfter,
+      createdBefore,
+      sortBy,
+      sortOrder,
+    } = query;
+    const where: Prisma.UserWhereInput = {
+      role,
+      isActive,
+      emailVerified,
+      createdAt:
+        createdAfter || createdBefore
+          ? { gte: createdAfter, lte: createdBefore }
+          : undefined,
+    };
+    if (search) {
+      where.OR = [
+        { fullName: { contains: search } },
+        { email: { contains: search } },
+        { phoneNumber: { contains: search } },
+      ];
+    }
+    const orderBy: Prisma.UserOrderByWithRelationInput = {
+      [sortBy]: sortOrder,
+    };
     const [users, total] = await Promise.all([
       this.prisma.user.findMany({
         skip,

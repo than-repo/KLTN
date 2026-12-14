@@ -1,0 +1,447 @@
+.view,
+.compactView {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.view {
+  max-width: 62rem;
+}
+
+.compactView {
+  max-width: 34rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.backLink,
+.action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border-radius: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.backLink {
+  color: var(--muted-foreground);
+}
+
+.backLink span {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.backLink:hover {
+  color: var(--foreground);
+}
+
+.action {
+  width: fit-content;
+  padding: 0.6rem 1rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.action:hover:not(:disabled) {
+  background: var(--primary-focus);
+}
+
+.action:disabled {
+  opacity: 0.65;
+}
+
+.backLink:focus-visible,
+.action:focus-visible,
+.rating label:has(input:focus-visible),
+.comment textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.diploma {
+  --ink: #233b35;
+  --ink-secondary: #4e5148;
+  --brass: #9a793e;
+  --edge: #bfa878;
+  --serif: Georgia, "Times New Roman", serif;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(1.35rem, 3vw, 1.65rem);
+  min-height: 36rem;
+  padding: clamp(2.4rem, 4.8vw, 3.35rem) clamp(2rem, 6vw, 5rem)
+    clamp(1.9rem, 3.8vw, 2.9rem);
+  border: 1px solid var(--edge);
+  background: #fff;
+  background-image: radial-gradient(ellipse at center, #fff 46%, #fcfaf2 100%);
+  box-shadow: 0 18px 45px -24px rgb(35 59 53 / 35%);
+  color: var(--ink);
+  text-align: center;
+}
+
+.diploma::before,
+.frame {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.diploma::before {
+  inset: 0.55rem;
+  border: 1px solid var(--edge);
+  content: "";
+}
+
+.frame {
+  inset: 0.85rem;
+  --line: linear-gradient(var(--brass), var(--brass));
+  --long: clamp(1.05rem, 3.3vw, 2.55rem);
+  background:
+    var(--line) left top / var(--long) 2px,
+    var(--line) left top / 2px var(--long),
+    var(--line) right top / var(--long) 2px,
+    var(--line) right top / 2px var(--long),
+    var(--line) left bottom / var(--long) 2px,
+    var(--line) left bottom / 2px var(--long),
+    var(--line) right bottom / var(--long) 2px,
+    var(--line) right bottom / 2px var(--long);
+  background-repeat: no-repeat;
+}
+
+.diplomaHeader,
+.award {
+  display: grid;
+  justify-items: center;
+}
+
+.diplomaHeader {
+  gap: 0.75rem;
+}
+
+.issuer,
+.details dt {
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.issuer {
+  color: #746038;
+}
+
+.diplomaTitle,
+.recipient,
+.courseName {
+  max-width: 100%;
+  font-family: var(--serif);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.diplomaTitle {
+  font-size: clamp(1.45rem, 4.1vw, 2.6rem);
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.divider {
+  display: grid;
+  width: min(100%, 10rem);
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--brass);
+}
+
+.divider::before,
+.divider::after {
+  height: 1px;
+  background: currentColor;
+  content: "";
+}
+
+.divider span {
+  width: 0.35rem;
+  height: 0.35rem;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+
+.award {
+  align-self: center;
+  gap: clamp(0.6rem, 1.6vw, 0.95rem);
+}
+
+.awardCopy {
+  color: var(--ink-secondary);
+  font-family: var(--serif);
+  font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+  line-height: 1.45;
+}
+
+.recipient {
+  font-size: clamp(2.15rem, 7vw, 4.45rem);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.03;
+}
+
+.courseName {
+  font-size: clamp(1.3rem, 3.25vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.details {
+  display: grid;
+  grid-template-areas: "date seal achievement" "id id id";
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.85rem clamp(0.45rem, 4vw, 2rem);
+}
+
+.details dl {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.details dt {
+  color: var(--ink-secondary);
+}
+
+.details dd {
+  font-family: var(--serif);
+  font-size: clamp(0.85rem, 2vw, 1.15rem);
+  overflow-wrap: anywhere;
+}
+
+.issueDate {
+  grid-area: date;
+}
+
+.achievement {
+  grid-area: achievement;
+}
+
+.achievement span {
+  white-space: nowrap;
+}
+
+.identifier {
+  grid-area: id;
+  color: var(--ink-secondary);
+}
+
+.identifier dd {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.68rem;
+}
+
+.seal {
+  display: grid;
+  grid-area: seal;
+  width: clamp(3.65rem, 8vw, 5.1rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #a17b3d;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 5deg,
+    #b5965b 0deg 2deg,
+    #ead9ad 2deg 4.5deg,
+    #c4a465 4.5deg 7.5deg
+  );
+}
+
+.seal span {
+  display: grid;
+  width: 79%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 3px double #9b7839;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 22%, #f7edcb, #dfc68a 86%);
+  color: #4f3c20;
+  font-family: var(--serif);
+  font-size: clamp(1.15rem, 3vw, 1.7rem);
+  letter-spacing: -0.085em;
+}
+
+.stateCard {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.stateCard h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.15;
+}
+
+.stateCard header p {
+  margin-top: 0.5rem;
+  color: var(--muted-foreground);
+}
+
+.feedbackForm,
+.comment {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.feedbackForm {
+  gap: 1.25rem;
+}
+
+.feedbackForm legend,
+.comment > span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+
+.rating label {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 1.3rem;
+}
+
+.rating label:hover,
+.rating label:has(input:checked),
+.rating label:has(~ label input:checked) {
+  border-color: #a98745;
+  background: #f5ecd5;
+  color: #765521;
+}
+
+.comment small {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+.comment textarea {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--background);
+}
+
+@media (max-width: 36rem) {
+  .diploma {
+    gap: 1.55rem;
+    min-height: auto;
+    padding: 2.25rem 1.55rem 1.75rem;
+  }
+
+  .details {
+    grid-template-areas: "seal seal" "date achievement" "id id";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 0.4rem;
+  }
+
+  .seal {
+    justify-self: center;
+  }
+
+  .identifier dd {
+    font-size: 0.61rem;
+  }
+}
+
+@page course-certificate {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  :global(body):has(.diploma) *:not(:has(.diploma), .diploma, .diploma *) {
+    display: none !important;
+  }
+
+  :global(body):has(.diploma),
+  :global(body):has(.diploma) :has(.diploma) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    transform: none !important;
+  }
+
+  .diploma {
+    page: course-certificate;
+    break-inside: avoid;
+    width: 100%;
+    min-height: 178mm;
+    gap: 5mm;
+    padding: 14mm 16mm 10mm;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .diplomaTitle {
+    font-size: 32pt;
+  }
+
+  .recipient {
+    font-size: 42pt;
+  }
+
+  .courseName {
+    font-size: 23pt;
+  }
+
+  .details {
+    grid-template-areas: "date seal achievement" "id id id";
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .seal {
+    width: 19mm;
+  }
+}

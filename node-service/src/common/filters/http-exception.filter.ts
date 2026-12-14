@@ -46,7 +46,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       path: request.originalUrl ?? request.url,
     });
 
-    if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
+    if (statusCode >= Number(HttpStatus.INTERNAL_SERVER_ERROR)) {
       this.logger.error(
         exception instanceof Error ? exception.stack : String(exception),
       );
@@ -97,19 +97,19 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
   private getDefaultError(statusCode: number): string {
     switch (statusCode) {
-      case HttpStatus.BAD_REQUEST:
+      case Number(HttpStatus.BAD_REQUEST):
         return 'Bad Request';
-      case HttpStatus.UNAUTHORIZED:
+      case Number(HttpStatus.UNAUTHORIZED):
         return 'Unauthorized';
-      case HttpStatus.FORBIDDEN:
+      case Number(HttpStatus.FORBIDDEN):
         return 'Forbidden';
-      case HttpStatus.NOT_FOUND:
+      case Number(HttpStatus.NOT_FOUND):
         return 'Not Found';
-      case HttpStatus.CONFLICT:
+      case Number(HttpStatus.CONFLICT):
         return 'Conflict';
-      case HttpStatus.UNPROCESSABLE_ENTITY:
+      case Number(HttpStatus.UNPROCESSABLE_ENTITY):
         return 'Unprocessable Entity';
-      case HttpStatus.TOO_MANY_REQUESTS:
+      case Number(HttpStatus.TOO_MANY_REQUESTS):
         return 'Too Many Requests';
       default:
         return 'Internal Server Error';
@@ -118,19 +118,19 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
   private getDefaultMessage(statusCode: number): string {
     switch (statusCode) {
-      case HttpStatus.BAD_REQUEST:
+      case Number(HttpStatus.BAD_REQUEST):
         return 'Bad request';
-      case HttpStatus.UNAUTHORIZED:
+      case Number(HttpStatus.UNAUTHORIZED):
         return 'Unauthorized';
-      case HttpStatus.FORBIDDEN:
+      case Number(HttpStatus.FORBIDDEN):
         return 'Forbidden resource';
-      case HttpStatus.NOT_FOUND:
+      case Number(HttpStatus.NOT_FOUND):
         return 'Resource not found';
-      case HttpStatus.CONFLICT:
+      case Number(HttpStatus.CONFLICT):
         return 'Conflict';
-      case HttpStatus.UNPROCESSABLE_ENTITY:
+      case Number(HttpStatus.UNPROCESSABLE_ENTITY):
         return 'Unprocessable entity';
-      case HttpStatus.TOO_MANY_REQUESTS:
+      case Number(HttpStatus.TOO_MANY_REQUESTS):
         return 'Too many requests';
       default:
         return 'Internal server error';

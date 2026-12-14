@@ -15,10 +15,11 @@ import {
   AssessmentType,
 } from 'generated/prisma/enums';
 import type { SubmitQuizAttemptRecord } from '../../../../../src/features/assessments/interfaces/attempt.repository.interface';
-import { QuizGradingService } from '../../../../../src/features/assessments/services/quiz-grading.service';
+import type { IAttemptRepository } from '../../../../../src/features/assessments/interfaces/attempt.repository.interface';
+import { AttemptFinalizationService } from '../../../../../src/features/assessments/services/attempt-finalization.service';
 
-describe('QuizGradingService', () => {
-  let service: QuizGradingService;
+describe('AttemptFinalizationService quiz grading', () => {
+  let service: AttemptFinalizationService;
 
   const now = new Date('2026-11-19T12:00:00.000Z');
 
@@ -111,7 +112,9 @@ describe('QuizGradingService', () => {
   }
 
   beforeEach(() => {
-    service = new QuizGradingService();
+    service = new AttemptFinalizationService({} as IAttemptRepository, {
+      assign: jest.fn(),
+    });
   });
 
   it('grades all supported quiz question types with case-insensitive trimmed comparison', () => {

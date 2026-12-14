@@ -66,6 +66,8 @@ npm run start:dev
 
 The API defaults to port `3000`. With the API running, Swagger is available at [localhost:3000/api](http://localhost:3000/api). For a database that uses the older Prisma migration history, see the [Prisma migration recovery guide](node-service/prisma/MIGRATION_RECOVERY.md).
 
+If `20261214000000_link_feedback_to_course_and_learner` is still pending on an existing database, stop all application instances and jobs that can change learner feedback. Back up the existing feedback and its certificate and enrollment associations before running `prisma migrate deploy`. The migration copies the feedback rows before swapping the tables. Keep writes paused until the migration succeeds and the copied course and learner IDs, ratings, comments, and timestamps match the backup. Resume with the application version that uses the course and learner IDs for feedback.
+
 ### 3. Start the frontend
 
 Copy [`e-learning-fe/.env.example`](e-learning-fe/.env.example) to `e-learning-fe/.env.local`. The example uses the default local URLs.

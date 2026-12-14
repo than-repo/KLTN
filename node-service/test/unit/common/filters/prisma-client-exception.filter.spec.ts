@@ -1,4 +1,3 @@
-// src/filters/prisma-client-exception.filter.spec.ts
 jest.mock(
   'generated/prisma/client',
   () => {
@@ -31,12 +30,18 @@ jest.mock(
   { virtual: true },
 );
 import { ArgumentsHost, HttpStatus } from '@nestjs/common';
-import { PrismaClientExceptionFilter } from './prisma-client-exception.filter';
+import { PrismaClientExceptionFilter } from '../../../../src/common/filters/prisma-client-exception.filter';
 
 import { Prisma } from 'generated/prisma/client';
 
 describe('PrismaClientExceptionFilter', () => {
   let filter: PrismaClientExceptionFilter;
+  const now = new Date('2026-01-01T00:00:00.000Z');
+  const errorEnvelope = {
+    success: false,
+    timestamp: now.toISOString(),
+    path: '/test-url',
+  };
 
   const jsonMock = jest.fn();
   const statusMock = jest.fn().mockReturnValue({ json: jsonMock });
@@ -64,15 +69,18 @@ describe('PrismaClientExceptionFilter', () => {
   };
 
   beforeEach(() => {
+    jest.useFakeTimers({ now });
     filter = new PrismaClientExceptionFilter();
     jest.clearAllMocks();
   });
+
+  afterEach(() => jest.useRealTimers());
 
   it('should be defined', () => {
     expect(filter).toBeDefined();
   });
 
-  it('should return 404 when Prisma error is P2025 with id', () => {
+  it('returns 404 without exposing a record ID from Prisma metadata', () => {
     const exception = createPrismaError('P2025', {
       modelName: 'Category',
       where: { id: 'cat-1' },
@@ -82,8 +90,9 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.NOT_FOUND,
-      message: 'Category with id "cat-1" not found',
+      message: 'Category not found',
       error: 'Not Found',
     });
   });
@@ -97,13 +106,14 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.NOT_FOUND,
       message: 'Course not found',
       error: 'Not Found',
     });
   });
 
-  it('should return 404 when Prisma error is P2025 with where array', () => {
+  it('returns the same 404 when Prisma includes nested query metadata', () => {
     const exception = createPrismaError('P2025', {
       modelName: 'Course',
       where: [{ id: 'course-1' }],
@@ -113,8 +123,9 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.NOT_FOUND);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.NOT_FOUND,
-      message: 'Course with id "course-1" not found',
+      message: 'Course not found',
       error: 'Not Found',
     });
   });
@@ -129,6 +140,7 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.CONFLICT);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.CONFLICT,
       message: 'Category with this slug already exists',
       error: 'Conflict',
@@ -144,6 +156,7 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.CONFLICT);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.CONFLICT,
       message: 'Category with this field already exists',
       error: 'Conflict',
@@ -159,6 +172,7 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.BAD_REQUEST,
       message: 'Invalid reference in Category',
       error: 'Bad Request',
@@ -174,6 +188,7 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.BAD_REQUEST,
       message: 'Invalid data for Course',
       error: 'Bad Request',
@@ -189,6 +204,7 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.BAD_REQUEST,
       message: 'Invalid data for Course',
       error: 'Bad Request',
@@ -204,9 +220,10 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       message: 'Database error occurred while processing Course',
-      error: 'Bad Request',
+      error: 'Internal Server Error',
     });
   });
 
@@ -217,6 +234,7 @@ describe('PrismaClientExceptionFilter', () => {
 
     expect(statusMock).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
     expect(jsonMock).toHaveBeenCalledWith({
+      ...errorEnvelope,
       statusCode: HttpStatus.BAD_REQUEST,
       message: 'Invalid reference in Record',
       error: 'Bad Request',

@@ -233,7 +233,6 @@ export type CourseCertificateWhereInput = {
   level?: Prisma.EnumCourseCertificateLevelFilter<"CourseCertificate"> | $Enums.CourseCertificateLevel
   issuedAt?: Prisma.DateTimeFilter<"CourseCertificate"> | Date | string
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
-  feedback?: Prisma.XOR<Prisma.LearnerCourseFeedbackNullableScalarRelationFilter, Prisma.LearnerCourseFeedbackWhereInput> | null
 }
 
 export type CourseCertificateOrderByWithRelationInput = {
@@ -245,7 +244,6 @@ export type CourseCertificateOrderByWithRelationInput = {
   level?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
   enrollment?: Prisma.EnrollmentOrderByWithRelationInput
-  feedback?: Prisma.LearnerCourseFeedbackOrderByWithRelationInput
   _relevance?: Prisma.CourseCertificateOrderByRelevanceInput
 }
 
@@ -261,7 +259,6 @@ export type CourseCertificateWhereUniqueInput = Prisma.AtLeast<{
   level?: Prisma.EnumCourseCertificateLevelFilter<"CourseCertificate"> | $Enums.CourseCertificateLevel
   issuedAt?: Prisma.DateTimeFilter<"CourseCertificate"> | Date | string
   enrollment?: Prisma.XOR<Prisma.EnrollmentScalarRelationFilter, Prisma.EnrollmentWhereInput>
-  feedback?: Prisma.XOR<Prisma.LearnerCourseFeedbackNullableScalarRelationFilter, Prisma.LearnerCourseFeedbackWhereInput> | null
 }, "id" | "enrollmentId">
 
 export type CourseCertificateOrderByWithAggregationInput = {
@@ -300,7 +297,6 @@ export type CourseCertificateCreateInput = {
   level: $Enums.CourseCertificateLevel
   issuedAt?: Date | string
   enrollment: Prisma.EnrollmentCreateNestedOneWithoutCertificateInput
-  feedback?: Prisma.LearnerCourseFeedbackCreateNestedOneWithoutCertificateInput
 }
 
 export type CourseCertificateUncheckedCreateInput = {
@@ -311,7 +307,6 @@ export type CourseCertificateUncheckedCreateInput = {
   averageScore: number
   level: $Enums.CourseCertificateLevel
   issuedAt?: Date | string
-  feedback?: Prisma.LearnerCourseFeedbackUncheckedCreateNestedOneWithoutCertificateInput
 }
 
 export type CourseCertificateUpdateInput = {
@@ -322,7 +317,6 @@ export type CourseCertificateUpdateInput = {
   level?: Prisma.EnumCourseCertificateLevelFieldUpdateOperationsInput | $Enums.CourseCertificateLevel
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutCertificateNestedInput
-  feedback?: Prisma.LearnerCourseFeedbackUpdateOneWithoutCertificateNestedInput
 }
 
 export type CourseCertificateUncheckedUpdateInput = {
@@ -333,7 +327,6 @@ export type CourseCertificateUncheckedUpdateInput = {
   averageScore?: Prisma.FloatFieldUpdateOperationsInput | number
   level?: Prisma.EnumCourseCertificateLevelFieldUpdateOperationsInput | $Enums.CourseCertificateLevel
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  feedback?: Prisma.LearnerCourseFeedbackUncheckedUpdateOneWithoutCertificateNestedInput
 }
 
 export type CourseCertificateCreateManyInput = {
@@ -414,11 +407,6 @@ export type CourseCertificateSumOrderByAggregateInput = {
   averageScore?: Prisma.SortOrder
 }
 
-export type CourseCertificateScalarRelationFilter = {
-  is?: Prisma.CourseCertificateWhereInput
-  isNot?: Prisma.CourseCertificateWhereInput
-}
-
 export type CourseCertificateCreateNestedOneWithoutEnrollmentInput = {
   create?: Prisma.XOR<Prisma.CourseCertificateCreateWithoutEnrollmentInput, Prisma.CourseCertificateUncheckedCreateWithoutEnrollmentInput>
   connectOrCreate?: Prisma.CourseCertificateCreateOrConnectWithoutEnrollmentInput
@@ -455,20 +443,6 @@ export type EnumCourseCertificateLevelFieldUpdateOperationsInput = {
   set?: $Enums.CourseCertificateLevel
 }
 
-export type CourseCertificateCreateNestedOneWithoutFeedbackInput = {
-  create?: Prisma.XOR<Prisma.CourseCertificateCreateWithoutFeedbackInput, Prisma.CourseCertificateUncheckedCreateWithoutFeedbackInput>
-  connectOrCreate?: Prisma.CourseCertificateCreateOrConnectWithoutFeedbackInput
-  connect?: Prisma.CourseCertificateWhereUniqueInput
-}
-
-export type CourseCertificateUpdateOneRequiredWithoutFeedbackNestedInput = {
-  create?: Prisma.XOR<Prisma.CourseCertificateCreateWithoutFeedbackInput, Prisma.CourseCertificateUncheckedCreateWithoutFeedbackInput>
-  connectOrCreate?: Prisma.CourseCertificateCreateOrConnectWithoutFeedbackInput
-  upsert?: Prisma.CourseCertificateUpsertWithoutFeedbackInput
-  connect?: Prisma.CourseCertificateWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.CourseCertificateUpdateToOneWithWhereWithoutFeedbackInput, Prisma.CourseCertificateUpdateWithoutFeedbackInput>, Prisma.CourseCertificateUncheckedUpdateWithoutFeedbackInput>
-}
-
 export type CourseCertificateCreateWithoutEnrollmentInput = {
   id?: string
   learnerName: string
@@ -476,7 +450,6 @@ export type CourseCertificateCreateWithoutEnrollmentInput = {
   averageScore: number
   level: $Enums.CourseCertificateLevel
   issuedAt?: Date | string
-  feedback?: Prisma.LearnerCourseFeedbackCreateNestedOneWithoutCertificateInput
 }
 
 export type CourseCertificateUncheckedCreateWithoutEnrollmentInput = {
@@ -486,7 +459,6 @@ export type CourseCertificateUncheckedCreateWithoutEnrollmentInput = {
   averageScore: number
   level: $Enums.CourseCertificateLevel
   issuedAt?: Date | string
-  feedback?: Prisma.LearnerCourseFeedbackUncheckedCreateNestedOneWithoutCertificateInput
 }
 
 export type CourseCertificateCreateOrConnectWithoutEnrollmentInput = {
@@ -512,68 +484,10 @@ export type CourseCertificateUpdateWithoutEnrollmentInput = {
   averageScore?: Prisma.FloatFieldUpdateOperationsInput | number
   level?: Prisma.EnumCourseCertificateLevelFieldUpdateOperationsInput | $Enums.CourseCertificateLevel
   issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  feedback?: Prisma.LearnerCourseFeedbackUpdateOneWithoutCertificateNestedInput
 }
 
 export type CourseCertificateUncheckedUpdateWithoutEnrollmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  learnerName?: Prisma.StringFieldUpdateOperationsInput | string
-  courseTitle?: Prisma.StringFieldUpdateOperationsInput | string
-  averageScore?: Prisma.FloatFieldUpdateOperationsInput | number
-  level?: Prisma.EnumCourseCertificateLevelFieldUpdateOperationsInput | $Enums.CourseCertificateLevel
-  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  feedback?: Prisma.LearnerCourseFeedbackUncheckedUpdateOneWithoutCertificateNestedInput
-}
-
-export type CourseCertificateCreateWithoutFeedbackInput = {
-  id?: string
-  learnerName: string
-  courseTitle: string
-  averageScore: number
-  level: $Enums.CourseCertificateLevel
-  issuedAt?: Date | string
-  enrollment: Prisma.EnrollmentCreateNestedOneWithoutCertificateInput
-}
-
-export type CourseCertificateUncheckedCreateWithoutFeedbackInput = {
-  id?: string
-  enrollmentId: string
-  learnerName: string
-  courseTitle: string
-  averageScore: number
-  level: $Enums.CourseCertificateLevel
-  issuedAt?: Date | string
-}
-
-export type CourseCertificateCreateOrConnectWithoutFeedbackInput = {
-  where: Prisma.CourseCertificateWhereUniqueInput
-  create: Prisma.XOR<Prisma.CourseCertificateCreateWithoutFeedbackInput, Prisma.CourseCertificateUncheckedCreateWithoutFeedbackInput>
-}
-
-export type CourseCertificateUpsertWithoutFeedbackInput = {
-  update: Prisma.XOR<Prisma.CourseCertificateUpdateWithoutFeedbackInput, Prisma.CourseCertificateUncheckedUpdateWithoutFeedbackInput>
-  create: Prisma.XOR<Prisma.CourseCertificateCreateWithoutFeedbackInput, Prisma.CourseCertificateUncheckedCreateWithoutFeedbackInput>
-  where?: Prisma.CourseCertificateWhereInput
-}
-
-export type CourseCertificateUpdateToOneWithWhereWithoutFeedbackInput = {
-  where?: Prisma.CourseCertificateWhereInput
-  data: Prisma.XOR<Prisma.CourseCertificateUpdateWithoutFeedbackInput, Prisma.CourseCertificateUncheckedUpdateWithoutFeedbackInput>
-}
-
-export type CourseCertificateUpdateWithoutFeedbackInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  learnerName?: Prisma.StringFieldUpdateOperationsInput | string
-  courseTitle?: Prisma.StringFieldUpdateOperationsInput | string
-  averageScore?: Prisma.FloatFieldUpdateOperationsInput | number
-  level?: Prisma.EnumCourseCertificateLevelFieldUpdateOperationsInput | $Enums.CourseCertificateLevel
-  issuedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  enrollment?: Prisma.EnrollmentUpdateOneRequiredWithoutCertificateNestedInput
-}
-
-export type CourseCertificateUncheckedUpdateWithoutFeedbackInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  enrollmentId?: Prisma.StringFieldUpdateOperationsInput | string
   learnerName?: Prisma.StringFieldUpdateOperationsInput | string
   courseTitle?: Prisma.StringFieldUpdateOperationsInput | string
   averageScore?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -592,7 +506,6 @@ export type CourseCertificateSelect<ExtArgs extends runtime.Types.Extensions.Int
   level?: boolean
   issuedAt?: boolean
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
-  feedback?: boolean | Prisma.CourseCertificate$feedbackArgs<ExtArgs>
 }, ExtArgs["result"]["courseCertificate"]>
 
 
@@ -610,14 +523,12 @@ export type CourseCertificateSelectScalar = {
 export type CourseCertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "enrollmentId" | "learnerName" | "courseTitle" | "averageScore" | "level" | "issuedAt", ExtArgs["result"]["courseCertificate"]>
 export type CourseCertificateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   enrollment?: boolean | Prisma.EnrollmentDefaultArgs<ExtArgs>
-  feedback?: boolean | Prisma.CourseCertificate$feedbackArgs<ExtArgs>
 }
 
 export type $CourseCertificatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CourseCertificate"
   objects: {
     enrollment: Prisma.$EnrollmentPayload<ExtArgs>
-    feedback: Prisma.$LearnerCourseFeedbackPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -968,7 +879,6 @@ readonly fields: CourseCertificateFieldRefs;
 export interface Prisma__CourseCertificateClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   enrollment<T extends Prisma.EnrollmentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnrollmentDefaultArgs<ExtArgs>>): Prisma.Prisma__EnrollmentClient<runtime.Types.Result.GetResult<Prisma.$EnrollmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  feedback<T extends Prisma.CourseCertificate$feedbackArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseCertificate$feedbackArgs<ExtArgs>>): Prisma.Prisma__LearnerCourseFeedbackClient<runtime.Types.Result.GetResult<Prisma.$LearnerCourseFeedbackPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1350,25 +1260,6 @@ export type CourseCertificateDeleteManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many CourseCertificates to delete.
    */
   limit?: number
-}
-
-/**
- * CourseCertificate.feedback
- */
-export type CourseCertificate$feedbackArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the LearnerCourseFeedback
-   */
-  select?: Prisma.LearnerCourseFeedbackSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the LearnerCourseFeedback
-   */
-  omit?: Prisma.LearnerCourseFeedbackOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.LearnerCourseFeedbackInclude<ExtArgs> | null
-  where?: Prisma.LearnerCourseFeedbackWhereInput
 }
 
 /**

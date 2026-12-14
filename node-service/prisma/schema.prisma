@@ -113,6 +113,7 @@ model User {
   skillAdaptiveLists LearnerSkillAdaptiveList[]
   lessonCompletions  LearnerLessonCompletion[]
   courseStudyDays    LearnerCourseStudyDay[]
+  courseFeedback     LearnerCourseFeedback[]
 
   @@map("users")
 }
@@ -269,6 +270,7 @@ model Course {
   instructors      CourseInstructor[]
   courseCategories CourseCategory[]
   studyDays        LearnerCourseStudyDay[]
+  feedback         LearnerCourseFeedback[]
 
   // Reviewer
   reviews         CourseReview[]
@@ -495,20 +497,23 @@ model CourseCertificate {
   issuedAt     DateTime               @default(now())
 
   enrollment Enrollment            @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
-  feedback   LearnerCourseFeedback?
 
   @@map("course_certificates")
 }
 
 model LearnerCourseFeedback {
-  certificateId String   @id
-  rating        Int
-  comment       String?  @db.Text
-  submittedAt   DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  courseId    String
+  learnerId   String
+  rating      Int
+  comment     String?  @db.Text
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  certificate CourseCertificate @relation(fields: [certificateId], references: [id], onDelete: Cascade)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  learner User   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
 
+  @@id([courseId, learnerId])
+  @@index([learnerId])
   @@map("learner_course_feedback")
 }
 
