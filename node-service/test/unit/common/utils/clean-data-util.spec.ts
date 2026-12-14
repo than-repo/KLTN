@@ -1,4 +1,4 @@
-import { cleanData } from './clean-data-util';
+import { cleanData } from '../../../../src/common/utils/clean-data-util';
 
 describe('cleanData', () => {
   it('removes undefined fields', () => {

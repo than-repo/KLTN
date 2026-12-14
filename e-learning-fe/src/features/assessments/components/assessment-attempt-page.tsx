@@ -8,6 +8,7 @@ import { useAssessmentAttempt } from "../hooks/use-assessment-attempt";
 
 import type { ActiveAttemptQuestion } from "../types/assessment";
 import styles from "./assessment-workspace.module.css";
+import { QuizQuestionNavigator } from "./quiz-question-navigator";
 
 type AssessmentAttemptPageProps = {
   accessToken: string;
@@ -140,9 +141,15 @@ function QuizQuestionCard({
   saveError?: string | null;
 }) {
   const questionName = `question-${question.questionId}`;
+  const promptId = `${questionName}-prompt`;
 
   return (
-    <article className="card min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
+    <article
+      aria-labelledby={promptId}
+      className="card min-w-0 scroll-mt-28 rounded-xl border border-border bg-card p-4 target:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-6"
+      id={questionName}
+      tabIndex={-1}
+    >
       <fieldset className="min-w-0">
         <legend className="w-full">
           <span className="flex items-baseline justify-between gap-3 text-sm">
@@ -155,7 +162,7 @@ function QuizQuestionCard({
           </span>
           <span
             className="mt-2 block whitespace-pre-line break-words text-lg font-semibold leading-snug text-foreground"
-            id={questionName}
+            id={promptId}
           >
             {question.questionText}
           </span>
@@ -206,7 +213,7 @@ function QuizQuestionCard({
 
           {question.type === "FILL_IN_THE_BLANK" ? (
             <textarea
-              aria-labelledby={questionName}
+              aria-labelledby={promptId}
               className="min-h-28 w-full scroll-mt-28 rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-70"
               disabled={disabled}
               onChange={(event) => onAnswerChange(event.target.value)}
@@ -288,9 +295,16 @@ export function AssessmentAttemptPage({
       ),
     [activeAttempt],
   );
-  const answeredCount = sortedQuestions.filter(({ questionId }) =>
-    answers[questionId]?.trim(),
-  ).length;
+  const answeredQuestionIds = useMemo(
+    () =>
+      new Set(
+        sortedQuestions
+          .filter(({ questionId }) => answers[questionId]?.trim())
+          .map(({ questionId }) => questionId),
+      ),
+    [answers, sortedQuestions],
+  );
+  const answeredCount = answeredQuestionIds.size;
 
   useEffect(() => {
     const scheduled = autosaveTimeouts.current;
@@ -485,8 +499,16 @@ export function AssessmentAttemptPage({
         </TextContent>
       </header>
 
-      <div className="grid gap-4">
-        <aside className={styles.status} aria-label="Quiz progress">
+      <div
+        className={cn(
+          "grid gap-4",
+          sortedQuestions.length > 0 && "lg:grid-cols-[minmax(0,1fr)_16rem]",
+        )}
+      >
+        <aside
+          className={cn(styles.status, "lg:col-span-full")}
+          aria-label="Quiz progress"
+        >
           <div className="rounded-xl border border-border bg-muted px-3 py-2.5 sm:px-5">
             <div className="flex items-center justify-between gap-x-2 gap-y-2 max-[359px]:flex-wrap sm:gap-x-5">
               <div className="flex shrink-0 items-center gap-2">
@@ -529,12 +551,20 @@ export function AssessmentAttemptPage({
                   answered
                 </p>
                 {sortedQuestions.length > 0 ? (
-                  <progress
-                    aria-label="Questions answered"
-                    className="mt-1 hidden h-1.5 w-full appearance-none overflow-hidden rounded-full bg-card [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-card [&::-webkit-progress-value]:bg-primary sm:block"
-                    max={sortedQuestions.length}
-                    value={answeredCount}
-                  />
+                  <>
+                    <progress
+                      aria-label="Questions answered"
+                      className="mt-1 hidden h-1.5 w-full appearance-none overflow-hidden rounded-full bg-card [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-card [&::-webkit-progress-value]:bg-primary sm:block"
+                      max={sortedQuestions.length}
+                      value={answeredCount}
+                    />
+                    <a
+                      className="mt-1 inline-block rounded-sm text-xs font-semibold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden"
+                      href="#quiz-question-navigator"
+                    >
+                      Jump to question
+                    </a>
+                  </>
                 ) : null}
               </div>
               <button
@@ -557,9 +587,16 @@ export function AssessmentAttemptPage({
           </div>
         </aside>
 
+        {sortedQuestions.length > 0 && (
+          <QuizQuestionNavigator
+            answeredQuestionIds={answeredQuestionIds}
+            questions={sortedQuestions}
+          />
+        )}
+
         <section
           aria-label="Quiz questions"
-          className="grid min-w-0 scroll-mt-28 gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="grid min-w-0 scroll-mt-28 gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring lg:col-start-1 lg:row-start-2"
           id="quiz-questions"
           tabIndex={-1}
         >

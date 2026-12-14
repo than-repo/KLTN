@@ -94,7 +94,7 @@ export class PaymentRepository implements IPaymentRepository {
         return DomainPaymentMethod.PAYOS;
 
       default:
-        throw new Error(`Unsupported payment method: ${method}`);
+        throw new Error(`Unsupported payment method: ${method as string}`);
     }
   }
   private toPaymentStatus(status: PrismaPaymentStatus): DomainPaymentStatus {
@@ -115,7 +115,7 @@ export class PaymentRepository implements IPaymentRepository {
         return DomainPaymentStatus.EXPIRED;
 
       default:
-        throw new Error(`Unsupported payment status: ${status}`);
+        throw new Error(`Unsupported payment status: ${status as string}`);
     }
   }
   private toPayment(payment: PrismaPayment): PaymentModel {

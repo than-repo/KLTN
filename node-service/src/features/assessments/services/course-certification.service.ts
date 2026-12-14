@@ -121,9 +121,9 @@ export class CourseCertificationService {
     input: CourseFeedbackInput,
   ): Promise<LearnerCertificationDto> {
     const certificate = await this.repository.findCertificate(scope);
-    if (!certificate)
+    if (!certificate || !(await this.repository.saveFeedback(scope, input))) {
       throw new NotFoundException('Course certificate not found.');
-    await this.repository.saveFeedback(certificate.id, input);
+    }
     return this.getStatus(scope);
   }
 }

@@ -21,13 +21,11 @@ import type {
   SubmitQuizAttemptRecord,
 } from '../../../../../src/features/assessments/interfaces/attempt.repository.interface';
 import { AttemptFinalizationService } from '../../../../../src/features/assessments/services/attempt-finalization.service';
-import { QuizGradingService } from '../../../../../src/features/assessments/services/quiz-grading.service';
 
 describe('AttemptFinalizationService', () => {
   let repository: jest.Mocked<
     Pick<IAttemptRepository, 'finalizeAttemptTransaction'>
   >;
-  let grading: QuizGradingService;
   let service: AttemptFinalizationService;
 
   const now = new Date('2026-11-19T10:00:00.000Z');
@@ -101,14 +99,13 @@ describe('AttemptFinalizationService', () => {
     jest.useFakeTimers();
     jest.setSystemTime(now);
 
-    grading = new QuizGradingService();
     repository = {
       finalizeAttemptTransaction: jest.fn(),
     };
 
     service = new AttemptFinalizationService(
       repository as unknown as IAttemptRepository,
-      grading,
+      { assign: jest.fn() },
     );
   });
 
@@ -334,7 +331,7 @@ describe('AttemptFinalizationService', () => {
         questions: [],
       });
       snapshot.assessment.type = AssessmentType.PROJECT;
-      const gradeSpy = jest.spyOn(grading, 'grade');
+      const gradeSpy = jest.spyOn(service, 'grade');
       mockTransactionWith(snapshot);
 
       const result = await service.finalizeExpired(attemptId);

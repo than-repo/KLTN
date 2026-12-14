@@ -1,23 +1,30 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-jest.mock('./vnpay.service', () => ({
+jest.mock('../../../../../src/features/payment/services/vnpay.service', () => ({
   VnpayService: class VnpayService {},
 }));
 
 import type {
   IPaymentRepository,
   PaymentModel,
-} from '../interfaces/payment.repository.interface';
+} from '../../../../../src/features/payment/interfaces/payment.repository.interface';
 import {
   PaymentMethod,
   PaymentStatus,
-} from '../interfaces/payment.repository.interface';
-import { PAYMENT_REPOSITORY } from '../repositories/payment.repository.token';
-import { VnpayService } from './vnpay.service';
-import { PaymentsService } from './payments.service';
+} from '../../../../../src/features/payment/interfaces/payment.repository.interface';
+import { PAYMENT_REPOSITORY } from '../../../../../src/features/payment/repositories/payment.repository.token';
+import { VnpayService } from '../../../../../src/features/payment/services/vnpay.service';
+import { PaymentsService } from '../../../../../src/features/payment/services/payments.service';
 
-type PaymentRepositoryMock = jest.Mocked<IPaymentRepository>;
+type PaymentRepositoryMock = {
+  [
+    Method in Exclude<
+      keyof IPaymentRepository,
+      'findLearnerPaymentHistory' | 'countLearnerPayments'
+    >
+  ]: jest.MockedFunction<IPaymentRepository[Method]>;
+};
 type VnpayServiceMock = jest.Mocked<
   Pick<VnpayService, 'createPaymentUrl' | 'verifyReturnUrl'>
 >;
@@ -68,16 +75,18 @@ describe('PaymentsService', () => {
         id: courseId,
         price: 1000,
       });
-      paymentRepository.create.mockImplementation(async (input) =>
-        createPayment({
-          amount: input.amount,
-          courseId: input.courseId,
-          paymentMethod: input.paymentMethod,
-          provider: input.provider,
-          status: input.status,
-          txnRef: input.txnRef,
-          userId: input.userId,
-        }),
+      paymentRepository.create.mockImplementation((input) =>
+        Promise.resolve(
+          createPayment({
+            amount: input.amount,
+            courseId: input.courseId,
+            paymentMethod: input.paymentMethod,
+            provider: input.provider,
+            status: input.status,
+            txnRef: input.txnRef,
+            userId: input.userId,
+          }),
+        ),
       );
 
       const result = await service.createVnpayPaymentUrl(
@@ -144,7 +153,7 @@ describe('PaymentsService', () => {
         paymentId: payment.id,
         providerPaymentId: 'vnp-transaction-1',
         providerMetadata: query,
-        paidAt: expect.any(Date),
+        paidAt: expect.any(Date) as unknown,
       });
       expect(paymentRepository.markPendingPaymentFailed).not.toHaveBeenCalled();
     });
@@ -281,7 +290,7 @@ describe('PaymentsService', () => {
         paymentMethod: PaymentMethod.SIMULATION,
         status: PaymentStatus.PENDING,
         provider: 'SIMULATION',
-        txnRef: expect.stringMatching(/^SIM_/),
+        txnRef: expect.stringMatching(/^SIM_/) as unknown,
       });
       expect(result.status).toBe('pending');
       expect(result.payment.paymentMethod).toBe(PaymentMethod.SIMULATION);
@@ -336,9 +345,9 @@ describe('PaymentsService', () => {
         providerMetadata: {
           provider: 'SIMULATION',
           action: 'confirm',
-          confirmedAt: expect.any(String),
+          confirmedAt: expect.any(String) as unknown,
         },
-        paidAt: expect.any(Date),
+        paidAt: expect.any(Date) as unknown,
       });
       expect(result.status).toBe('success');
       expect(result.payment.status).toBe(PaymentStatus.PAID);
@@ -400,7 +409,7 @@ describe('PaymentsService', () => {
           providerMetadata: {
             provider: 'SIMULATION',
             action: 'fail',
-            failedAt: expect.any(String),
+            failedAt: expect.any(String) as unknown,
           },
         },
       );

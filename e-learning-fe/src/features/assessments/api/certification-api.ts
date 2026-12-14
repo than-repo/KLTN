@@ -1,6 +1,6 @@
 import { apiRequest } from "@/lib/api/client";
 
-type Certificate = {
+export type Certificate = {
   id: string;
   learnerName: string;
   courseTitle: string;

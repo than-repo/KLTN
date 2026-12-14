@@ -97,6 +97,10 @@ describe('AssessmentsService', () => {
       deletedAt: null,
       passingScore: 70,
       afterLessonId: null,
+      easyQuestionCount: 0,
+      mediumQuestionCount: 1,
+      hardQuestionCount: 0,
+      totalPoints: 1,
       questions: [
         {
           id: 'q-mc',
@@ -150,13 +154,13 @@ describe('AssessmentsService', () => {
     };
 
     questionRepo = {
-      createQuestionAndSyncTotalPoints: jest.fn(),
+      createQuestion: jest.fn(),
       getNextOrder: jest.fn(),
       findQuestionById: jest.fn(),
       findMany: jest.fn(),
       count: jest.fn(),
-      updateQuestionAndSyncTotalPoints: jest.fn(),
-      softDeleteQuestionAndSyncTotalPoints: jest.fn(),
+      updateQuestion: jest.fn(),
+      softDeleteQuestion: jest.fn(),
       countActiveQuestions: jest.fn().mockResolvedValue(0),
       sumActiveQuestionPoints: jest.fn(),
       syncAssessmentTotalPointsTx: jest.fn(),
@@ -536,7 +540,7 @@ describe('AssessmentsService', () => {
         findAssessment: jest.fn().mockResolvedValue({
           ...baseAssessment,
           status: AssessmentStatus.PUBLISHED,
-          totalPoints: 20,
+          totalPoints: 1,
         }),
       };
 
@@ -545,22 +549,26 @@ describe('AssessmentsService', () => {
       );
     });
 
-    it('publishes a valid QUIZ assessment with summed totalPoints', async () => {
+    it('publishes a valid QUIZ assessment with points from the attempt blueprint', async () => {
       const result = await service.publishAssessment(
         instructorId,
         courseId,
         assessmentId,
       );
 
-      expect(session.publish).toHaveBeenCalledWith(20);
+      expect(session.publish).toHaveBeenCalledWith(1);
       expect(result.status).toBe(AssessmentStatus.PUBLISHED);
-      expect(result.totalPoints).toBe(20);
+      expect(result.totalPoints).toBe(1);
     });
 
     it('publishes a valid PROJECT assessment with one PROJECT question and no answer key', async () => {
       session.findForUpdate.mockResolvedValue(
         makePublishRecord({
           type: AssessmentType.PROJECT,
+          easyQuestionCount: null,
+          mediumQuestionCount: null,
+          hardQuestionCount: null,
+          totalPoints: 0,
           questions: [
             {
               id: 'q-proj',
@@ -575,6 +583,17 @@ describe('AssessmentsService', () => {
       await service.publishAssessment(instructorId, courseId, assessmentId);
 
       expect(session.publish).toHaveBeenCalledWith(100);
+    });
+
+    it('rejects a quiz bank with fewer than three questions per attempt slot', async () => {
+      const record = makePublishRecord();
+      record.questions = record.questions.slice(0, 2);
+      session.findForUpdate.mockResolvedValue(record);
+
+      await expect(
+        service.publishAssessment(instructorId, courseId, assessmentId),
+      ).rejects.toThrow('you need at least 3 active questions');
+      expect(session.publish).not.toHaveBeenCalled();
     });
 
     it('revalidates afterLesson when present', async () => {

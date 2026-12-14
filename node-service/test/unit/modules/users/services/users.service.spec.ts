@@ -2,7 +2,7 @@ jest.mock(
   'generated/prisma/enums',
   () =>
     jest.requireActual<typeof import('generated/prisma/enums')>(
-      '../../../../generated/prisma/enums',
+      '../../../../../generated/prisma/enums',
     ),
   { virtual: true },
 );
@@ -14,9 +14,9 @@ jest.mock(
 
 import 'reflect-metadata';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
-import { UpdateMyProfileDto } from '../dtos/update-my-profile.dto';
-import type { UsersRepository } from '../repositories/users.repository';
-import { UsersService } from './users.service';
+import { UpdateMyProfileDto } from '../../../../../src/features/users/dtos/update-my-profile.dto';
+import type { UsersRepository } from '../../../../../src/features/users/repositories/users.repository';
+import { UsersService } from '../../../../../src/features/users/services/users.service';
 
 describe('Self-service profile', () => {
   const pipe = new ValidationPipe({

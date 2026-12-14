@@ -41,6 +41,12 @@ export function LessonHeader({
   sectionIndex,
   sectionTitle,
 }: LessonHeaderProps) {
+  const completionLabel = isReview
+    ? "Finish review"
+    : lesson.skills?.length
+      ? null
+      : "Mark complete";
+
   return (
     <section
       aria-labelledby="current-lesson-title"
@@ -73,40 +79,44 @@ export function LessonHeader({
           reasons={recommendationReasons}
         />
       </div>
-      <nav aria-label="Lesson actions" className={styles.lessonNavigation}>
-        {previous && (
-          <Link
-            aria-label={`Previous lesson, ${previous.title}`}
-            className={styles.utilityButton}
-            href={getLessonHref(courseSlug, previous.id)}
-            rel="prev"
-            title={previous.title}
-          >
-            <ChevronLeft aria-hidden="true" size={18} /> Prev
-          </Link>
-        )}
-        <button
-          aria-busy={pending}
-          className={styles.completionButton}
-          disabled={pending}
-          onClick={onFinish}
-          type="button"
-        >
-          <CircleCheck aria-hidden="true" size={18} />
-          {isReview ? "Finish review" : "Finish lesson"}
-        </button>
-        {next && (
-          <Link
-            aria-label={`Next lesson, ${next.title}`}
-            className={styles.utilityButton}
-            href={getLessonHref(courseSlug, next.id)}
-            rel="next"
-            title={next.title}
-          >
-            Next <ChevronRight aria-hidden="true" size={18} />
-          </Link>
-        )}
-      </nav>
+      {(previous || completionLabel || next) && (
+        <nav aria-label="Lesson actions" className={styles.lessonNavigation}>
+          {previous && (
+            <Link
+              aria-label={`Previous lesson, ${previous.title}`}
+              className={styles.utilityButton}
+              href={getLessonHref(courseSlug, previous.id)}
+              rel="prev"
+              title={previous.title}
+            >
+              <ChevronLeft aria-hidden="true" size={18} /> Prev
+            </Link>
+          )}
+          {completionLabel && (
+            <button
+              aria-busy={pending}
+              className={styles.completionButton}
+              disabled={pending}
+              onClick={onFinish}
+              type="button"
+            >
+              <CircleCheck aria-hidden="true" size={18} />
+              {completionLabel}
+            </button>
+          )}
+          {next && (
+            <Link
+              aria-label={`Next lesson, ${next.title}`}
+              className={styles.utilityButton}
+              href={getLessonHref(courseSlug, next.id)}
+              rel="next"
+              title={next.title}
+            >
+              Next <ChevronRight aria-hidden="true" size={18} />
+            </Link>
+          )}
+        </nav>
+      )}
     </section>
   );
 }

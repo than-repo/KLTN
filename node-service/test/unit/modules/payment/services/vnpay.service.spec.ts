@@ -12,7 +12,7 @@ jest.mock(
 import { HashAlgorithm } from 'vnpay/enums';
 import { calculateSecureHash } from 'vnpay/utils';
 
-import { VnpayService } from './vnpay.service';
+import { VnpayService } from '../../../../../src/features/payment/services/vnpay.service';
 
 describe('VnpayService', () => {
   afterEach(() => {

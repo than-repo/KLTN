@@ -62,6 +62,7 @@
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
+    "@types/nodemailer": "8.0.2",
     "@types/passport-google-oauth20": "^2.0.17",
     "@types/passport-jwt": "^4.0.1",
     "@types/qs": "^6.15.1",
@@ -91,14 +92,14 @@
     ],
     "rootDir": ".",
     "roots": [
-      "<rootDir>/src",
-      "<rootDir>/test/integration/assessments",
-      "<rootDir>/test/unit/modules/adaptive-learning",
-      "<rootDir>/test/unit/modules/assessments/learner",
-      "<rootDir>/test/unit/modules/enrollments/repositories",
-      "<rootDir>/test/unit/modules/learning"
+      "<rootDir>/test"
     ],
     "testRegex": ".*\\.spec\\.ts$",
+    "moduleNameMapper": {
+      "^src/(.*)$": "<rootDir>/src/$1",
+      "^generated/(.*)$": "<rootDir>/generated/$1",
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    },
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },

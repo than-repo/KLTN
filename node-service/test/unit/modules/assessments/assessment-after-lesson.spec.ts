@@ -1,8 +1,8 @@
 jest.mock(
   'generated/prisma/enums',
   () =>
-    jest.requireActual<typeof import('../../../generated/prisma/enums')>(
-      '../../../generated/prisma/enums',
+    jest.requireActual<typeof import('../../../../generated/prisma/enums')>(
+      '../../../../generated/prisma/enums',
     ),
   { virtual: true },
 );
@@ -10,8 +10,8 @@ jest.mock(
 jest.mock(
   'generated/prisma/client',
   () =>
-    jest.requireActual<typeof import('../../../generated/prisma/enums')>(
-      '../../../generated/prisma/enums',
+    jest.requireActual<typeof import('../../../../generated/prisma/enums')>(
+      '../../../../generated/prisma/enums',
     ),
   { virtual: true },
 );
@@ -38,10 +38,10 @@ import {
   CourseStatus,
   EnrollmentStatus,
 } from 'generated/prisma/enums';
-import { CreateAssessmentDto } from './dtos/assessment/create-assessment.dto';
-import { UpdateAssessmentDto } from './dtos/assessment/update-assessment.dto';
-import { UpdatePublishedAssessmentDto } from './dtos/assessment/update-published-assessment.dto';
-import { DetailedAssessmentDto } from './dtos/assessment/detailed-assessment.dto';
+import { CreateAssessmentDto } from '../../../../src/features/assessments/dtos/assessment/create-assessment.dto';
+import { UpdateAssessmentDto } from '../../../../src/features/assessments/dtos/assessment/update-assessment.dto';
+import { UpdatePublishedAssessmentDto } from '../../../../src/features/assessments/dtos/assessment/update-published-assessment.dto';
+import { DetailedAssessmentDto } from '../../../../src/features/assessments/dtos/assessment/detailed-assessment.dto';
 import {
   AssessmentDraftChangedError,
   AssessmentStatus,
@@ -51,18 +51,18 @@ import {
   type AssessmentPublishSession,
   type AssessmentPublishValidationRecord,
   type IAssessmentRepository,
-} from './interfaces/assessment.repository.interface';
-import type { IAssessmentAccessRepository } from './interfaces/assessment-access.repository.interface';
-import type { LearnerCourseAssessmentListRecord } from './interfaces/attempt.repository.interface';
-import { AssessmentMapper } from './mappers/assessment.mapper';
-import { AssessmentRepository } from './repositories/assessment.repository';
-import { AssessmentAccessRepository } from './repositories/assessment-access.repository';
-import { AttemptRepository } from './repositories/attempt.repository';
-import { DetailedAssessmentRepository } from './repositories/detailed-assessment.repository';
-import { AssessmentAccessService } from './services/assessment-access.service';
-import { AssessmentsService } from './services/assessments.service';
-import { LearnerAssessmentsService } from './services/learner-assessments.service';
-import { AttemptFinalizationService } from './services/attempt-finalization.service';
+} from '../../../../src/features/assessments/interfaces/assessment.repository.interface';
+import type { IAssessmentAccessRepository } from '../../../../src/features/assessments/interfaces/assessment-access.repository.interface';
+import type { LearnerCourseAssessmentListRecord } from '../../../../src/features/assessments/interfaces/attempt.repository.interface';
+import { AssessmentMapper } from '../../../../src/features/assessments/mappers/assessment.mapper';
+import { AssessmentRepository } from '../../../../src/features/assessments/repositories/assessment.repository';
+import { AssessmentAccessRepository } from '../../../../src/features/assessments/repositories/assessment-access.repository';
+import { AttemptRepository } from '../../../../src/features/assessments/repositories/attempt.repository';
+import { DetailedAssessmentRepository } from '../../../../src/features/assessments/repositories/detailed-assessment.repository';
+import { AssessmentAccessService } from '../../../../src/features/assessments/services/assessment-access.service';
+import { AssessmentsService } from '../../../../src/features/assessments/services/assessments.service';
+import { LearnerAssessmentsService } from '../../../../src/features/assessments/services/learner-assessments.service';
+import { AttemptFinalizationService } from '../../../../src/features/assessments/services/attempt-finalization.service';
 
 const lessonId = '33cecf62-021f-4277-a2ea-86b0d7a00e30';
 const otherLessonId = '657978f1-5c14-414f-8baf-7445057740d2';
@@ -107,24 +107,35 @@ describe('Certificate quiz request validation', () => {
     transformOptions: { enableImplicitConversion: true },
   });
 
-  describe.each([CreateAssessmentDto, UpdateAssessmentDto])('%p', (metatype) => {
-    it.each([undefined, true, false])('accepts %p', async (flag) => {
-      const dto = await pipe.transform(
-        { title: 'Assessment', type: AssessmentType.QUIZ, isCertificateQuiz: flag },
-        { type: 'body', metatype },
-      );
-      expect(dto).toHaveProperty('isCertificateQuiz', flag);
-    });
-
-    it.each([null, 'false', 'true', 0, 1])('rejects %p', async (flag) => {
-      await expect(
-        pipe.transform(
-          { title: 'Assessment', type: AssessmentType.QUIZ, isCertificateQuiz: flag },
+  describe.each([CreateAssessmentDto, UpdateAssessmentDto])(
+    '%p',
+    (metatype) => {
+      it.each([undefined, true, false])('accepts %p', async (flag) => {
+        const dto = await pipe.transform(
+          {
+            title: 'Assessment',
+            type: AssessmentType.QUIZ,
+            isCertificateQuiz: flag,
+          },
           { type: 'body', metatype },
-        ),
-      ).rejects.toBeInstanceOf(BadRequestException);
-    });
-  });
+        );
+        expect(dto).toHaveProperty('isCertificateQuiz', flag);
+      });
+
+      it.each([null, 'false', 'true', 0, 1])('rejects %p', async (flag) => {
+        await expect(
+          pipe.transform(
+            {
+              title: 'Assessment',
+              type: AssessmentType.QUIZ,
+              isCertificateQuiz: flag,
+            },
+            { type: 'body', metatype },
+          ),
+        ).rejects.toBeInstanceOf(BadRequestException);
+      });
+    },
+  );
 
   it('rejects the flag on the published settings route', async () => {
     await expect(
@@ -435,11 +446,15 @@ describe('Assessment lesson placement services', () => {
   });
 
   it('passes the certificate quiz flag through draft creation', async () => {
-    const response = await service.createDraftAssessment('instructor', courseId, {
-      title: 'Certificate quiz',
-      type: AssessmentType.QUIZ,
-      isCertificateQuiz: true,
-    });
+    const response = await service.createDraftAssessment(
+      'instructor',
+      courseId,
+      {
+        title: 'Certificate quiz',
+        type: AssessmentType.QUIZ,
+        isCertificateQuiz: true,
+      },
+    );
     expect(repository.createDraftAssessment).toHaveBeenCalledWith(
       expect.objectContaining({ isCertificateQuiz: true }),
     );

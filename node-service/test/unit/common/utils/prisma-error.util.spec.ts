@@ -36,7 +36,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from 'generated/prisma/client';
-import { PrismaErrorHandler } from './prisma-error.util';
+import { PrismaErrorHandler } from '../../../../src/common/utils/prisma-error.util';
 
 describe('PrismaErrorHandler', () => {
   function createPrismaError(code: string, meta?: Record<string, unknown>) {

@@ -1,4 +1,4 @@
-import vnpayConfig from './vnpay.config';
+import vnpayConfig from '../../../src/config/vnpay.config';
 
 const originalEnv = process.env;
 

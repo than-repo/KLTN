@@ -1,8 +1,8 @@
 jest.mock(
   'generated/prisma/enums',
   () =>
-    jest.requireActual<typeof import('../../../generated/prisma/enums')>(
-      '../../../generated/prisma/enums',
+    jest.requireActual<typeof import('../../../../generated/prisma/enums')>(
+      '../../../../generated/prisma/enums',
     ),
   { virtual: true },
 );
@@ -20,16 +20,16 @@ import {
   ValidationPipe,
   type ArgumentsHost,
 } from '@nestjs/common';
-import { HttpExceptionFilter } from '../../common/filters/http-exception.filter';
-import { SaveAttemptAnswerDto } from './dtos/attempts/save-attempt-answer.dto';
+import { HttpExceptionFilter } from '../../../../src/common/filters/http-exception.filter';
+import { SaveAttemptAnswerDto } from '../../../../src/features/assessments/dtos/attempts/save-attempt-answer.dto';
 import type {
   IAttemptRepository,
   SaveAnswerAttemptContextRecord,
-} from './interfaces/attempt.repository.interface';
-import { AttemptRepository } from './repositories/attempt.repository';
-import type { AssessmentAccessService } from './services/assessment-access.service';
-import type { AttemptFinalizationService } from './services/attempt-finalization.service';
-import { LearnerAssessmentsService } from './services/learner-assessments.service';
+} from '../../../../src/features/assessments/interfaces/attempt.repository.interface';
+import { AttemptRepository } from '../../../../src/features/assessments/repositories/attempt.repository';
+import type { AssessmentAccessService } from '../../../../src/features/assessments/services/assessment-access.service';
+import type { AttemptFinalizationService } from '../../../../src/features/assessments/services/attempt-finalization.service';
+import { LearnerAssessmentsService } from '../../../../src/features/assessments/services/learner-assessments.service';
 
 const now = new Date('2026-11-14T10:00:00.000Z');
 const version = new Date(now.getTime() - 1000);
@@ -130,7 +130,10 @@ describe('Answer save concurrency policy', () => {
       Promise.resolve().then(() => {
         assertAllowed(context, currentSavedAt);
         persisted(data);
-        return { ...data, createdAt: version, updatedAt: now };
+        return {
+          kind: 'SAVED' as const,
+          answer: { ...data, createdAt: version, updatedAt: now },
+        };
       }),
     );
     const repository = {
@@ -269,6 +272,12 @@ describe('Answer timestamp persistence', () => {
         assessmentAttempt: {
           findUniqueOrThrow: jest.fn().mockResolvedValue(context),
         },
+        assessmentAttemptQuestion: {
+          findUnique: jest.fn().mockImplementation(() => {
+            events.push('check-assignment');
+            return Promise.resolve({ questionId: 'question' });
+          }),
+        },
         assessmentAttemptAnswer: {
           findUnique: jest.fn().mockImplementation(() => {
             events.push('read-version');
@@ -277,12 +286,18 @@ describe('Answer timestamp persistence', () => {
             );
           }),
           upsert: jest.fn(
-            (_data: {
+            (data: {
               create: { updatedAt: Date };
               update: { updatedAt: Date };
             }) => {
               events.push('write');
-              return Promise.resolve(null);
+              return Promise.resolve({
+                attemptId: 'attempt',
+                questionId: 'question',
+                textAnswer: 'Yes',
+                createdAt: version,
+                updatedAt: data.update.updatedAt,
+              });
             },
           ),
         },
@@ -291,7 +306,7 @@ describe('Answer timestamp persistence', () => {
         $transaction: (run: (transaction: typeof tx) => Promise<unknown>) =>
           run(tx),
       } as unknown as ConstructorParameters<typeof AttemptRepository>[0]);
-      await repository.upsertAttemptAnswer(
+      const result = await repository.upsertAttemptAnswer(
         { attemptId: 'attempt', questionId: 'question', textAnswer: 'Yes' },
         (writeContext, actualSavedAt) => {
           events.push('check');
@@ -299,7 +314,13 @@ describe('Answer timestamp persistence', () => {
           expect(actualSavedAt).toEqual(currentSavedAt);
         },
       );
-      expect(events).toEqual(['lock', 'read-version', 'check', 'write']);
+      expect(events).toEqual([
+        'lock',
+        'check-assignment',
+        'read-version',
+        'check',
+        'write',
+      ]);
       const savedAt = new Date(
         currentSavedAt
           ? Math.max(now.getTime(), currentSavedAt.getTime() + 1)
@@ -308,6 +329,10 @@ describe('Answer timestamp persistence', () => {
       const write = tx.assessmentAttemptAnswer.upsert.mock.calls[0][0];
       expect(write.create.updatedAt).toEqual(savedAt);
       expect(write.update.updatedAt).toEqual(savedAt);
+      expect(result).toMatchObject({
+        kind: 'SAVED',
+        answer: { updatedAt: savedAt },
+      });
     },
   );
 
@@ -315,6 +340,9 @@ describe('Answer timestamp persistence', () => {
     const tx = {
       $queryRaw: jest.fn().mockResolvedValue([{ id: 'attempt' }]),
       assessmentAttempt: { findUniqueOrThrow: jest.fn().mockResolvedValue({}) },
+      assessmentAttemptQuestion: {
+        findUnique: jest.fn().mockResolvedValue({ questionId: 'question' }),
+      },
       assessmentAttemptAnswer: {
         findUnique: jest.fn().mockResolvedValue({ updatedAt: now }),
         upsert: jest.fn(),

@@ -29,7 +29,6 @@ import type {
   CreateOrResumeAssessmentRecord,
   CreateOrResumeSession,
   IAttemptRepository,
-  LearnerAssessmentEntryRecord,
 } from '../../../../../src/features/assessments/interfaces/attempt.repository.interface';
 import { AssessmentAccessRepository } from '../../../../../src/features/assessments/repositories/assessment-access.repository';
 import { AssessmentAccessService } from '../../../../../src/features/assessments/services/assessment-access.service';

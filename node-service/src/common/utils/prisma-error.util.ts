@@ -25,24 +25,26 @@ export class PrismaErrorHandler {
 
     const { code, meta } = prismaError;
     const entity = context?.entity ?? 'Record';
-    const fieldMsg = context?.fieldMsg ?? null;
-
     const target = meta?.target;
     switch (code) {
       case 'P2002': {
-        if (!Array.isArray(target) || target.length === 0) {
+        const fields = Array.isArray(target)
+          ? (target as unknown[]).filter(
+              (field): field is string => typeof field === 'string',
+            )
+          : [];
+        if (fields.length === 0) {
           throw new ConflictException(`${entity} already exists`);
         }
 
-        for (const field of target) {
-          const msg = fieldMsg !== null ? fieldMsg[field] : 'Have no message';
-          if (msg) {
-            throw new ConflictException(msg);
+        for (const field of fields) {
+          const message = context?.fieldMsg?.[field];
+          if (typeof message === 'string' && message) {
+            throw new ConflictException(message);
           }
         }
-        //fallback
         throw new ConflictException(
-          `${entity} with this ${target.join('+')} already exists`,
+          `${entity} with this ${fields.join('+')} already exists`,
         );
       }
       case 'P2025': {

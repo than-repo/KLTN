@@ -348,21 +348,6 @@ export class AssessmentsService {
               assessment.courseId,
             );
           }
-          const questionNumber =
-            Number(assessment.easyQuestionCount || 0) +
-            Number(assessment.mediumQuestionCount || 0) +
-            Number(assessment.hardQuestionCount || 0);
-
-          if (questionNumber <= 0) {
-            throw new BadRequestException('Invalid difficulty distribution');
-          }
-
-          const totalQuestions = assessment.questions.length;
-          if (totalQuestions < questionNumber * 3) {
-            throw new BadRequestException(
-              `This quiz has ${totalQuestions} active questions. To publish with ${questionNumber} questions per attempt, you need at least ${questionNumber * 3} active questions.`,
-            );
-          }
           const { totalPoints } = this.validateAssessmentContent(assessment);
           const published = await session.publish(totalPoints);
 
@@ -621,10 +606,40 @@ export class AssessmentsService {
       );
     }
 
-    const totalPoints: number =
-      Number(assessment.easyQuestionCount || 0) +
-      Number(assessment.mediumQuestionCount || 0) +
-      Number(assessment.hardQuestionCount || 0);
+    if (assessment.type === AssessmentType.PROJECT) {
+      const [question] = questions;
+      if (
+        questions.length !== 1 ||
+        question.type !== AssessmentQuestionType.PROJECT
+      ) {
+        throw new BadRequestException(
+          'PROJECT assessment must have exactly one active PROJECT question.',
+        );
+      }
+
+      if (question.answer !== null) {
+        throw new BadRequestException(
+          'PROJECT questions must not have an answer key.',
+        );
+      }
+
+      if (!Number.isSafeInteger(question.points) || question.points <= 0) {
+        throw new BadRequestException(
+          'PROJECT question points must be a positive integer.',
+        );
+      }
+
+      return { totalPoints: question.points };
+    }
+
+    if (assessment.type !== AssessmentType.QUIZ) {
+      throw new BadRequestException('Unsupported assessment type.');
+    }
+
+    const totalPoints =
+      (assessment.easyQuestionCount ?? 0) +
+      (assessment.mediumQuestionCount ?? 0) +
+      (assessment.hardQuestionCount ?? 0);
 
     if (!Number.isSafeInteger(totalPoints)) {
       throw new BadRequestException(
@@ -632,39 +647,12 @@ export class AssessmentsService {
       );
     }
 
-    if (totalPoints !== assessment.totalPoints) {
+    if (totalPoints <= 0) {
+      throw new BadRequestException('Invalid difficulty distribution');
     }
 
     if (totalPoints !== assessment.totalPoints) {
       throw new BadRequestException('Invalid blueprint');
-    }
-    if (totalPoints <= 0) {
-      throw new BadRequestException(
-        'Assessment total points must be greater than zero.',
-      );
-    }
-
-    if (assessment.type === AssessmentType.PROJECT) {
-      if (
-        questions.length !== 1 ||
-        questions[0].type !== AssessmentQuestionType.PROJECT
-      ) {
-        throw new BadRequestException(
-          'PROJECT assessment must have exactly one active PROJECT question.',
-        );
-      }
-
-      if (questions[0].answer !== null) {
-        throw new BadRequestException(
-          'PROJECT questions must not have an answer key.',
-        );
-      }
-
-      return { totalPoints };
-    }
-
-    if (assessment.type !== AssessmentType.QUIZ) {
-      throw new BadRequestException('Unsupported assessment type.');
     }
 
     const normalize = (value: string | null): string => value?.trim() ?? '';
@@ -692,12 +680,9 @@ export class AssessmentsService {
       const answer = question.answer;
 
       if (!answer) {
-        fail('an answer key is required.');
-      }
-
-      // Explicit narrowing also works with stricter TypeScript configurations.
-      if (!answer) {
-        throw new BadRequestException('Answer key is required.');
+        throw new BadRequestException(
+          `Question ${question.id}: an answer key is required.`,
+        );
       }
 
       const correctOption = normalize(answer.correctOptionAnswer);
@@ -719,7 +704,6 @@ export class AssessmentsService {
             fail('at least one wrong option is required.');
           }
 
-          // Cast only after validating the array shape above.
           const wrongAnswers = rawWrongAnswers as unknown[];
 
           if (
@@ -756,7 +740,6 @@ export class AssessmentsService {
             fail('correctTextAnswer is not allowed for TRUE_FALSE.');
           }
 
-          // Your existing answer service stores the opposite option.
           const opposite = correct === 'true' ? 'false' : 'true';
           const wrongAnswers = answer.wrongAnswers;
 
@@ -797,6 +780,13 @@ export class AssessmentsService {
           break;
         }
       }
+    }
+
+    const minimumQuestions = totalPoints * 3;
+    if (questions.length < minimumQuestions) {
+      throw new BadRequestException(
+        `This quiz has ${questions.length} active questions. To publish with ${totalPoints} questions per attempt, you need at least ${minimumQuestions} active questions.`,
+      );
     }
 
     return { totalPoints };

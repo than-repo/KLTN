@@ -20,7 +20,7 @@ export type CreatePaymentInput = {
   amount: number;
   paymentMethod: PaymentMethod;
   status: PaymentStatus;
-  provider: string | 'VNPAY';
+  provider: string;
   txnRef: string;
 };
 

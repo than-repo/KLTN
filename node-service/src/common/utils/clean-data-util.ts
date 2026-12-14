@@ -5,19 +5,13 @@
  * - Preserves other types (number, boolean, Date, null, etc.)
  */
 export function cleanData<T extends Record<string, any>>(data: T): Partial<T> {
-  const result: any = {};
+  const result: Record<string, unknown> = {};
 
-  for (const [key, value] of Object.entries(data)) {
+  for (const [key, value] of Object.entries<unknown>(data)) {
     if (value === undefined) {
-      continue; // Skip undefined (Prisma will ignore these)
-    }
-
-    if (value === null) {
-      result[key] = null;
       continue;
     }
 
-    // For other types: number, boolean, Date, object, etc. - keep as is
     result[key] = value;
   }
 

@@ -32,10 +32,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Invalid JWT payload structure');
     }
 
-    return {
+    return Promise.resolve({
       ...payload,
       ip: req.ip || req.ips?.[0],
       userAgent: req.headers['user-agent'],
-    };
+    });
   }
 }

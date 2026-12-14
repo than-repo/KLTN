@@ -291,10 +291,21 @@ mysqlTests(
           where: { enrollmentId: enrollment.id },
         }),
       ).resolves.toBe(1);
-      await expect(certification.getStatus(scope)).resolves.toEqual({
-        status: 'FEEDBACK_REQUIRED',
-        certificate: null,
+      const otherLearner = await prisma.user.create({
+        data: {
+          fullName: 'Another learner',
+          email: `feedback-${randomUUID()}@example.invalid`,
+          courseFeedback: { create: { courseId, rating: 3 } },
+        },
       });
+      try {
+        await expect(certification.getStatus(scope)).resolves.toEqual({
+          status: 'FEEDBACK_REQUIRED',
+          certificate: null,
+        });
+      } finally {
+        await prisma.user.delete({ where: { id: otherLearner.id } });
+      }
       await expect(
         new AssessmentAccessRepository(client).findLearnerCourseAccess(
           learnerId,
@@ -329,12 +340,29 @@ mysqlTests(
       await expect(
         certification.getStatus({ learnerId: randomUUID(), courseId }),
       ).resolves.toEqual({ status: 'IN_PROGRESS', certificate: null });
-      await expect(
+      const submissions = await Promise.all([
         certification.submitFeedback(scope, { rating: 5 }),
-      ).resolves.toMatchObject({
-        status: 'ISSUED',
-        certificate: { averageScore: 10, level: 'EXCELLENT' },
+        certification.submitFeedback(scope, { rating: 5 }),
+      ]);
+      expect(submissions).toMatchObject([
+        {
+          status: 'ISSUED',
+          certificate: { averageScore: 10, level: 'EXCELLENT' },
+        },
+        {
+          status: 'ISSUED',
+          certificate: { averageScore: 10, level: 'EXCELLENT' },
+        },
+      ]);
+      await certification.submitFeedback(scope, {
+        rating: 4,
+        comment: 'Updated course feedback',
       });
+      await expect(
+        prisma.learnerCourseFeedback.findMany({ where: scope }),
+      ).resolves.toMatchObject([
+        { ...scope, rating: 4, comment: 'Updated course feedback' },
+      ]);
     });
 
     it('finds timed expired attempts and grades after parent participation is disabled', async () => {
