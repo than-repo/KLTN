@@ -21,7 +21,6 @@ export default async function EditAssessmentPage({
   return (
     <InstructorCourseWorkspace
       courseId={id}
-      showCounts={false}
       tab="assessments"
       title="Edit assessment"
     >

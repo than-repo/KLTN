@@ -56,6 +56,15 @@ export function InstructorAssessmentsContent({
   const assessments = data?.data ?? [];
   const page = data?.meta.page ?? 1;
   const totalPages = data?.meta.totalPages ?? 0;
+  const updatingCount = filtering || deleting || publishing;
+  const assessmentCount = loading
+    ? "Loading…"
+    : updatingCount
+      ? "Updating…"
+      : data &&
+        (assessmentStatus
+          ? `${data.meta.total} of ${quizCount}`
+          : data.meta.total);
 
   function showError(text: string) {
     setMessage({ text, variant: "error" });
@@ -248,24 +257,14 @@ export function InstructorAssessmentsContent({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-baseline gap-2 border-b border-border pb-3">
-        <h2 className="text-xl font-semibold">Assessments</h2>
-        {(loading || filtering || data) && (
-          <span className="text-sm text-muted-foreground" aria-hidden="true">·</span>
-        )}
-        <p className="text-sm text-muted-foreground tabular-nums" role="status">
-          {loading ? (
-            "Loading assessments…"
-          ) : filtering ? (
-            "Updating assessments…"
-          ) : data ? (
-            <>
-              {assessmentStatus ? `${data.meta.total} of ${quizCount}` : data.meta.total}
-              <span className="sr-only"> {quizCount === 1 ? "assessment" : "assessments"}</span>
-            </>
-          ) : null}
-        </p>
-      </div>
+      <h2
+        aria-live="polite"
+        className="border-b border-border pb-3 text-xl font-semibold tabular-nums"
+      >
+        {assessmentCount === null
+          ? "Assessments"
+          : `Assessments · ${assessmentCount}`}
+      </h2>
 
       {loading ? null : assessments.length === 0 ? (
         <div className="border-b border-border pb-5">
@@ -524,5 +523,4 @@ export function InstructorAssessmentsContent({
       </InstructorModal>
     </div>
   );
-
 }
