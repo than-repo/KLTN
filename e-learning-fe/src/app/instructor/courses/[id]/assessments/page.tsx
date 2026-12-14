@@ -24,7 +24,7 @@ export default async function InstructorCourseAssessmentsPage({
       tab="assessments"
       title="Course Assessments"
     >
-      <InstructorAssessmentsContent courseId={id} />
+      <InstructorAssessmentsContent key={id} courseId={id} />
     </InstructorCourseWorkspace>
   );
 }

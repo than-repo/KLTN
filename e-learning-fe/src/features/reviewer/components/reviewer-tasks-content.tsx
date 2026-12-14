@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { ApiError } from "@/lib/api/client";
 
 import { getReviewerMyTasks } from "../api/reviewer-api";
-import type { PaginatedResponse, ReviewerCourseTask } from "../types/reviewer";
+import type { ReviewerCourseTask } from "../types/reviewer";
 import { ReviewerTaskCard } from "./reviewer-task-card";
 
 import {
@@ -31,57 +30,50 @@ export function ReviewerTasksContent({
   const [result, setResult] = useState<TasksResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [{ page, search }, setQuery] = useState({ page: 1, search: "" });
+  const [retryCount, setRetryCount] = useState(0);
 
-  const query = useMemo(
-    () => ({
+  useEffect(() => {
+    if (status !== "authenticated" || !accessToken) return;
+
+    const controller = new AbortController();
+    const query = {
       page,
       limit: PAGE_SIZE,
       search: search || undefined,
       sortField: "submittedAt",
-      sortDirection: "desc" as const,
-    }),
-    [page, search],
-  );
+      sortDirection: "desc",
+    };
 
-  const loadTasks = useCallback(async () => {
-    if (status !== "authenticated" || !accessToken) {
-      setResult(null);
-      return;
-    }
-
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tracks the current request
     setLoading(true);
     setError(null);
-    try {
-      const payload = await getReviewerMyTasks(query, accessToken);
-      const data: PaginatedResponse<ReviewerCourseTask> =
-        payload as unknown as PaginatedResponse<ReviewerCourseTask>;
-      setResult({
-        data: data.data ?? [],
-        meta: {
-          page: data.meta?.page ?? 1,
-          total: data.meta?.total ?? 0,
-          totalPages: data.meta?.totalPages ?? 1,
-        },
+    void getReviewerMyTasks(query, accessToken, controller.signal)
+      .then(({ data, meta }) => {
+        if (controller.signal.aborted) return;
+        setResult({
+          data: data ?? [],
+          meta: {
+            page: meta?.page ?? 1,
+            total: meta?.total ?? 0,
+            totalPages: meta?.totalPages ?? 1,
+          },
+        });
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(
+          err instanceof Error && err.message
+            ? err.message
+            : "Failed to load review tasks.",
+        );
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
       });
-    } catch (err) {
-      const apiError = err as ApiError;
-      setError(apiError.message || "Failed to load review tasks.");
-    } finally {
-      setLoading(false);
-    }
-  }, [accessToken, query, status]);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch must update local state on mount
-    loadTasks();
-  }, [loadTasks]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset page when search changes
-    setPage(1);
-  }, [search]);
+    return () => controller.abort();
+  }, [accessToken, page, retryCount, search, status]);
 
   if (status !== "authenticated") {
     return (
@@ -100,7 +92,7 @@ export function ReviewerTasksContent({
         title="My Review Tasks"
         label="Search review tasks"
         search={search}
-        onSearch={setSearch}
+        onSearch={(value) => setQuery({ page: 1, search: value })}
       />
       {error ? (
         <div
@@ -111,7 +103,7 @@ export function ReviewerTasksContent({
           <p className="text-sm text-muted-foreground">{error}</p>
           <button
             className={secondaryReviewButton}
-            onClick={loadTasks}
+            onClick={() => setRetryCount((count) => count + 1)}
             type="button"
           >
             Try again
@@ -153,8 +145,18 @@ export function ReviewerTasksContent({
             loading={loading}
             page={meta.page}
             totalPages={meta.totalPages}
-            onPrevious={() => setPage((p) => Math.max(p - 1, 1))}
-            onNext={() => setPage((p) => Math.min(p + 1, meta.totalPages))}
+            onPrevious={() =>
+              setQuery((query) => ({
+                ...query,
+                page: Math.max(query.page - 1, 1),
+              }))
+            }
+            onNext={() =>
+              setQuery((query) => ({
+                ...query,
+                page: Math.min(query.page + 1, meta.totalPages),
+              }))
+            }
           >
             Showing {tasks.length} of {meta.total} tasks
           </ReviewerPagination>

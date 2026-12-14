@@ -7,20 +7,17 @@ import {
   InstructorCourseTabs,
   type InstructorCourseTab,
 } from "@/features/instructor/components/instructor-course-tabs";
-import { InstructorCourseTabsWithCounts } from "@/features/instructor/components/instructor-course-tabs-with-counts";
 import { instructorNavLinks } from "@/features/instructor/utils/instructor-nav";
 import { LearningLibraryShell } from "./learning-library-shell";
 
 export function InstructorCourseWorkspace({
   children,
   courseId,
-  showCounts = true,
   tab,
   title,
 }: {
   children: ReactNode;
   courseId: string;
-  showCounts?: boolean;
   tab: InstructorCourseTab;
   title: string;
 }) {
@@ -36,16 +33,7 @@ export function InstructorCourseWorkspace({
       <RoleProtectedRoute allowedRoles={["INSTRUCTOR"]} fallbackHref="/">
         <section aria-label={`${title} workspace`}>
           <div className={`wrap learning-wrap ${catalogStyles.resultsLayout}`}>
-            <div className={styles.tabs}>
-              {showCounts ? (
-                <InstructorCourseTabsWithCounts
-                  courseId={courseId}
-                  currentTab={tab}
-                />
-              ) : (
-                <InstructorCourseTabs courseId={courseId} currentTab={tab} />
-              )}
-            </div>
+            <InstructorCourseTabs courseId={courseId} currentTab={tab} />
             {children}
           </div>
         </section>
