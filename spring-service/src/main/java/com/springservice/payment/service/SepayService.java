@@ -95,9 +95,9 @@ public class SepayService {
         Map<String, String> fields = new LinkedHashMap<>();
 
         // Required fields
+        fields.put("order_amount", String.valueOf(payment.getAmount()));
         fields.put("merchant", sepayConfig.getMerchantId());
         fields.put("currency", CURRENCY);
-        fields.put("order_amount", String.valueOf(payment.getAmount()));
         fields.put("operation", OPERATION);
         fields.put("order_description", ORDER_DESCRIPTION);
         fields.put("order_invoice_number", payment.getTxnRef());

@@ -20,11 +20,11 @@ The learner assessment API supports attempts, answer saving, grading, and result
 | --- | --- |
 | [`e-learning-fe/`](e-learning-fe/) | Next.js App Router frontend built with React, TypeScript, and Tailwind CSS. |
 | [`node-service/`](node-service/) | NestJS API for authentication, courses, reviews, enrollment, learning, skills, and assessments. Uses Prisma with MySQL. |
-| [`spring-service/`](spring-service/) | Spring Boot API for checkout, payment history, wishlist, and lesson progress. Validates NestJS access tokens and uses the shared MySQL database. |
+| [`spring-service/`](spring-service/) | Spring Boot API for checkout, course promotions, payment history, wishlist, and lesson progress. Validates NestJS access tokens and uses the shared MySQL database. |
 | [`py-test/`](py-test/) | FastAPI service for skill embeddings and the webcam prototype. |
 | [`nginx/`](nginx/) | Local reverse proxy configurations, including routing for SePay Sandbox callbacks. |
 
-The frontend calls NestJS for the catalog and learning experience, and Spring Boot for checkout and the wishlist. Spring Boot reads course information from NestJS when it prepares a payment.
+The frontend calls NestJS for the catalog and lesson content, and Spring Boot for checkout, the wishlist, and lesson progress. Spring Boot reads published course prices directly from the shared MySQL database.
 
 ## Run locally
 
@@ -93,3 +93,5 @@ On Windows, use `.\mvnw.cmd spring-boot:run`. Spring Boot defaults to port `8080
 The learning page loads course content from NestJS through `NEXT_PUBLIC_API_BASE_URL`. It uses `NEXT_PUBLIC_SPRING_API_BASE_URL` to read and save lesson progress in the shared MySQL database. Run the Prisma migrations in step 2 before opening the learning page. Sign in as an enrolled learner, mark a lesson complete, and seek in a native video to verify that reopening the course restores the last lesson and video position. Embedded YouTube videos support manual completion.
 
 To run `LearningMySqlTest`, use a disposable MySQL database with the Prisma migrations applied. Set `LEARNING_TEST_JDBC_URL`, `LEARNING_TEST_DB_USER`, and `LEARNING_TEST_DB_PASSWORD`, then run `./mvnw -Dtest=LearningMySqlTest test` from `spring-service/`. On Windows use `.\mvnw.cmd`.
+
+To test base-price checkout against MySQL, set `CHECKOUT_TEST_JDBC_URL`, `CHECKOUT_TEST_DB_USER`, and `CHECKOUT_TEST_DB_PASSWORD` for a disposable database with the Prisma migrations applied. Run `./mvnw -Dtest=CheckoutMySqlTest test` from `spring-service/`. The test starts Spring Boot and exercises the payment endpoints without a running NestJS process.

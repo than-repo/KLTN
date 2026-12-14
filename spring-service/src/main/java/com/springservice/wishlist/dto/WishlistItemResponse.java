@@ -1,6 +1,6 @@
 package com.springservice.wishlist.dto;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
-public record WishlistItemResponse(String courseId, LocalDateTime createdAt) {
+public record WishlistItemResponse(String courseId, Instant createdAt) {
 }
