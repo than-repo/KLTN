@@ -42,11 +42,6 @@ export type EvaluateCourseCertification = (
   session: CertificationSession,
 ) => Promise<boolean>;
 
-export interface CourseFeedbackInput {
-  rating: number;
-  comment?: string;
-}
-
 export interface ICourseCertificationRepository {
   findCertificate(
     scope: CertificationScope,
@@ -55,8 +50,4 @@ export interface ICourseCertificationRepository {
     scope: CertificationScope,
     decide: EvaluateCourseCertification,
   ): Promise<void>;
-  saveFeedback(
-    scope: CertificationScope,
-    feedback: CourseFeedbackInput,
-  ): Promise<boolean>;
 }

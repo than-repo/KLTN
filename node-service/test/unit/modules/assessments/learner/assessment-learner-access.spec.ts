@@ -3,11 +3,9 @@ jest.mock(
   () => jest.requireActual('../../../../../generated/prisma/enums'),
   { virtual: true },
 );
-jest.mock(
-  'src/core/database/prisma.service',
-  () => ({ PrismaService: class PrismaService {} }),
-  { virtual: true },
-);
+jest.mock('../../../../../src/core/database/prisma.service', () => ({
+  PrismaService: class {},
+}));
 jest.mock(
   'generated/prisma/client',
   () => ({ Prisma: { PrismaClientKnownRequestError: class extends Error {} } }),

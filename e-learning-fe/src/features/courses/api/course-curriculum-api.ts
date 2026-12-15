@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/api/client";
+import type { PaginationMeta } from "../types/course";
 
 export type CurriculumSection = {
   id: string;
@@ -15,7 +16,7 @@ export type CurriculumLesson = {
 
 export type CurriculumPage<T> = {
   data: T[];
-  meta: { hasNextPage: boolean };
+  meta: Pick<PaginationMeta, "hasNextPage" | "total">;
 };
 
 function curriculumPath(slug: string) {

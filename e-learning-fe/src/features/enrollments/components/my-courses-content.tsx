@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { CourseLevel } from "@/features/courses/types/course";
@@ -88,6 +88,11 @@ export function MyCoursesContent() {
   const [result, setResult] = useState<PaginatedEnrollments | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [requestedQuery, setRequestedQuery] = useState<string | null>(null);
+  const pendingRequest = useRef<{
+    accessToken: string;
+    queryKey: string;
+    result: Promise<PaginatedEnrollments>;
+  } | null>(null);
 
   const query = useMemo(
     () => parseMyCoursesQuery(searchParams),
@@ -105,7 +110,17 @@ export function MyCoursesContent() {
 
     let isMounted = true;
 
-    getMyEnrollments(query, accessToken)
+    let request = pendingRequest.current;
+    if (request?.accessToken !== accessToken || request.queryKey !== queryKey) {
+      request = {
+        accessToken,
+        queryKey,
+        result: getMyEnrollments(query, accessToken),
+      };
+      pendingRequest.current = request;
+    }
+
+    request.result
       .then((nextResult) => {
         if (isMounted) {
           setResult(nextResult);
@@ -125,6 +140,9 @@ export function MyCoursesContent() {
         setError("Unable to load your enrolled courses.");
       })
       .finally(() => {
+        if (pendingRequest.current === request) {
+          pendingRequest.current = null;
+        }
         if (isMounted) {
           setRequestedQuery(queryKey);
         }

@@ -38,6 +38,7 @@ export function getMyEnrollments(
     `/enrollments/me${buildMyEnrollmentsQueryString(query)}`,
     {
       accessToken,
+      cache: "no-store",
       method: "GET",
     },
   );

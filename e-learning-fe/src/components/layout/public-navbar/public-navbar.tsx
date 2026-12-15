@@ -107,15 +107,24 @@ export function PublicNavbar({
 
 function addRoleLinks(links: PublicNavLink[], role: UserRole) {
   if (role === "LEARNER") {
-    links = addLinkIfMissing(links, {
-      href: "/wishlist",
-      label: "Wishlist",
-    });
-    links = addLinkIfMissing(links, {
+    const myCourses = links.find(({ href }) => href === "/my-courses") ?? {
       href: "/my-courses",
       label: "My Courses",
-    });
-    return links;
+    };
+    const wishlist = links.find(({ href }) => href === "/wishlist") ?? {
+      href: "/wishlist",
+      label: "Wishlist",
+    };
+    const orderedLinks = links.filter(
+      ({ href }) => href !== myCourses.href && href !== wishlist.href,
+    );
+    const coursesIndex = orderedLinks.findIndex(
+      ({ href }) => href === "/courses",
+    );
+    const insertAt =
+      coursesIndex === -1 ? orderedLinks.length : coursesIndex + 1;
+    orderedLinks.splice(insertAt, 0, myCourses, wishlist);
+    return orderedLinks;
   }
 
   if (role === "INSTRUCTOR") {

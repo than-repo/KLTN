@@ -3,9 +3,11 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { WishlistToggleButton } from "@/features/wishlist/components/wishlist-toggle-button";
 import type { PublicCourse } from "../types/course";
+import type { CourseRating } from "../types/course-feedback";
 import { formatCourseDuration, formatCourseLevel } from "../utils/course-data";
 import { CourseImage } from "./course-image";
 import { CoursePrice } from "./course-price";
+import { CourseRatingLabel } from "./course-rating-label";
 import { InstructorLinks } from "./instructor-links";
 import styles from "./catalog.module.css";
 
@@ -14,6 +16,7 @@ type CourseCardProps = {
   compact?: boolean;
   headingLevel?: 2 | 3;
   layout?: "card" | "row";
+  rating?: CourseRating;
   thumbnailPolicy?: "catalog" | "uploaded";
 };
 
@@ -22,6 +25,7 @@ export function CourseCard({
   compact,
   headingLevel = compact ? 3 : 2,
   layout = "card",
+  rating,
   thumbnailPolicy = "catalog",
 }: CourseCardProps) {
   const uploadedOnly = thumbnailPolicy === "uploaded";
@@ -99,6 +103,12 @@ export function CourseCard({
       >
         {isRow ? <div className={styles.rowSummary}>{summary}</div> : summary}
         <div className="course-card__facts mt-4 grid gap-2 border-t border-border pt-4 text-sm leading-5 text-muted-foreground">
+          {rating && (
+            <div className="flex items-center justify-between gap-3">
+              <span>Rating</span>
+              <CourseRatingLabel {...rating} />
+            </div>
+          )}
           <div className="flex items-center justify-between gap-3">
             <span>Duration</span>
             <span className="text-foreground tabular-nums">

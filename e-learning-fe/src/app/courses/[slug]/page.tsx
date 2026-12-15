@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { PublicNavbar } from "@/components/layout/public-navbar/public-navbar";
 import { CourseDetail } from "@/features/courses/components/course-detail";
+import { CourseReviews } from "@/features/courses/components/course-reviews";
 import styles from "@/features/courses/components/course-detail.module.css";
 import {
   getPublicCourseBySlug,
@@ -75,7 +76,12 @@ export default async function CourseDetailPage({
           </a>
         }
       />
-      <main data-learning-course id="course-main" tabIndex={-1}>
+      <main
+        className={styles.page}
+        data-learning-course
+        id="course-main"
+        tabIndex={-1}
+      >
         <CourseDetail
           course={course}
           enrollmentNotice={
@@ -85,14 +91,22 @@ export default async function CourseDetailPage({
                 ? "You are already enrolled in this course."
                 : undefined
           }
-          enrollmentPanel={<EnrollmentCta course={course} />}
-          wishlistPanel={
-            <WishlistToggleButton
-              className={styles.wishlist}
+          enrollmentPanel={
+            <EnrollmentCta
               course={course}
-              showLabel
+              wishlistAction={
+                <WishlistToggleButton
+                  className={styles.wishlist}
+                  course={course}
+                  showLabel
+                />
+              }
             />
           }
+        />
+        <CourseReviews
+          courseSlug={course.slug}
+          searchParams={resolvedSearchParams}
         />
       </main>
       <FooterSection

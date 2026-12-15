@@ -5,17 +5,22 @@ import type {
   CategoryTreeNode,
   PublicCourse,
 } from "@/features/courses/types/course";
+import type { CourseRating } from "@/features/courses/types/course-feedback";
 import { CategorySection } from "./category-section";
 import { RoleSection } from "./role-section";
 import styles from "../home-page.module.css";
 
-type FeaturedCoursesSectionProps = {
-  categories: CategoryTreeNode[];
+type RatedCourses = {
   courses: PublicCourse[];
+  ratings: ReadonlyMap<string, CourseRating>;
+};
+
+type FeaturedCoursesSectionProps = RatedCourses & {
+  categories: CategoryTreeNode[];
   isUnavailable: boolean;
 };
 
-export function CoursesOnSaleSection({ courses }: { courses: PublicCourse[] }) {
+export function CoursesOnSaleSection({ courses, ratings }: RatedCourses) {
   if (!courses.length) return null;
 
   const firstRow = courses.slice(0, 3);
@@ -30,13 +35,13 @@ export function CoursesOnSaleSection({ courses }: { courses: PublicCourse[] }) {
     >
       <div className={`wrap ${styles.wrap}`}>
         <h2 id="courses-on-sale-title">Courses on Sale</h2>
-        <CourseRow courses={firstRow} />
+        <CourseRow courses={firstRow} ratings={ratings} />
         {remainingCourses.length > 0 && (
           <details className={styles.moreSaleCourses}>
             <summary className={styles.textLink}>
               More courses on sale <ChevronDown aria-hidden="true" size={16} />
             </summary>
-            <CourseRow courses={remainingCourses} />
+            <CourseRow courses={remainingCourses} ratings={ratings} />
           </details>
         )}
       </div>
@@ -48,6 +53,7 @@ export function FeaturedCoursesSection({
   categories,
   courses,
   isUnavailable,
+  ratings,
 }: FeaturedCoursesSectionProps) {
   const hasCourses = !isUnavailable && courses.length > 0;
   const firstRow = courses.slice(0, 3);
@@ -76,7 +82,7 @@ export function FeaturedCoursesSection({
             isUnavailable={isUnavailable}
           />
           {hasCourses ? (
-            <CourseRow courses={firstRow} />
+            <CourseRow courses={firstRow} ratings={ratings} />
           ) : (
             <div className={styles.courseState}>
               <LibraryBig aria-hidden="true" size={30} strokeWidth={1.5} />
@@ -102,7 +108,7 @@ export function FeaturedCoursesSection({
         >
           <div className={`wrap ${styles.wrap}`}>
             <h2 id="more-courses-title">More recent courses</h2>
-            <CourseRow courses={secondRow} />
+            <CourseRow courses={secondRow} ratings={ratings} />
             <div className={styles.catalogRoles}>
               <RoleSection />
             </div>
@@ -113,7 +119,7 @@ export function FeaturedCoursesSection({
   );
 }
 
-function CourseRow({ courses }: { courses: PublicCourse[] }) {
+function CourseRow({ courses, ratings }: RatedCourses) {
   return (
     <div className={styles.courseGrid}>
       {courses.map((course) => (
@@ -121,6 +127,7 @@ function CourseRow({ courses }: { courses: PublicCourse[] }) {
           compact
           course={course}
           key={course.id}
+          rating={ratings.get(course.id)}
           thumbnailPolicy="uploaded"
         />
       ))}

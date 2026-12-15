@@ -4,29 +4,22 @@ import type { ReactNode } from "react";
 
 import { LearningSpotlight } from "@/components/layout/learning-spotlight";
 import type { PublicCourse } from "../types/course";
-import {
-  formatCourseDuration,
-  formatCourseLanguage,
-  formatCourseLevel,
-} from "../utils/course-data";
+import { CourseFacts } from "./course-facts";
 import { CourseImage } from "./course-image";
 import { CoursePrice } from "./course-price";
 import { CourseCurriculumOutline } from "./course-curriculum-outline";
-import { InstructorLinks } from "./instructor-links";
 import styles from "./course-detail.module.css";
 
 type CourseDetailProps = {
   course: PublicCourse;
   enrollmentNotice?: string;
   enrollmentPanel?: ReactNode;
-  wishlistPanel?: ReactNode;
 };
 
 export function CourseDetail({
   course,
   enrollmentNotice,
   enrollmentPanel,
-  wishlistPanel,
 }: CourseDetailProps) {
   const categories = course.categories?.slice(0, 3) ?? [];
   const outcomes = course.whatYouWillLearn ?? [];
@@ -47,6 +40,17 @@ export function CourseDetail({
               </Link>
               <h1 id="course-title">{course.title}</h1>
               <p className={styles.summary}>{course.shortDescription}</p>
+              {categories.length > 0 && (
+                <ul
+                  className={styles.categories}
+                  aria-label="Course categories"
+                >
+                  {categories.map((category) => (
+                    <li key={category.id}>{category.name}</li>
+                  ))}
+                </ul>
+              )}
+              <CourseFacts course={course} />
             </div>
 
             <aside
@@ -65,47 +69,15 @@ export function CourseDetail({
                   </p>
                 )}
                 {enrollmentPanel}
-                {wishlistPanel}
+                <a
+                  className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:underline"
+                  href="#course-reviews"
+                >
+                  Read learner reviews
+                </a>
               </div>
               <CourseImage course={course} uploadedOnly />
             </aside>
-            <div className={styles.keyDetails}>
-              {categories.length > 0 && (
-                <ul
-                  className={styles.categories}
-                  aria-label="Course categories"
-                >
-                  {categories.map((category) => (
-                    <li key={category.id}>{category.name}</li>
-                  ))}
-                </ul>
-              )}
-              <dl className={styles.facts}>
-                <CourseFact label="Level">
-                  {formatCourseLevel(course.level)}
-                </CourseFact>
-                <CourseFact label="Duration">
-                  {formatCourseDuration(course.durationInMinutes)}
-                </CourseFact>
-                <CourseFact label="Language">
-                  {formatCourseLanguage(course.language)}
-                </CourseFact>
-                <CourseFact label="Certificate">
-                  {course.certificateEnabled ? "Included" : "Not included"}
-                </CourseFact>
-              </dl>
-              <dl className={styles.instructors}>
-                <CourseFact
-                  label={
-                    course.instructors && course.instructors.length > 1
-                      ? "Instructors"
-                      : "Instructor"
-                  }
-                >
-                  <InstructorLinks instructors={course.instructors ?? []} />
-                </CourseFact>
-              </dl>
-            </div>
           </LearningSpotlight>
         </div>
       </section>
@@ -150,38 +122,12 @@ export function CourseDetail({
               </div>
             )}
           </div>
-          <section
-            aria-labelledby="course-curriculum"
-            className="mt-8 grid gap-4"
-          >
-            <h3 className="text-xl font-semibold" id="course-curriculum">
-              Course curriculum
-            </h3>
-            <CourseCurriculumOutline
-              courseSlug={course.slug}
-              key={course.slug}
-            />
-          </section>
+          <CourseCurriculumOutline courseSlug={course.slug} key={course.slug} />
           <a className={styles.overviewLink} href="#enrollment-options">
             View enrollment options
           </a>
         </div>
       </section>
     </>
-  );
-}
-
-function CourseFact({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
   );
 }

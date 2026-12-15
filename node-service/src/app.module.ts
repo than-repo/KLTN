@@ -16,6 +16,7 @@ import vnpayConfig from './config/vnpay.config';
 import { AssessmentsModule } from './features/assessments/assessments.module';
 import { SkillModule } from './features/skill/skill.module';
 import { BktModule } from './features/bkt/bkt.module';
+import { FeedbackModule } from './features/feedback/feedback.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { BktModule } from './features/bkt/bkt.module';
     LearningModule,
     PaymentsModule,
     AssessmentsModule,
+    FeedbackModule,
     SkillModule,
     BktModule,
   ],

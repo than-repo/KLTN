@@ -5,7 +5,6 @@ import { LearningProgressRepository } from '../../learning/repositories/learning
 import type {
   CertificationScope,
   CertificationSession,
-  CourseFeedbackInput,
   EvaluateCourseCertification,
   ICourseCertificationRepository,
 } from '../interfaces/course-certification.repository.interface';
@@ -141,27 +140,5 @@ export class CourseCertificationRepository implements ICourseCertificationReposi
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
     );
-  }
-
-  async saveFeedback(
-    { courseId, learnerId }: CertificationScope,
-    { rating, comment }: CourseFeedbackInput,
-  ): Promise<boolean> {
-    const scope = { courseId, learnerId };
-    const feedback = { rating, comment: comment ?? null };
-    return this.prisma.$transaction(async (tx) => {
-      const [enrollment] = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM enrollments
-        WHERE courseId = ${courseId} AND userId = ${learnerId}
-        FOR UPDATE
-      `;
-      if (!enrollment) return false;
-      await tx.learnerCourseFeedback.upsert({
-        where: { courseId_learnerId: scope },
-        create: { ...scope, ...feedback },
-        update: feedback,
-      });
-      return true;
-    });
   }
 }

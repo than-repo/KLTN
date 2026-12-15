@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/api/client";
+import type { FeedbackPublication } from "@/features/courses/types/course-feedback";
 
 export type Certificate = {
   id: string;
@@ -32,7 +33,7 @@ export function getCertification(
 export function submitCertificateFeedback(
   accessToken: string,
   courseId: string,
-  body: { rating: number; comment?: string },
+  body: { rating: number; comment?: string; publication?: FeedbackPublication },
 ) {
   return apiRequest<Certification>(`${coursePath(courseId)}/feedback`, {
     accessToken,

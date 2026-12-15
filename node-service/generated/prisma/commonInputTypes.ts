@@ -738,6 +738,23 @@ export type EnumCourseCertificateLevelWithAggregatesFilter<$PrismaModel = never>
   _max?: Prisma.NestedEnumCourseCertificateLevelFilter<$PrismaModel>
 }
 
+export type EnumFeedbackPublicationFilter<$PrismaModel = never> = {
+  equals?: $Enums.FeedbackPublication | Prisma.EnumFeedbackPublicationFieldRefInput<$PrismaModel>
+  in?: $Enums.FeedbackPublication[]
+  notIn?: $Enums.FeedbackPublication[]
+  not?: Prisma.NestedEnumFeedbackPublicationFilter<$PrismaModel> | $Enums.FeedbackPublication
+}
+
+export type EnumFeedbackPublicationWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FeedbackPublication | Prisma.EnumFeedbackPublicationFieldRefInput<$PrismaModel>
+  in?: $Enums.FeedbackPublication[]
+  notIn?: $Enums.FeedbackPublication[]
+  not?: Prisma.NestedEnumFeedbackPublicationWithAggregatesFilter<$PrismaModel> | $Enums.FeedbackPublication
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFeedbackPublicationFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFeedbackPublicationFilter<$PrismaModel>
+}
+
 export type EnumPaymentMethodFilter<$PrismaModel = never> = {
   equals?: $Enums.PaymentMethod | Prisma.EnumPaymentMethodFieldRefInput<$PrismaModel>
   in?: $Enums.PaymentMethod[]
@@ -1452,6 +1469,23 @@ export type NestedEnumCourseCertificateLevelWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCourseCertificateLevelFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCourseCertificateLevelFilter<$PrismaModel>
+}
+
+export type NestedEnumFeedbackPublicationFilter<$PrismaModel = never> = {
+  equals?: $Enums.FeedbackPublication | Prisma.EnumFeedbackPublicationFieldRefInput<$PrismaModel>
+  in?: $Enums.FeedbackPublication[]
+  notIn?: $Enums.FeedbackPublication[]
+  not?: Prisma.NestedEnumFeedbackPublicationFilter<$PrismaModel> | $Enums.FeedbackPublication
+}
+
+export type NestedEnumFeedbackPublicationWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FeedbackPublication | Prisma.EnumFeedbackPublicationFieldRefInput<$PrismaModel>
+  in?: $Enums.FeedbackPublication[]
+  notIn?: $Enums.FeedbackPublication[]
+  not?: Prisma.NestedEnumFeedbackPublicationWithAggregatesFilter<$PrismaModel> | $Enums.FeedbackPublication
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFeedbackPublicationFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFeedbackPublicationFilter<$PrismaModel>
 }
 
 export type NestedEnumPaymentMethodFilter<$PrismaModel = never> = {

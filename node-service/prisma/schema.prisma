@@ -501,19 +501,28 @@ model CourseCertificate {
   @@map("course_certificates")
 }
 
+enum FeedbackPublication {
+  PRIVATE
+  ANONYMOUS
+  IDENTIFIED
+}
+
 model LearnerCourseFeedback {
   courseId    String
   learnerId   String
   rating      Int
-  comment     String?  @db.Text
-  submittedAt DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  comment     String?             @db.Text
+  publication FeedbackPublication @default(PRIVATE)
+  isHidden    Boolean             @default(false)
+  submittedAt DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
 
   course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
   learner User   @relation(fields: [learnerId], references: [id], onDelete: Cascade)
 
   @@id([courseId, learnerId])
   @@index([learnerId])
+  @@index([courseId, isHidden, submittedAt])
   @@map("learner_course_feedback")
 }
 

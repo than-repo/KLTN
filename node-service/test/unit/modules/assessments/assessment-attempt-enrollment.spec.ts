@@ -10,11 +10,9 @@ jest.mock(
   () => jest.requireActual('../../../../generated/prisma/enums'),
   { virtual: true },
 );
-jest.mock(
-  'src/core/database/prisma.service',
-  () => ({ PrismaService: class {} }),
-  { virtual: true },
-);
+jest.mock('../../../../src/core/database/prisma.service', () => ({
+  PrismaService: class {},
+}));
 
 import { EnrollmentStatus } from 'generated/prisma/enums';
 import { AttemptRepository } from '../../../../src/features/assessments/repositories/attempt.repository';

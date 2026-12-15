@@ -7,11 +7,9 @@ jest.mock(
   { virtual: true },
 );
 jest.mock('generated/prisma/client', () => ({ Prisma: {} }), { virtual: true });
-jest.mock(
-  'src/core/database/prisma.service',
-  () => ({ PrismaService: class {} }),
-  { virtual: true },
-);
+jest.mock('../../../../src/core/database/prisma.service', () => ({
+  PrismaService: class {},
+}));
 
 import {
   BadRequestException,

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { BookOpenText, ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
   getCurriculumLessons,
@@ -8,6 +8,7 @@ import {
   type CurriculumPage,
   type CurriculumSection,
 } from "../api/course-curriculum-api";
+import styles from "./course-curriculum-outline.module.css";
 
 export function CourseCurriculumOutline({
   courseSlug,
@@ -20,53 +21,82 @@ export function CourseCurriculumOutline({
     [courseSlug],
   );
   const pages = useCurriculumPages(load);
+  const lessonCount = pages.items.reduce(
+    (total, section) => total + section.lessonCount,
+    0,
+  );
 
   return (
-    <div className="grid gap-2">
-      {pages.items.map((section) => (
-        <CurriculumSectionRow
-          courseSlug={courseSlug}
-          key={section.id}
-          section={section}
-        />
-      ))}
+    <section aria-labelledby="course-curriculum" className={styles.curriculum}>
+      <div className={styles.heading}>
+        <h3 id="course-curriculum">Course curriculum</h3>
+        {pages.total > 0 && (
+          <p className={styles.totals}>
+            <span>
+              {pages.total} {pages.total === 1 ? "section" : "sections"}
+            </span>
+            {pages.items.length === pages.total && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}
+                </span>
+              </>
+            )}
+          </p>
+        )}
+      </div>
+      {pages.items.length > 0 && (
+        <ol className={styles.sections} role="list">
+          {pages.items.map((section, index) => (
+            <li key={section.id}>
+              <CurriculumSectionRow
+                courseSlug={courseSlug}
+                position={index + 1}
+                section={section}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
       <PageControls {...pages.controls} moreLabel="Load more sections" />
       {pages.empty && (
-        <p className="text-sm text-muted-foreground">
-          The course outline is empty.
-        </p>
+        <p className={styles.state}>The course outline is empty.</p>
       )}
-    </div>
+    </section>
   );
 }
 
 function CurriculumSectionRow({
   courseSlug,
+  position,
   section,
 }: {
   courseSlug: string;
+  position: number;
   section: CurriculumSection;
 }) {
   const [opened, setOpened] = useState(false);
 
   return (
     <details
-      className="group rounded-lg border border-border bg-card"
+      className={styles.section}
       onToggle={(event) => {
         if (event.currentTarget.open) setOpened(true);
       }}
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
-        <span className="font-semibold">{section.title}</span>
-        <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
-          {section.lessonCount}{" "}
-          {section.lessonCount === 1 ? "lesson" : "lessons"}
-          <ChevronDown
-            aria-hidden="true"
-            className="group-open:rotate-180"
-            size={16}
-          />
+      <summary className={styles.sectionSummary}>
+        <span className={styles.position} aria-hidden="true">
+          {String(position).padStart(2, "0")}
         </span>
+        <span className={styles.sectionLabel}>
+          <span className={styles.sectionTitle}>{section.title}</span>
+          <span className={styles.sectionCount}>
+            {section.lessonCount}{" "}
+            {section.lessonCount === 1 ? "lesson" : "lessons"}
+          </span>
+        </span>
+        <ChevronDown aria-hidden="true" className={styles.chevron} size={18} />
       </summary>
       {opened && (
         <CurriculumLessonList courseSlug={courseSlug} sectionId={section.id} />
@@ -90,19 +120,20 @@ function CurriculumLessonList({
   const pages = useCurriculumPages(load);
 
   return (
-    <div className="grid gap-2 border-t border-border px-4 py-3">
+    <div className={styles.lessonPanel}>
       {pages.items.length > 0 && (
-        <ol className="grid gap-2 text-sm">
+        <ol className={styles.lessons} role="list">
           {pages.items.map((lesson) => (
-            <li key={lesson.id}>{lesson.title}</li>
+            <li key={lesson.id}>
+              <BookOpenText aria-hidden="true" size={16} strokeWidth={1.7} />
+              <span>{lesson.title}</span>
+            </li>
           ))}
         </ol>
       )}
       <PageControls {...pages.controls} moreLabel="Load more lessons" />
       {pages.empty && (
-        <p className="text-sm text-muted-foreground">
-          This section has no lessons.
-        </p>
+        <p className={styles.state}>This section has no lessons.</p>
       )}
     </div>
   );
@@ -116,6 +147,7 @@ function useCurriculumPages<T extends { id: string }>(
     request: typeof request;
     items: T[];
     hasNextPage: boolean;
+    total: number;
     error: boolean;
   }>();
   const pending = result?.request !== request;
@@ -136,6 +168,7 @@ function useCurriculumPages<T extends { id: string }>(
             request,
             items: [...items.values()],
             hasNextPage: meta.hasNextPage,
+            total: meta.total,
             error: false,
           };
         });
@@ -146,6 +179,7 @@ function useCurriculumPages<T extends { id: string }>(
             request,
             items: previous?.items ?? [],
             hasNextPage: previous?.hasNextPage ?? false,
+            total: previous?.total ?? 0,
             error: true,
           }));
       },
@@ -156,6 +190,7 @@ function useCurriculumPages<T extends { id: string }>(
   const items = result?.items ?? [];
   return {
     items,
+    total: result?.total ?? 0,
     empty: !pending && !result?.error && items.length === 0,
     controls: {
       pending,
@@ -182,7 +217,7 @@ function PageControls({
 }) {
   if (pending)
     return (
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className={styles.state} role="status">
         Loading outline…
       </p>
     );
@@ -195,11 +230,7 @@ function PageControls({
           The outline could not be loaded.
         </p>
       )}
-      <button
-        className="min-h-11 px-2 text-sm font-semibold text-primary underline"
-        onClick={onLoad}
-        type="button"
-      >
+      <button className={styles.loadMore} onClick={onLoad} type="button">
         {error ? "Try again" : moreLabel}
       </button>
     </div>

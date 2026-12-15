@@ -16,11 +16,9 @@ jest.mock(
   { virtual: true },
 );
 
-jest.mock(
-  'src/core/database/prisma.service',
-  () => ({ PrismaService: class PrismaService {} }),
-  { virtual: true },
-);
+jest.mock('../../../../src/core/database/prisma.service', () => ({
+  PrismaService: class {},
+}));
 
 jest.mock(
   'src/features/skill/repositories/skill.repository',

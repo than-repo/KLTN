@@ -6,6 +6,7 @@ import {
   PaymentStatus,
 } from 'generated/prisma/enums';
 import { PrismaService } from 'src/core/database/prisma.service';
+import { courseLessonCompletionQuery } from '../../learning/repositories/course-lesson-completion.query';
 import type {
   CountMyEnrollmentsParams,
   EnrollableCourseModel,
@@ -214,21 +215,61 @@ export class EnrollmentRepository implements IEnrollmentRepository {
   async findManyByUser(
     params: FindMyEnrollmentsParams,
   ): Promise<EnrollmentModel[]> {
+    const orderBy = this.myEnrollmentsOrderBy(params);
+    const calculateBeforePaging =
+      Boolean(params.progress) || params.sortField === 'progressPercentage';
+    const candidates = this.myEnrollmentCandidates(params);
+    const pagination = Prisma.sql`LIMIT ${params.limit} OFFSET ${params.offset}`;
+    const scope = calculateBeforePaging
+      ? candidates
+      : Prisma.sql`${candidates} ${orderBy} ${pagination}`;
+
+    const page = await this.prisma.$queryRaw<
+      { enrollmentId: string; progressPercentage: number }[]
+    >(Prisma.sql`
+      ${this.myEnrollmentProgress(scope)}
+      SELECT enrollmentId, progressPercentage FROM enrollment_progress
+      ${this.myEnrollmentProgressFilter(params.progress)}
+      ${orderBy}
+      ${calculateBeforePaging ? pagination : Prisma.empty}
+    `);
+    if (page.length === 0) return [];
+
     const enrollments = await this.prisma.enrollment.findMany({
-      where: this.buildMyEnrollmentsWhere(params),
-      orderBy: this.buildMyEnrollmentsOrderBy(params),
-      take: params.limit,
-      skip: params.offset,
+      where: {
+        ...this.buildVisibleEnrollmentWhere(params.userId),
+        id: { in: page.map(({ enrollmentId }) => enrollmentId) },
+      },
       include: enrollmentInclude,
     });
 
-    return enrollments.map((enrollment) => this.toEnrollmentModel(enrollment));
+    const enrollmentsById = new Map(
+      enrollments.map((enrollment) => [enrollment.id, enrollment]),
+    );
+    return page.flatMap(({ enrollmentId, progressPercentage }) => {
+      const enrollment = enrollmentsById.get(enrollmentId);
+      return enrollment
+        ? [
+            {
+              ...this.toEnrollmentModel(enrollment),
+              progressPercentage: Number(progressPercentage),
+            },
+          ]
+        : [];
+    });
   }
 
   async countByUser(params: CountMyEnrollmentsParams): Promise<number> {
-    return this.prisma.enrollment.count({
-      where: this.buildMyEnrollmentsWhere(params),
-    });
+    const candidates = this.myEnrollmentCandidates(params);
+    const query = params.progress
+      ? Prisma.sql`
+          ${this.myEnrollmentProgress(candidates)}
+          SELECT COUNT(*) AS total FROM enrollment_progress
+          ${this.myEnrollmentProgressFilter(params.progress)}
+        `
+      : Prisma.sql`SELECT COUNT(*) AS total FROM (${candidates}) AS enrollments`;
+    const [result] = await this.prisma.$queryRaw<{ total: bigint }[]>(query);
+    return Number(result?.total ?? 0);
   }
 
   private async createEnrollment(
@@ -360,95 +401,72 @@ export class EnrollmentRepository implements IEnrollmentRepository {
     };
   }
 
-  private buildMyEnrollmentsWhere(
-    params: CountMyEnrollmentsParams,
-  ): Prisma.EnrollmentWhereInput {
-    const where = this.buildVisibleEnrollmentWhere(params.userId);
-
-    if (params.status) {
-      where.status = params.status;
-    }
-
-    if (params.progress === 'not-started') {
-      where.progressPercentage = 0;
-      where.certificate = null;
-    }
-
-    if (params.progress === 'in-progress') {
-      where.certificate = null;
-      where.progressPercentage = {
-        gt: 0,
-        lt: 100,
-      };
-    }
-
-    if (params.progress === 'completed') {
-      where.OR = [
-        { progressPercentage: { gte: 100 } },
-        { certificate: { isNot: null } },
-      ];
-    }
-
-    const courseFilters: Prisma.CourseWhereInput[] = [];
-
-    if (params.level) {
-      courseFilters.push({
-        level: params.level,
-      });
-    }
-
-    if (params.search) {
-      courseFilters.push({
-        OR: [
-          {
-            title: {
-              contains: params.search,
-            },
-          },
-          {
-            shortDescription: {
-              contains: params.search,
-            },
-          },
-        ],
-      });
-    }
-
-    if (courseFilters.length === 1) {
-      where.course = courseFilters[0];
-    }
-
-    if (courseFilters.length > 1) {
-      where.course = {
-        AND: courseFilters,
-      };
-    }
-
-    return where;
+  private myEnrollmentCandidates(params: CountMyEnrollmentsParams): Prisma.Sql {
+    const search = params.search ? `%${params.search}%` : undefined;
+    return Prisma.sql`
+      SELECT e.id AS enrollmentId, e.userId AS learnerId, e.courseId,
+        e.enrolledAt, c.title, certificate.id IS NOT NULL AS hasCertificate,
+        CASE
+          WHEN certificate.id IS NULL AND e.status IN ('ACTIVE', 'COMPLETED')
+            AND c.status = 'PUBLISHED' AND c.isActive = TRUE AND c.deletedAt IS NULL
+          THEN NULL
+          ELSE e.progressPercentage
+        END AS savedProgress
+      FROM enrollments AS e
+      JOIN courses AS c ON c.id = e.courseId
+      LEFT JOIN course_certificates AS certificate ON certificate.enrollmentId = e.id
+      WHERE e.userId = ${params.userId} AND e.isActive = TRUE AND e.deletedAt IS NULL
+        ${params.status ? Prisma.sql`AND e.status = ${params.status}` : Prisma.empty}
+        ${params.level ? Prisma.sql`AND c.level = ${params.level}` : Prisma.empty}
+        ${search ? Prisma.sql`AND (c.title LIKE ${search} OR c.shortDescription LIKE ${search})` : Prisma.empty}
+    `;
   }
 
-  private buildMyEnrollmentsOrderBy(
-    params: FindMyEnrollmentsParams,
-  ): Prisma.EnrollmentOrderByWithRelationInput {
-    const direction = params.sortDirection ?? 'desc';
+  private myEnrollmentProgress(candidates: Prisma.Sql): Prisma.Sql {
+    const liveEnrollments = Prisma.sql`
+      SELECT enrollmentId, courseId, learnerId FROM candidates WHERE savedProgress IS NULL
+    `;
+    return Prisma.sql`
+      WITH candidates AS (${candidates}),
+      lesson_completion AS (${courseLessonCompletionQuery(liveEnrollments)}),
+      lesson_totals AS (
+        SELECT enrollmentId, COUNT(*) AS totalLessons, SUM(isComplete) AS completedLessons
+        FROM lesson_completion GROUP BY enrollmentId
+      ),
+      enrollment_progress AS (
+        SELECT candidates.*,
+          COALESCE(savedProgress, 100e0 * completedLessons / NULLIF(totalLessons, 0), 0)
+            AS progressPercentage
+        FROM candidates LEFT JOIN lesson_totals USING (enrollmentId)
+      )
+    `;
+  }
 
-    if (params.sortField === 'title') {
-      return {
-        course: {
-          title: direction,
-        },
-      };
+  private myEnrollmentProgressFilter(
+    progress: CountMyEnrollmentsParams['progress'],
+  ): Prisma.Sql {
+    switch (progress) {
+      case 'not-started':
+        return Prisma.sql`WHERE progressPercentage = 0 AND hasCertificate = FALSE`;
+      case 'in-progress':
+        return Prisma.sql`WHERE progressPercentage > 0 AND progressPercentage < 100 AND hasCertificate = FALSE`;
+      case 'completed':
+        return Prisma.sql`WHERE progressPercentage >= 100 OR hasCertificate = TRUE`;
+      default:
+        return Prisma.empty;
     }
+  }
 
-    if (params.sortField === 'progressPercentage') {
-      return {
-        progressPercentage: direction,
-      };
-    }
-
-    return {
-      enrolledAt: direction,
-    };
+  private myEnrollmentsOrderBy(params: FindMyEnrollmentsParams): Prisma.Sql {
+    const direction =
+      params.sortDirection === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+    const column =
+      params.sortField === 'progressPercentage'
+        ? Prisma.sql`progressPercentage`
+        : params.sortField === 'title'
+          ? Prisma.sql`title`
+          : Prisma.sql`enrolledAt`;
+    return Prisma.sql`ORDER BY ${column} ${direction}, enrollmentId ASC`;
   }
 
   private isCurrentEnrollment(enrollment: Enrollment): boolean {

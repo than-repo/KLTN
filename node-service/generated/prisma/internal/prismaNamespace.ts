@@ -3486,6 +3486,8 @@ export const LearnerCourseFeedbackScalarFieldEnum = {
   learnerId: 'learnerId',
   rating: 'rating',
   comment: 'comment',
+  publication: 'publication',
+  isHidden: 'isHidden',
   submittedAt: 'submittedAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4206,6 +4208,13 @@ export type EnumEnrollmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
  */
 export type EnumCourseCertificateLevelFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CourseCertificateLevel'>
     
+
+
+/**
+ * Reference to a field of type 'FeedbackPublication'
+ */
+export type EnumFeedbackPublicationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackPublication'>
+
 
 
 /**

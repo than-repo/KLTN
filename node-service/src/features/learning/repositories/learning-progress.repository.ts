@@ -12,6 +12,7 @@ import type {
   SavePlaybackInput,
   VisitWriteResult,
 } from '../interfaces/learning-progress.repository.interface';
+import { courseLessonCompletionQuery } from './course-lesson-completion.query';
 
 @Injectable()
 export class LearningProgressRepository implements ILearningProgressRepository {
@@ -65,49 +66,26 @@ export class LearningProgressRepository implements ILearningProgressRepository {
   }
 
   static async readCourseLessons(
-    db: Pick<Prisma.TransactionClient, 'lesson'>,
+    db: Pick<Prisma.TransactionClient, '$queryRaw'>,
     courseId: string,
     learnerId: string,
     enrollmentId: string,
   ): Promise<LessonProgressRecord[]> {
-    const lessons = await db.lesson.findMany({
-      where: this.visibleLessons(courseId),
-      orderBy: [
-        { section: { sectionIndex: 'asc' } },
-        { lessonIndex: 'asc' },
-        { id: 'asc' },
-      ],
-      select: {
-        id: true,
-        skills: {
-          where: { courseId, isActive: true, deletedAt: null },
-          select: {
-            learnerAdaptiveLists: {
-              where: { learnerId, courseId, lastOkayAt: { not: null } },
-              select: { skillId: true },
-            },
-          },
-        },
-        learnerCompletions: {
-          where: { learnerId },
-          select: { lastCompletedAt: true },
-        },
-        progress: {
-          where: { enrollmentId },
-          select: { completedAt: true, lastOpenedAt: true },
-        },
-      },
-    });
-    return lessons.map(({ id, skills, learnerCompletions, progress }) => ({
-      id,
-      skills: skills.map(({ learnerAdaptiveLists }) => ({
-        attained: learnerAdaptiveLists.length > 0,
-      })),
-      completedAt:
-        learnerCompletions[0]?.lastCompletedAt ??
-        progress[0]?.completedAt ??
-        null,
-      lastOpenedAt: progress[0]?.lastOpenedAt ?? null,
+    const enrollment = Prisma.sql`
+      SELECT id AS enrollmentId, courseId, userId AS learnerId
+      FROM enrollments
+      WHERE id = ${enrollmentId} AND courseId = ${courseId} AND userId = ${learnerId}
+    `;
+    const lessons = await db.$queryRaw<
+      { id: string; lastOpenedAt: Date | null; isComplete: number | bigint }[]
+    >`
+      SELECT id, isComplete, lastOpenedAt
+      FROM (${courseLessonCompletionQuery(enrollment)}) AS lessons
+      ORDER BY sectionIndex, lessonIndex, id
+    `;
+    return lessons.map((lesson) => ({
+      ...lesson,
+      isComplete: Number(lesson.isComplete) === 1,
     }));
   }
 

@@ -16,11 +16,9 @@ jest.mock(
   }),
   { virtual: true },
 );
-jest.mock(
-  'src/core/database/prisma.service',
-  () => ({ PrismaService: class {} }),
-  { virtual: true },
-);
+jest.mock('../../../../../src/core/database/prisma.service', () => ({
+  PrismaService: class {},
+}));
 
 import {
   ConflictException,

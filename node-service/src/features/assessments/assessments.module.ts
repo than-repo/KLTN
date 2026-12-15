@@ -86,6 +86,10 @@ import { COURSE_CERTIFICATION_REPOSITORY } from './interfaces/course-certificati
     LearnerCourseCertificationController,
     InstructorQuestionBankController,
   ],
-  exports: [AssessmentQuestionsService, AssessmentAccessService],
+  exports: [
+    AssessmentQuestionsService,
+    AssessmentAccessService,
+    CourseCertificationService,
+  ],
 })
 export class AssessmentsModule {}

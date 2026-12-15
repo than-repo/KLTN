@@ -4,6 +4,7 @@ import type { RefObject } from "react";
 
 import type { CourseStreak } from "../../api/adaptive-learning-api";
 import type { LearningCourseProgress } from "../../types/learning-course";
+import { getDisplayedCourseProgress } from "../../utils/course-progress";
 import styles from "../learning-workspace.module.css";
 
 type LearningTopBarProps = {
@@ -106,10 +107,7 @@ export function CourseProgressSummary({
     );
   }
 
-  const percentage =
-    progress.progressPercentage >= 100
-      ? 100
-      : Math.min(99, Math.round(progress.progressPercentage));
+  const percentage = getDisplayedCourseProgress(progress.progressPercentage);
 
   return (
     <div className={styles.courseProgress}>

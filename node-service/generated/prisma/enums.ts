@@ -217,6 +217,15 @@ export const CourseCertificateLevel = {
 export type CourseCertificateLevel = (typeof CourseCertificateLevel)[keyof typeof CourseCertificateLevel]
 
 
+export const FeedbackPublication = {
+  PRIVATE: 'PRIVATE',
+  ANONYMOUS: 'ANONYMOUS',
+  IDENTIFIED: 'IDENTIFIED'
+} as const
+
+export type FeedbackPublication = (typeof FeedbackPublication)[keyof typeof FeedbackPublication]
+
+
 export const PaymentMethod = {
   VNPAY: 'VNPAY',
   SIMULATION: 'SIMULATION',

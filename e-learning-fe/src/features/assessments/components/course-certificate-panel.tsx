@@ -67,12 +67,17 @@ function LearnerCertificatePanel({
     event.preventDefault();
     if (submitting) return;
     const form = new FormData(event.currentTarget);
+    const publication = form.get("publication");
     setSubmitting(true);
     setSubmitError(null);
     try {
       const updated = await submitCertificateFeedback(accessToken, courseId, {
         rating: Number(form.get("rating")),
         comment: String(form.get("comment") ?? "").trim() || undefined,
+        publication:
+          publication === "ANONYMOUS" || publication === "IDENTIFIED"
+            ? publication
+            : undefined,
       });
       setCertification(updated);
     } catch (error) {

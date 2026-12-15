@@ -1,9 +1,4 @@
-import {
-  ForbiddenException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { summarizeLessonProgress } from '../../learning/utils/lesson-completion';
 import {
@@ -16,7 +11,6 @@ import {
   type CertificationScope,
   type CertificationSession,
   type CertificateQuizResult,
-  type CourseFeedbackInput,
   type ICourseCertificationRepository,
 } from '../interfaces/course-certification.repository.interface';
 
@@ -113,17 +107,6 @@ export class CourseCertificationService {
       scope,
       evaluateCourseCertification,
     );
-    return this.getStatus(scope);
-  }
-
-  async submitFeedback(
-    scope: CertificationScope,
-    input: CourseFeedbackInput,
-  ): Promise<LearnerCertificationDto> {
-    const certificate = await this.repository.findCertificate(scope);
-    if (!certificate || !(await this.repository.saveFeedback(scope, input))) {
-      throw new NotFoundException('Course certificate not found.');
-    }
     return this.getStatus(scope);
   }
 }

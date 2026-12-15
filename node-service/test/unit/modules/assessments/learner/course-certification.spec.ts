@@ -12,9 +12,8 @@ import {
 function session(progress: number, quizzes: CertificateQuizResult[] = []) {
   const lessons = Array.from({ length: 100 }, (_, index) => ({
     id: String(index),
-    skills: [],
+    isComplete: index < progress,
     lastOpenedAt: null,
-    completedAt: index < progress ? new Date(0) : null,
   }));
   const checks: jest.Mocked<CertificationSession> = {
     getLessons: jest.fn().mockResolvedValue(lessons),
@@ -114,7 +113,6 @@ describe('Certificate feedback gate', () => {
   const createRepository = (): jest.Mocked<ICourseCertificationRepository> => ({
     findCertificate: jest.fn().mockResolvedValue(certificate),
     withIssuanceSession: jest.fn(),
-    saveFeedback: jest.fn().mockResolvedValue(true),
   });
 
   it('withholds certificate data until feedback has been saved', async () => {
@@ -125,32 +123,13 @@ describe('Certificate feedback gate', () => {
       certificate: null,
     });
 
-    repository.findCertificate
-      .mockResolvedValueOnce(certificate)
-      .mockResolvedValueOnce({
-        ...certificate,
-        feedbackSubmitted: true,
-      });
-    await expect(
-      service.submitFeedback(scope, { rating: 4 }),
-    ).resolves.toMatchObject({
+    repository.findCertificate.mockResolvedValueOnce({
+      ...certificate,
+      feedbackSubmitted: true,
+    });
+    await expect(service.getStatus(scope)).resolves.toMatchObject({
       status: 'ISSUED',
       certificate: { id: certificate.id, level: 'GOOD' },
     });
-    expect(repository.findCertificate).toHaveBeenCalledWith(scope);
-    expect(repository.saveFeedback).toHaveBeenCalledWith(scope, {
-      rating: 4,
-    });
-  });
-
-  it('does not allow feedback without a certificate in the learner’s scope', async () => {
-    const repository = createRepository();
-    repository.findCertificate.mockResolvedValue(null);
-    await expect(
-      new CourseCertificationService(repository).submitFeedback(scope, {
-        rating: 5,
-      }),
-    ).rejects.toThrow('Course certificate not found');
-    expect(repository.saveFeedback).not.toHaveBeenCalled();
   });
 });

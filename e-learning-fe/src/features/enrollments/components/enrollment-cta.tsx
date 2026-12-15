@@ -2,33 +2,41 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import type { PublicCourse } from "@/features/courses/types/course";
 import { ApiError } from "@/lib/api/client";
 
 import { getCourseEnrollmentStatus } from "../api/enrollment-api";
-import type { EnrollmentStatusResult } from "../types/enrollment";
 
 type EnrollmentCtaProps = {
   course: PublicCourse;
+  wishlistAction?: ReactNode;
 };
 
-export function EnrollmentCta({ course }: EnrollmentCtaProps) {
+type EnrollmentCheck = {
+  accessToken: string;
+  courseId: string;
+  outcome: "enrolled" | "not-enrolled" | "error";
+};
+
+export function EnrollmentCta({ course, wishlistAction }: EnrollmentCtaProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { accessToken, status, user } = useAuth();
-  const [enrollmentStatus, setEnrollmentStatus] =
-    useState<EnrollmentStatusResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [check, setCheck] = useState<EnrollmentCheck | null>(null);
   const paymentHref = `/courses/${course.slug}/payment`;
   const loginHref = `/auth?next=${encodeURIComponent(paymentHref)}`;
   const shouldCheckEnrollment =
     status === "authenticated" &&
     Boolean(accessToken) &&
     user?.role === "LEARNER";
-  const isChecking = shouldCheckEnrollment && !enrollmentStatus && !error;
+  const outcome =
+    check?.courseId === course.id && check.accessToken === accessToken
+      ? check.outcome
+      : null;
+  const isChecking = shouldCheckEnrollment && !outcome;
 
   useEffect(() => {
     if (!shouldCheckEnrollment || !accessToken) {
@@ -40,7 +48,11 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
     getCourseEnrollmentStatus(course.id, accessToken)
       .then((result) => {
         if (isMounted) {
-          setEnrollmentStatus(result);
+          setCheck({
+            accessToken,
+            courseId: course.id,
+            outcome: result.enrolled ? "enrolled" : "not-enrolled",
+          });
         }
       })
       .catch((statusError) => {
@@ -53,9 +65,8 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
           return;
         }
 
-        setError("Unable to check enrollment status.");
-      })
-      .finally(() => undefined);
+        setCheck({ accessToken, courseId: course.id, outcome: "error" });
+      });
 
     return () => {
       isMounted = false;
@@ -80,7 +91,7 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
     return <CtaShell message="Only learner accounts can enroll in courses." />;
   }
 
-  if (enrollmentStatus?.enrolled) {
+  if (outcome === "enrolled") {
     return (
       <CtaShell message="You are enrolled in this course.">
         <Link
@@ -94,18 +105,24 @@ export function EnrollmentCta({ course }: EnrollmentCtaProps) {
   }
 
   return (
-    <CtaShell
-      message={
-        error ??
-        (course.price && course.price > 0
-          ? "Your course is available once the simulated payment is confirmed."
-          : null)
-      }
-    >
-      <Link className={primaryButtonClasses} href={paymentHref}>
-        {course.price && course.price > 0 ? "Go to payment" : "Enroll for free"}
-      </Link>
-    </CtaShell>
+    <>
+      <CtaShell
+        message={
+          outcome === "error"
+            ? "Unable to check enrollment status."
+            : course.price && course.price > 0
+              ? "Your course is available once the simulated payment is confirmed."
+              : null
+        }
+      >
+        <Link className={primaryButtonClasses} href={paymentHref}>
+          {course.price && course.price > 0
+            ? "Go to payment"
+            : "Enroll for free"}
+        </Link>
+      </CtaShell>
+      {outcome === "not-enrolled" && wishlistAction}
+    </>
   );
 }
 

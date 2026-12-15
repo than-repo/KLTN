@@ -2,6 +2,7 @@ body:has(> .page) {
   --mint: #c9f3d7;
   --home-nav-space: 65px;
   --home-gap: 24px;
+  --home-section-padding: clamp(24px, 4vw, 48px);
   --home-width: var(--learning-width);
   min-height: 100vh;
 }
@@ -94,8 +95,8 @@ body:has(> .page) {
 }
 
 .hero {
-  min-height: 100svh;
-  padding-block: calc(var(--home-nav-space) + clamp(25px, 8vh, 74px)) 24px;
+  padding-block: calc(var(--home-nav-space) + var(--home-section-padding))
+    var(--home-section-padding);
   background: var(--paper);
 }
 
@@ -231,10 +232,9 @@ body:has(> .page) {
   position: relative;
   display: grid;
   align-items: center;
-  min-height: clamp(320px, 72svh, 650px);
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(18px, 4.8vw, 70px);
+  padding: clamp(18px, 4vw, 56px);
   border: 1px solid #b9d3cb;
   border-radius: 24px;
   background: #d9ebe3;
@@ -465,8 +465,7 @@ body:has(> .page) {
 
 .featured,
 .footer {
-  min-height: 100svh;
-  padding-block: calc(var(--home-nav-space) + clamp(14px, 3vh, 32px)) 36px;
+  padding-block: var(--home-section-padding);
 }
 
 .featured {
@@ -505,7 +504,7 @@ body:has(> .page) {
 
 .onSale h2,
 .moreCourses h2 {
-  margin-bottom: clamp(24px, 4vw, 44px);
+  margin-bottom: clamp(18px, 2.5vw, 28px);
 }
 
 .sectionHead {
@@ -589,8 +588,6 @@ body:has(> .page) {
 
 .courseState {
   display: grid;
-  min-height: clamp(280px, 48svh, 460px);
-  align-content: center;
   justify-items: start;
   gap: 8px;
   padding: clamp(22px, 4vw, 48px);
@@ -651,7 +648,7 @@ body:has(> .page) {
 }
 
 .closeGrid {
-  padding-bottom: clamp(28px, 6vh, 58px);
+  padding-bottom: var(--home-section-padding);
 }
 
 .footer {
@@ -774,17 +771,7 @@ body:has(> .page) {
   }
 }
 
-@media (min-width: 1280px) {
-  .featured {
-    padding-top: calc(var(--home-nav-space) + 18px);
-  }
-}
-
 @media (min-width: 901px) and (max-height: 800px) {
-  .featured {
-    padding-block: calc(var(--home-nav-space) + 10px) 24px;
-  }
-
   .courseGrid :global(.course-card__cover) {
     aspect-ratio: 3;
   }
@@ -817,7 +804,6 @@ body:has(> .page) {
   }
 
   .stage {
-    min-height: 0;
     padding: clamp(16px, 4vw, 32px);
   }
 
@@ -830,15 +816,6 @@ body:has(> .page) {
 @media (max-width: 767px) {
   body:has(> .page) {
     --home-nav-space: 193px;
-  }
-
-  .hero {
-    padding-top: calc(var(--home-nav-space) + 30px);
-  }
-
-  .featured,
-  .footer {
-    padding-top: calc(var(--home-nav-space) + 12px);
   }
 
   .navbar :is(a, button) {
@@ -872,10 +849,6 @@ body:has(> .page) {
 }
 
 @media (max-width: 540px) {
-  .hero {
-    padding-block: calc(var(--home-nav-space) + 22px) 24px;
-  }
-
   .heroGrid {
     gap: 24px;
   }
@@ -967,11 +940,6 @@ body:has(> .page) {
     padding-block: 10px;
   }
 
-  .onSale h2,
-  .moreCourses h2 {
-    margin-bottom: 20px;
-  }
-
   .topicList a {
     font-size: 0.875rem;
   }
@@ -983,14 +951,6 @@ body:has(> .page) {
   .courseGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-  }
-
-  .featured:has(.courseGrid > :nth-child(3)) {
-    min-height: 200svh;
-  }
-
-  .footer[data-has-roles="true"] {
-    min-height: 200svh;
   }
 
   .courseGrid :global(.course-card__cover) {

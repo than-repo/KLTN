@@ -21,7 +21,7 @@ export function CoursesHeader({
             <h1 id="catalog-title">Online course catalog</h1>
             <p>Find a course by topic, level, language, or price.</p>
           </div>
-          {children && <div className={styles.search}>{children}</div>}
+          {children}
           {filters && (
             <div className={styles.filters} id="categories">
               {filters}

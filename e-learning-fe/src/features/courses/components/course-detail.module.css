@@ -70,8 +70,13 @@
   transform: none;
 }
 
+.page {
+  --course-anchor: 80px;
+  --course-section-space: clamp(24px, 4vw, 44px);
+}
+
 .hero {
-  padding-block: clamp(24px, 5vw, 52px) clamp(32px, 6vw, 74px);
+  padding-block: clamp(18px, 3vw, 36px) var(--course-section-space);
   background:
     radial-gradient(ellipse at 86% 46%, #d4ebe1, transparent 60%), var(--tint);
   overflow: clip;
@@ -82,7 +87,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: clamp(24px, 4vw, 48px);
+  gap: clamp(18px, 3.5vw, 40px);
 }
 
 .heroGrid {
@@ -90,7 +95,6 @@
 }
 
 .intro,
-.keyDetails,
 .enrollment,
 .description,
 .learning {
@@ -103,7 +107,7 @@
   min-height: 44px;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   color: var(--accent);
   font-size: 0.875rem;
   font-weight: 650;
@@ -127,7 +131,7 @@
 
 .summary {
   max-width: 56ch;
-  margin-top: 16px;
+  margin-top: 12px;
   color: var(--quiet);
   font-size: clamp(1rem, 1.6vw, 1.2rem);
   line-height: 1.55;
@@ -137,7 +141,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 18px;
+  margin-top: 14px;
 }
 
 .categories li {
@@ -149,35 +153,75 @@
   font-size: 0.85rem;
 }
 
+.keyDetails {
+  display: grid;
+  gap: 8px;
+  margin-top: clamp(14px, 2vw, 22px);
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  gap: 8px;
 }
 
-.instructors {
-  margin-top: 14px;
+.fact {
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
 }
 
-.facts dt,
-.instructors dt {
+.fact dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   color: var(--quiet);
-  font-size: 0.85rem;
+  font-size: 0.81rem;
+  font-weight: 550;
 }
 
-.facts dd,
-.instructors dd {
-  margin-top: 3px;
+.fact dd {
+  margin-top: 6px;
   font-size: 1rem;
-  font-weight: 620;
+  font-weight: 680;
+  line-height: 1.35;
+}
+
+.factIcon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: #deede6;
+  color: var(--accent);
+}
+
+.instructors .fact {
+  position: relative;
+  padding: 10px 12px 8px 60px;
+  background: white;
+}
+
+.instructors .factIcon {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  transform: translateY(-50%);
+}
+
+.instructors dd {
+  margin-top: 0;
 }
 
 .instructors a {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 30px;
   align-items: center;
 }
 
@@ -188,16 +232,17 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   background: white;
-  scroll-margin-top: 230px;
+  scroll-margin-top: var(--course-anchor);
 }
 
 .enrollment :global(.course-card__cover) {
+  max-height: 225px;
   aspect-ratio: 16 / 9;
   background: #dceee5;
 }
 
-.enrollment :global(.course-card__cover-fallback) {
-  color: var(--accent);
+.enrollment [data-cover-fallback] {
+  display: none;
 }
 
 .enrollmentBody {
@@ -231,18 +276,18 @@
 }
 
 .overview {
-  padding-block: clamp(34px, 6vw, 86px);
+  padding-block: var(--course-section-space);
 }
 
 .overview h2 {
-  margin-bottom: clamp(20px, 3vw, 35px);
+  margin-bottom: clamp(16px, 2.5vw, 26px);
   font-size: clamp(2rem, 4.5vw, 3.5rem);
   font-weight: 680;
   line-height: 1.05;
   letter-spacing: -0.055em;
 }
 
-.overview h3 {
+.overviewGrid h3 {
   font-size: 1.2rem;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -252,7 +297,7 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  margin-top: 24px;
+  margin-top: 16px;
   padding-inline: 16px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -289,6 +334,15 @@
   color: var(--quiet);
 }
 
+.reviews {
+  padding-block: var(--course-section-space);
+  border-top: 1px solid var(--line);
+}
+
+.reviews h2 {
+  scroll-margin-top: var(--course-anchor);
+}
+
 .outcomes li {
   display: flex;
   align-items: baseline;
@@ -318,47 +372,29 @@ body:has(> [data-learning-course]) .footer {
   align-items: center;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 560px) and (max-width: 767px), (min-width: 1100px) {
   .facts {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 900px) {
-  .heroGrid,
+@media (max-width: 767px) {
+  .page {
+    --course-anchor: 200px;
+  }
+}
+
+@media (min-width: 768px) {
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(275px, 34vw, 410px));
+  }
+
   .overviewGrid:has(.learning) {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
-  }
-
-  .intro,
-  .keyDetails,
-  .overviewGrid:has(.learning) .description {
-    grid-column: 1 / span 7;
-  }
-
-  .enrollment {
-    grid-column: 8 / -1;
-    grid-row: 1 / span 2;
-    scroll-margin-top: 84px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   }
 
   .enrollment :global(.course-card__cover) {
     order: -1;
-  }
-
-  .keyDetails {
-    grid-row: 2;
-  }
-
-  .learning {
-    grid-column: 8 / -1;
-  }
-}
-
-@media (min-width: 1024px) {
-  .hero {
-    min-block-size: calc(100svh - 65px);
   }
 }
 

@@ -72,17 +72,15 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
         <CoursesHeader
           filters={
             <Suspense fallback={null}>
-              <CourseFilters categoryGroups={categoryGroups} query={query} />
+              <CourseFilters categoryGroups={categoryGroups} query={query}>
+                <CourseSearch
+                  key={query.search ?? ""}
+                  initialValue={query.search}
+                />
+              </CourseFilters>
             </Suspense>
           }
-        >
-          <Suspense fallback={null}>
-            <CourseSearch
-              key={query.search ?? ""}
-              initialValue={query.search}
-            />
-          </Suspense>
-        </CoursesHeader>
+        />
 
         <section aria-labelledby="catalog-results">
           <div className={`wrap learning-wrap ${styles.resultsLayout}`}>

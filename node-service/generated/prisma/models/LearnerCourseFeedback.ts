@@ -39,6 +39,8 @@ export type LearnerCourseFeedbackMinAggregateOutputType = {
   learnerId: string | null
   rating: number | null
   comment: string | null
+  publication: $Enums.FeedbackPublication | null
+  isHidden: boolean | null
   submittedAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +50,8 @@ export type LearnerCourseFeedbackMaxAggregateOutputType = {
   learnerId: string | null
   rating: number | null
   comment: string | null
+  publication: $Enums.FeedbackPublication | null
+  isHidden: boolean | null
   submittedAt: Date | null
   updatedAt: Date | null
 }
@@ -57,6 +61,8 @@ export type LearnerCourseFeedbackCountAggregateOutputType = {
   learnerId: number
   rating: number
   comment: number
+  publication: number
+  isHidden: number
   submittedAt: number
   updatedAt: number
   _all: number
@@ -76,6 +82,8 @@ export type LearnerCourseFeedbackMinAggregateInputType = {
   learnerId?: true
   rating?: true
   comment?: true
+  publication?: true
+  isHidden?: true
   submittedAt?: true
   updatedAt?: true
 }
@@ -85,6 +93,8 @@ export type LearnerCourseFeedbackMaxAggregateInputType = {
   learnerId?: true
   rating?: true
   comment?: true
+  publication?: true
+  isHidden?: true
   submittedAt?: true
   updatedAt?: true
 }
@@ -94,6 +104,8 @@ export type LearnerCourseFeedbackCountAggregateInputType = {
   learnerId?: true
   rating?: true
   comment?: true
+  publication?: true
+  isHidden?: true
   submittedAt?: true
   updatedAt?: true
   _all?: true
@@ -190,6 +202,8 @@ export type LearnerCourseFeedbackGroupByOutputType = {
   learnerId: string
   rating: number
   comment: string | null
+  publication: $Enums.FeedbackPublication
+  isHidden: boolean
   submittedAt: Date
   updatedAt: Date
   _count: LearnerCourseFeedbackCountAggregateOutputType | null
@@ -222,6 +236,8 @@ export type LearnerCourseFeedbackWhereInput = {
   learnerId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
   rating?: Prisma.IntFilter<"LearnerCourseFeedback"> | number
   comment?: Prisma.StringNullableFilter<"LearnerCourseFeedback"> | string | null
+  publication?: Prisma.EnumFeedbackPublicationFilter<"LearnerCourseFeedback"> | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFilter<"LearnerCourseFeedback"> | boolean
   submittedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
@@ -233,6 +249,8 @@ export type LearnerCourseFeedbackOrderByWithRelationInput = {
   learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
+  publication?: Prisma.SortOrder
+  isHidden?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   course?: Prisma.CourseOrderByWithRelationInput
@@ -249,6 +267,8 @@ export type LearnerCourseFeedbackWhereUniqueInput = Prisma.AtLeast<{
   learnerId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
   rating?: Prisma.IntFilter<"LearnerCourseFeedback"> | number
   comment?: Prisma.StringNullableFilter<"LearnerCourseFeedback"> | string | null
+  publication?: Prisma.EnumFeedbackPublicationFilter<"LearnerCourseFeedback"> | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFilter<"LearnerCourseFeedback"> | boolean
   submittedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
   course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
@@ -260,6 +280,8 @@ export type LearnerCourseFeedbackOrderByWithAggregationInput = {
   learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrderInput | Prisma.SortOrder
+  publication?: Prisma.SortOrder
+  isHidden?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LearnerCourseFeedbackCountOrderByAggregateInput
@@ -277,6 +299,8 @@ export type LearnerCourseFeedbackScalarWhereWithAggregatesInput = {
   learnerId?: Prisma.StringWithAggregatesFilter<"LearnerCourseFeedback"> | string
   rating?: Prisma.IntWithAggregatesFilter<"LearnerCourseFeedback"> | number
   comment?: Prisma.StringNullableWithAggregatesFilter<"LearnerCourseFeedback"> | string | null
+  publication?: Prisma.EnumFeedbackPublicationWithAggregatesFilter<"LearnerCourseFeedback"> | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolWithAggregatesFilter<"LearnerCourseFeedback"> | boolean
   submittedAt?: Prisma.DateTimeWithAggregatesFilter<"LearnerCourseFeedback"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LearnerCourseFeedback"> | Date | string
 }
@@ -284,6 +308,8 @@ export type LearnerCourseFeedbackScalarWhereWithAggregatesInput = {
 export type LearnerCourseFeedbackCreateInput = {
   rating: number
   comment?: string | null
+  publication?: $Enums.FeedbackPublication
+  isHidden?: boolean
   submittedAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutFeedbackInput
@@ -295,6 +321,8 @@ export type LearnerCourseFeedbackUncheckedCreateInput = {
   learnerId: string
   rating: number
   comment?: string | null
+  publication?: $Enums.FeedbackPublication
+  isHidden?: boolean
   submittedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -302,6 +330,8 @@ export type LearnerCourseFeedbackUncheckedCreateInput = {
 export type LearnerCourseFeedbackUpdateInput = {
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutFeedbackNestedInput
@@ -313,6 +343,8 @@ export type LearnerCourseFeedbackUncheckedUpdateInput = {
   learnerId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -322,6 +354,8 @@ export type LearnerCourseFeedbackCreateManyInput = {
   learnerId: string
   rating: number
   comment?: string | null
+  publication?: $Enums.FeedbackPublication
+  isHidden?: boolean
   submittedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -329,6 +363,8 @@ export type LearnerCourseFeedbackCreateManyInput = {
 export type LearnerCourseFeedbackUpdateManyMutationInput = {
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -338,6 +374,8 @@ export type LearnerCourseFeedbackUncheckedUpdateManyInput = {
   learnerId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -368,6 +406,8 @@ export type LearnerCourseFeedbackCountOrderByAggregateInput = {
   learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  publication?: Prisma.SortOrder
+  isHidden?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -381,6 +421,8 @@ export type LearnerCourseFeedbackMaxOrderByAggregateInput = {
   learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  publication?: Prisma.SortOrder
+  isHidden?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -390,6 +432,8 @@ export type LearnerCourseFeedbackMinOrderByAggregateInput = {
   learnerId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   comment?: Prisma.SortOrder
+  publication?: Prisma.SortOrder
+  isHidden?: Prisma.SortOrder
   submittedAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -482,9 +526,15 @@ export type LearnerCourseFeedbackUncheckedUpdateManyWithoutCourseNestedInput = {
   deleteMany?: Prisma.LearnerCourseFeedbackScalarWhereInput | Prisma.LearnerCourseFeedbackScalarWhereInput[]
 }
 
+export type EnumFeedbackPublicationFieldUpdateOperationsInput = {
+  set?: $Enums.FeedbackPublication
+}
+
 export type LearnerCourseFeedbackCreateWithoutLearnerInput = {
   rating: number
   comment?: string | null
+  publication?: $Enums.FeedbackPublication
+  isHidden?: boolean
   submittedAt?: Date | string
   updatedAt?: Date | string
   course: Prisma.CourseCreateNestedOneWithoutFeedbackInput
@@ -494,6 +544,8 @@ export type LearnerCourseFeedbackUncheckedCreateWithoutLearnerInput = {
   courseId: string
   rating: number
   comment?: string | null
+  publication?: $Enums.FeedbackPublication
+  isHidden?: boolean
   submittedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -532,6 +584,8 @@ export type LearnerCourseFeedbackScalarWhereInput = {
   learnerId?: Prisma.StringFilter<"LearnerCourseFeedback"> | string
   rating?: Prisma.IntFilter<"LearnerCourseFeedback"> | number
   comment?: Prisma.StringNullableFilter<"LearnerCourseFeedback"> | string | null
+  publication?: Prisma.EnumFeedbackPublicationFilter<"LearnerCourseFeedback"> | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFilter<"LearnerCourseFeedback"> | boolean
   submittedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LearnerCourseFeedback"> | Date | string
 }
@@ -539,6 +593,8 @@ export type LearnerCourseFeedbackScalarWhereInput = {
 export type LearnerCourseFeedbackCreateWithoutCourseInput = {
   rating: number
   comment?: string | null
+  publication?: $Enums.FeedbackPublication
+  isHidden?: boolean
   submittedAt?: Date | string
   updatedAt?: Date | string
   learner: Prisma.UserCreateNestedOneWithoutCourseFeedbackInput
@@ -548,6 +604,8 @@ export type LearnerCourseFeedbackUncheckedCreateWithoutCourseInput = {
   learnerId: string
   rating: number
   comment?: string | null
+  publication?: $Enums.FeedbackPublication
+  isHidden?: boolean
   submittedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -582,6 +640,8 @@ export type LearnerCourseFeedbackCreateManyLearnerInput = {
   courseId: string
   rating: number
   comment?: string | null
+  publication?: $Enums.FeedbackPublication
+  isHidden?: boolean
   submittedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -589,6 +649,8 @@ export type LearnerCourseFeedbackCreateManyLearnerInput = {
 export type LearnerCourseFeedbackUpdateWithoutLearnerInput = {
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   course?: Prisma.CourseUpdateOneRequiredWithoutFeedbackNestedInput
@@ -598,6 +660,8 @@ export type LearnerCourseFeedbackUncheckedUpdateWithoutLearnerInput = {
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -606,6 +670,8 @@ export type LearnerCourseFeedbackUncheckedUpdateManyWithoutLearnerInput = {
   courseId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -614,6 +680,8 @@ export type LearnerCourseFeedbackCreateManyCourseInput = {
   learnerId: string
   rating: number
   comment?: string | null
+  publication?: $Enums.FeedbackPublication
+  isHidden?: boolean
   submittedAt?: Date | string
   updatedAt?: Date | string
 }
@@ -621,6 +689,8 @@ export type LearnerCourseFeedbackCreateManyCourseInput = {
 export type LearnerCourseFeedbackUpdateWithoutCourseInput = {
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   learner?: Prisma.UserUpdateOneRequiredWithoutCourseFeedbackNestedInput
@@ -630,6 +700,8 @@ export type LearnerCourseFeedbackUncheckedUpdateWithoutCourseInput = {
   learnerId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -638,6 +710,8 @@ export type LearnerCourseFeedbackUncheckedUpdateManyWithoutCourseInput = {
   learnerId?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.IntFieldUpdateOperationsInput | number
   comment?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publication?: Prisma.EnumFeedbackPublicationFieldUpdateOperationsInput | $Enums.FeedbackPublication
+  isHidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   submittedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -649,6 +723,8 @@ export type LearnerCourseFeedbackSelect<ExtArgs extends runtime.Types.Extensions
   learnerId?: boolean
   rating?: boolean
   comment?: boolean
+  publication?: boolean
+  isHidden?: boolean
   submittedAt?: boolean
   updatedAt?: boolean
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
@@ -662,11 +738,13 @@ export type LearnerCourseFeedbackSelectScalar = {
   learnerId?: boolean
   rating?: boolean
   comment?: boolean
+  publication?: boolean
+  isHidden?: boolean
   submittedAt?: boolean
   updatedAt?: boolean
 }
 
-export type LearnerCourseFeedbackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"courseId" | "learnerId" | "rating" | "comment" | "submittedAt" | "updatedAt", ExtArgs["result"]["learnerCourseFeedback"]>
+export type LearnerCourseFeedbackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"courseId" | "learnerId" | "rating" | "comment" | "publication" | "isHidden" | "submittedAt" | "updatedAt", ExtArgs["result"]["learnerCourseFeedback"]>
 export type LearnerCourseFeedbackInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
   learner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -683,6 +761,8 @@ export type $LearnerCourseFeedbackPayload<ExtArgs extends runtime.Types.Extensio
     learnerId: string
     rating: number
     comment: string | null
+    publication: $Enums.FeedbackPublication
+    isHidden: boolean
     submittedAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["learnerCourseFeedback"]>
@@ -1060,6 +1140,8 @@ export interface LearnerCourseFeedbackFieldRefs {
   readonly learnerId: Prisma.FieldRef<"LearnerCourseFeedback", 'String'>
   readonly rating: Prisma.FieldRef<"LearnerCourseFeedback", 'Int'>
   readonly comment: Prisma.FieldRef<"LearnerCourseFeedback", 'String'>
+  readonly publication: Prisma.FieldRef<"LearnerCourseFeedback", 'FeedbackPublication'>
+  readonly isHidden: Prisma.FieldRef<"LearnerCourseFeedback", 'Boolean'>
   readonly submittedAt: Prisma.FieldRef<"LearnerCourseFeedback", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LearnerCourseFeedback", 'DateTime'>
 }

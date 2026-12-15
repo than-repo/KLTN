@@ -25,27 +25,24 @@ describe(LearningProgressService.name, () => {
     });
   });
 
-  it('counts attained skills and requires explicit completion for a lesson without skills', async () => {
+  it('summarizes completed lessons and finds the last visited lesson', async () => {
     repository.findCourseLessons.mockResolvedValue([
       {
         id: 'attained',
-        skills: [{ attained: true }, { attained: true }],
+        isComplete: true,
         lastOpenedAt: null,
-        completedAt: null,
       },
       {
         id: 'partial',
-        skills: [{ attained: true }, { attained: false }],
+        isComplete: false,
         lastOpenedAt,
-        completedAt: lastOpenedAt,
       },
       {
         id: 'explicit',
-        skills: [],
+        isComplete: true,
         lastOpenedAt: null,
-        completedAt: lastOpenedAt,
       },
-      { id: 'unopened', skills: [], lastOpenedAt: null, completedAt: null },
+      { id: 'unopened', isComplete: false, lastOpenedAt: null },
     ]);
 
     await expect(

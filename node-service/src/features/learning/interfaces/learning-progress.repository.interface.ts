@@ -25,9 +25,8 @@ export type SavePlaybackInput = Omit<PlaybackCheckpoint, 'revision'> & {
 
 export interface LessonProgressRecord {
   id: string;
-  skills: { attained: boolean }[];
+  isComplete: boolean;
   lastOpenedAt: Date | null;
-  completedAt: Date | null;
 }
 
 export interface LessonPlaybackRecord {

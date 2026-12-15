@@ -4,6 +4,7 @@ import {
   getPublicCategoryTree,
   getPublicCourses,
 } from "@/features/courses/api/course-api";
+import { getPublicCourseRatings } from "@/features/courses/api/course-feedback-api";
 import type {
   CategoryTreeNode,
   PaginatedCourses,
@@ -32,6 +33,10 @@ export async function HomePage() {
     getFeaturedCoursesOnSale(),
   ]);
   const topCategories = categories.slice(0, 10);
+  const latestCourses = courses?.data ?? [];
+  const ratings = await getPublicCourseRatings(
+    [...latestCourses, ...saleCourses].map((course) => course.id),
+  );
 
   return (
     <>
@@ -54,11 +59,12 @@ export async function HomePage() {
         tabIndex={-1}
       >
         <HeroSection publishedCount={courses?.meta.total} />
-        <CoursesOnSaleSection courses={saleCourses} />
+        <CoursesOnSaleSection courses={saleCourses} ratings={ratings} />
         <FeaturedCoursesSection
           categories={topCategories}
-          courses={courses?.data ?? []}
+          courses={latestCourses}
           isUnavailable={error}
+          ratings={ratings}
         />
       </main>
       <FooterSection

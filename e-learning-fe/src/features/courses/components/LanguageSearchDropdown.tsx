@@ -1,7 +1,8 @@
-// components/LanguageSearchDropdown.tsx
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useId, useMemo, useState } from "react";
+import styles from "./course-filters.module.css";
 
 const LANGUAGES = [
   { label: "English", value: "English" },
@@ -62,90 +63,88 @@ export function LanguageSearchDropdown({
   }
 
   return (
-    <div className="relative">
-      <label className="text-sm font-semibold" htmlFor={fieldId}>
-        Language
-      </label>
+    <div className={styles.field}>
+      <label htmlFor={fieldId}>Language</label>
 
-      {/* This is the actual value submitted with the form */}
       <input
         name="language"
         type="hidden"
         value={selectedLanguage?.value ?? ""}
       />
 
-      <input
-        aria-activedescendant={
-          open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined
-        }
-        aria-autocomplete="list"
-        aria-controls={listId}
-        aria-expanded={open}
-        autoComplete="off"
-        className={inputClasses}
-        id={fieldId}
-        onBlur={handleBlur}
-        onChange={(event) => handleSearchChange(event.target.value)}
-        onFocus={() => setOpen(true)}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            setOpen(true);
-            const count = filteredLanguages.length;
-            if (!count) return;
-            if (activeIndex < 0) {
-              setActiveIndex(event.key === "ArrowDown" ? 0 : count - 1);
-            } else {
-              setActiveIndex(
-                (activeIndex + (event.key === "ArrowDown" ? 1 : count - 1)) %
-                  count,
-              );
-            }
-          } else if (event.key === "Enter" && open) {
-            const option =
-              filteredLanguages[activeIndex] ?? filteredLanguages[0];
-            if (option) {
-              event.preventDefault();
-              selectLanguage(option);
-            }
-          } else if (event.key === "Escape") {
-            setOpen(false);
-            setActiveIndex(-1);
-            setSearch(selectedLanguage?.label ?? "");
+      <div className={styles.control}>
+        <input
+          aria-activedescendant={
+            open && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined
           }
-        }}
-        placeholder="Search language..."
-        role="combobox"
-        type="text"
-        value={search}
-      />
-
-      <div
-        className="absolute z-10 mt-1 w-full rounded-md border bg-white shadow"
-        hidden={!open}
-      >
-        <div id={listId} role="listbox" aria-label="Languages">
-          {filteredLanguages.map((language, index) => (
-            <button
-              aria-selected={selectedLanguage?.value === language.value}
-              className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-gray-100 ${index === activeIndex ? "bg-gray-100" : ""}`}
-              id={`${listId}-${index}`}
-              key={language.value}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => selectLanguage(language)}
-              role="option"
-              tabIndex={-1}
-              type="button"
-            >
-              <span>{language.label}</span>
-            </button>
-          ))}
+          aria-autocomplete="list"
+          aria-controls={listId}
+          aria-expanded={open}
+          autoComplete="off"
+          className={inputClasses}
+          id={fieldId}
+          onBlur={handleBlur}
+          onChange={(event) => handleSearchChange(event.target.value)}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              setOpen(true);
+              const count = filteredLanguages.length;
+              if (!count) return;
+              if (activeIndex < 0) {
+                setActiveIndex(event.key === "ArrowDown" ? 0 : count - 1);
+              } else {
+                setActiveIndex(
+                  (activeIndex + (event.key === "ArrowDown" ? 1 : count - 1)) %
+                    count,
+                );
+              }
+            } else if (event.key === "Enter" && open) {
+              const option =
+                filteredLanguages[activeIndex] ?? filteredLanguages[0];
+              if (option) {
+                event.preventDefault();
+                selectLanguage(option);
+              }
+            } else if (event.key === "Escape") {
+              setOpen(false);
+              setActiveIndex(-1);
+              setSearch(selectedLanguage?.label ?? "");
+            }
+          }}
+          placeholder="Any language"
+          role="combobox"
+          type="text"
+          value={search}
+        />
+        <ChevronDown
+          aria-hidden="true"
+          className={styles.indicator}
+          size={15}
+        />
+        <div className={styles.languageOptions} hidden={!open}>
+          <div id={listId} role="listbox" aria-label="Languages">
+            {filteredLanguages.map((language, index) => (
+              <button
+                aria-selected={selectedLanguage?.value === language.value}
+                data-active={index === activeIndex || undefined}
+                id={`${listId}-${index}`}
+                key={language.value}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => selectLanguage(language)}
+                role="option"
+                tabIndex={-1}
+                type="button"
+              >
+                {language.label}
+              </button>
+            ))}
+          </div>
+          {filteredLanguages.length === 0 && (
+            <p role="status">No language found</p>
+          )}
         </div>
-        {filteredLanguages.length === 0 && (
-          <p className="px-3 py-2 text-sm text-gray-500" role="status">
-            No language found
-          </p>
-        )}
       </div>
     </div>
   );

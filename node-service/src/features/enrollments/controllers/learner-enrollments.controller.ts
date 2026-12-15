@@ -48,7 +48,11 @@ export class LearnerEnrollmentsController {
 
   @Get('me')
   @Throttle({ default: { ttl: 60, limit: 60 } })
-  @ApiOperation({ summary: 'Get current learner enrollments' })
+  @ApiOperation({
+    summary: 'Get current learner enrollments',
+    description:
+      'Returns a page of enrollments with lesson progress. Certified enrollments retain their progress at issuance.',
+  })
   @ApiOkResponse({ type: PaginatedEnrollmentResponseDto })
   @ApiUnauthorizedResponse({ description: 'Invalid or missing access token' })
   async findMyEnrollments(

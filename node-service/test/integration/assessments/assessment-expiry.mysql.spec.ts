@@ -1,8 +1,17 @@
 jest.mock(
   'generated/prisma/client',
-  () => ({
-    Prisma: { TransactionIsolationLevel: { ReadCommitted: 'ReadCommitted' } },
-  }),
+  () => {
+    const { sqltag, empty } = jest.requireActual<
+      typeof import('@prisma/client/runtime/client')
+    >('@prisma/client/runtime/client');
+    return {
+      Prisma: {
+        sql: sqltag,
+        empty,
+        TransactionIsolationLevel: { ReadCommitted: 'ReadCommitted' },
+      },
+    };
+  },
   { virtual: true },
 );
 jest.mock(
@@ -13,11 +22,9 @@ jest.mock(
     ),
   { virtual: true },
 );
-jest.mock(
-  'src/core/database/prisma.service',
-  () => ({ PrismaService: class {} }),
-  { virtual: true },
-);
+jest.mock('../../../src/core/database/prisma.service', () => ({
+  PrismaService: class {},
+}));
 
 import { randomUUID } from 'node:crypto';
 import { ConflictException, ForbiddenException } from '@nestjs/common';
@@ -28,6 +35,8 @@ import { AttemptRepository } from '../../../src/features/assessments/repositorie
 import { AttemptFinalizationService } from '../../../src/features/assessments/services/attempt-finalization.service';
 import { CourseCertificationService } from '../../../src/features/assessments/services/course-certification.service';
 import { CourseCertificationRepository } from '../../../src/features/assessments/repositories/course-certification.repository';
+import { FeedbackRepository } from '../../../src/features/feedback/repositories/feedback.repository';
+import { FeedbackService } from '../../../src/features/feedback/services/feedback.service';
 import { AssessmentAccessRepository } from '../../../src/features/assessments/repositories/assessment-access.repository';
 import { LearningProgressRepository } from '../../../src/features/learning/repositories/learning-progress.repository';
 import { EnrollmentRepository } from '../../../src/features/enrollments/repositories/enrollment.repository';
@@ -285,6 +294,10 @@ mysqlTests(
       const certification = new CourseCertificationService(
         new CourseCertificationRepository(client),
       );
+      const feedback = new FeedbackService(
+        new FeedbackRepository(client),
+        certification,
+      );
       const scope = { learnerId, courseId };
       await expect(
         prisma.courseCertificate.count({
@@ -341,8 +354,8 @@ mysqlTests(
         certification.getStatus({ learnerId: randomUUID(), courseId }),
       ).resolves.toEqual({ status: 'IN_PROGRESS', certificate: null });
       const submissions = await Promise.all([
-        certification.submitFeedback(scope, { rating: 5 }),
-        certification.submitFeedback(scope, { rating: 5 }),
+        feedback.submitFeedback(scope, { rating: 5 }),
+        feedback.submitFeedback(scope, { rating: 5 }),
       ]);
       expect(submissions).toMatchObject([
         {
@@ -354,7 +367,7 @@ mysqlTests(
           certificate: { averageScore: 10, level: 'EXCELLENT' },
         },
       ]);
-      await certification.submitFeedback(scope, {
+      await feedback.submitFeedback(scope, {
         rating: 4,
         comment: 'Updated course feedback',
       });

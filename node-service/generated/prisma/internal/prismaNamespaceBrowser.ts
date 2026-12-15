@@ -605,6 +605,8 @@ export const LearnerCourseFeedbackScalarFieldEnum = {
   learnerId: 'learnerId',
   rating: 'rating',
   comment: 'comment',
+  publication: 'publication',
+  isHidden: 'isHidden',
   submittedAt: 'submittedAt',
   updatedAt: 'updatedAt'
 } as const

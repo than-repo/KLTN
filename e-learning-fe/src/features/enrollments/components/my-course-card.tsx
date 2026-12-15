@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatEnumLabel } from "@/lib/format-enum-label";
 import { CourseImage } from "@/features/courses/components/course-image";
 import { formatCourseLevel } from "@/features/courses/utils/course-data";
+import { getDisplayedCourseProgress } from "@/features/learning/utils/course-progress";
 
 import type { Enrollment } from "../types/enrollment";
 
@@ -27,6 +28,7 @@ export function MyCourseCard({
     return null;
   }
   const certificateHref = `/my-courses/certificate/${encodeURIComponent(enrollment.courseId)}`;
+  const progress = getDisplayedCourseProgress(enrollment.progressPercentage);
 
   return (
     <article className="card grid min-w-0 gap-4 border-b border-border py-4 sm:grid-cols-[minmax(9rem,23%)_minmax(0,1fr)] sm:items-start sm:gap-6">
@@ -63,15 +65,13 @@ export function MyCourseCard({
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="text-muted-foreground">Progress</span>
-            <span className="font-semibold tabular-nums">
-              {Math.round(enrollment.progressPercentage)}%
-            </span>
+            <span className="font-semibold tabular-nums">{progress}%</span>
           </div>
           <progress
             aria-label={`Progress for ${course.title}`}
             className="mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full bg-muted [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
             max={100}
-            value={Math.min(Math.max(enrollment.progressPercentage, 0), 100)}
+            value={progress}
           />
         </div>
 
