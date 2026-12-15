@@ -21,7 +21,6 @@ type CourseLearningContentProps = {
 };
 
 type LearningLoadState =
-  | "unauthorized"
   | "forbidden"
   | "not-found"
   | "error"
@@ -35,7 +34,7 @@ export function CourseLearningContent({
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { accessToken, status, user } = useAuth();
+  const { accessToken, invalidateSession, status, user } = useAuth();
   const [course, setCourse] = useState<LearningCourseOverview | null>(null);
   const [error, setError] = useState<LearningLoadState>(null);
   const [requestedCourseId, setRequestedCourseId] = useState<string | null>(
@@ -49,13 +48,10 @@ export function CourseLearningContent({
   }, [pathname, searchParams]);
 
   useEffect(() => {
-    if (
-      status === "guest" ||
-      (error === "unauthorized" && requestedCourseId === courseId)
-    ) {
+    if (status === "guest") {
       router.replace(loginHref);
     }
-  }, [courseId, error, loginHref, requestedCourseId, router, status]);
+  }, [loginHref, router, status]);
 
   useEffect(() => {
     if (
@@ -83,13 +79,12 @@ export function CourseLearningContent({
           return;
         }
 
-        setCourse(null);
-
         if (loadError instanceof ApiError && loadError.statusCode === 401) {
-          setError("unauthorized");
-          setRequestedCourseId(courseId);
+          invalidateSession(accessToken);
           return;
         }
+
+        setCourse(null);
 
         if (loadError instanceof ApiError && loadError.statusCode === 403) {
           setError("forbidden");
@@ -110,7 +105,7 @@ export function CourseLearningContent({
     return () => {
       isMounted = false;
     };
-  }, [accessToken, courseId, status, user?.id, user?.role]);
+  }, [accessToken, courseId, invalidateSession, status, user?.id, user?.role]);
 
   const isWaitingForLearning =
     status === "authenticated" &&

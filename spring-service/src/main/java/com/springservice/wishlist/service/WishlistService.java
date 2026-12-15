@@ -1,5 +1,6 @@
 package com.springservice.wishlist.service;
 
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -50,7 +51,7 @@ public class WishlistService {
     @Transactional(readOnly = true)
     public List<WishlistItemResponse> getWishlist(String userId) {
         return wishlistRepository.findAllByUserIdOrderByCreatedAtDesc(userId).stream()
-                .map(item -> new WishlistItemResponse(item.getCourseId(), item.getCreatedAt()))
+                .map(item -> new WishlistItemResponse(item.getCourseId(), item.getCreatedAt().toInstant(ZoneOffset.UTC)))
                 .toList();
     }
 

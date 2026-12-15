@@ -78,7 +78,7 @@ export function MyCoursesContent() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { accessToken, status } = useAuth();
+  const { accessToken, invalidateSession, status } = useAuth();
   const {
     error: continueError,
     openCourse,
@@ -133,7 +133,7 @@ export function MyCoursesContent() {
         }
 
         if (loadError instanceof ApiError && loadError.statusCode === 401) {
-          router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
+          invalidateSession(accessToken);
           return;
         }
 
@@ -151,7 +151,7 @@ export function MyCoursesContent() {
     return () => {
       isMounted = false;
     };
-  }, [accessToken, pathname, query, queryKey, router, status]);
+  }, [accessToken, invalidateSession, query, queryKey, status]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

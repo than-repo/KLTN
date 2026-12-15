@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getAdaptiveLearningPath } from "@/features/learning/api/adaptive-learning-api";
 import { getLearningCourseProgress } from "@/features/learning/api/learning-progress-api";
 import { getLessonHref } from "@/features/learning/utils/learning-course";
@@ -10,6 +11,7 @@ import { ApiError } from "@/lib/api/client";
 
 export function useContinueLearning(accessToken: string | null) {
   const router = useRouter();
+  const { invalidateSession } = useAuth();
   const request = useRef<AbortController>(null);
   const [openingCourseId, setOpeningCourseId] = useState<string>();
   const [error, setError] = useState<{ courseId: string; message: string }>();
@@ -53,7 +55,7 @@ export function useContinueLearning(accessToken: string | null) {
     } catch (error) {
       if (signal.aborted) return;
       if (error instanceof ApiError && error.statusCode === 401) {
-        router.replace("/auth?next=%2Fmy-courses");
+        invalidateSession(accessToken);
       } else {
         setError({
           courseId,

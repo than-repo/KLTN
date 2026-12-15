@@ -12,14 +12,33 @@ const DEFAULT_REQUEST_TIMEOUT_MS = 10000;
 
 export class ApiError extends Error {
   details?: unknown;
+  retryAfterSeconds?: number;
   statusCode: number;
 
-  constructor({ details, message, statusCode }: ApiErrorPayload) {
+  constructor({
+    details,
+    message,
+    retryAfterSeconds,
+    statusCode,
+  }: ApiErrorPayload) {
     super(message);
     this.name = "ApiError";
     this.details = details;
+    this.retryAfterSeconds = retryAfterSeconds;
     this.statusCode = statusCode;
   }
+}
+
+function parseRetryAfter(value: string | null) {
+  if (!value) return undefined;
+  if (/^\d+$/.test(value)) {
+    const seconds = Number(value);
+    return Number.isSafeInteger(seconds) ? seconds : undefined;
+  }
+  const date = Date.parse(value);
+  return Number.isNaN(date)
+    ? undefined
+    : Math.max(0, Math.ceil((date - Date.now()) / 1000));
 }
 
 function getErrorMessage(payload: unknown, fallback: string) {
@@ -132,6 +151,10 @@ export async function apiRequest<T>(
     throw new ApiError({
       details: payload,
       message: getErrorMessage(payload, "Request failed."),
+      retryAfterSeconds:
+        response.status === 429
+          ? parseRetryAfter(response.headers.get("Retry-After"))
+          : undefined,
       statusCode: response.status,
     });
   }

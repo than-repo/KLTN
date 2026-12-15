@@ -10,5 +10,6 @@ export type ApiResponse<T> = {
 export type ApiErrorPayload = {
   details?: unknown;
   message: string;
+  retryAfterSeconds?: number;
   statusCode: number;
 };

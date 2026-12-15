@@ -21,7 +21,6 @@ export default async function AssessmentQuestionsPage({
   return (
     <InstructorCourseWorkspace
       courseId={id}
-      showCounts={false}
       tab="assessments"
       title="Assessment questions"
     >

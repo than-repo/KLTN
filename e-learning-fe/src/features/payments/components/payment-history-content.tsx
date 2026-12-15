@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { formatEnumLabel } from "@/lib/format-enum-label";
@@ -235,9 +235,8 @@ export function PaymentHistoryContent({
   scope: PaymentHistoryScope;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const { accessToken, status } = useAuth();
+  const { accessToken, invalidateSession, status } = useAuth();
   const [request, setRequest] = useState<HistoryRequest | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [methodFilter, setMethodFilter] = useState<PaymentMethodFilter>("ALL");
@@ -355,7 +354,7 @@ export function PaymentHistoryContent({
         }
 
         if (error instanceof ApiError && error.statusCode === 401) {
-          router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
+          invalidateSession(accessToken);
           return;
         }
 
@@ -369,7 +368,7 @@ export function PaymentHistoryContent({
       });
 
     return () => controller.abort();
-  }, [accessToken, page, pathname, queryKey, router, scope, status]);
+  }, [accessToken, invalidateSession, page, queryKey, scope, status]);
 
   if (status !== "authenticated" || !currentRequest) {
     return <PaymentHistoryLoading />;

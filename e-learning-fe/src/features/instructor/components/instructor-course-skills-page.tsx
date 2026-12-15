@@ -264,6 +264,10 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
     );
   }
 
+  const skillCount = searchQuery.trim()
+    ? `${filteredSkills.length} of ${skills.length}`
+    : skills.length;
+
   return (
     <div className="grid min-w-0 gap-4">
       <div className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
@@ -317,21 +321,13 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
         />
       </div>
       <section aria-labelledby="course-skills-list-title" className="min-w-0">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-semibold" id="course-skills-list-title">
-            Skill list
-          </h2>
-          <span
-            className="text-sm text-muted-foreground tabular-nums"
-            role="status"
-          >
-            {suggestionsLoading
-              ? "Searching skills…"
-              : searchQuery.trim()
-                ? `${filteredSkills.length} of ${skills.length} skills`
-                : `${skills.length} ${skills.length === 1 ? "skill" : "skills"}`}
-          </span>
-        </div>
+        <h2
+          aria-live="polite"
+          className="text-xl font-semibold tabular-nums"
+          id="course-skills-list-title"
+        >
+          {`Skills · ${suggestionsLoading ? "Searching…" : skillCount}`}
+        </h2>
 
         {suggestionsError ? (
           <p className="mt-3 text-sm text-danger" role="alert">

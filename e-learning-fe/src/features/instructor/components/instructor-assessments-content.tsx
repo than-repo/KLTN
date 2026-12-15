@@ -35,6 +35,7 @@ export function InstructorAssessmentsContent({
 
   const [data, setData] =
     useState<PaginatedAssessmentResponse<Assessment> | null>(null);
+  const [quizCount, setQuizCount] = useState(0);
   const [type, setType] = useState("");
   const [assessmentStatus, setAssessmentStatus] = useState("");
   const [loading, setLoading] = useState(true);
@@ -55,6 +56,15 @@ export function InstructorAssessmentsContent({
   const assessments = data?.data ?? [];
   const page = data?.meta.page ?? 1;
   const totalPages = data?.meta.totalPages ?? 0;
+  const updatingCount = filtering || deleting || publishing;
+  const assessmentCount = loading
+    ? "Loading…"
+    : updatingCount
+      ? "Updating…"
+      : data &&
+        (assessmentStatus
+          ? `${data.meta.total} of ${quizCount}`
+          : data.meta.total);
 
   function showError(text: string) {
     setMessage({ text, variant: "error" });
@@ -102,6 +112,7 @@ export function InstructorAssessmentsContent({
       }
       if (version === requestVersion.current) {
         setData(result);
+        if (!selectedStatus) setQuizCount(result.meta.total);
         setType(selectedType);
         setAssessmentStatus(selectedStatus);
       }
@@ -161,6 +172,7 @@ export function InstructorAssessmentsContent({
       );
 
       setAssessmentToDelete(null);
+      setQuizCount((count) => Math.max(0, count - 1));
       showSuccess("Assessment deleted successfully.");
       await loadAssessments();
     } catch (deleteError) {
@@ -245,21 +257,14 @@ export function InstructorAssessmentsContent({
         </p>
       ) : null}
 
-      <div className="grid items-baseline gap-1 border-b border-border pb-3 xl:grid-cols-12 xl:gap-6">
-        <h2 className="text-xl font-semibold xl:col-span-8">Assessment list</h2>
-        <p
-          className="text-sm text-muted-foreground tabular-nums xl:col-span-4"
-          role="status"
-        >
-          {loading
-            ? "Loading assessments…"
-            : filtering
-              ? "Updating assessments…"
-              : data
-                ? `${data.meta.total} ${data.meta.total === 1 ? "assessment" : "assessments"}`
-                : ""}
-        </p>
-      </div>
+      <h2
+        aria-live="polite"
+        className="border-b border-border pb-3 text-xl font-semibold tabular-nums"
+      >
+        {assessmentCount === null
+          ? "Assessments"
+          : `Assessments · ${assessmentCount}`}
+      </h2>
 
       {loading ? null : assessments.length === 0 ? (
         <div className="border-b border-border pb-5">

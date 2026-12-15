@@ -9,10 +9,12 @@ export type AuthUser = {
 
 export type CurrentUser = AuthUser & {
   avatarUrl?: string | null;
+  bio?: string | null;
   createdAt?: string;
   dateOfBirth?: string | null;
   emailVerified?: boolean;
   gender?: "MALE" | "FEMALE" | "OTHER" | "PREFER_NOT_TO_SAY" | null;
+  headline?: string | null;
   isActive?: boolean;
   lastLoginAt?: string | null;
   phoneNumber?: string | null;

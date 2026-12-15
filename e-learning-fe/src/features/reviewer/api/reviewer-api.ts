@@ -42,10 +42,11 @@ export function getReviewerAvailableCourses(
 export function getReviewerMyTasks(
   query: Record<string, QueryValue>,
   accessToken: string,
+  signal?: AbortSignal,
 ) {
   return apiRequest<PaginatedResponse<ReviewerCourseTask>>(
     `/reviewer/courses${buildQueryString(query)}`,
-    { accessToken, method: "GET" },
+    { accessToken, method: "GET", signal },
   );
 }
 

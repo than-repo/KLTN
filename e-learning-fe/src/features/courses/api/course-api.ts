@@ -33,8 +33,7 @@ export function getPublicCourseBySlug(slug: string) {
   );
 }
 
-export async function getPublicCourseWithOfferBySlug(slug: string) {
-  const course = await getPublicCourseBySlug(slug);
+export async function getCourseWithOffer(course: PublicCourse) {
   const [withOffer] = await withCourseOffers([course]);
   return withOffer;
 }

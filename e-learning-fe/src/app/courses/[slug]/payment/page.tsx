@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { LearningLibraryShell } from "@/app/_components/learning-library-shell";
-import { getPublicCourseWithOfferBySlug } from "@/features/courses/api/course-api";
+import { loadPublicCoursePage } from "@/features/courses/api/public-course.server";
+import { CourseRateLimitNotice } from "@/features/courses/components/course-rate-limit-notice";
 import { SepayCheckout } from "@/features/payments/components/sepay-checkout";
-import { ApiError } from "@/lib/api/client";
 
 type CoursePaymentPageProps = {
   params: Promise<{
@@ -22,27 +21,22 @@ export default async function CoursePaymentPage({
   params,
 }: CoursePaymentPageProps) {
   const { slug } = await params;
-  const course = await getCourseOrNotFound(slug);
+  const result = await loadPublicCoursePage(slug);
 
   return (
     <LearningLibraryShell compact page="checkout">
-      <section aria-label="Course checkout">
-        <div className="wrap learning-wrap py-5 sm:py-7">
-          <SepayCheckout course={course} />
-        </div>
-      </section>
+      {result.course ? (
+        <section aria-label="Course checkout">
+          <div className="wrap learning-wrap py-5 sm:py-7">
+            <SepayCheckout course={result.course} />
+          </div>
+        </section>
+      ) : (
+        <CourseRateLimitNotice
+          key={result.rateLimitedAt}
+          retryAfterSeconds={result.retryAfterSeconds}
+        />
+      )}
     </LearningLibraryShell>
   );
-}
-
-async function getCourseOrNotFound(slug: string) {
-  try {
-    return await getPublicCourseWithOfferBySlug(slug);
-  } catch (error) {
-    if (error instanceof ApiError && error.statusCode === 404) {
-      notFound();
-    }
-
-    throw error;
-  }
 }

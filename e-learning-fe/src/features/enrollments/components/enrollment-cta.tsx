@@ -18,13 +18,15 @@ type EnrollmentCtaProps = {
 type EnrollmentCheck = {
   accessToken: string;
   courseId: string;
-  outcome: "enrolled" | "not-enrolled" | "error";
-};
+} & (
+  | { outcome: "enrolled" | "not-enrolled" }
+  | { outcome: "error"; message: string }
+);
 
 export function EnrollmentCta({ course, wishlistAction }: EnrollmentCtaProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { accessToken, status, user } = useAuth();
+  const { accessToken, invalidateSession, status, user } = useAuth();
   const [check, setCheck] = useState<EnrollmentCheck | null>(null);
   const paymentHref = `/courses/${course.slug}/payment`;
   const loginHref = `/auth?next=${encodeURIComponent(paymentHref)}`;
@@ -32,11 +34,11 @@ export function EnrollmentCta({ course, wishlistAction }: EnrollmentCtaProps) {
     status === "authenticated" &&
     Boolean(accessToken) &&
     user?.role === "LEARNER";
-  const outcome =
+  const currentCheck =
     check?.courseId === course.id && check.accessToken === accessToken
-      ? check.outcome
+      ? check
       : null;
-  const isChecking = shouldCheckEnrollment && !outcome;
+  const isChecking = shouldCheckEnrollment && !currentCheck;
 
   useEffect(() => {
     if (!shouldCheckEnrollment || !accessToken) {
@@ -61,17 +63,34 @@ export function EnrollmentCta({ course, wishlistAction }: EnrollmentCtaProps) {
         }
 
         if (statusError instanceof ApiError && statusError.statusCode === 401) {
-          router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
+          if (invalidateSession(accessToken)) {
+            router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
+          }
           return;
         }
 
-        setCheck({ accessToken, courseId: course.id, outcome: "error" });
+        setCheck({
+          accessToken,
+          courseId: course.id,
+          outcome: "error",
+          message:
+            statusError instanceof ApiError && statusError.statusCode === 429
+              ? "Too many requests. Please wait before trying again."
+              : "Unable to check enrollment status.",
+        });
       });
 
     return () => {
       isMounted = false;
     };
-  }, [accessToken, course.id, pathname, router, shouldCheckEnrollment]);
+  }, [
+    accessToken,
+    course.id,
+    invalidateSession,
+    pathname,
+    router,
+    shouldCheckEnrollment,
+  ]);
 
   if (status === "loading" || isChecking) {
     return <CtaShell message="Checking your enrollment..." />;
@@ -91,7 +110,7 @@ export function EnrollmentCta({ course, wishlistAction }: EnrollmentCtaProps) {
     return <CtaShell message="Only learner accounts can enroll in courses." />;
   }
 
-  if (outcome === "enrolled") {
+  if (currentCheck?.outcome === "enrolled") {
     return (
       <CtaShell message="You are enrolled in this course.">
         <Link
@@ -108,20 +127,24 @@ export function EnrollmentCta({ course, wishlistAction }: EnrollmentCtaProps) {
     <>
       <CtaShell
         message={
-          outcome === "error"
-            ? "Unable to check enrollment status."
+          currentCheck?.outcome === "error"
+            ? currentCheck.message
             : course.price && course.price > 0
               ? "Your course is available once the simulated payment is confirmed."
               : null
         }
       >
-        <Link className={primaryButtonClasses} href={paymentHref}>
+        <Link
+          className={primaryButtonClasses}
+          href={paymentHref}
+          prefetch={false}
+        >
           {course.price && course.price > 0
             ? "Go to payment"
             : "Enroll for free"}
         </Link>
       </CtaShell>
-      {outcome === "not-enrolled" && wishlistAction}
+      {currentCheck?.outcome === "not-enrolled" && wishlistAction}
     </>
   );
 }

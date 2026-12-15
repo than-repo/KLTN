@@ -20,6 +20,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -394,8 +396,19 @@ class CheckoutMySqlTest {
 
     @Test
     void sendsAnActiveWishlistOfferOnceAndRetriesAfterSmtpFailure() throws Exception {
-        saveCourseBeforePromotion(courseId);
-        saveCourseBeforePromotion(secondCourseId);
+        Instant beforeSaving = Instant.now().minusSeconds(1);
+        for (String id : new String[]{courseId, secondCourseId}) {
+            mvc.perform(post("/api/wishlist/courses/{courseId}", id).with(learner()))
+                    .andExpect(status().isCreated());
+            Instant savedAt = jdbc.sql("SELECT created_at FROM wishlist WHERE user_id = ? AND course_id = ?")
+                    .params(learnerId, id)
+                    .query((rs, row) -> rs.getObject(1, LocalDateTime.class).toInstant(ZoneOffset.UTC))
+                    .single();
+            assertTrue(!savedAt.isBefore(beforeSaving) && !savedAt.isAfter(Instant.now().plusSeconds(1)));
+        }
+        mvc.perform(get("/api/wishlist").with(learner()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].createdAt").value(endsWith("Z")));
         String promotionPath = createPromotion(25, null, Instant.now().plusSeconds(3600), courseId, secondCourseId)
                 .andExpect(status().isCreated()).andReturn().getResponse().getHeader("Location");
         String promotionId = promotionPath.substring(promotionPath.lastIndexOf('/') + 1);

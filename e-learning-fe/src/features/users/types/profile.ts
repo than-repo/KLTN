@@ -1,9 +1,6 @@
 import type { CurrentUser } from "@/features/auth/types/auth";
 
-export type UserProfile = CurrentUser & {
-  bio?: string | null;
-  headline?: string | null;
-};
+export type UserProfile = CurrentUser;
 
 export type ProfileGender = NonNullable<CurrentUser["gender"]>;
 

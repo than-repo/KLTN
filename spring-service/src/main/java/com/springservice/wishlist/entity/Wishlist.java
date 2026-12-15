@@ -1,8 +1,7 @@
 package com.springservice.wishlist.entity;
 
 import java.time.LocalDateTime;
-
-import org.hibernate.annotations.CreationTimestamp;
+import java.time.ZoneOffset;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,6 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
@@ -33,7 +33,6 @@ public class Wishlist {
     @Column(name = "course_id", nullable = false, length = 191)
     private String courseId;
 
-    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false, columnDefinition = "DATETIME(6)")
     private LocalDateTime createdAt;
 
@@ -43,6 +42,11 @@ public class Wishlist {
     public Wishlist(String userId, String courseId) {
         this.userId = userId;
         this.courseId = courseId;
+    }
+
+    @PrePersist
+    private void assignCreatedAt() {
+        createdAt = LocalDateTime.now(ZoneOffset.UTC);
     }
 
     public String getId() {

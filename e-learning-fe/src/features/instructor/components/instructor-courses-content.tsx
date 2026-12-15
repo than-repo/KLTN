@@ -69,7 +69,7 @@ export function InstructorCoursesContent() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { accessToken, status } = useAuth();
+  const { accessToken, invalidateSession, status } = useAuth();
 
   const [result, setResult] = useState<CoursesResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -154,7 +154,7 @@ export function InstructorCoursesContent() {
         if (!isMounted) return;
 
         if (loadError instanceof ApiError && loadError.statusCode === 401) {
-          router.replace(`/auth?next=${encodeURIComponent(pathname)}`);
+          invalidateSession(accessToken);
           return;
         }
 
@@ -172,10 +172,9 @@ export function InstructorCoursesContent() {
   }, [
     accessToken,
     loadLatestReviews,
-    pathname,
+    invalidateSession,
     query,
     queryKey,
-    router,
     status,
   ]);
 

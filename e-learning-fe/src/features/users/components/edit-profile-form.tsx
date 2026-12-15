@@ -75,7 +75,8 @@ const emptyFormState: ProfileFormState = {
 };
 
 export function EditProfileForm() {
-  const { accessToken, status, updateUser, user } = useAuth();
+  const { accessToken, hasLoadedCurrentUser, status, updateUser, user } =
+    useAuth();
 
   const [form, setForm] = useState<ProfileFormState>(emptyFormState);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -105,7 +106,9 @@ export function EditProfileForm() {
       setLoadError(null);
 
       try {
-        const nextProfile = await getMyProfile(profileAccessToken);
+        const sessionProfile = hasLoadedCurrentUser ? user : null;
+        const nextProfile =
+          sessionProfile ?? (await getMyProfile(profileAccessToken));
 
         if (!isMounted) {
           return;
@@ -113,6 +116,7 @@ export function EditProfileForm() {
 
         setProfile(nextProfile);
         setForm(toFormState(nextProfile));
+        if (!sessionProfile) updateUser(nextProfile, profileAccessToken);
       } catch (error) {
         if (!isMounted) {
           return;
@@ -135,7 +139,7 @@ export function EditProfileForm() {
     return () => {
       isMounted = false;
     };
-  }, [accessToken, retryCount, status]);
+  }, [accessToken, hasLoadedCurrentUser, retryCount, status, updateUser, user]);
 
   useEffect(() => {
     if (!pendingAvatar) {
@@ -206,7 +210,7 @@ export function EditProfileForm() {
       setProfile(updatedProfile);
       setForm(toFormState(updatedProfile));
       setPendingAvatar(null);
-      updateUser(updatedProfile);
+      updateUser(updatedProfile, accessToken);
       setIsSaved(true);
     } catch (error) {
       const message =
