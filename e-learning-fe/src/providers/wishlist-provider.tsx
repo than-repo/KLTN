@@ -14,6 +14,7 @@ import {
 } from "react";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { getMyEnrollments } from "@/features/enrollments/api/enrollment-api";
 import {
   addToWishlist,
   getWishlist,
@@ -36,6 +37,7 @@ type WishlistContextValue = {
     courseId: string,
   ) => Promise<{ courseId: string; removed: boolean } | null>;
   isWishlisted: (courseId: string) => boolean;
+  canSaveCourseFromCard: (courseId: string) => boolean;
 };
 
 const WishlistContext = createContext<WishlistContextValue | null>(null);
@@ -54,10 +56,29 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [courseCardOwnership, setCourseCardOwnership] = useState<{
+    accessToken: string;
+    courseIds: Set<string>;
+    learnerId: string;
+    pathname: string;
+  } | null>(null);
   const sessionVersion = useRef(0);
   const requestPending = useRef(false);
   const listLoaded = useRef(false);
   const canManageWishlist = learnerId !== null;
+  const showsCourseCards =
+    pathname === "/" ||
+    pathname === "/courses" ||
+    /^\/users\/[^/]+$/.test(pathname);
+
+  if (
+    courseCardOwnership &&
+    (courseCardOwnership.accessToken !== accessToken ||
+      courseCardOwnership.learnerId !== learnerId ||
+      courseCardOwnership.pathname !== pathname)
+  ) {
+    setCourseCardOwnership(null);
+  }
 
   if (wishlistOwner !== learnerId) {
     setWishlistOwner(learnerId);
@@ -108,8 +129,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const needsWishlist =
-      pathname === "/" ||
-      pathname === "/courses" ||
+      showsCourseCards ||
       pathname === "/wishlist" ||
       /^\/courses\/[^/]+$/.test(pathname);
 
@@ -119,7 +139,56 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
 
     const timer = window.setTimeout(() => void loadWishlist(), 0);
     return () => window.clearTimeout(timer);
-  }, [canManageWishlist, loadWishlist, pathname]);
+  }, [canManageWishlist, loadWishlist, pathname, showsCourseCards]);
+
+  useEffect(() => {
+    if (!learnerId || !accessToken || !showsCourseCards) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const token = accessToken;
+    const owner = learnerId;
+
+    async function loadOwnedCourses() {
+      const courseIds = new Set<string>();
+      let page = 1;
+      let hasNextPage: boolean;
+      do {
+        const result = await getMyEnrollments(
+          { limit: 50, page },
+          token,
+          signal,
+        );
+        if (signal.aborted) return;
+        for (const enrollment of result.data) {
+          if (
+            enrollment.status === "ACTIVE" ||
+            enrollment.status === "COMPLETED"
+          ) {
+            courseIds.add(enrollment.courseId);
+          }
+        }
+        hasNextPage = result.meta.hasNextPage;
+        page += 1;
+      } while (hasNextPage);
+      setCourseCardOwnership({
+        accessToken: token,
+        courseIds,
+        learnerId: owner,
+        pathname,
+      });
+    }
+
+    // Leave the card action hidden if we cannot verify enrollment.
+    const timer = window.setTimeout(
+      () => void loadOwnedCourses().catch(() => {}),
+      0,
+    );
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [accessToken, learnerId, pathname, showsCourseCards]);
 
   const addCourse = useCallback(
     async (courseId: string) => {
@@ -219,10 +288,17 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     (courseId: string) => items.some((item) => item.courseId === courseId),
     [items],
   );
+  const canSaveCourseFromCard = useCallback(
+    (courseId: string) =>
+      courseCardOwnership !== null &&
+      !courseCardOwnership.courseIds.has(courseId),
+    [courseCardOwnership],
+  );
 
   const value = useMemo<WishlistContextValue>(
     () => ({
       canManageWishlist,
+      canSaveCourseFromCard,
       items,
       loading: canManageWishlist && loading,
       error,
@@ -236,6 +312,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     [
       addCourse,
       canManageWishlist,
+      canSaveCourseFromCard,
       error,
       isWishlisted,
       items,

@@ -113,6 +113,7 @@ export default async function CourseDetailPage({
                 <WishlistToggleButton
                   className={styles.wishlist}
                   course={course}
+                  enrollmentChecked
                   showLabel
                 />
               }

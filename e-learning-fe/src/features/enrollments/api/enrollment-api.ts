@@ -33,6 +33,7 @@ export function getCourseEnrollmentStatus(
 export function getMyEnrollments(
   query: MyEnrollmentsQuery,
   accessToken: string,
+  signal?: AbortSignal,
 ) {
   return apiRequest<PaginatedEnrollments>(
     `/enrollments/me${buildMyEnrollmentsQueryString(query)}`,
@@ -40,6 +41,7 @@ export function getMyEnrollments(
       accessToken,
       cache: "no-store",
       method: "GET",
+      signal,
     },
   );
 }

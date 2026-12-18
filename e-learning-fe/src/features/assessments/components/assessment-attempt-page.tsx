@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Clock3 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAssessmentAttempt } from "../hooks/use-assessment-attempt";
@@ -277,6 +277,9 @@ export function AssessmentAttemptPage({
     seconds: number;
   } | null>(null);
   const submittingRef = useRef(false);
+  const submitDialog = useRef<HTMLDialogElement>(null);
+  const dialogTitleId = useId();
+  const dialogDescriptionId = useId();
   const autosaveTimeouts = useRef(new Map<string, number>());
   const remainingSeconds =
     countdown && countdown.deadline === deadline
@@ -305,6 +308,7 @@ export function AssessmentAttemptPage({
     [answers, sortedQuestions],
   );
   const answeredCount = answeredQuestionIds.size;
+  const unansweredCount = sortedQuestions.length - answeredCount;
 
   useEffect(() => {
     const scheduled = autosaveTimeouts.current;
@@ -369,18 +373,24 @@ export function AssessmentAttemptPage({
     autosaveTimeouts.current.set(questionId, timeout);
   }
 
-  async function handleSubmit() {
+  function requestSubmit() {
     if (!activeAttempt || submittingRef.current || isFinalizing) return;
 
-    const unansweredCount = sortedQuestions.length - answeredCount;
-    if (
-      unansweredCount > 0 &&
-      !window.confirm(
-        `You have ${unansweredCount} unanswered ${unansweredCount === 1 ? "question" : "questions"}. Submit quiz?`,
-      )
-    ) {
-      return;
+    if (unansweredCount > 0) {
+      submitDialog.current?.showModal();
+    } else {
+      void handleSubmit();
     }
+  }
+
+  async function handleSubmit() {
+    if (
+      !activeAttempt ||
+      submittingRef.current ||
+      isFinalizing ||
+      (deadline !== null && performance.now() >= deadline)
+    )
+      return;
 
     submittingRef.current = true;
     setIsSubmitting(true);
@@ -570,7 +580,7 @@ export function AssessmentAttemptPage({
               <button
                 className="min-h-11 shrink-0 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 sm:px-5"
                 disabled={isLocked}
-                onClick={() => void handleSubmit()}
+                onClick={requestSubmit}
                 type="button"
               >
                 {isSubmitting ? "Submitting…" : "Submit quiz"}
@@ -623,6 +633,42 @@ export function AssessmentAttemptPage({
           ))}
         </section>
       </div>
+      <dialog
+        aria-labelledby={dialogTitleId}
+        aria-describedby={dialogDescriptionId}
+        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-border bg-card p-6 text-foreground shadow-xl backdrop:bg-black/50"
+        ref={submitDialog}
+      >
+        <h2 className="text-lg font-semibold" id={dialogTitleId}>
+          Submit quiz?
+        </h2>
+        <p
+          className="mt-2 text-sm text-muted-foreground"
+          id={dialogDescriptionId}
+        >
+          You have {unansweredCount} unanswered{" "}
+          {unansweredCount === 1 ? "question" : "questions"}.
+        </p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <button
+            className="min-h-11 rounded-full border border-border px-4 text-sm font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+            onClick={() => submitDialog.current?.close()}
+            type="button"
+          >
+            Keep answering
+          </button>
+          <button
+            className="min-h-11 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-primary"
+            onClick={() => {
+              submitDialog.current?.close();
+              void handleSubmit();
+            }}
+            type="button"
+          >
+            Submit quiz
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }

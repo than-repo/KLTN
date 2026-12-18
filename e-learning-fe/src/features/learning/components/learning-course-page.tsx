@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -351,12 +351,20 @@ export function LearningCoursePage({
           courseSlug={courseSlug}
         />
       ) : isViewingAssessmentList ? (
-        <CourseAssessmentList
-          assessments={assessments.assessments}
-          courseSlug={courseSlug}
-          error={assessments.error}
-          isLoading={assessments.isLoading}
-        />
+        <div className="grid gap-3">
+          <Link
+            className={`${styles.backLink} justify-self-start`}
+            href={`/courses/${courseSlug}/learn`}
+          >
+            <ArrowLeft aria-hidden="true" size={16} /> Learning path
+          </Link>
+          <CourseAssessmentList
+            assessments={assessments.assessments}
+            courseSlug={courseSlug}
+            error={assessments.error}
+            isLoading={assessments.isLoading}
+          />
+        </div>
       ) : selectedLessonId ? (
         <LearningLessonPanel
           key={selectedLessonId}

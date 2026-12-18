@@ -8,6 +8,7 @@ import type { PublicCourse } from "@/features/courses/types/course";
 type WishlistToggleButtonProps = {
   className?: string;
   course: PublicCourse;
+  enrollmentChecked?: boolean;
   size?: "sm" | "md";
   showLabel?: boolean;
 };
@@ -50,11 +51,13 @@ const sizeClasses: Record<"sm" | "md", string> = {
 export function WishlistToggleButton({
   className = "",
   course,
+  enrollmentChecked = false,
   size = "md",
   showLabel = false,
 }: WishlistToggleButtonProps) {
   const {
     canManageWishlist,
+    canSaveCourseFromCard,
     isWishlisted,
     loading,
     addToWishlist,
@@ -62,7 +65,10 @@ export function WishlistToggleButton({
   } = useWishlist();
   const [actionError, setActionError] = useState<string | null>(null);
 
-  if (!canManageWishlist) {
+  if (
+    !canManageWishlist ||
+    (!enrollmentChecked && !canSaveCourseFromCard(course.id))
+  ) {
     return null;
   }
 
