@@ -140,15 +140,84 @@ export function LessonMediaPreview({
   return null;
 }
 
+function PdfPreview({
+  url,
+  label,
+  authenticated,
+}: {
+  url: string;
+  label: string;
+  authenticated?: boolean;
+}) {
+  const [source, setSource] = useState<string>();
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl: string | undefined;
+    async function loadPdf() {
+      try {
+        const response = await fetch(url, {
+          credentials: authenticated ? "include" : "omit",
+          headers: authenticated
+            ? { "ngrok-skip-browser-warning": "true" }
+            : undefined,
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("PDF request failed.");
+        const body = await response.blob();
+        if (!(await body.slice(0, 5).text()).startsWith("%PDF-")) {
+          throw new Error("The response is not a PDF.");
+        }
+        if (controller.signal.aborted) return;
+        objectUrl = URL.createObjectURL(
+          new Blob([body], { type: "application/pdf" }),
+        );
+        setSource(objectUrl);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    void loadPdf();
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [authenticated, url]);
+
+  if (failed)
+    return (
+      <p role="alert">
+        Could not display the PDF. Open the original file to view it.
+      </p>
+    );
+  if (!source) return <p role="status">Loading PDF…</p>;
+  return (
+    <iframe
+      className="h-[min(70vh,48rem)] w-full rounded-md border border-border"
+      loading="lazy"
+      src={source}
+      title={label}
+    />
+  );
+}
+
 export function LessonMediaDisclosure(props: {
   url: string;
   type: MediaType;
   label: string;
   summaryLabel?: string;
+  mimeType?: string | null;
+  authenticated?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const pdf =
+    props.type === "DOCUMENT" &&
+    (props.mimeType === "application/pdf" ||
+      /\.pdf$/i.test(props.label) ||
+      /\.pdf(?:[?#]|$)/i.test(props.url));
   if (
-    !["VIDEO", "IMAGE", "AUDIO"].includes(props.type) ||
+    (!pdf && !["VIDEO", "IMAGE", "AUDIO"].includes(props.type)) ||
     !isValidUrl(props.url)
   )
     return null;
@@ -158,9 +227,14 @@ export function LessonMediaDisclosure(props: {
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary [overflow-wrap:anywhere]">
-        {props.summaryLabel ?? "Preview media"}
+        {props.summaryLabel ?? (pdf ? "Preview PDF" : "Preview media")}
       </summary>
-      {open ? <LessonMediaPreview {...props} /> : null}
+      {open &&
+        (pdf ? (
+          <PdfPreview key={props.url} {...props} />
+        ) : (
+          <LessonMediaPreview {...props} />
+        ))}
     </details>
   );
 }

@@ -8,7 +8,10 @@ import { CourseImage } from "@/features/courses/components/course-image";
 import { formatCourseLanguage } from "@/features/courses/utils/course-data";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { resolveLessonMediaUrl } from "@/lib/api/lesson-media-url";
+import {
+  isLocalLessonMediaUrl,
+  resolveLessonMediaUrl,
+} from "@/lib/api/lesson-media-url";
 
 import {
   getInstructorCourseSections,
@@ -19,6 +22,7 @@ import { getInstructorCourseLessons } from "../api/instructor-lesson-api";
 import { getInstructorLessonFiles } from "../api/instructor-lesson-file-api";
 import type {
   InstructorCourse,
+  Lesson,
   LessonFileMedia,
   Section,
 } from "../types/instructor-course";
@@ -37,14 +41,182 @@ type CoursePreviewContentProps = {
   courseId: string;
 };
 
+type PreviewSectionProps = {
+  courseId: string;
+  section: Section;
+  index: number;
+  token: string;
+};
+
+function PreviewSection({
+  courseId,
+  section,
+  index,
+  token,
+}: PreviewSectionProps) {
+  const [lessons, setLessons] = useState<Lesson[] | null>(null);
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  async function loadLessons() {
+    setState("loading");
+    try {
+      setLessons(
+        await getInstructorCourseLessons(
+          courseId,
+          section.id,
+          { limit: 100, sortDirection: "asc", sortField: "lessonIndex" },
+          token,
+        ),
+      );
+      setState("idle");
+    } catch {
+      setState("error");
+    }
+  }
+
+  return (
+    <li className="min-w-0 py-3">
+      <details
+        onToggle={(event) => {
+          if (event.currentTarget.open && lessons === null && state === "idle")
+            void loadLessons();
+        }}
+      >
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold">
+          Section {index + 1}: {section.title}
+          {section.isActive === false && (
+            <Badge className="ml-2" variant="neutral">
+              Disabled
+            </Badge>
+          )}
+        </summary>
+        {state === "loading" && <p role="status">Loading lessons…</p>}
+        {state === "error" && (
+          <button
+            className="min-h-11 text-primary underline"
+            onClick={() => void loadLessons()}
+            type="button"
+          >
+            Retry loading lessons
+          </button>
+        )}
+        {lessons?.length === 0 && (
+          <p className="text-sm text-muted-foreground">No lessons yet.</p>
+        )}
+        {lessons && lessons.length > 0 && (
+          <ol className="divide-y divide-border border-t border-border">
+            {lessons.map((lesson, lessonIndex) => (
+              <li className="py-3 text-sm" key={lesson.id}>
+                <h4 className="font-medium">
+                  {index + 1}.{lessonIndex + 1} {lesson.title}
+                </h4>
+                {lesson.isActive === false && (
+                  <Badge variant="neutral">Disabled</Badge>
+                )}
+                <PreviewLessonFiles
+                  courseId={courseId}
+                  sectionId={section.id}
+                  lesson={lesson}
+                  token={token}
+                />
+              </li>
+            ))}
+          </ol>
+        )}
+      </details>
+    </li>
+  );
+}
+
+function PreviewLessonFiles({
+  courseId,
+  sectionId,
+  lesson,
+  token,
+}: {
+  courseId: string;
+  sectionId: string;
+  lesson: Lesson;
+  token: string;
+}) {
+  const [files, setFiles] = useState<LessonFileMedia[] | null>(null);
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  async function loadFiles() {
+    setState("loading");
+    try {
+      setFiles(
+        await getInstructorLessonFiles(
+          courseId,
+          sectionId,
+          lesson.id,
+          { limit: 100, page: 1 },
+          token,
+        ),
+      );
+      setState("idle");
+    } catch {
+      setState("error");
+    }
+  }
+
+  return (
+    <details
+      onToggle={(event) => {
+        if (event.currentTarget.open && files === null && state === "idle")
+          void loadFiles();
+      }}
+    >
+      <summary className="min-h-11 cursor-pointer py-2 text-primary">
+        Lesson files
+      </summary>
+      {state === "loading" && <p role="status">Loading lesson files…</p>}
+      {state === "error" && (
+        <button
+          className="min-h-11 text-primary underline"
+          onClick={() => void loadFiles()}
+          type="button"
+        >
+          Retry loading files
+        </button>
+      )}
+      {files?.length === 0 && (
+        <p className="text-muted-foreground">No media attached.</p>
+      )}
+      {files && files.length > 0 && (
+        <ul className="grid gap-1 text-muted-foreground">
+          {files.map((file) => {
+            const url = resolveLessonMediaUrl(file.url);
+            return (
+              <li key={file.id}>
+                {mediaTypeLabels[file.type] ?? "File"}:{" "}
+                <a
+                  className="inline-flex min-h-11 items-center text-primary underline"
+                  href={url}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  {file.filename || "Open resource"}
+                </a>
+                <LessonMediaDisclosure
+                  authenticated={isLocalLessonMediaUrl(file.url)}
+                  label={file.filename || "Lesson media"}
+                  mimeType={file.mimeType}
+                  type={file.type}
+                  url={url}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </details>
+  );
+}
+
 export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
   const { accessToken, status } = useAuth();
 
   const [course, setCourse] = useState<InstructorCourse | null>(null);
   const [sections, setSections] = useState<Section[]>([]);
-  const [filesByLesson, setFilesByLesson] = useState<
-    Record<string, LessonFileMedia[]>
-  >({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -64,54 +236,13 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
 
     async function bootstrap() {
       try {
-        const found = await getInstructorCourse(courseId, token);
+        const [found, sectionList] = await Promise.all([
+          getInstructorCourse(courseId, token),
+          getInstructorCourseSections(courseId, { limit: 100 }, token),
+        ]);
         if (!isMounted) return;
-
         setCourse(found);
-
-        const sectionList = await getInstructorCourseSections(
-          courseId,
-          { limit: 100 },
-          token,
-        );
-
-        const nextFiles: Record<string, LessonFileMedia[]> = {};
-
-        const sectionsWithLessons = await Promise.all(
-          sectionList.map(async (section) => {
-            try {
-              const lessons = await getInstructorCourseLessons(
-                courseId,
-                section.id,
-                { limit: 100, sortDirection: "asc", sortField: "lessonIndex" },
-                token,
-              );
-
-              await Promise.all(
-                lessons.map(async (lesson) => {
-                  try {
-                    nextFiles[lesson.id] = await getInstructorLessonFiles(
-                      courseId,
-                      section.id,
-                      lesson.id,
-                      { limit: 100, page: 1 },
-                      token,
-                    );
-                  } catch {
-                    nextFiles[lesson.id] = [];
-                  }
-                }),
-              );
-
-              return { ...section, lessons };
-            } catch {
-              return { ...section, lessons: section.lessons ?? [] };
-            }
-          }),
-        );
-
-        setSections(sectionsWithLessons);
-        setFilesByLesson(nextFiles);
+        setSections(sectionList);
       } catch (loadError) {
         if (isMounted) {
           setError(getErrorMessage(loadError, "Unable to load the preview."));
@@ -173,7 +304,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
     );
   }
 
-  if (error || !course) {
+  if (error || !course || !accessToken) {
     return (
       <div
         className="rounded-xl border border-border bg-card px-5 py-8 text-center"
@@ -195,10 +326,6 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
 
   const submitAllowed = canSubmitCourse(course.status);
   const submitLockedMessage = getSubmitLockedMessage(course.status);
-  const lessonCount = sections.reduce(
-    (sum, section) => sum + (section.lessons?.length ?? 0),
-    0,
-  );
 
   return (
     <div className="grid min-w-0 gap-5">
@@ -352,8 +479,7 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
           Curriculum preview
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          {sections.length} section{sections.length === 1 ? "" : "s"} ·{" "}
-          {lessonCount} lesson{lessonCount === 1 ? "" : "s"}
+          {sections.length} section{sections.length === 1 ? "" : "s"}
         </p>
 
         {sections.length === 0 ? (
@@ -363,75 +489,13 @@ export function CoursePreviewContent({ courseId }: CoursePreviewContentProps) {
         ) : (
           <ol className="mt-3 divide-y divide-border border-y border-border">
             {sections.map((section, sectionIndex) => (
-              <li
-                className="min-w-0 py-4 [overflow-wrap:anywhere]"
+              <PreviewSection
                 key={section.id}
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-semibold">
-                    Section {sectionIndex + 1}: {section.title}
-                  </h3>
-                  {section.isActive === false && (
-                    <Badge variant="neutral">Disabled</Badge>
-                  )}
-                </div>
-
-                {(section.lessons ?? []).length === 0 ? (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    No lessons yet.
-                  </p>
-                ) : (
-                  <ul className="mt-3 divide-y divide-border border-t border-border">
-                    {(section.lessons ?? []).map((lesson, lessonIndex) => {
-                      const lessonFiles = filesByLesson[lesson.id] ?? [];
-
-                      return (
-                        <li
-                          className="min-w-0 py-3 text-sm last:pb-0"
-                          key={lesson.id}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h4 className="font-medium">
-                              {sectionIndex + 1}.{lessonIndex + 1}{" "}
-                              {lesson.title}
-                            </h4>
-                            {lesson.isActive === false && (
-                              <Badge variant="neutral">Disabled</Badge>
-                            )}
-                          </div>
-
-                          {lessonFiles.length > 0 ? (
-                            <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
-                              {lessonFiles.map((file) => (
-                                <li key={file.id}>
-                                  {mediaTypeLabels[file.type] ?? "File"}:{" "}
-                                  <a
-                                    className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
-                                    href={resolveLessonMediaUrl(file.url)}
-                                    rel="noreferrer"
-                                    target="_blank"
-                                  >
-                                    {file.filename || "Open resource"}
-                                  </a>
-                                  <LessonMediaDisclosure
-                                    label={file.filename || "Lesson media"}
-                                    type={file.type}
-                                    url={resolveLessonMediaUrl(file.url)}
-                                  />
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p className="mt-2 text-xs text-muted-foreground">
-                              No media attached.
-                            </p>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </li>
+                courseId={courseId}
+                section={section}
+                index={sectionIndex}
+                token={accessToken}
+              />
             ))}
           </ol>
         )}
