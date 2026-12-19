@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { formatCourseLanguage } from "@/features/courses/utils/course-data";
+import { ImageCropDialog } from "@/components/shared/image-crop-dialog";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getPublicCategoryTree } from "@/features/courses/api/course-api";
@@ -14,11 +15,10 @@ import {
   submitInstructorCourseForReview,
   updateInstructorCourse,
 } from "../api/instructor-course-api";
-import { getUploadSignature } from "../api/instructor-lesson-file-api";
+import { useCourseCoverDraft } from "../hooks/use-course-cover-draft";
 import type { CourseLevel, InstructorCourse } from "../types/instructor-course";
 import {
   buildCategoryOptions,
-  formatCategoryLabel,
   type CategoryOption,
 } from "../utils/category-options";
 import {
@@ -36,6 +36,7 @@ import {
   onlyDigits,
   parseVndInput,
 } from "../utils/instructor-format";
+import { CourseCategoryPicker } from "./course-category-picker";
 import { InstructorModal } from "./instructor-modal";
 
 const fieldClasses =
@@ -85,16 +86,16 @@ export function EditCourseForm() {
   const [categoryTree, setCategoryTree] = useState<CategoryOption[]>([]);
   const [categoryLoading, setCategoryLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [pendingThumbnail, setPendingThumbnail] = useState<{
-    file: File;
-    previewUrl: string;
-  } | null>(null);
+  const [pendingThumbnail, setPendingThumbnail] = useState<File | null>(null);
+  const { cover, selectCover, clearCover, resolveCoverUrl } =
+    useCourseCoverDraft();
+  const saving = useRef(false);
   const [message, setMessage] = useState<{
     text: string;
     variant: "error" | "success";
+    modal?: boolean;
   } | null>(null);
   const [validationModalMessage, setValidationModalMessage] = useState<
     string | null
@@ -161,8 +162,12 @@ export function EditCourseForm() {
     };
   }, [accessToken, courseId, status]);
 
-  function showMessage(text: string, variant: "error" | "success") {
-    setMessage({ text, variant });
+  function showMessage(
+    text: string,
+    variant: "error" | "success",
+    modal = false,
+  ) {
+    setMessage({ text, variant, modal });
   }
 
   function showValidationError(text: string) {
@@ -197,8 +202,8 @@ export function EditCourseForm() {
       return "Please choose a language.";
     }
 
-    if (!course?.thumbnailUrl?.trim()) {
-      return "Please upload a course cover image before saving course settings.";
+    if (!cover && !course?.thumbnailUrl?.trim()) {
+      return "Choose a course cover image before saving course settings.";
     }
 
     if (priceNumber !== undefined && priceNumber < 0) {
@@ -220,83 +225,13 @@ export function EditCourseForm() {
       return;
     }
 
-    if (pendingThumbnail) {
-      URL.revokeObjectURL(pendingThumbnail.previewUrl);
-    }
-
-    setPendingThumbnail({ file, previewUrl: URL.createObjectURL(file) });
-  }
-
-  function cancelPendingThumbnail() {
-    if (pendingThumbnail) {
-      URL.revokeObjectURL(pendingThumbnail.previewUrl);
-    }
-
-    setPendingThumbnail(null);
-  }
-
-  async function uploadThumbnail() {
-    if (!pendingThumbnail || !course || !accessToken) return;
-
-    try {
-      setIsUploadingThumbnail(true);
-
-      const signature = await getUploadSignature(
-        { entityId: course.id, entityType: "course", resourceType: "image" },
-        accessToken,
-      );
-
-      const uploadForm = new FormData();
-
-      uploadForm.append("file", pendingThumbnail.file);
-      uploadForm.append("api_key", signature.apiKey);
-      uploadForm.append("timestamp", String(signature.timestamp));
-      uploadForm.append("signature", signature.signature);
-
-      if (signature.folder) {
-        uploadForm.append("folder", signature.folder);
-      }
-
-      if (signature.uploadPreset) {
-        uploadForm.append("upload_preset", signature.uploadPreset);
-      }
-
-      const uploadResponse = await fetch(
-        `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
-        { body: uploadForm, method: "POST" },
-      );
-
-      const uploadData = (await uploadResponse.json().catch(() => null)) as {
-        secure_url?: string;
-      } | null;
-
-      if (!uploadResponse.ok || !uploadData?.secure_url) {
-        throw new Error("Thumbnail upload failed. Please try again.");
-      }
-
-      const updatedCourse = await updateInstructorCourse(
-        course.id,
-        { thumbnailUrl: uploadData.secure_url },
-        accessToken,
-      );
-
-      setCourse({ ...course, ...updatedCourse });
-      cancelPendingThumbnail();
-      showMessage("Thumbnail updated.", "success");
-    } catch (uploadError) {
-      showMessage(
-        getErrorMessage(uploadError, "Failed to upload the thumbnail."),
-        "error",
-      );
-    } finally {
-      setIsUploadingThumbnail(false);
-    }
+    setPendingThumbnail(file);
   }
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!course || !accessToken) return;
+    if (!course || !accessToken || saving.current) return;
 
     if (!editable) {
       showMessage(lockedMessage, "error");
@@ -309,8 +244,10 @@ export function EditCourseForm() {
       return;
     }
 
+    saving.current = true;
     try {
       setIsSaving(true);
+      const thumbnailUrl = await resolveCoverUrl(course.id, accessToken);
 
       const updatedCourse = await updateInstructorCourse(
         course.id,
@@ -323,6 +260,7 @@ export function EditCourseForm() {
           price: priceNumber,
           requirements: splitLines(requirementsText),
           shortDescription: shortDescription.trim(),
+          thumbnailUrl,
           title: title.trim(),
           whatYouWillLearn: splitLines(whatYouWillLearnText),
         },
@@ -330,19 +268,36 @@ export function EditCourseForm() {
       );
 
       setCourse({ ...course, ...updatedCourse });
-      showMessage("Course information saved.", "success");
+      clearCover();
+      showMessage("Course information saved.", "success", true);
     } catch (saveError) {
       showMessage(
         getErrorMessage(saveError, "Failed to save the course."),
         "error",
+        true,
       );
     } finally {
+      saving.current = false;
       setIsSaving(false);
     }
   }
 
   async function confirmSubmitForReview() {
-    if (!course || !accessToken || !submitAllowed || isSubmittingReview) return;
+    if (
+      !course ||
+      !accessToken ||
+      !submitAllowed ||
+      isSubmittingReview ||
+      saving.current
+    )
+      return;
+    if (cover) {
+      setConfirmSubmitOpen(false);
+      showValidationError(
+        "Save your new course cover before submitting for review.",
+      );
+      return;
+    }
 
     const validationError = getCourseSettingsValidationError();
     if (validationError) {
@@ -450,7 +405,7 @@ export function EditCourseForm() {
           </p>
         ) : null}
 
-        {message ? (
+        {message && !message.modal ? (
           <p
             className={`mt-4 rounded-md px-4 py-3 text-sm leading-6 ${
               message.variant === "success"
@@ -571,30 +526,15 @@ export function EditCourseForm() {
             </div>
 
             <div>
-              <label className="text-sm font-medium" htmlFor="edit-category">
-                Category
-              </label>
-              <select
-                className={fieldClasses}
-                disabled={!editable || categoryLoading}
+              <CourseCategoryPicker
                 id="edit-category"
-                onChange={(event) => setCategoryId(event.target.value)}
-                required
+                options={categoryTree}
                 value={categoryId}
-              >
-                <option value="">
-                  {categoryLoading ? "Loading..." : "Choose category"}
-                </option>
-                {categoryTree.map((category) => (
-                  <option
-                    disabled={!category.isLeaf}
-                    key={category.id}
-                    value={category.id}
-                  >
-                    {formatCategoryLabel(category)}
-                  </option>
-                ))}
-              </select>
+                onChange={setCategoryId}
+                loading={categoryLoading}
+                disabled={!editable}
+                fieldClassName={fieldClasses}
+              />
             </div>
           </div>
 
@@ -678,12 +618,14 @@ export function EditCourseForm() {
           </h2>
           <div className="mt-3 overflow-hidden rounded-lg border border-border">
             <div className="grid aspect-video place-items-center overflow-hidden bg-muted text-sm text-muted-foreground">
-              {course.thumbnailUrl ? (
+              {cover || course.thumbnailUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  alt={`${course.title} cover`}
+                  alt={
+                    cover ? "Unsaved course thumbnail" : `${course.title} cover`
+                  }
                   className="h-full w-full object-cover"
-                  src={course.thumbnailUrl}
+                  src={cover?.previewUrl ?? course.thumbnailUrl ?? undefined}
                 />
               ) : (
                 "No cover uploaded"
@@ -719,25 +661,39 @@ export function EditCourseForm() {
 
           <button
             className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
-            disabled={!editable}
+            disabled={!editable || isSaving}
             onClick={() => coverInputRef.current?.click()}
             type="button"
           >
-            {course.thumbnailUrl ? "Replace cover" : "Choose cover"}
+            {cover || course.thumbnailUrl ? "Replace cover" : "Choose cover"}
           </button>
           <input
             accept="image/*"
-            disabled={!editable}
+            disabled={!editable || isSaving}
             hidden
-            onChange={(event) =>
-              handleThumbnailSelected(event.target.files?.[0] ?? null)
-            }
+            onChange={(event) => {
+              const selected = event.currentTarget.files?.[0] ?? null;
+              event.currentTarget.value = "";
+              handleThumbnailSelected(selected);
+            }}
             ref={coverInputRef}
             type="file"
           />
-          {!course.thumbnailUrl ? (
+          {cover ? (
+            <div className="mt-2 text-sm text-muted-foreground">
+              <p role="status">The image will upload when you save changes.</p>
+              <button
+                className="min-h-11 text-primary underline"
+                disabled={isSaving}
+                onClick={clearCover}
+                type="button"
+              >
+                Discard new cover
+              </button>
+            </div>
+          ) : !course.thumbnailUrl ? (
             <p className="mt-2 text-sm text-muted-foreground">
-              Upload a cover before saving. Use a 16:9 image for the course
+              Choose a cover before saving. Use a 16:9 image for the course
               card.
             </p>
           ) : null}
@@ -778,41 +734,42 @@ export function EditCourseForm() {
           </div>
         </section>
       </aside>
-      <InstructorModal
-        onClose={cancelPendingThumbnail}
-        open={pendingThumbnail !== null}
-        title="Preview thumbnail"
-      >
-        {pendingThumbnail ? (
-          <div className="grid gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              alt={pendingThumbnail.file.name}
-              className="aspect-video w-full rounded-md border border-border object-cover"
-              src={pendingThumbnail.previewUrl}
-            />
-            <p className="break-all text-xs">{pendingThumbnail.file.name}</p>
-            <div className="flex justify-end gap-2">
-              <button
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                disabled={isUploadingThumbnail}
-                onClick={cancelPendingThumbnail}
-                type="button"
-              >
-                Cancel
-              </button>
-              <button
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                disabled={isUploadingThumbnail}
-                onClick={uploadThumbnail}
-                type="button"
-              >
-                {isUploadingThumbnail ? "Uploading..." : "Upload"}
-              </button>
-            </div>
+      {message?.modal && (
+        <InstructorModal
+          onClose={() => setMessage(null)}
+          open
+          title={
+            message.variant === "success"
+              ? "Course saved"
+              : "Unable to save course"
+          }
+        >
+          <p role={message.variant === "error" ? "alert" : "status"}>
+            {message.text}
+          </p>
+          <div className="mt-5 flex justify-end">
+            <button
+              className="inline-flex min-h-11 items-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              onClick={() => setMessage(null)}
+              type="button"
+            >
+              OK
+            </button>
           </div>
-        ) : null}
-      </InstructorModal>
+        </InstructorModal>
+      )}
+      {pendingThumbnail && (
+        <ImageCropDialog
+          file={pendingThumbnail}
+          title="Crop course thumbnail"
+          aspect={16 / 9}
+          onCancel={() => setPendingThumbnail(null)}
+          onCrop={(file) => {
+            selectCover(file);
+            setPendingThumbnail(null);
+          }}
+        />
+      )}
       <InstructorModal
         onClose={() => setValidationModalMessage(null)}
         open={validationModalMessage !== null}

@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 const courseTabs = [
+  { id: "settings", label: "Settings", path: "edit" },
   { id: "curriculum", label: "Curriculum", path: "curriculum" },
   { id: "skills", label: "Skills", path: "skills" },
-  { id: "settings", label: "Settings", path: "edit" },
   { id: "assessments", label: "Assessments", path: "assessments" },
   { id: "preview", label: "Preview", path: "preview" },
 ] as const;

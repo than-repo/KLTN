@@ -1,16 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
+import { ImageCropDialog } from "@/components/shared/image-crop-dialog";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getPublicCategoryTree } from "@/features/courses/api/course-api";
 
-import { createInstructorCourse } from "../api/instructor-course-api";
+import {
+  createInstructorCourse,
+  updateInstructorCourse,
+} from "../api/instructor-course-api";
+import { useCourseCoverDraft } from "../hooks/use-course-cover-draft";
 import type { CourseLevel } from "../types/instructor-course";
 import {
   buildCategoryOptions,
-  formatCategoryLabel,
   type CategoryOption,
 } from "../utils/category-options";
 import { formatLevelLabel } from "../utils/course-status";
@@ -21,6 +25,7 @@ import {
   parseVndInput,
 } from "../utils/instructor-format";
 import { InstructorModal } from "./instructor-modal";
+import { CourseCategoryPicker } from "./course-category-picker";
 import styles from "./instructor-editor.module.css";
 
 const fieldClasses = styles.field;
@@ -58,6 +63,11 @@ export function CreateCourseForm() {
   const [categoryLoading, setCategoryLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [imageToCrop, setImageToCrop] = useState<File | null>(null);
+  const { cover, selectCover, resolveCoverUrl } = useCourseCoverDraft();
+  const thumbnailInput = useRef<HTMLInputElement>(null);
+  const draftId = useRef<string | null>(null);
+  const submitting = useRef(false);
 
   const priceNumber = useMemo(() => parseVndInput(price), [price]);
   const selectedCategory = useMemo(
@@ -104,6 +114,15 @@ export function CreateCourseForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (submitting.current) return;
+
+    if (!cover) {
+      setErrorMessage(
+        "Choose and crop a course thumbnail before creating the draft.",
+      );
+      return;
+    }
+
     if (!categoryId) {
       setErrorMessage("Please choose a category.");
       return;
@@ -129,28 +148,46 @@ export function CreateCourseForm() {
       return;
     }
 
+    submitting.current = true;
+    let completed = false;
     try {
+      setErrorMessage(null);
       setLoading(true);
 
-      const createdCourse = await createInstructorCourse(
-        {
-          certificateEnabled,
-          categoryIds: [categoryId],
-          description: description.trim() || undefined,
-          language,
-          level,
-          price: priceNumber,
-          shortDescription: shortDescription.trim(),
-          title: title.trim(),
-        },
+      const payload = {
+        certificateEnabled,
+        categoryIds: [categoryId],
+        description: description.trim() || undefined,
+        language,
+        level,
+        price: priceNumber,
+        shortDescription: shortDescription.trim(),
+        title: title.trim(),
+      };
+      if (!draftId.current) {
+        const createdCourse = await createInstructorCourse(
+          payload,
+          accessToken,
+        );
+        draftId.current = createdCourse.id;
+      }
+      const id = draftId.current;
+      const thumbnailUrl = await resolveCoverUrl(id, accessToken);
+      await updateInstructorCourse(
+        id,
+        { ...payload, thumbnailUrl },
         accessToken,
       );
 
-      router.push(`/instructor/courses/${createdCourse.id}/curriculum`);
+      router.push(`/instructor/courses/${id}/edit`);
+      completed = true;
     } catch (createError) {
       setErrorMessage(getErrorMessage(createError, "Failed to create course."));
     } finally {
-      setLoading(false);
+      if (!completed) {
+        submitting.current = false;
+        setLoading(false);
+      }
     }
   }
   return (
@@ -230,30 +267,14 @@ export function CreateCourseForm() {
           </div>
 
           <div>
-            <label className="text-sm font-medium" htmlFor="course-category">
-              Category
-            </label>
-            <select
-              className={fieldClasses}
-              disabled={categoryLoading}
+            <CourseCategoryPicker
               id="course-category"
-              onChange={(event) => setCategoryId(event.target.value)}
-              required
+              options={categoryTree}
               value={categoryId}
-            >
-              <option value="">
-                {categoryLoading ? "Loading..." : "Choose category"}
-              </option>
-              {categoryTree.map((category) => (
-                <option
-                  disabled={!category.isLeaf}
-                  key={category.id}
-                  value={category.id}
-                >
-                  {formatCategoryLabel(category)}
-                </option>
-              ))}
-            </select>
+              onChange={setCategoryId}
+              loading={categoryLoading}
+              fieldClassName={fieldClasses}
+            />
             <p className="mt-2 text-xs text-muted-foreground">
               Parent groups are disabled. Please choose a child category.
             </p>
@@ -307,9 +328,50 @@ export function CreateCourseForm() {
           Enable certificate
         </label>
 
+        <div className="grid justify-items-start gap-2">
+          <p className="text-sm font-medium" id="create-thumbnail-label">
+            Course thumbnail (required)
+          </p>
+          <input
+            accept="image/jpeg,image/png,image/webp"
+            aria-labelledby="create-thumbnail-label"
+            disabled={loading}
+            hidden
+            ref={thumbnailInput}
+            type="file"
+            onChange={(event) => {
+              const selected = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (selected) setImageToCrop(selected);
+            }}
+          />
+          <button
+            aria-describedby="create-thumbnail-label"
+            className={styles.secondary}
+            disabled={loading}
+            onClick={() => thumbnailInput.current?.click()}
+            type="button"
+          >
+            {cover ? "Replace thumbnail" : "Choose thumbnail"}
+          </button>
+        </div>
+        {cover && (
+          <figure className="w-full max-w-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              alt="Unsaved course thumbnail"
+              className="aspect-video w-full rounded-md object-cover"
+              src={cover.previewUrl}
+            />
+            <figcaption className="mt-1 text-sm text-muted-foreground">
+              The image will upload when you create the draft.
+            </figcaption>
+          </figure>
+        )}
         <div className={`${styles.actions} border-t border-border pt-4`}>
           <button
             className={styles.secondary}
+            disabled={loading}
             onClick={() => router.push("/instructor/courses")}
             type="button"
           >
@@ -324,6 +386,18 @@ export function CreateCourseForm() {
           </button>
         </div>
       </form>
+      {imageToCrop && (
+        <ImageCropDialog
+          file={imageToCrop}
+          title="Crop course thumbnail"
+          aspect={16 / 9}
+          onCancel={() => setImageToCrop(null)}
+          onCrop={(file) => {
+            selectCover(file);
+            setImageToCrop(null);
+          }}
+        />
+      )}
 
       <InstructorModal
         onClose={() => setErrorMessage(null)}
