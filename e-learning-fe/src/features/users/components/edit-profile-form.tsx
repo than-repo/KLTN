@@ -22,6 +22,7 @@ import type {
   UpdateProfileInput,
   UserProfile,
 } from "../types/profile";
+import { ImageCropDialog } from "@/components/shared/image-crop-dialog";
 import { ProfileAvatar } from "./profile-avatar";
 
 const inputClasses =
@@ -87,6 +88,7 @@ export function EditProfileForm() {
   const [pendingAvatar, setPendingAvatar] = useState<PendingAvatar | null>(
     null,
   );
+  const [avatarToCrop, setAvatarToCrop] = useState<File | null>(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -249,10 +251,7 @@ export function EditProfileForm() {
       return;
     }
 
-    setPendingAvatar({
-      file,
-      previewUrl: URL.createObjectURL(file),
-    });
+    setAvatarToCrop(file);
     setFieldErrors((errors) => ({ ...errors, avatarUrl: undefined }));
     setFormError(null);
     setIsSaved(false);
@@ -459,9 +458,10 @@ export function EditProfileForm() {
               <input
                 accept={avatarTypes.join(",")}
                 hidden
-                onChange={(event) =>
-                  handleAvatarSelected(event.target.files?.[0])
-                }
+                onChange={(event) => {
+                  handleAvatarSelected(event.currentTarget.files?.[0]);
+                  event.currentTarget.value = "";
+                }}
                 ref={avatarInputRef}
                 type="file"
               />
@@ -572,6 +572,18 @@ export function EditProfileForm() {
           </div>
         </div>
       </fieldset>
+      {avatarToCrop && (
+        <ImageCropDialog
+          file={avatarToCrop}
+          title="Crop profile photo"
+          aspect={1}
+          onCancel={() => setAvatarToCrop(null)}
+          onCrop={(file) => {
+            setPendingAvatar({ file, previewUrl: URL.createObjectURL(file) });
+            setAvatarToCrop(null);
+          }}
+        />
+      )}
     </form>
   );
 }
