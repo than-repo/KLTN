@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   Ellipsis,
   Loader2,
@@ -567,7 +567,7 @@ function SectionItem({
           id={`section-panel-${section.id}`}
         >
           {section.description && !isEditing ? (
-            <Description text={section.description} />
+            <Description lines={2} text={section.description} />
           ) : null}
           <SectionLessons
             section={section}
@@ -1147,7 +1147,7 @@ function LessonItem({
             ) : null}
           </div>
           {lesson.description ? (
-            <Description text={lesson.description} />
+            <Description lines={1} text={lesson.description} />
           ) : null}
           {lesson.skills?.length ? (
             <div className="mt-2 flex flex-wrap gap-2">
@@ -1494,16 +1494,55 @@ function MiniButton({
   );
 }
 
-function Description({ text }: { text: string }) {
+function Description({ lines, text }: { lines: 1 | 2; text: string }) {
+  const id = useId();
+  const paragraph = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [clipped, setClipped] = useState(false);
+  const description = text.trim();
+
+  useEffect(() => {
+    const element = paragraph.current;
+    if (!element || expanded) return;
+
+    function measure() {
+      if (element && element.clientHeight > 0) {
+        setClipped(element.scrollHeight - element.clientHeight > 1);
+      }
+    }
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    document.fonts.addEventListener("loadingdone", measure);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", measure);
+    };
+  }, [description, expanded, lines]);
+
+  if (!description) return null;
+
   return (
-    <details className="text-sm text-muted-foreground">
-      <summary className="min-h-11 cursor-pointer py-3 font-medium text-primary">
-        Description
-      </summary>
-      <p className="whitespace-pre-wrap pb-2 [overflow-wrap:anywhere]">
-        {text}
+    <div className="mt-1 min-w-0 text-sm leading-5 text-muted-foreground">
+      <p
+        className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${expanded ? "" : lines === 1 ? "line-clamp-1" : "line-clamp-2"}`}
+        id={id}
+        ref={paragraph}
+      >
+        {description}
       </p>
-    </details>
+      {(clipped || expanded) && (
+        <button
+          aria-controls={id}
+          aria-expanded={expanded}
+          className="min-h-8 rounded-sm text-left font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+          onClick={() => setExpanded((open) => !open)}
+          type="button"
+        >
+          {expanded ? "Show less" : "Show more"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -1519,6 +1558,8 @@ function RowActions({
   label: string;
 }) {
   const menu = useRef<HTMLDetailsElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [placement, setPlacement] = useState({ above: false, maxHeight: 320 });
 
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
@@ -1538,6 +1579,17 @@ function RowActions({
     <details
       ref={menu}
       className="relative"
+      onToggle={(event) => {
+        if (!event.currentTarget.open || !panel.current) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const below = window.innerHeight - bounds.bottom - 12;
+        const above = bounds.top - 12;
+        const openAbove = panel.current.scrollHeight > below && above > below;
+        setPlacement({
+          above: openAbove,
+          maxHeight: Math.max(0, openAbove ? above : below),
+        });
+      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && menu.current?.open) {
           menu.current.open = false;
@@ -1552,7 +1604,9 @@ function RowActions({
         <Ellipsis aria-hidden="true" className="size-5" />
       </summary>
       <div
-        className="absolute right-0 z-20 grid w-48 rounded-lg border border-border bg-card p-1 shadow-lg"
+        className={`absolute right-0 z-40 grid w-48 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-1 shadow-lg ${placement.above ? "bottom-full mb-1" : "top-full mt-1"}`}
+        ref={panel}
+        style={{ maxHeight: placement.maxHeight }}
         onClick={(event) => {
           if (event.target instanceof HTMLButtonElement && menu.current)
             menu.current.open = false;
