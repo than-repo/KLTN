@@ -7,23 +7,24 @@ import { useEffect, useRef } from "react";
 import { UtilityPageShell } from "@/components/layout/utility-page-shell";
 
 import { useAuth } from "../hooks/use-auth";
-import { getSafeAuthNext } from "../utils/auth-links";
+import { getRoleDashboardHref, getSafeAuthNext } from "../utils/auth-links";
 
 export function GoogleAuthSuccess() {
   const router = useRouter();
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const redirectStarted = useRef(false);
 
   useEffect(() => {
     if (status === "loading" || redirectStarted.current) return;
+    if (status === "authenticated" && !user) return;
     redirectStarted.current = true;
 
     router.replace(
-      status === "authenticated"
-        ? consumeGoogleAuthNextHref()
+      status === "authenticated" && user
+        ? (consumeGoogleAuthNextHref() ?? getRoleDashboardHref(user.role))
         : "/auth?error=google-auth-failed",
     );
-  }, [router, status]);
+  }, [router, status, user]);
 
   return (
     <UtilityPageShell centered>
@@ -66,5 +67,5 @@ function consumeGoogleAuthNextHref() {
     // If storage is unavailable, continue to the default signed-in page.
   }
 
-  return "/courses";
+  return null;
 }

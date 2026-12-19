@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { GoogleAuthButton } from "./google-auth-button";
@@ -36,8 +36,7 @@ function validateLogin(email: string, password: string): string | null {
   return null;
 }
 
-export function LoginForm({ destination }: { destination: string }) {
-  const router = useRouter();
+export function LoginForm() {
   const searchParams = useSearchParams();
   const { login } = useAuth();
   const [email, setEmail] = useState("");
@@ -66,7 +65,6 @@ export function LoginForm({ destination }: { destination: string }) {
 
     try {
       await login({ email: normalizedEmail, password });
-      router.replace(destination);
     } catch (error) {
       setFormError(
         error instanceof ApiError &&

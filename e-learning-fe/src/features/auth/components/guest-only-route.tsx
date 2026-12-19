@@ -4,24 +4,25 @@ import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
 import { useAuth } from "../hooks/use-auth";
+import { getRoleDashboardHref } from "../utils/auth-links";
 
 type GuestOnlyRouteProps = {
   children: ReactNode;
-  fallbackHref?: string;
+  fallbackHref?: string | null;
 };
 
 export function GuestOnlyRoute({
   children,
-  fallbackHref = "/courses",
+  fallbackHref,
 }: GuestOnlyRouteProps) {
   const router = useRouter();
-  const { status } = useAuth();
+  const { status, user } = useAuth();
 
   useEffect(() => {
-    if (status === "authenticated") {
-      router.replace(fallbackHref);
+    if (status === "authenticated" && user) {
+      router.replace(fallbackHref ?? getRoleDashboardHref(user.role));
     }
-  }, [fallbackHref, router, status]);
+  }, [fallbackHref, router, status, user]);
 
   if (status === "loading" || status === "authenticated") {
     return (

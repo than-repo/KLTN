@@ -33,3 +33,16 @@ export function getAccountHref(
   const params = query.toString();
   return params ? `/auth?${params}` : "/auth";
 }
+import { reviewerDashboardHref } from "@/features/reviewer/utils/reviewer-nav";
+import type { UserRole } from "../types/auth";
+
+const dashboards: Record<UserRole, string> = {
+  ADMIN: "/admin",
+  INSTRUCTOR: "/instructor",
+  LEARNER: "/my-courses",
+  REVIEWER: reviewerDashboardHref,
+};
+
+export function getRoleDashboardHref(role: UserRole) {
+  return dashboards[role];
+}

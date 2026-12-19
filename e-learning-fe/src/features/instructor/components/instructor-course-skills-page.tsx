@@ -378,24 +378,7 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                       {skill.description}
                     </p>
                   )}
-                  {Boolean(skill.aliases?.length) && (
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {skill.aliases?.slice(0, 5).map((alias) => (
-                        <Badge
-                          key={alias}
-                          variant="neutral"
-                          className="text-xs"
-                        >
-                          {alias}
-                        </Badge>
-                      ))}
-                      {skill.aliases && skill.aliases.length > 5 && (
-                        <Badge variant="neutral" className="text-xs">
-                          +{skill.aliases.length - 5} more
-                        </Badge>
-                      )}
-                    </div>
-                  )}
+
                   <p className="mt-2 text-xs text-muted-foreground">
                     Created: {new Date(skill.createdAt).toLocaleDateString()}
                     {skill.updatedAt && (

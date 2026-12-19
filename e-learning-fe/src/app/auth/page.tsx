@@ -25,7 +25,7 @@ export default async function AuthPage({
   const query = await searchParams;
   const isRegister = query.mode === "register";
   const next = getSafeAuthNext(query.next);
-  const destination = isRegister ? "/courses" : (next ?? "/courses");
+  const destination = isRegister ? "/courses" : next;
 
   return (
     <GuestOnlyRoute fallbackHref={destination}>
@@ -48,11 +48,7 @@ export default async function AuthPage({
           </Link>
         </nav>
         <Suspense fallback={null}>
-          {isRegister ? (
-            <RegisterForm />
-          ) : (
-            <LoginForm destination={destination} />
-          )}
+          {isRegister ? <RegisterForm /> : <LoginForm />}
         </Suspense>
       </AuthPageShell>
     </GuestOnlyRoute>
