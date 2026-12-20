@@ -1,8 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  CheckCircle2,
+  Eye,
+  Lock,
+  PauseCircle,
+  Pencil,
+  RotateCcw,
+  Trash2,
+  Unlock,
+} from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { IconBadge } from "@/components/ui/badge";
+import { IconActionButton, RowActionMenu } from "@/components/ui/row-actions";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
 import { normalizeAdminCategory } from "../api/admin-api-helpers";
@@ -515,13 +526,6 @@ function CategoryTable({
                 scope="col"
                 className="px-3 py-3 font-semibold"
               >
-                Order
-              </th>
-              <th
-                role="columnheader"
-                scope="col"
-                className="px-3 py-3 font-semibold"
-              >
                 Status
               </th>
               <th
@@ -539,7 +543,7 @@ function CategoryTable({
                 <td
                   role="cell"
                   className="px-4 py-8 text-center text-muted-foreground"
-                  colSpan={5}
+                  colSpan={4}
                 >
                   Loading categories...
                 </td>
@@ -549,7 +553,7 @@ function CategoryTable({
                 <td
                   role="cell"
                   className="px-4 py-8 text-center text-muted-foreground"
-                  colSpan={5}
+                  colSpan={4}
                 >
                   No categories found.
                 </td>
@@ -610,85 +614,104 @@ function CategoryRow({
       </td>
       <td role="cell" className="px-3 py-3">
         <span aria-hidden="true" className={tableStyles.label}>
-          Order
-        </span>
-        {category.order ?? 0}
-      </td>
-      <td role="cell" className="px-3 py-3">
-        <span aria-hidden="true" className={tableStyles.label}>
           Status
         </span>
         <div className="flex flex-wrap gap-2">
-          <Badge variant={category.isActive ? "action" : "neutral"}>
-            {category.isActive ? "Active" : "Inactive"}
-          </Badge>
-          {deleted ? <Badge variant="dark">Deleted</Badge> : null}
+          <IconBadge
+            icon={
+              category.isActive ? (
+                <CheckCircle2 className="size-4" />
+              ) : (
+                <PauseCircle className="size-4" />
+              )
+            }
+            label={category.isActive ? "Active" : "Inactive"}
+            variant={category.isActive ? "success" : "warning"}
+          />
+          {deleted ? (
+            <IconBadge
+              icon={<Trash2 className="size-4" />}
+              label="Deleted"
+              variant="danger"
+            />
+          ) : null}
         </div>
       </td>
       <td role="cell" className="px-3 py-3">
         <div className={tableStyles.actions}>
-          <RowButton onClick={() => onInfo(category)}>Info</RowButton>
-          <RowButton disabled={deleted} onClick={() => onEdit(category)}>
-            Edit
-          </RowButton>
-          <RowButton
-            disabled={deleted || !accessToken}
-            onClick={() =>
-              onRequestAction(
-                nextActive ? "Activate category?" : "Deactivate category?",
-                `Are you sure you want to ${nextActive ? "activate" : "deactivate"} "${category.name}"?`,
-                nextActive ? "Activate" : "Deactivate",
-                () =>
-                  updateAdminCategoryActiveStatus(
-                    category.id,
-                    nextActive,
-                    accessToken!,
-                  ).then(() => undefined),
-                nextActive ? "Category activated" : "Category deactivated",
-                `The category has been ${nextActive ? "activated" : "deactivated"}.`,
-              )
-            }
-          >
-            {category.isActive ? "Deactivate" : "Activate"}
-          </RowButton>
-          {deleted ? (
-            <RowButton
-              onClick={() =>
-                onRequestAction(
-                  "Restore category?",
-                  `Are you sure you want to restore "${category.name}"?`,
-                  "Restore",
-                  () =>
-                    restoreAdminCategory(category.id, accessToken!).then(
-                      () => undefined,
-                    ),
-                  "Category restored",
-                  "The category has been restored successfully.",
-                )
-              }
-            >
-              Restore
-            </RowButton>
-          ) : (
-            <RowButton
-              danger
-              onClick={() =>
-                onRequestAction(
-                  "Delete category?",
-                  `Are you sure you want to delete "${category.name}"? This category will be soft deleted and can be restored later.`,
-                  "Delete",
-                  () =>
-                    softDeleteAdminCategory(category.id, accessToken!).then(
-                      () => undefined,
-                    ),
-                  "Category deleted",
-                  "The category has been soft deleted successfully.",
-                )
-              }
-            >
-              Delete
-            </RowButton>
-          )}
+          <IconActionButton
+            icon={<Eye className="size-4" />}
+            label="Info"
+            onClick={() => onInfo(category)}
+          />
+          <IconActionButton
+            disabled={deleted}
+            icon={<Pencil className="size-4" />}
+            label="Edit"
+            onClick={() => onEdit(category)}
+          />
+          <RowActionMenu
+            items={[
+              {
+                disabled: deleted || !accessToken,
+                icon: category.isActive ? (
+                  <Lock className="size-4" />
+                ) : (
+                  <Unlock className="size-4" />
+                ),
+                label: category.isActive ? "Deactivate" : "Activate",
+                onClick: () =>
+                  onRequestAction(
+                    nextActive ? "Activate category?" : "Deactivate category?",
+                    `Are you sure you want to ${nextActive ? "activate" : "deactivate"} "${category.name}"?`,
+                    nextActive ? "Activate" : "Deactivate",
+                    () =>
+                      updateAdminCategoryActiveStatus(
+                        category.id,
+                        nextActive,
+                        accessToken!,
+                      ).then(() => undefined),
+                    nextActive ? "Category activated" : "Category deactivated",
+                    `The category has been ${nextActive ? "activated" : "deactivated"}.`,
+                  ),
+              },
+              deleted
+                ? {
+                    icon: <RotateCcw className="size-4" />,
+                    label: "Restore",
+                    onClick: () =>
+                      onRequestAction(
+                        "Restore category?",
+                        `Are you sure you want to restore "${category.name}"?`,
+                        "Restore",
+                        () =>
+                          restoreAdminCategory(category.id, accessToken!).then(
+                            () => undefined,
+                          ),
+                        "Category restored",
+                        "The category has been restored successfully.",
+                      ),
+                  }
+                : {
+                    danger: true,
+                    icon: <Trash2 className="size-4" />,
+                    label: "Delete",
+                    onClick: () =>
+                      onRequestAction(
+                        "Delete category?",
+                        `Are you sure you want to delete "${category.name}"? This category will be soft deleted and can be restored later.`,
+                        "Delete",
+                        () =>
+                          softDeleteAdminCategory(
+                            category.id,
+                            accessToken!,
+                          ).then(() => undefined),
+                        "Category deleted",
+                        "The category has been soft deleted successfully.",
+                      ),
+                  },
+            ]}
+          />
         </div>
       </td>
     </tr>
@@ -901,29 +924,6 @@ function ConfirmCategoryModal({
         </button>
       </div>
     </AdminModal>
-  );
-}
-
-function RowButton({
-  children,
-  danger = false,
-  disabled = false,
-  onClick,
-}: {
-  children: React.ReactNode;
-  danger?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      className={`${danger ? adminDangerButton : adminSecondaryButton} px-2.5 text-xs pointer-fine:min-h-9`}
-      disabled={disabled}
-      onClick={onClick}
-      type="button"
-    >
-      {children}
-    </button>
   );
 }
 

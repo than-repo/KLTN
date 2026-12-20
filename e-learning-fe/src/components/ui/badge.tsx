@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 type BadgeVariant =
   | "neutral"
@@ -21,6 +21,9 @@ const variantClasses: Record<BadgeVariant, string> = {
   warning: "border border-warning/30 bg-warning/10 text-amber-900",
 };
 
+const tooltipClassName =
+  "pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs font-medium text-background opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100";
+
 export function Badge({
   children,
   className = "",
@@ -37,6 +40,45 @@ export function Badge({
       {...props}
     >
       {children}
+    </span>
+  );
+}
+
+type IconBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  icon: ReactNode;
+  label: string;
+  variant?: BadgeVariant;
+};
+
+export function IconBadge({
+  className = "",
+  icon,
+  label,
+  variant = "neutral",
+  ...props
+}: IconBadgeProps) {
+  return (
+    <span
+      aria-label={label}
+      className={[
+        "group relative inline-flex size-8 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        variantClasses[variant],
+        className,
+      ].join(" ")}
+      role="img"
+      tabIndex={0}
+      title={label}
+      {...props}
+    >
+      <span
+        aria-hidden="true"
+        className="inline-flex items-center justify-center"
+      >
+        {icon}
+      </span>
+      <span aria-hidden="true" className={tooltipClassName}>
+        {label}
+      </span>
     </span>
   );
 }

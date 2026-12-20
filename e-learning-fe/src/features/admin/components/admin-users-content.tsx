@@ -1,8 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import {
+  BadgeCheck,
+  Ban,
+  BookOpen,
+  ClipboardCheck,
+  Eye,
+  GraduationCap,
+  Lock,
+  MailWarning,
+  Pencil,
+  ShieldCheck,
+} from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { IconBadge } from "@/components/ui/badge";
+import { IconActionButton } from "@/components/ui/row-actions";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 
 import {
@@ -632,9 +645,7 @@ function UsersTable({
                     <span aria-hidden="true" className={tableStyles.label}>
                       Role
                     </span>
-                    <Badge className="whitespace-nowrap" variant="action">
-                      {formatEnumLabel(user.role)}
-                    </Badge>
+                    <RoleBadge role={user.role} />
                   </td>
                   <td role="cell" className="px-3 py-3">
                     <span aria-hidden="true" className={tableStyles.label}>
@@ -642,13 +653,23 @@ function UsersTable({
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {!user.isActive && (
-                        <Badge variant="neutral">Inactive</Badge>
+                        <IconBadge
+                          icon={<Ban className="size-4" />}
+                          label="Inactive"
+                          variant="danger"
+                        />
                       )}
-                      <Badge
-                        variant={user.emailVerified ? "action" : "neutral"}
-                      >
-                        {user.emailVerified ? "Verified" : "Not verified"}
-                      </Badge>
+                      <IconBadge
+                        icon={
+                          user.emailVerified ? (
+                            <BadgeCheck className="size-4" />
+                          ) : (
+                            <MailWarning className="size-4" />
+                          )
+                        }
+                        label={user.emailVerified ? "Verified" : "Not verified"}
+                        variant={user.emailVerified ? "success" : "warning"}
+                      />
                     </div>
                   </td>
                   <td role="cell" className="px-3 py-3 text-muted-foreground">
@@ -659,11 +680,22 @@ function UsersTable({
                   </td>
                   <td role="cell" className="px-3 py-3">
                     <div className={tableStyles.actions}>
-                      <RowButton onClick={() => onInfo(user)}>Info</RowButton>
-                      <RowButton onClick={() => onEdit(user)}>Edit</RowButton>
-                      <RowButton danger onClick={() => onDelete(user)}>
-                        Delete
-                      </RowButton>
+                      <IconActionButton
+                        icon={<Eye className="size-4" />}
+                        label="Info"
+                        onClick={() => onInfo(user)}
+                      />
+                      <IconActionButton
+                        icon={<Pencil className="size-4" />}
+                        label="Edit"
+                        onClick={() => onEdit(user)}
+                      />
+                      <IconActionButton
+                        danger
+                        icon={<Lock className="size-4" />}
+                        label="Delete"
+                        onClick={() => onDelete(user)}
+                      />
                     </div>
                   </td>
                 </tr>
@@ -956,23 +988,23 @@ function FilterSelect({
   );
 }
 
-function RowButton({
-  children,
-  danger = false,
-  onClick,
-}: {
-  children: React.ReactNode;
-  danger?: boolean;
-  onClick: () => void;
-}) {
+function RoleBadge({ role }: { role?: AdminRole }) {
+  const config =
+    role === "ADMIN"
+      ? { Icon: ShieldCheck, variant: "danger" as const }
+      : role === "INSTRUCTOR"
+        ? { Icon: GraduationCap, variant: "action" as const }
+        : role === "REVIEWER"
+          ? { Icon: ClipboardCheck, variant: "warning" as const }
+          : { Icon: BookOpen, variant: "neutral" as const };
+  const { Icon, variant } = config;
+
   return (
-    <button
-      className={`${danger ? adminDangerButton : adminSecondaryButton} px-2.5 text-xs pointer-fine:min-h-9`}
-      onClick={onClick}
-      type="button"
-    >
-      {children}
-    </button>
+    <IconBadge
+      icon={<Icon className="size-4" />}
+      label={formatEnumLabel(role)}
+      variant={variant}
+    />
   );
 }
 

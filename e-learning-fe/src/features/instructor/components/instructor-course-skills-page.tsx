@@ -10,9 +10,10 @@ import {
 } from "react";
 
 import { SkillDifficultyBadge } from "@/components/shared/skill-difficulty-badge";
-import { Badge } from "@/components/ui/badge";
+import { IconBadge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
-import { Plus, Search } from "lucide-react";
+import { Lock, PauseCircle, Pencil, Plus, Search } from "lucide-react";
+import { IconActionButton } from "@/components/ui/row-actions";
 import { Toast } from "@/components/ui/toast";
 
 import {
@@ -370,7 +371,12 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                     <h3 className="font-semibold">{skill.canonicalName}</h3>
                     <SkillDifficultyBadge difficulty={skill.difficulty} />
                     {!skill.isActive ? (
-                      <Badge variant="neutral">Inactive</Badge>
+                      <IconBadge
+                        className="size-7"
+                        icon={<PauseCircle className="size-3.5" />}
+                        label="Inactive"
+                        variant="warning"
+                      />
                     ) : null}
                   </div>
                   {skill.description && (
@@ -391,20 +397,19 @@ export function InstructorCourseSkillsPage({ courseId }: { courseId: string }) {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-card px-3 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  <IconActionButton
+                    className="rounded-full"
+                    icon={<Pencil className="size-4" />}
+                    label="Edit"
                     onClick={() => openEditModal(skill)}
-                    type="button"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger/40 bg-card text-danger px-3 text-sm font-semibold transition-colors hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  />
+                  <IconActionButton
+                    className="rounded-full"
+                    danger
+                    icon={<Lock className="size-4" />}
+                    label="Delete"
                     onClick={() => setDeletingSkill(skill.id)}
-                    type="button"
-                  >
-                    Delete
-                  </button>
+                  />
                 </div>
               </li>
             ))}
