@@ -160,7 +160,8 @@ class PaymentServiceSepayTest {
         when(sepayService.processIpn(any(SepayIpnRequest.class))).thenReturn(SepayIpnResponse.success());
         when(sepayService.isOrderPaidNotification("ORDER_PAID")).thenReturn(true);
         when(paymentRepository.findByTxnRef("PAY_OLD"))
-                .thenReturn(Optional.of(pendingPayment), Optional.of(paidPayment));
+                .thenReturn(Optional.of(pendingPayment))
+                .thenReturn(Optional.of(paidPayment));
         when(paymentRepository.settlePaymentIfPending(
                 eq(PAYMENT_ID),
                 eq(PaymentStatus.PAID),
