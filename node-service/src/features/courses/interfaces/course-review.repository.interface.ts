@@ -240,7 +240,36 @@ export interface InstructorCourseLatestReviewModel {
   reviewedAt?: Date | null;
 }
 
+export interface ReviewHistoryParams {
+  reviewerId: string;
+  search?: string;
+  reviewStatus?: DecidedCourseReviewStatus;
+  from?: Date;
+  until?: Date;
+  limit: number;
+  offset: number;
+  sortDirection: SortDirection;
+}
+
+export interface ReviewHistoryItem {
+  reviewId: string;
+  courseId: string;
+  title: string;
+  instructors: string[];
+  reviewStatus: DecidedCourseReviewStatus;
+  submittedAt: Date;
+  reviewedAt: Date;
+}
+
 export interface ICourseReviewRepository {
+  findHistory(
+    params: ReviewHistoryParams,
+  ): Promise<{ items: ReviewHistoryItem[]; total: number }>;
+  findHistoryDetail(
+    reviewerId: string,
+    reviewId: string,
+  ): Promise<(ReviewHistoryItem & { reviewNote: string | null }) | null>;
+
   findAvailableCourses(
     params: FindAvailableReviewCoursesParams,
   ): Promise<AvailableReviewCourseModel[]>;

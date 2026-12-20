@@ -38,6 +38,12 @@ import type {
   ReviewDecisionCourseStatus,
 } from '../interfaces/course-review.repository.interface';
 
+import {
+  ReviewHistoryDetailDto,
+  ReviewHistoryItemDto,
+  ReviewHistoryQueryDto,
+} from '../dtos/course/review-history.dto';
+
 @Injectable()
 export class ReviewerCoursesService {
   constructor(
@@ -118,6 +124,59 @@ export class ReviewerCoursesService {
     }
 
     return plainToInstance(ClaimCourseReviewResponseDto, result.data, {
+      excludeExtraneousValues: true,
+    });
+  }
+
+  async findHistory(
+    reviewerId: string,
+    dto: ReviewHistoryQueryDto,
+  ): Promise<PaginatedResponse<ReviewHistoryItemDto>> {
+    const { page = 1, limit = 10, sortDirection = SortDirection.DESC } = dto;
+    const from = dto.from ? new Date(dto.from) : undefined;
+    const until = dto.until ? new Date(dto.until) : undefined;
+    const offset = (page - 1) * limit;
+    if (
+      (from && !Number.isFinite(from.getTime())) ||
+      (until && !Number.isFinite(until.getTime())) ||
+      (from && until && from >= until) ||
+      !Number.isSafeInteger(offset)
+    ) {
+      throw new BadRequestException('Invalid review history range or page');
+    }
+    const { items, total } = await this.courseReviewRepository.findHistory({
+      reviewerId,
+      search: dto.search?.trim(),
+      reviewStatus: dto.reviewStatus,
+      sortDirection,
+      offset,
+      limit,
+      from,
+      until,
+    });
+    const totalPages = Math.ceil(total / limit);
+    return {
+      data: plainToInstance(ReviewHistoryItemDto, items, {
+        excludeExtraneousValues: true,
+      }),
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    };
+  }
+
+  async findHistoryDetail(reviewerId: string, reviewId: string) {
+    const review = await this.courseReviewRepository.findHistoryDetail(
+      reviewerId,
+      reviewId,
+    );
+    if (!review) throw new NotFoundException('Review not found');
+    return plainToInstance(ReviewHistoryDetailDto, review, {
       excludeExtraneousValues: true,
     });
   }

@@ -45,6 +45,12 @@ import {
 } from '../dtos/course/reviewer-course-review.dto';
 import { CourseResponseDto } from '../dtos/course/course-response.dto';
 
+import {
+  ReviewHistoryQueryDto,
+  ReviewHistoryPageDto,
+  ReviewHistoryDetailDto,
+} from '../dtos/course/review-history.dto';
+
 @Controller({ path: 'reviewer/courses', version: '1' })
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.REVIEWER)
@@ -54,6 +60,34 @@ export class ReviewerCoursesController {
   constructor(
     private readonly reviewerCoursesService: ReviewerCoursesService,
   ) {}
+
+  @Get('history')
+  @ApiOperation({ summary: 'List my completed review decisions' })
+  @ApiOkResponse({ type: ReviewHistoryPageDto })
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
+  @ApiForbiddenResponse()
+  findHistory(
+    @CurrentUser('sub') reviewerId: string,
+    @Query() dto: ReviewHistoryQueryDto,
+  ) {
+    return this.reviewerCoursesService.findHistory(reviewerId, dto);
+  }
+
+  @Get('history/:reviewId')
+  @ApiOperation({ summary: 'Read my decision and full review note' })
+  @ApiOkResponse({ type: ReviewHistoryDetailDto })
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
+  @ApiForbiddenResponse()
+  @ApiNotFoundResponse()
+  findHistoryDetail(
+    @CurrentUser('sub') reviewerId: string,
+    @Param('reviewId', ParseUUIDPipe) reviewId: string,
+  ) {
+    return this.reviewerCoursesService.findHistoryDetail(reviewerId, reviewId);
+  }
+
   @Get('available')
   @ApiOperation({
     summary: 'Get unclaimed courses available to claim - Reviewer',

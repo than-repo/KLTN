@@ -152,6 +152,8 @@ describe('ReviewerCoursesService', () => {
           },
         },
       }),
+      findHistory: jest.fn(),
+      findHistoryDetail: jest.fn(),
       findReviewableCourses: jest.fn().mockResolvedValue([reviewableCourse]),
       countReviewableCourses: jest.fn().mockResolvedValue(1),
       findReviewWorkspace: jest.fn().mockResolvedValue(workspaceModel),
@@ -175,22 +177,99 @@ describe('ReviewerCoursesService', () => {
     service = new ReviewerCoursesService(reviewRepo);
   });
 
+  describe('review history', () => {
+    const item = {
+      courseId,
+      reviewId,
+      title: availableCourse.title,
+      instructors: ['Jane Doe'],
+      reviewStatus: CourseReviewStatus.CHANGES_REQUESTED,
+      submittedAt: now,
+      reviewedAt: now,
+    };
+
+    it('keeps each decision and scopes filtering and pagination to the reviewer', async () => {
+      reviewRepo.findHistory.mockResolvedValue({
+        items: [
+          item,
+          {
+            ...item,
+            reviewId: 'next',
+            reviewStatus: CourseReviewStatus.REJECTED,
+          },
+        ],
+        total: 5,
+      });
+      const result = await service.findHistory(reviewerId, {
+        page: 2,
+        limit: 2,
+        search: '  Nest  ',
+        from: now.toISOString(),
+      });
+      expect(reviewRepo.findHistory.mock.calls[0][0]).toEqual({
+        reviewerId,
+        search: 'Nest',
+        offset: 2,
+        limit: 2,
+        sortDirection: 'desc',
+        from: now,
+        until: undefined,
+        reviewStatus: undefined,
+      });
+      expect(result.data.map((row) => row.reviewId)).toEqual([
+        reviewId,
+        'next',
+      ]);
+      expect(result.meta).toMatchObject({ page: 2, totalPages: 3, total: 5 });
+    });
+
+    it('rejects inverted ranges before querying the database', async () => {
+      await expect(
+        service.findHistory(reviewerId, {
+          from: now.toISOString(),
+          until: now.toISOString(),
+        }),
+      ).rejects.toThrow(BadRequestException);
+      expect(reviewRepo.findHistory.mock.calls).toHaveLength(0);
+    });
+
+    it('returns the original note for the selected review', async () => {
+      const detail = { ...item, reviewNote: 'Replace the audio.' };
+      reviewRepo.findHistoryDetail.mockResolvedValue(detail);
+      await expect(
+        service.findHistoryDetail(reviewerId, reviewId),
+      ).resolves.toEqual(detail);
+      expect(reviewRepo.findHistoryDetail.mock.calls).toEqual([
+        [reviewerId, reviewId],
+      ]);
+    });
+
+    it('does not reveal unavailable decisions', async () => {
+      reviewRepo.findHistoryDetail.mockResolvedValue(null);
+      await expect(
+        service.findHistoryDetail(reviewerId, reviewId),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
   describe('findAvailableCourses', () => {
     it('queries available courses with defaults and serializes with REVIEWER group', async () => {
       const result = await service.findAvailableCourses(reviewerId, {
         search: 'nestjs',
       });
 
-      expect(reviewRepo.findAvailableCourses).toHaveBeenCalledWith({
-        reviewerId,
-        search: 'nestjs',
-        level: undefined,
-        categoryId: undefined,
-        limit: 10,
-        offset: 0,
-        sortField: AvailableReviewerCourseSortField.UPDATED_AT,
-        sortDirection: SortDirection.DESC,
-      });
+      expect(reviewRepo.findAvailableCourses.mock.calls).toContainEqual([
+        {
+          reviewerId,
+          search: 'nestjs',
+          level: undefined,
+          categoryId: undefined,
+          limit: 10,
+          offset: 0,
+          sortField: AvailableReviewerCourseSortField.UPDATED_AT,
+          sortDirection: SortDirection.DESC,
+        },
+      ]);
       expect(result.data[0].status).toBe(CourseStatus.IN_REVIEW);
       expect(result.data[0].deletedAt).toBeUndefined(); // ADMIN-only field
     });
@@ -200,10 +279,10 @@ describe('ReviewerCoursesService', () => {
     it('returns ClaimCourseReviewResponseDto when claimed', async () => {
       const result = await service.claimCourseForReview(reviewerId, courseId);
 
-      expect(reviewRepo.claimCourseForReview).toHaveBeenCalledWith(
+      expect(reviewRepo.claimCourseForReview.mock.calls).toContainEqual([
         reviewerId,
         courseId,
-      );
+      ]);
       expect(result.reviewId).toBe(reviewId);
       expect(result.course.reviewClaimedById).toBe(reviewerId);
     });
@@ -237,18 +316,20 @@ describe('ReviewerCoursesService', () => {
     it('defaults reviewStatus to PENDING and status to IN_REVIEW', async () => {
       const result = await service.findReviewableCourses(reviewerId, {});
 
-      expect(reviewRepo.findReviewableCourses).toHaveBeenCalledWith({
-        reviewerId,
-        search: undefined,
-        level: undefined,
-        status: CourseStatus.IN_REVIEW,
-        categoryId: undefined,
-        reviewStatus: CourseReviewStatus.PENDING,
-        limit: 10,
-        offset: 0,
-        sortField: ReviewerCourseSortField.SUBMITTED_AT,
-        sortDirection: SortDirection.DESC,
-      });
+      expect(reviewRepo.findReviewableCourses.mock.calls).toContainEqual([
+        {
+          reviewerId,
+          search: undefined,
+          level: undefined,
+          status: CourseStatus.IN_REVIEW,
+          categoryId: undefined,
+          reviewStatus: CourseReviewStatus.PENDING,
+          limit: 10,
+          offset: 0,
+          sortField: ReviewerCourseSortField.SUBMITTED_AT,
+          sortDirection: SortDirection.DESC,
+        },
+      ]);
       expect(result.data[0].reviewId).toBe(reviewId);
       expect(result.data[0].course.id).toBe(courseId);
     });
@@ -331,13 +412,15 @@ describe('ReviewerCoursesService', () => {
           },
         );
 
-        expect(reviewRepo.submitReviewDecision).toHaveBeenCalledWith({
-          reviewerId,
-          reviewId,
-          reviewStatus: decisionStatus,
-          reviewNote: expectedNote,
-          courseStatus: expectedCourseStatus,
-        });
+        expect(reviewRepo.submitReviewDecision.mock.calls).toContainEqual([
+          {
+            reviewerId,
+            reviewId,
+            reviewStatus: decisionStatus,
+            reviewNote: expectedNote,
+            courseStatus: expectedCourseStatus,
+          },
+        ]);
         expect(result.reviewStatus).toBe(decisionStatus);
         expect(result.course.status).toBe(expectedCourseStatus);
       },
@@ -355,7 +438,7 @@ describe('ReviewerCoursesService', () => {
             reviewNote: '   ',
           }),
         ).rejects.toThrow(new BadRequestException('REVIEW_NOTE_REQUIRED'));
-        expect(reviewRepo.submitReviewDecision).not.toHaveBeenCalled();
+        expect(reviewRepo.submitReviewDecision.mock.calls).toHaveLength(0);
       },
     );
 

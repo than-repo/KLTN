@@ -12,7 +12,7 @@ import {
 } from 'generated/prisma/enums';
 import { SkillResponseDto } from 'src/features/skill/dtos/skill-response.dto';
 
-const REVIEW_DECISION_STATUSES = [
+export const REVIEW_DECISION_STATUSES = [
   CourseReviewStatus.APPROVED,
   CourseReviewStatus.CHANGES_REQUESTED,
   CourseReviewStatus.REJECTED,
@@ -36,7 +36,9 @@ export class SubmitCourseReviewDecisionDto {
   @IsOptional()
   @IsString()
   @MaxLength(10000)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   reviewNote?: string | null;
 }
 

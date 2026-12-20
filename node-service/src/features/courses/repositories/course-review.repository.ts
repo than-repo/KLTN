@@ -21,6 +21,8 @@ import {
   FindAvailableReviewCoursesParams,
   FindReviewableCoursesParams,
   ICourseReviewRepository,
+  ReviewHistoryParams,
+  ReviewHistoryItem,
   InstructorCourseLatestReviewModel,
 } from '../interfaces/course-review.repository.interface';
 
@@ -74,6 +76,50 @@ const availableReviewCourseInclude = {
 type PrismaAvailableReviewCourse = Prisma.CourseGetPayload<{
   include: typeof availableReviewCourseInclude;
 }>;
+
+const historySelect = {
+  id: true,
+  courseId: true,
+  status: true,
+  submittedAt: true,
+  reviewedAt: true,
+  course: {
+    select: {
+      title: true,
+      instructors: availableReviewCourseInclude.instructors,
+    },
+  },
+} satisfies Prisma.CourseReviewSelect;
+
+type HistoryRow = Prisma.CourseReviewGetPayload<{
+  select: typeof historySelect;
+}>;
+
+function historyItem(row: HistoryRow): ReviewHistoryItem {
+  if (!row.reviewedAt || row.status === CourseReviewStatus.PENDING) {
+    throw new Error('Expected a completed review');
+  }
+  return {
+    reviewId: row.id,
+    courseId: row.courseId,
+    title: row.course.title,
+    instructors: row.course.instructors.map(
+      ({ instructor }) => instructor.fullName,
+    ),
+    reviewStatus: row.status,
+    submittedAt: row.submittedAt,
+    reviewedAt: row.reviewedAt,
+  };
+}
+
+// Decisions remain visible after resubmission, reassignment or archival.
+function historyScope(reviewerId: string): Prisma.CourseReviewWhereInput {
+  return {
+    reviewerId,
+    status: { not: CourseReviewStatus.PENDING },
+    reviewedAt: { not: null },
+  };
+}
 
 const courseReviewWithCourseInclude = {
   course: {
@@ -391,6 +437,59 @@ export class CourseReviewRepository implements ICourseReviewRepository {
         },
       };
     });
+  }
+
+  async findHistory(params: ReviewHistoryParams) {
+    const search = params.search?.replace(
+      /[\\%_]/g,
+      (character) => '\\' + character,
+    );
+    const where: Prisma.CourseReviewWhereInput = {
+      ...historyScope(params.reviewerId),
+      ...(params.reviewStatus && { status: params.reviewStatus }),
+      reviewedAt: { not: null, gte: params.from, lt: params.until },
+      ...(search && {
+        course: {
+          OR: [
+            { title: { contains: search } },
+            {
+              instructors: {
+                some: {
+                  deletedAt: null,
+                  isActive: true,
+                  instructor: {
+                    isActive: true,
+                    fullName: { contains: search },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      }),
+    };
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.courseReview.findMany({
+        where,
+        select: historySelect,
+        orderBy: [
+          { reviewedAt: params.sortDirection },
+          { id: params.sortDirection },
+        ],
+        skip: params.offset,
+        take: params.limit,
+      }),
+      this.prisma.courseReview.count({ where }),
+    ]);
+    return { items: rows.map(historyItem), total };
+  }
+
+  async findHistoryDetail(reviewerId: string, reviewId: string) {
+    const row = await this.prisma.courseReview.findFirst({
+      where: { ...historyScope(reviewerId), id: reviewId },
+      select: { ...historySelect, reviewNote: true },
+    });
+    return row ? { ...historyItem(row), reviewNote: row.reviewNote } : null;
   }
 
   async findReviewableCourses(

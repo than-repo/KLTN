@@ -128,6 +128,8 @@ describe('CoursesService', () => {
       findAvailableCourses: jest.fn(),
       countAvailableCourses: jest.fn(),
       claimCourseForReview: jest.fn(),
+      findHistory: jest.fn(),
+      findHistoryDetail: jest.fn(),
       findReviewableCourses: jest.fn(),
       countReviewableCourses: jest.fn(),
       findReviewWorkspace: jest.fn(),
@@ -159,7 +161,7 @@ describe('CoursesService', () => {
         courseId,
       );
 
-      expect(courseRepo.findById).toHaveBeenCalledWith(courseId);
+      expect(courseRepo.findById.mock.calls).toContainEqual([courseId]);
       expect(
         courseAccessService.ensureInstructorCanManageCourse,
       ).toHaveBeenCalledWith(courseId, instructorId);
@@ -214,16 +216,18 @@ describe('CoursesService', () => {
         limit: 100, // clamped to 50
       });
 
-      expect(courseRepo.findMany).toHaveBeenCalledWith({
-        where: {
-          search: 'nestjs',
-          status: CourseStatus.PUBLISHED,
-          isActive: true,
+      expect(courseRepo.findMany.mock.calls).toContainEqual([
+        {
+          where: {
+            search: 'nestjs',
+            status: CourseStatus.PUBLISHED,
+            isActive: true,
+          },
+          orderBy: { field: 'publishedAt', direction: 'desc' },
+          limit: 50,
+          offset: 0,
         },
-        orderBy: { field: 'publishedAt', direction: 'desc' },
-        limit: 50,
-        offset: 0,
-      });
+      ]);
       expect(result.data[0].id).toBe(courseId);
       expect(result.data[0].status).toBeUndefined();
       expect(result.data[0].isActive).toBeUndefined();
@@ -265,10 +269,10 @@ describe('CoursesService', () => {
           isActive: true,
           status: CourseStatus.PUBLISHED,
         };
-        expect(courseRepo.findMany).toHaveBeenCalledWith(
+        expect(courseRepo.findMany.mock.calls).toContainEqual([
           expect.objectContaining({ where }),
-        );
-        expect(courseRepo.count).toHaveBeenCalledWith(where);
+        ]);
+        expect(courseRepo.count.mock.calls).toContainEqual([where]);
       },
     );
 
@@ -299,7 +303,7 @@ describe('CoursesService', () => {
 
     it('short-circuits findPublicCoursesByIds when ids array is empty', async () => {
       await expect(service.findPublicCoursesByIds([])).resolves.toEqual([]);
-      expect(courseRepo.findPublicByIds).not.toHaveBeenCalled();
+      expect(courseRepo.findPublicByIds.mock.calls).toHaveLength(0);
 
       const found = await service.findPublicCoursesByIds([courseId]);
       expect(found).toHaveLength(1);
@@ -321,7 +325,7 @@ describe('CoursesService', () => {
 
       const result = await service.createDraftCourse(instructorId, dto);
 
-      expect(courseRepo.createDraftCourse).toHaveBeenCalledTimes(2);
+      expect(courseRepo.createDraftCourse.mock.calls).toHaveLength(2);
       expect(result.status).toBe(CourseStatus.DRAFT);
       expect(result.deletedAt).toBeUndefined(); // ADMIN-only field
     });
@@ -334,7 +338,7 @@ describe('CoursesService', () => {
       await expect(
         service.createDraftCourse(instructorId, dto),
       ).rejects.toBeInstanceOf(Prisma.PrismaClientKnownRequestError);
-      expect(courseRepo.createDraftCourse).toHaveBeenCalledTimes(3);
+      expect(courseRepo.createDraftCourse.mock.calls).toHaveLength(3);
     });
 
     it.each([
@@ -388,17 +392,17 @@ describe('CoursesService', () => {
           categoryIds: [categoryId],
         });
 
-        expect(courseRepo.existsBySlug).toHaveBeenCalledWith(
+        expect(courseRepo.existsBySlug.mock.calls).toContainEqual([
           'advanced-nestjs',
           courseId,
-        );
-        expect(courseRepo.updateDraftCourse).toHaveBeenCalledWith(
+        ]);
+        expect(courseRepo.updateDraftCourse.mock.calls).toContainEqual([
           courseId,
           expect.objectContaining({
             title: 'Advanced NestJS',
             slug: 'advanced-nestjs',
           }),
-        );
+        ]);
       },
     );
 
@@ -428,7 +432,9 @@ describe('CoursesService', () => {
           courseId,
         );
 
-        expect(courseRepo.submitForReview).toHaveBeenCalledWith(courseId);
+        expect(courseRepo.submitForReview.mock.calls).toContainEqual([
+          courseId,
+        ]);
         expect(result.status).toBe(CourseStatus.IN_REVIEW);
       },
     );
@@ -491,21 +497,23 @@ describe('CoursesService', () => {
         limit: 10,
       });
 
-      expect(courseRepo.findMany).toHaveBeenCalledWith({
-        where: {
-          status: CourseStatus.DRAFT,
-          instructorId,
+      expect(courseRepo.findMany.mock.calls).toContainEqual([
+        {
+          where: {
+            status: CourseStatus.DRAFT,
+            instructorId,
+          },
+          orderBy: { field: 'createdAt', direction: 'desc' },
+          limit: 10,
+          offset: 0,
         },
-        orderBy: { field: 'createdAt', direction: 'desc' },
-        limit: 10,
-        offset: 0,
-      });
+      ]);
       expect(result.data).toHaveLength(1);
     });
 
     it('delegates canEditCourse to repository', async () => {
       await expect(service.canEditCourse(courseId)).resolves.toBe(true);
-      expect(courseRepo.canEdit).toHaveBeenCalledWith(courseId);
+      expect(courseRepo.canEdit.mock.calls).toContainEqual([courseId]);
     });
   });
 });
