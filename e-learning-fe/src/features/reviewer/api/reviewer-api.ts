@@ -4,6 +4,8 @@ import type {
   ClaimCourseReviewResponse,
   PaginatedResponse,
   QueryValue,
+  ReviewHistoryDetail,
+  ReviewHistoryPage,
   ReviewerCourseReviewWorkspace,
   ReviewerCourseSummary,
   ReviewerCourseTask,
@@ -36,6 +38,33 @@ export function getReviewerAvailableCourses(
   return apiRequest<PaginatedResponse<ReviewerCourseSummary>>(
     `/reviewer/courses/available${buildQueryString(query)}`,
     { accessToken, method: "GET" },
+  );
+}
+
+export function getReviewHistory(
+  query: string,
+  accessToken: string,
+  signal: AbortSignal,
+) {
+  return apiRequest<ReviewHistoryPage>(`/reviewer/courses/history${query}`, {
+    accessToken,
+    signal,
+    cache: "no-store",
+  });
+}
+
+export function getReviewHistoryDetail(
+  reviewId: string,
+  accessToken: string,
+  signal: AbortSignal,
+) {
+  return apiRequest<ReviewHistoryDetail>(
+    `/reviewer/courses/history/${encodeURIComponent(reviewId)}`,
+    {
+      accessToken,
+      signal,
+      cache: "no-store",
+    },
   );
 }
 

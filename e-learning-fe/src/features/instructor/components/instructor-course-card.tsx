@@ -182,6 +182,11 @@ export function InstructorCourseCard({
           <CardAction href={`/instructor/courses/${course.id}/preview`}>
             Preview
           </CardAction>
+          {normalizeCourseStatus(course.status) === "PUBLISHED" && (
+            <div className="col-span-2 grid">
+              <CardAction href={`/instructor/students?courseId=${course.id}`}>View Students</CardAction>
+            </div>
+          )}
           {deleteAllowed ? (
             <button
               className="inline-flex min-h-11 items-center justify-center rounded-full border border-danger/40 px-2 text-center text-sm font-semibold text-danger transition-colors hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

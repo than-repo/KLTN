@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import {
@@ -473,7 +475,9 @@ export function AdminAnalytics() {
                           role="rowheader"
                           className="py-3 pr-3 text-left font-medium"
                         >
-                          {course.title}
+                          <Link className="text-primary hover:underline" href={`/admin/courses?courseId=${course.courseId}`}>
+                            {course.title}
+                          </Link>
                         </th>
                         <td role="cell" className="px-3 text-right">
                           <span aria-hidden="true" className={styles.cellLabel}>

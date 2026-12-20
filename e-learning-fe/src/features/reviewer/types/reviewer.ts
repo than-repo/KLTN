@@ -12,6 +12,25 @@ export type ReviewDecisionStatus =
   | "CHANGES_REQUESTED"
   | "REJECTED";
 
+export type ReviewHistoryItem = {
+  reviewId: string;
+  courseId: string;
+  title: string;
+  instructors: string[];
+  reviewStatus: ReviewDecisionStatus;
+  submittedAt: string;
+  reviewedAt: string;
+};
+
+export type ReviewHistoryDetail = ReviewHistoryItem & {
+  reviewNote: string | null;
+};
+
+export type ReviewHistoryPage = {
+  data: ReviewHistoryItem[];
+  meta: { page: number; total: number; totalPages: number };
+};
+
 export type ReviewerCourseCategory = {
   id: string;
   name: string;
