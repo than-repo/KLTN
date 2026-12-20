@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  Ban,
+  CheckCircle2,
+  Clock,
+  HelpCircle,
+  XCircle,
+} from "lucide-react";
 
+import { IconBadge } from "@/components/ui/badge";
 import { formatEnumLabel } from "@/lib/format-enum-label";
 import { formatPaymentMethod } from "@/features/payments/utils/payment-labels";
 import { useAuth } from "@/features/auth/hooks/use-auth";
@@ -148,21 +157,55 @@ function formatDate(value: string | null, locale: string) {
   }).format(date);
 }
 
-function getPaymentStatusClass(status: PaymentHistoryItem["status"]) {
-  switch (status) {
-    case "PAID":
-      return "bg-green-50 text-green-700 ring-green-600/20";
-    case "PENDING":
-      return "bg-yellow-50 text-yellow-700 ring-yellow-600/20";
-    case "FAILED":
-      return "bg-red-50 text-red-700 ring-red-600/20";
-    case "CANCELLED":
-      return "bg-gray-50 text-gray-700 ring-gray-600/20";
-    case "EXPIRED":
-      return "bg-orange-50 text-orange-700 ring-orange-600/20";
-    default:
-      return "bg-gray-50 text-gray-700 ring-gray-600/20";
+function PaidAtValue({
+  value,
+  locale,
+}: {
+  value: string | null;
+  locale: string;
+}) {
+  if (!value) {
+    return (
+      <span
+        aria-label="Not paid yet"
+        className="text-muted-foreground"
+        title="Not paid yet"
+      >
+        —
+      </span>
+    );
   }
+
+  return <>{formatDate(value, locale)}</>;
+}
+
+function PaymentStatusBadge({
+  status,
+}: {
+  status: PaymentHistoryItem["status"];
+}) {
+  const label = formatEnumLabel(status);
+  const config =
+    status === "PAID"
+      ? { Icon: CheckCircle2, variant: "success" as const }
+      : status === "PENDING"
+        ? { Icon: Clock, variant: "warning" as const }
+        : status === "FAILED"
+          ? { Icon: XCircle, variant: "danger" as const }
+          : status === "CANCELLED"
+            ? { Icon: Ban, variant: "neutral" as const }
+            : status === "EXPIRED"
+              ? { Icon: AlertTriangle, variant: "warning" as const }
+              : { Icon: HelpCircle, variant: "neutral" as const };
+  const { Icon, variant } = config;
+
+  return (
+    <IconBadge
+      icon={<Icon className="size-4" />}
+      label={label}
+      variant={variant}
+    />
+  );
 }
 
 function normalizeSearch(value: string) {
@@ -679,18 +722,11 @@ export function PaymentHistoryContent({
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4">
-                      <span
-                        className={[
-                          "inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset",
-                          getPaymentStatusClass(payment.status),
-                        ].join(" ")}
-                      >
-                        {formatEnumLabel(payment.status)}
-                      </span>
+                      <PaymentStatusBadge status={payment.status} />
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
-                      {formatDate(payment.paidAt, locale)}
+                      <PaidAtValue value={payment.paidAt} locale={locale} />
                     </td>
 
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
@@ -726,14 +762,7 @@ export function PaymentHistoryContent({
                     </p>
                   </div>
 
-                  <span
-                    className={[
-                      "inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset",
-                      getPaymentStatusClass(payment.status),
-                    ].join(" ")}
-                  >
-                    {formatEnumLabel(payment.status)}
-                  </span>
+                  <PaymentStatusBadge status={payment.status} />
                 </div>
 
                 <dl className="mt-4 grid grid-cols-1 gap-3 text-sm">
@@ -765,7 +794,7 @@ export function PaymentHistoryContent({
                   <div className="flex justify-between gap-4">
                     <dt className="text-gray-500">Paid at</dt>
                     <dd className="text-right text-gray-950">
-                      {formatDate(payment.paidAt, locale)}
+                      <PaidAtValue value={payment.paidAt} locale={locale} />
                     </dd>
                   </div>
 
