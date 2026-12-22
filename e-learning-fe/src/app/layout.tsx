@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { themeInitializationScript } from "@/lib/theme";
 import { AuthProvider } from "@/providers/auth-provider";
 import { WishlistProvider } from "@/providers/wishlist-provider";
 import "../styles/globals.css";
@@ -15,7 +16,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <AuthProvider>
           <WishlistProvider>{children}</WishlistProvider>

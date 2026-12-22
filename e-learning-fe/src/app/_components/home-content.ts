@@ -24,7 +24,7 @@ export const footerContent = {
       title: "Account",
       links: [
         { href: "/auth", label: "Login" },
-        { href: "/profile", label: "Edit profile" },
+        { href: "/settings", label: "Settings" },
         { href: "/forgot-password", label: "Forgot password" },
       ],
     },

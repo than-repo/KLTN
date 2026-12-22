@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #1d1d1f;
   --card: #ffffff;
@@ -29,6 +32,30 @@
   --radius: 1.125rem;
   --radius-pill: 9999px;
   --product-shadow: 3px 5px 30px rgb(0 0 0 / 22%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f172a;
+  --foreground: #f1f5f9;
+  --card: #172136;
+  --card-foreground: #f1f5f9;
+  --muted: #202c42;
+  --muted-foreground: #aab8ca;
+  --border: #34435a;
+  --input: #43536b;
+  --primary: #8fc5ff;
+  --primary-foreground: #0f172a;
+  --primary-focus: #b4d8ff;
+  --success: #6ee7a3;
+  --success-foreground: #10251a;
+  --warning: #facc79;
+  --warning-foreground: #2c1c09;
+  --danger: #fda4af;
+  --danger-foreground: #330f18;
+  --ring: #8fc5ff;
+  --surface-pearl: #182236;
+  --ink-muted: #aab8ca;
 }
 
 @theme inline {

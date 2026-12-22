@@ -846,7 +846,7 @@ function SimulationGateway({
         >
           {qrCells.map((isFilled, index) => (
             <span
-              className={isFilled ? "bg-foreground" : "bg-white"}
+              className={isFilled ? "bg-black" : "bg-white"}
               key={`${result.payment.id}-${index}`}
             />
           ))}

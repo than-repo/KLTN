@@ -1,3 +1,12 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import {
+  getThemePreference,
+  setThemePreference,
+  subscribeToThemePreference,
+} from "@/lib/theme";
+
 const sectionClasses = "rounded-xl border border-border bg-card p-4 sm:p-6";
 
 const optionCardClasses =
@@ -6,10 +15,13 @@ const optionCardClasses =
 const actionButtonClasses =
   "inline-flex h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60";
 
-const primaryButtonClasses =
-  "inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-
 export function AppearanceSettingsSection() {
+  const preference = useSyncExternalStore(
+    subscribeToThemePreference,
+    getThemePreference,
+    () => "system" as const,
+  );
+
   return (
     <section className={sectionClasses}>
       <h2 className="text-xl font-semibold text-foreground">Appearance</h2>
@@ -33,9 +45,21 @@ export function AppearanceSettingsSection() {
             </p>
           </div>
 
-          <button className={primaryButtonClasses} type="button">
-            Change theme
-          </button>
+          <select
+            aria-label="Change theme"
+            className={actionButtonClasses}
+            value={preference}
+            onChange={(event) => {
+              const theme = event.target.value;
+              if (theme === "light" || theme === "dark" || theme === "system") {
+                setThemePreference(theme);
+              }
+            }}
+          >
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="system">System</option>
+          </select>
         </div>
 
         <div className={optionCardClasses}>

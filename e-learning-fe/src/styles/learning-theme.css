@@ -1,5 +1,6 @@
 :root {
   --learning-paper: #f7f9f8;
+  --learning-card: #ffffff;
   --learning-tint: #ebf0ee;
   --learning-ink: #112c2d;
   --learning-quiet: #3d5453;
@@ -8,6 +9,18 @@
   --learning-hover: #03404a;
   --learning-ring: #08717c;
   --learning-width: min(100% - 2 * clamp(18px, 5vw, 72px), 1280px);
+}
+
+:root[data-theme="dark"] {
+  --learning-paper: #0f191a;
+  --learning-card: #172525;
+  --learning-tint: #203334;
+  --learning-ink: #eaf5f3;
+  --learning-quiet: #a6c4c0;
+  --learning-line: #344e4e;
+  --learning-accent: #8dd9d4;
+  --learning-hover: #b0ede8;
+  --learning-ring: #8dd9d4;
 }
 
 body:has(
@@ -28,6 +41,7 @@ body:has(
   --line: var(--learning-line);
   --accent: var(--learning-accent);
   --background: var(--paper);
+  --card: var(--learning-card);
   --foreground: var(--ink);
   --muted: var(--tint);
   --muted-foreground: var(--quiet);

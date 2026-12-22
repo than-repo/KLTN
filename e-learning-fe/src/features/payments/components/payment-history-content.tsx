@@ -117,12 +117,12 @@ function PaymentCourse({ course }: { course: PaymentHistoryCourse }) {
   return slug ? (
     <Link
       href={`/courses/${encodeURIComponent(slug)}`}
-      className="break-words font-medium text-gray-950 hover:underline"
+      className="break-words font-medium text-gray-950 dark:text-foreground hover:underline"
     >
       {label}
     </Link>
   ) : (
-    <span className="break-all font-medium text-gray-950">{label}</span>
+    <span className="break-all font-medium text-gray-950 dark:text-foreground">{label}</span>
   );
 }
 
@@ -442,8 +442,8 @@ export function PaymentHistoryContent({
   if (payments.length === 0) {
     const lastPage = Math.max(result.meta.totalPages, 1);
     return (
-      <div className="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
-        <h2 className="text-base font-semibold text-gray-950">
+      <div className="rounded-xl border border-dashed border-gray-300 dark:border-border bg-white dark:bg-card p-10 text-center">
+        <h2 className="text-base font-semibold text-gray-950 dark:text-foreground">
           {page > lastPage ? "This page has no payments" : "No payments yet"}
         </h2>
         {page > lastPage ? (
@@ -456,7 +456,7 @@ export function PaymentHistoryContent({
         ) : !showPayer ? (
           <Link
             href="/courses"
-            className="mt-5 inline-flex items-center justify-center rounded-lg bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800"
+            className="mt-5 inline-flex items-center justify-center rounded-lg bg-gray-950 dark:bg-primary px-4 py-2 text-sm font-medium text-white dark:text-primary-foreground transition hover:bg-gray-800 dark:hover:bg-primary-focus"
           >
             Explore courses
           </Link>
@@ -471,7 +471,7 @@ export function PaymentHistoryContent({
         className={
           showPayer
             ? "mb-4 rounded-xl border border-border bg-card p-4"
-            : "mb-5 rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+            : "mb-5 rounded-xl border border-gray-200 dark:border-border bg-white dark:bg-card p-4 shadow-sm"
         }
       >
         <div
@@ -486,7 +486,7 @@ export function PaymentHistoryContent({
             className={
               showPayer
                 ? "min-w-0 text-sm font-semibold text-foreground"
-                : "text-sm font-semibold text-gray-950"
+                : "text-sm font-semibold text-gray-950 dark:text-foreground"
             }
           >
             Search this page
@@ -494,7 +494,7 @@ export function PaymentHistoryContent({
               className={
                 showPayer
                   ? "mt-1 min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base font-normal text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition placeholder:text-gray-400 focus:border-gray-950"
+                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 dark:border-border bg-white dark:bg-card px-3 text-sm font-normal text-gray-950 dark:text-foreground outline-none transition placeholder:text-gray-400 dark:placeholder:text-muted-foreground focus:border-gray-950 dark:focus:border-ring"
               }
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder={
@@ -511,7 +511,7 @@ export function PaymentHistoryContent({
             className={
               showPayer
                 ? "min-w-0 text-sm font-semibold text-foreground"
-                : "text-sm font-semibold text-gray-950"
+                : "text-sm font-semibold text-gray-950 dark:text-foreground"
             }
           >
             Status
@@ -519,7 +519,7 @@ export function PaymentHistoryContent({
               className={
                 showPayer
                   ? "mt-1 min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base font-normal text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 dark:border-border bg-white dark:bg-card px-3 text-sm font-normal text-gray-950 dark:text-foreground outline-none transition focus:border-gray-950 dark:focus:border-ring"
               }
               onChange={(event) =>
                 setStatusFilter(event.target.value as PaymentStatusFilter)
@@ -538,7 +538,7 @@ export function PaymentHistoryContent({
             className={
               showPayer
                 ? "min-w-0 text-sm font-semibold text-foreground"
-                : "text-sm font-semibold text-gray-950"
+                : "text-sm font-semibold text-gray-950 dark:text-foreground"
             }
           >
             Method
@@ -546,7 +546,7 @@ export function PaymentHistoryContent({
               className={
                 showPayer
                   ? "mt-1 min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base font-normal text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 dark:border-border bg-white dark:bg-card px-3 text-sm font-normal text-gray-950 dark:text-foreground outline-none transition focus:border-gray-950 dark:focus:border-ring"
               }
               onChange={(event) =>
                 setMethodFilter(event.target.value as PaymentMethodFilter)
@@ -565,7 +565,7 @@ export function PaymentHistoryContent({
             className={
               showPayer
                 ? "min-w-0 text-sm font-semibold text-foreground"
-                : "text-sm font-semibold text-gray-950"
+                : "text-sm font-semibold text-gray-950 dark:text-foreground"
             }
           >
             Sort
@@ -573,7 +573,7 @@ export function PaymentHistoryContent({
               className={
                 showPayer
                   ? "mt-1 min-h-11 w-full min-w-0 rounded-lg border border-border bg-background px-3 text-base font-normal text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal text-gray-950 outline-none transition focus:border-gray-950"
+                  : "mt-2 min-h-11 w-full rounded-lg border border-gray-200 dark:border-border bg-white dark:bg-card px-3 text-sm font-normal text-gray-950 dark:text-foreground outline-none transition focus:border-gray-950 dark:focus:border-ring"
               }
               onChange={(event) =>
                 setSortOption(event.target.value as PaymentSortOption)
@@ -592,7 +592,7 @@ export function PaymentHistoryContent({
             className={
               showPayer
                 ? `${adminPaymentButton} w-fit`
-                : "inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-200 px-4 text-sm font-medium text-gray-950 transition hover:bg-gray-50"
+                : "inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-200 dark:border-border px-4 text-sm font-medium text-gray-950 dark:text-foreground transition hover:bg-gray-50 dark:hover:bg-muted"
             }
             onClick={resetFilters}
             type="button"
@@ -613,7 +613,7 @@ export function PaymentHistoryContent({
           className={
             showPayer
               ? "text-sm text-muted-foreground"
-              : "text-sm text-gray-600"
+              : "text-sm text-gray-600 dark:text-muted-foreground"
           }
         >
           {filteredPayments.length} of {payments.length} payment
@@ -624,7 +624,7 @@ export function PaymentHistoryContent({
         {!showPayer && (
           <Link
             href="/courses"
-            className="inline-flex w-fit items-center justify-center rounded-lg bg-gray-950 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800"
+            className="inline-flex w-fit items-center justify-center rounded-lg bg-gray-950 dark:bg-primary px-4 py-2 text-sm font-medium text-white dark:text-primary-foreground transition hover:bg-gray-800 dark:hover:bg-primary-focus"
           >
             Browse courses
           </Link>
@@ -636,20 +636,20 @@ export function PaymentHistoryContent({
           className={
             showPayer
               ? "rounded-xl border border-border bg-card p-4"
-              : "rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center"
+              : "rounded-xl border border-dashed border-gray-300 dark:border-border bg-white dark:bg-card p-10 text-center"
           }
         >
-          <h2 className="text-base font-semibold text-gray-950">
+          <h2 className="text-base font-semibold text-gray-950 dark:text-foreground">
             No payments match your filters
           </h2>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-gray-600 dark:text-muted-foreground">
             Try changing the search, status, method, or sort options.
           </p>
           <button
             className={
               showPayer
                 ? `${adminPaymentButton} mt-3`
-                : "mt-5 inline-flex items-center justify-center rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-950 transition hover:bg-gray-50"
+                : "mt-5 inline-flex items-center justify-center rounded-lg border border-gray-200 dark:border-border px-4 py-2 text-sm font-medium text-gray-950 dark:text-foreground transition hover:bg-gray-50 dark:hover:bg-muted"
             }
             onClick={resetFilters}
             type="button"
@@ -663,49 +663,49 @@ export function PaymentHistoryContent({
             className={
               showPayer
                 ? "hidden overflow-x-auto rounded-xl border border-border bg-card @5xl:block [&_thead]:bg-muted [&_th]:px-3 [&_td]:px-3 [&_tr>:first-child]:pl-4 [&_tr>:last-child]:pr-4"
-                : "hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block"
+                : "hidden overflow-x-auto rounded-xl border border-gray-200 dark:border-border bg-white dark:bg-card shadow-sm md:block"
             }
           >
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-gray-200 dark:divide-border">
+              <thead className="bg-gray-50 dark:bg-muted">
                 <tr>
-                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-muted-foreground">
                     Course
                   </th>
                   {showPayer && (
-                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-muted-foreground">
                       Payer
                     </th>
                   )}
-                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-muted-foreground">
                     Amount
                   </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-muted-foreground">
                     Method
                   </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-muted-foreground">
                     Status
                   </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-muted-foreground">
                     Paid at
                   </th>
-                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-muted-foreground">
                     Created at
                   </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-border">
                 {filteredPayments.map((payment) => (
-                  <tr key={payment.id} className="hover:bg-gray-50">
+                  <tr key={payment.id} className="hover:bg-gray-50 dark:hover:bg-muted">
                     <td className="px-5 py-4">
                       <PaymentCourse course={payment.course} />
-                      <div className="mt-1 break-all text-xs text-gray-500">
+                      <div className="mt-1 break-all text-xs text-gray-500 dark:text-muted-foreground">
                         #{payment.id}
                       </div>
                     </td>
                     {showPayer && (
-                      <td className="min-w-36 break-all px-5 py-4 text-xs text-gray-700">
+                      <td className="min-w-36 break-all px-5 py-4 text-xs text-gray-700 dark:text-muted-foreground">
                         <PayerProfileLink
                           userId={payment.userId}
                           userFullName={payment.userFullName}
@@ -713,11 +713,11 @@ export function PaymentHistoryContent({
                       </td>
                     )}
 
-                    <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-950">
+                    <td className="whitespace-nowrap px-5 py-4 text-sm font-medium text-gray-950 dark:text-foreground">
                       {formatCurrency(payment.amount, payment.currency, locale)}
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700 dark:text-muted-foreground">
                       {formatPaymentMethod(payment.paymentMethod)}
                     </td>
 
@@ -725,11 +725,11 @@ export function PaymentHistoryContent({
                       <PaymentStatusBadge status={payment.status} />
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700 dark:text-muted-foreground">
                       <PaidAtValue value={payment.paidAt} locale={locale} />
                     </td>
 
-                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-700 dark:text-muted-foreground">
                       {formatDate(payment.createdAt, locale)}
                     </td>
                   </tr>
@@ -751,13 +751,13 @@ export function PaymentHistoryContent({
                 className={
                   showPayer
                     ? "min-w-0 rounded-xl border border-border bg-card p-4"
-                    : "rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                    : "rounded-xl border border-gray-200 dark:border-border bg-white dark:bg-card p-4 shadow-sm"
                 }
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <PaymentCourse course={payment.course} />
-                    <p className="mt-1 break-all text-xs text-gray-500">
+                    <p className="mt-1 break-all text-xs text-gray-500 dark:text-muted-foreground">
                       #{payment.id}
                     </p>
                   </div>
@@ -768,8 +768,8 @@ export function PaymentHistoryContent({
                 <dl className="mt-4 grid grid-cols-1 gap-3 text-sm">
                   {showPayer && (
                     <div className="flex justify-between gap-4">
-                      <dt className="shrink-0 text-gray-500">Payer</dt>
-                      <dd className="break-all text-right text-gray-950">
+                      <dt className="shrink-0 text-gray-500 dark:text-muted-foreground">Payer</dt>
+                      <dd className="break-all text-right text-gray-950 dark:text-foreground">
                         <PayerProfileLink
                           userId={payment.userId}
                           userFullName={payment.userFullName}
@@ -778,29 +778,29 @@ export function PaymentHistoryContent({
                     </div>
                   )}
                   <div className="flex justify-between gap-4">
-                    <dt className="text-gray-500">Amount</dt>
-                    <dd className="font-medium text-gray-950">
+                    <dt className="text-gray-500 dark:text-muted-foreground">Amount</dt>
+                    <dd className="font-medium text-gray-950 dark:text-foreground">
                       {formatCurrency(payment.amount, payment.currency, locale)}
                     </dd>
                   </div>
 
                   <div className="flex justify-between gap-4">
-                    <dt className="text-gray-500">Method</dt>
-                    <dd className="text-gray-950">
+                    <dt className="text-gray-500 dark:text-muted-foreground">Method</dt>
+                    <dd className="text-gray-950 dark:text-foreground">
                       {formatPaymentMethod(payment.paymentMethod)}
                     </dd>
                   </div>
 
                   <div className="flex justify-between gap-4">
-                    <dt className="text-gray-500">Paid at</dt>
-                    <dd className="text-right text-gray-950">
+                    <dt className="text-gray-500 dark:text-muted-foreground">Paid at</dt>
+                    <dd className="text-right text-gray-950 dark:text-foreground">
                       <PaidAtValue value={payment.paidAt} locale={locale} />
                     </dd>
                   </div>
 
                   <div className="flex justify-between gap-4">
-                    <dt className="text-gray-500">Created at</dt>
-                    <dd className="text-right text-gray-950">
+                    <dt className="text-gray-500 dark:text-muted-foreground">Created at</dt>
+                    <dd className="text-right text-gray-950 dark:text-foreground">
                       {formatDate(payment.createdAt, locale)}
                     </dd>
                   </div>
@@ -839,10 +839,10 @@ function PaymentHistoryPagination({
       className={
         compact
           ? "mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3"
-          : "relative z-10 mt-5 flex w-full flex-col items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:flex-row"
+          : "relative z-10 mt-5 flex w-full flex-col items-center justify-between gap-3 rounded-lg border border-gray-200 dark:border-border bg-white dark:bg-card p-4 shadow-sm sm:flex-row"
       }
     >
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-gray-600 dark:text-muted-foreground">
         Page {meta.page} of {Math.max(meta.totalPages, 1)}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2">
@@ -863,10 +863,10 @@ function PaymentHistoryPagination({
                 page === meta.page
                   ? compact
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-gray-950 bg-gray-950 text-white"
+                    : "border-gray-950 bg-gray-950 dark:bg-primary text-white dark:text-primary-foreground"
                   : compact
                     ? "border-border bg-card text-primary hover:bg-muted"
-                    : "border-gray-200 text-gray-950 hover:border-gray-950",
+                    : "border-gray-200 dark:border-border text-gray-950 dark:text-foreground hover:border-gray-950",
               ].join(" ")}
               href={buildPaymentsHref(pathname, page)}
               key={page}
@@ -903,7 +903,7 @@ function PaymentPaginationLink({
         className={
           compact
             ? "inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm text-muted-foreground opacity-60"
-            : "inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 px-4 text-sm text-gray-500 opacity-60"
+            : "inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 dark:border-border px-4 text-sm text-gray-500 dark:text-muted-foreground opacity-60"
         }
       >
         {label}
@@ -916,7 +916,7 @@ function PaymentPaginationLink({
       className={
         compact
           ? adminPaymentButton
-          : "inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 px-4 text-sm font-semibold text-gray-950 transition hover:border-gray-950"
+          : "inline-flex min-h-9 items-center justify-center rounded-md border border-gray-200 dark:border-border px-4 text-sm font-semibold text-gray-950 dark:text-foreground transition hover:border-gray-950"
       }
       href={href}
     >

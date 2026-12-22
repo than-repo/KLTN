@@ -87,7 +87,7 @@ body:has(> .page) {
   padding: 10px 16px;
   border-radius: 6px;
   background: var(--accent);
-  color: white;
+  color: var(--primary-foreground);
 }
 
 .skip:focus {
@@ -136,7 +136,7 @@ body:has(> .page) {
   padding: 5px 5px 5px 15px;
   border: 1px solid #a9c0b8;
   border-radius: 999px;
-  background: white;
+  background: var(--card);
   color: var(--accent);
 }
 
@@ -184,7 +184,7 @@ body:has(> .page) {
   border: 1px solid var(--accent);
   border-radius: 999px;
   background: var(--accent);
-  color: white;
+  color: var(--primary-foreground);
   font-size: 0.94rem;
   font-weight: 620;
   white-space: nowrap;
@@ -256,7 +256,7 @@ body:has(> .page) {
   overflow: hidden;
   border: 1px solid #a2bcb5;
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   box-shadow:
     0 20px 44px #1c50432a,
     0 3px 8px #1c504315;
@@ -469,7 +469,7 @@ body:has(> .page) {
 }
 
 .featured {
-  background: white;
+  background: var(--card);
 }
 
 .onSale {
@@ -594,7 +594,7 @@ body:has(> .page) {
   border: 1px solid var(--line);
   border-radius: 12px;
   background:
-    radial-gradient(ellipse at 100% 100%, #dcece4, transparent 64%), white;
+    radial-gradient(ellipse at 100% 100%, var(--tint), transparent 64%), var(--card);
 }
 
 .courseState svg {
@@ -693,7 +693,7 @@ body:has(> .page) {
   place-items: center;
   border-radius: 8px;
   background: var(--accent);
-  color: white;
+  color: var(--primary-foreground);
   font-size: 0.75rem;
 }
 

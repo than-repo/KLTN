@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { UserRole } from "@/features/auth/types/auth";
 import { reviewerDashboardHref } from "@/features/reviewer/utils/reviewer-nav";
+import { toggleTheme } from "@/lib/theme";
 
 export type PublicNavbarUser = {
   name: string;
@@ -126,16 +127,17 @@ export function UserMenu({ onLogout, user }: UserMenuProps) {
             </Link>
           ) : null}
           <Link
-            href="/profile"
+            href="/settings"
             className="block rounded-md px-3 py-2 text-sm font-normal hover:bg-muted"
             onClick={() => setIsOpen(false)}
             role="menuitem"
           >
-            Edit profile
+            Settings
           </Link>
           <button
             type="button"
             className="block w-full rounded-md px-3 py-2 text-left text-sm font-normal hover:bg-muted"
+            onClick={toggleTheme}
             role="menuitem"
           >
             Change dark mode

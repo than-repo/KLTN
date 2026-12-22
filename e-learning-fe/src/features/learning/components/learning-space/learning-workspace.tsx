@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { toggleTheme } from "@/lib/theme";
+
 import type { CourseStreak } from "../../api/adaptive-learning-api";
 import type { LearningCourseProgress } from "../../types/learning-course";
 import styles from "../learning-workspace.module.css";
@@ -17,8 +19,6 @@ import {
   getStreakGoal,
   LearningTopBar,
 } from "./learning-top-bar";
-
-const themeKey = "learning-workspace-theme";
 
 type LearningWorkspaceProps = {
   children: ReactNode;
@@ -44,34 +44,9 @@ export function LearningWorkspace({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const showDrawer = drawerOpen && Boolean(renderSyllabus);
   const main = useRef<HTMLElement>(null);
-  const workspace = useRef<HTMLDivElement>(null);
-  const themeOverride = useRef<"light" | "dark">(undefined);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const curriculumId = useId();
-
-  useLayoutEffect(() => {
-    const element = workspace.current;
-    if (!element) return;
-
-    try {
-      const theme = localStorage.getItem(themeKey);
-      if (theme === "light" || theme === "dark") {
-        themeOverride.current = theme;
-      }
-    } catch {
-      // The workspace can still match the system preference without storage.
-    }
-
-    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-    const applyTheme = () => {
-      element.dataset.theme =
-        themeOverride.current ?? (systemTheme.matches ? "dark" : "light");
-    };
-    applyTheme();
-    systemTheme.addEventListener("change", applyTheme);
-    return () => systemTheme.removeEventListener("change", applyTheme);
-  }, []);
 
   useLayoutEffect(() => {
     main.current?.scrollTo(0, 0);
@@ -96,19 +71,6 @@ export function LearningWorkspace({
       opener?.focus({ preventScroll: true });
     };
   }, [showDrawer]);
-
-  function toggleTheme() {
-    const element = workspace.current;
-    if (!element) return;
-    const theme = element.dataset.theme === "dark" ? "light" : "dark";
-    themeOverride.current = theme;
-    element.dataset.theme = theme;
-    try {
-      localStorage.setItem(themeKey, theme);
-    } catch {
-      // The current workspace already reflects the selected theme.
-    }
-  }
 
   function closeDrawer() {
     setDrawerOpen(false);
@@ -154,7 +116,7 @@ export function LearningWorkspace({
   }
 
   return (
-    <div className={styles.workspace} ref={workspace}>
+    <div className={styles.workspace}>
       <LearningTopBar
         courseTitle={courseTitle}
         curriculumId={curriculumId}

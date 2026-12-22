@@ -75,7 +75,7 @@
   padding: 10px 16px;
   border-radius: 999px;
   background: var(--accent);
-  color: white;
+  color: var(--primary-foreground);
 }
 
 .skip:focus {
@@ -135,7 +135,7 @@ body:has(> .catalog) {
   padding: 5px 5px 5px 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: white;
+  background: var(--card);
   color: var(--accent);
 }
 
@@ -194,7 +194,7 @@ body:has(> .catalog) {
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
-  color: white;
+  color: var(--primary-foreground);
   font-size: 0.9rem;
   font-weight: 650;
   transition:

@@ -1,6 +1,6 @@
 "use client";
 
-import { changePassword } from "@/features/auth/api/auth-api";
+import { changePassword, forgotPassword } from "@/features/auth/api/auth-api";
 import { useState, type FormEvent } from "react";
 
 const sectionClasses = "rounded-xl border border-border bg-card p-4 sm:p-6";
@@ -22,8 +22,62 @@ const passwordPattern =
 
 type SecuritySettingsSectionProps = {
   accessToken: string;
+  email?: string;
   onAccessTokenChanged?: (accessToken: string) => void;
 };
+
+function PasswordRecoveryCard({ email }: { email?: string }) {
+  const [isSending, setIsSending] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    message: string;
+    isError: boolean;
+  } | null>(null);
+
+  async function handleSendResetLink() {
+    if (!email || isSending) return;
+
+    setIsSending(true);
+    setFeedback(null);
+    try {
+      const result = await forgotPassword({ email });
+      setFeedback({ message: result.message, isError: false });
+    } catch {
+      setFeedback({
+        message: "Unable to request a reset link. Please try again.",
+        isError: true,
+      });
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  return (
+    <div className={actionCardClasses}>
+      <div>
+        <h3 className="font-semibold text-foreground">Forgot password</h3>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+          Request a password reset link for the email on your account.
+        </p>
+        {feedback && (
+          <p
+            className={`mt-2 text-sm ${feedback.isError ? "text-danger" : "text-success"}`}
+            role={feedback.isError ? "alert" : "status"}
+          >
+            {feedback.message}
+          </p>
+        )}
+      </div>
+      <button
+        className={actionButtonClasses}
+        disabled={!email || isSending}
+        onClick={handleSendResetLink}
+        type="button"
+      >
+        {isSending ? "Sending..." : "Send reset link"}
+      </button>
+    </div>
+  );
+}
 
 function validateChangePasswordForm(
   currentPassword: string,
@@ -55,6 +109,7 @@ function validateChangePasswordForm(
 
 export function SecuritySettingsSection({
   accessToken,
+  email,
   onAccessTokenChanged,
 }: SecuritySettingsSectionProps) {
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
@@ -240,25 +295,7 @@ export function SecuritySettingsSection({
           </p>
         ) : null}
 
-        <div className={actionCardClasses}>
-          <div>
-            <div className="flex items-center gap-3">
-              <h3 className="font-semibold text-foreground">Forgot password</h3>
-              <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
-                Recovery
-              </span>
-            </div>
-
-            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-              If you cannot access your account, send a secure password reset
-              link to your email address and create a new password.
-            </p>
-          </div>
-
-          <button className={actionButtonClasses} type="button">
-            Send reset link
-          </button>
-        </div>
+        <PasswordRecoveryCard key={email} email={email} />
 
         <div className={actionCardClasses}>
           <div>

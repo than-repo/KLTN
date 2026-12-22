@@ -23,7 +23,7 @@
   min-height: 44px;
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: white;
+  color: var(--primary-foreground);
 }
 
 .navbar button[type="submit"]:hover {
@@ -63,7 +63,7 @@
   padding: 10px 16px;
   border-radius: 999px;
   background: var(--accent);
-  color: white;
+  color: var(--primary-foreground);
 }
 
 .skip:focus {
@@ -203,7 +203,7 @@
 .instructors .fact {
   position: relative;
   padding: 10px 12px 8px 60px;
-  background: white;
+  background: var(--card);
 }
 
 .instructors .factIcon {
@@ -231,7 +231,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: white;
+  background: var(--card);
   scroll-margin-top: var(--course-anchor);
 }
 
