@@ -23,9 +23,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Test rollback paths
+      - name: Test release, migration and rollback paths
         if: matrix.group == 'apis'
-        run: bash deploy/release/test-rollout.sh
+        run: |
+          python3 -B deploy/release/test_receiver.py
+          bash deploy/release/test-rollout.sh
+          bash deploy/release/test-migrate.sh
       - run: bash deploy/ci/build.sh "${{ matrix.group }}"
         env:
           SITE_ORIGIN: https://${{ vars.ELEARNING_HOST }}
@@ -36,9 +39,31 @@ jobs:
           DEPLOY_IP: ${{ vars.ELEARNING_IP }}
         run: python3 deploy/ci/deliver.py "${{ matrix.group }}"
 
-  deploy:
+  plan:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.actor_id == '150826643' && github.repository_id == '1378075641'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      target: ${{ steps.plan.outputs.target }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Compare migrations with the approved production schema
+        id: plan
+        env:
+          DEPLOY_HOST: ${{ vars.ELEARNING_HOST }}
+          DEPLOY_IP: ${{ vars.ELEARNING_IP }}
+        run: python3 deploy/ci/deliver.py plan
+
+  deploy:
+    needs: plan
+    if: needs.plan.outputs.target == 'production' || needs.plan.outputs.target == 'production-migrations'
+    environment: ${{ needs.plan.outputs.target }}
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     concurrency:

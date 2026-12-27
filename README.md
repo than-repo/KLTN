@@ -28,7 +28,7 @@ The frontend calls NestJS for the catalog and lesson content, and Spring Boot fo
 
 ## CI/CD and deployment
 
-Open a pull request into `master` for each change. The repository owner merges after checks pass to trigger production deployment. See the [deployment guide](deploy/README.md) for the GitHub Actions workflow, local Docker tests, manual database migrations and recovery.
+Open a pull request into `master` for each change. The repository owner merges after checks pass to trigger production deployment. Changes to database migrations also require owner approval in GitHub Actions. See the [deployment guide](deploy/README.md) for local tests, release approval, backups and recovery.
 
 ## Run locally
 
