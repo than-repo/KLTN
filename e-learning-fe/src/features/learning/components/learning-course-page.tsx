@@ -117,13 +117,20 @@ export function LearningCoursePage({
   const nextLessonId = path?.nextLessons.find(({ lessonId }) =>
     pathLessons.some(({ id }) => id === lessonId),
   )?.lessonId;
-  const selectedIndex = pathLessons.findIndex(
+  const fullSections =
+    syllabusMode === "full" ? fullSyllabus.result?.sections : undefined;
+  const navigationLessons =
+    fullSections?.flatMap((section) => section.lessons) ?? pathLessons;
+  const selectedIndex = navigationLessons.findIndex(
     ({ id }) => id === selectedLessonId,
   );
-  const selectedSection = path?.sections.find((section) =>
+  const selectedSection = (fullSections ?? path?.sections)?.find((section) =>
     section.lessons.some(({ id }) => id === selectedLessonId),
   );
-  const selectedPathLesson = pathLessons[selectedIndex];
+  const selectedLesson = navigationLessons[selectedIndex];
+  const selectedPathLesson = fullSections
+    ? pathLessons.find(({ id }) => id === selectedLessonId)
+    : selectedLesson;
   const isReview =
     selectedPathLesson?.reasons.some(
       ({ action }) => action === "REFRESH_SKILL",
@@ -377,14 +384,18 @@ export function LearningCoursePage({
           finishPending={finishPending}
           isRecommendedNext={selectedLessonId === nextLessonId}
           isReview={isReview}
-          next={selectedIndex >= 0 ? pathLessons[selectedIndex + 1] : undefined}
+          next={
+            selectedIndex >= 0
+              ? navigationLessons[selectedIndex + 1]
+              : undefined
+          }
           onFinish={() => void finishLesson(selectedLessonId)}
           onRetry={() => {
             setLessonResult(undefined);
             setLessonRun((run) => run + 1);
           }}
-          pathLesson={selectedPathLesson}
-          previous={pathLessons[selectedIndex - 1]}
+          pathLesson={selectedLesson}
+          previous={navigationLessons[selectedIndex - 1]}
           result={currentLesson}
           sectionIndex={selectedSection?.sectionIndex}
           sectionTitle={selectedSection?.title}

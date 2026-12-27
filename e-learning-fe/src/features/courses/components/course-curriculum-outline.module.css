@@ -82,7 +82,7 @@
   height: 34px;
   place-items: center;
   border-radius: 8px;
-  background: #deede6;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card));
   color: var(--accent);
   font-size: 0.78rem;
   font-weight: 700;
@@ -110,8 +110,7 @@
   white-space: nowrap;
 }
 
-.chevron,
-.lessons svg {
+.chevron {
   color: var(--accent);
 }
 
@@ -125,25 +124,55 @@
   border-top: 1px solid var(--line);
 }
 
-.lessons li {
-  display: flex;
-  align-items: baseline;
+.locked,
+.preview {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
   gap: 10px;
-  min-height: 42px;
-  padding: 9px 3px;
+  min-height: 48px;
+  padding: 8px 6px;
   color: var(--ink);
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
 
-.lessons li + li {
-  border-top: 1px solid var(--line);
+.locked svg {
+  justify-self: center;
+  color: var(--quiet);
 }
 
-.lessons svg {
-  position: relative;
-  top: 3px;
-  flex: none;
+.preview {
+  width: 100%;
+  border-radius: 8px;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preview:hover,
+.preview:focus-visible {
+  background: var(--tint);
+}
+
+.previewLabel {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.preview:is(:hover, :focus-visible) .previewLabel {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--primary-foreground);
+}
+
+.lessons li + li {
+  border-top: 1px solid var(--line);
 }
 
 .state {

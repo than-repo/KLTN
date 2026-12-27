@@ -59,6 +59,7 @@ export interface LearningFileV2Model {
   id: string;
   url: string;
   type: MediaTypeModel;
+  isLocal: boolean;
 }
 
 //apply skills
@@ -77,6 +78,15 @@ export interface LearnerLessonCompletionModel {
 }
 
 export interface ILearningCourseV2Repository {
+  findPublishedCourseIdBySlug(slug: string): Promise<string | null>;
+
+  findFirstLessonIds(courseId: string, limit: number): Promise<string[]>;
+
+  findFirstLessonDetails(
+    courseId: string,
+    limit: number,
+  ): Promise<LearningLessonDetailModel[]>;
+
   existsCourseForLearning(courseId: string): Promise<boolean>;
 
   existsSectionForLearning(

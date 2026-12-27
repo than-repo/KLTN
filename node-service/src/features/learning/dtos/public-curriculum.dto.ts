@@ -1,6 +1,9 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiExtraModels, ApiProperty, getSchemaPath } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { LearningPaginationMetaDto } from './v2/learning-course-v2-response.dto';
+import {
+  LearningLessonDetailResponseDto,
+  LearningPaginationMetaDto,
+} from './v2/learning-course-v2-response.dto';
 
 export class PublicCurriculumSectionDto {
   @ApiProperty()
@@ -48,9 +51,20 @@ export class PublicCurriculumSectionsDto extends PublicCurriculumPageDto {
   data!: PublicCurriculumSectionDto[];
 }
 
+@ApiExtraModels(PublicCurriculumLessonDto, LearningLessonDetailResponseDto)
 export class PublicCurriculumLessonsDto extends PublicCurriculumPageDto {
-  @ApiProperty({ type: [PublicCurriculumLessonDto] })
+  @ApiProperty({
+    type: 'array',
+    description:
+      'Only the first two visible lessons across the course include details.',
+    items: {
+      anyOf: [
+        { $ref: getSchemaPath(LearningLessonDetailResponseDto) },
+        { $ref: getSchemaPath(PublicCurriculumLessonDto) },
+      ],
+    },
+  })
   @Expose()
   @Type(() => PublicCurriculumLessonDto)
-  data!: PublicCurriculumLessonDto[];
+  data!: (PublicCurriculumLessonDto | LearningLessonDetailResponseDto)[];
 }

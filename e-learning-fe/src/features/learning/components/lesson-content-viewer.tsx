@@ -1,4 +1,5 @@
 import { Download, ExternalLink, FileText, FolderOpen } from "lucide-react";
+import { useRef } from "react";
 
 import {
   isLocalLessonMediaUrl,
@@ -12,33 +13,51 @@ import type {
 import { getYoutubeEmbedUrl } from "../utils/media-url";
 import { mediaTypeLabels, mediaTypeMarks } from "../utils/learning-course";
 import { EmbeddedLessonVideo } from "./learning-space/lesson-video-frame";
+import { LessonVideoPlayer } from "./learning-space/lesson-video-player";
 import { ResumableLessonVideo } from "./resumable-lesson-video";
 import styles from "./learning-workspace.module.css";
 
 type LessonContentViewerProps = {
-  accessToken: string;
-  courseId: string;
   file: LearningFile | null;
   lesson: LearningLessonDetail;
-  progress: LearningLessonProgress | null;
-};
+} & (
+  | { preview: true }
+  | {
+      preview?: false;
+      accessToken: string;
+      courseId: string;
+      progress: LearningLessonProgress | null;
+    }
+);
 
-export function LessonContentViewer({
-  accessToken,
-  courseId,
-  file,
-  lesson,
-  progress,
-}: LessonContentViewerProps) {
+export function LessonContentViewer(props: LessonContentViewerProps) {
+  const { file, lesson } = props;
+  const previewVideo = useRef<HTMLVideoElement>(null);
   if (file?.type === "VIDEO") {
     const embedUrl = getYoutubeEmbedUrl(file.url);
-    return embedUrl ? (
-      <EmbeddedLessonVideo
-        embedUrl={embedUrl}
-        originalUrl={resolveLessonMediaUrl(file.url)}
-        title={lesson.title}
-      />
-    ) : (
+    if (embedUrl) {
+      return (
+        <EmbeddedLessonVideo
+          embedUrl={embedUrl}
+          originalUrl={resolveLessonMediaUrl(file.url)}
+          title={lesson.title}
+        />
+      );
+    }
+    if (props.preview) {
+      return (
+        <LessonVideoPlayer
+          crossOrigin={
+            isLocalLessonMediaUrl(file.url) ? "anonymous" : undefined
+          }
+          src={resolveLessonMediaUrl(file.url)}
+          title={lesson.title}
+          videoRef={previewVideo}
+        />
+      );
+    }
+    const { accessToken, courseId, progress } = props;
+    return (
       <ResumableLessonVideo
         key={file.id + ":" + progress?.mediaVersion}
         accessToken={accessToken}

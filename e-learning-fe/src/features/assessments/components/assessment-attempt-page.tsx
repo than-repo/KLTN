@@ -8,6 +8,7 @@ import { useAssessmentAttempt } from "../hooks/use-assessment-attempt";
 
 import type { ActiveAttemptQuestion } from "../types/assessment";
 import styles from "./assessment-workspace.module.css";
+import { QuizTestFill } from "./quiz-test-fill";
 import { QuizQuestionNavigator } from "./quiz-question-navigator";
 
 type AssessmentAttemptPageProps = {
@@ -508,6 +509,14 @@ export function AssessmentAttemptPage({
           {activeAttempt.assessmentDescription}
         </TextContent>
       </header>
+
+      {process.env.NODE_ENV === "development" && !isLocked && !isFinalizing && (
+        <QuizTestFill
+          questions={sortedQuestions}
+          currentAnswers={answers}
+          onAnswer={handleAnswerChange}
+        />
+      )}
 
       <div
         className={cn(

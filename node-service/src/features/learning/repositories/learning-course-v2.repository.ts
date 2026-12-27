@@ -102,6 +102,14 @@ type PrismaLearningLessonDetail = Prisma.LessonGetPayload<{
 export class LearningCourseV2Repository implements ILearningCourseV2Repository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async findPublishedCourseIdBySlug(slug: string): Promise<string | null> {
+    const course = await this.prisma.course.findFirst({
+      where: { ...this.buildCourseWhere(), slug },
+      select: { id: true },
+    });
+    return course?.id ?? null;
+  }
+
   async existsCourseForLearning(courseId: string): Promise<boolean> {
     const count = await this.prisma.course.count({
       where: this.buildCourseWhere(courseId),
@@ -222,6 +230,33 @@ export class LearningCourseV2Repository implements ILearningCourseV2Repository {
     };
   }
 
+  async findFirstLessonIds(courseId: string, limit: number): Promise<string[]> {
+    const lessons = await this.prisma.lesson.findMany({
+      ...this.firstLessonsQuery(courseId, limit),
+      select: { id: true },
+    });
+    return lessons.map((lesson) => lesson.id);
+  }
+
+  async findFirstLessonDetails(
+    courseId: string,
+    limit: number,
+  ): Promise<LearningLessonDetailModel[]> {
+    const lessons = await this.prisma.lesson.findMany({
+      ...this.firstLessonsQuery(courseId, limit),
+      include: learningLessonDetailInclude,
+    });
+    return lessons.map((lesson) => this.toLessonDetailModel(lesson));
+  }
+
+  private firstLessonsQuery(courseId: string, limit: number) {
+    return {
+      where: this.buildLessonWhere(courseId),
+      orderBy: [{ section: { sectionIndex: 'asc' } }, { lessonIndex: 'asc' }],
+      take: limit,
+    } satisfies Prisma.LessonFindManyArgs;
+  }
+
   async findLessonDetail(
     courseId: string,
     lessonId: string,
@@ -268,9 +303,9 @@ export class LearningCourseV2Repository implements ILearningCourseV2Repository {
     });
   }
 
-  private buildCourseWhere(courseId: string): Prisma.CourseWhereInput {
+  private buildCourseWhere(courseId?: string): Prisma.CourseWhereInput {
     return {
-      id: courseId,
+      ...(courseId !== undefined ? { id: courseId } : {}),
       deletedAt: null,
       isActive: true,
       status: CourseStatus.PUBLISHED,
@@ -356,6 +391,7 @@ export class LearningCourseV2Repository implements ILearningCourseV2Repository {
         id: file.id,
         url: file.url,
         type: file.type,
+        isLocal: file.localStorageKey !== null,
       })),
       skills: lesson.skills.map((skill) => ({
         id: skill.id,

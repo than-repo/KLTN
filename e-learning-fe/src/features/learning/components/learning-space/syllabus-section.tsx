@@ -1,10 +1,4 @@
-import {
-  ChevronDown,
-  Circle,
-  CircleCheck,
-  CircleDot,
-  Lock,
-} from "lucide-react";
+import { ChevronDown, Circle, CircleCheck, CircleDot } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -12,10 +6,7 @@ import type { AdaptivePathLesson } from "../../types/learning-course";
 import { getLessonHref } from "../../utils/learning-course";
 import { LessonPathLabels } from "../lesson-path-labels";
 import styles from "../learning-workspace.module.css";
-import {
-  SyllabusAssessmentLink,
-  SyllabusAssessmentName,
-} from "./syllabus-assessment-link";
+import { SyllabusAssessmentLink } from "./syllabus-assessment-link";
 import { SyllabusRow } from "./syllabus-row";
 
 export type SyllabusLessonData = Omit<AdaptivePathLesson, "lessonIndex">;
@@ -119,20 +110,13 @@ function SyllabusLesson({
   onNavigate?: () => void;
   recommended: boolean;
 }) {
-  const locked = fullSyllabus && !completed;
-  const Icon = completed
-    ? CircleCheck
-    : locked
-      ? Lock
-      : active
-        ? CircleDot
-        : Circle;
+  const Icon = completed ? CircleCheck : active ? CircleDot : Circle;
 
   return (
     <li>
       <SyllabusRow
         active={active}
-        href={locked ? undefined : getLessonHref(courseSlug, lesson.id)}
+        href={getLessonHref(courseSlug, lesson.id)}
         onNavigate={onNavigate}
       >
         <Icon
@@ -144,7 +128,6 @@ function SyllabusLesson({
         <span className="grid min-w-0 gap-1.5">
           <span className="wrap-anywhere">{lesson.title}</span>
           {completed && <span className="sr-only">Completed</span>}
-          {locked && <span className="sr-only">Incomplete lesson</span>}
           {!fullSyllabus && (
             <LessonPathLabels isNext={recommended} reasons={lesson.reasons} />
           )}
@@ -170,19 +153,12 @@ function SyllabusLesson({
       )}
       {lesson.assessments.map((assessment) => (
         <div className={styles.nestedAssessment} key={assessment.id}>
-          {locked ? (
-            <SyllabusAssessmentName
-              active={assessment.id === activeAssessmentId}
-              assessment={assessment}
-            />
-          ) : (
-            <SyllabusAssessmentLink
-              active={assessment.id === activeAssessmentId}
-              assessment={assessment}
-              courseSlug={courseSlug}
-              onNavigate={onNavigate}
-            />
-          )}
+          <SyllabusAssessmentLink
+            active={assessment.id === activeAssessmentId}
+            assessment={assessment}
+            courseSlug={courseSlug}
+            onNavigate={onNavigate}
+          />
         </div>
       ))}
     </li>

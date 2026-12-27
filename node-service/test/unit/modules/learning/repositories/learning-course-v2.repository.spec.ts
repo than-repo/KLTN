@@ -24,6 +24,7 @@ jest.mock(
   { virtual: true },
 );
 
+import { expect } from '@jest/globals';
 import { CourseStatus } from 'generated/prisma/enums';
 import { LearningCourseV2Repository } from '../../../../../src/features/learning/repositories/learning-course-v2.repository';
 
@@ -81,6 +82,71 @@ describe('LearningCourseV2Repository', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('looks up only the ID of a published, active course by slug', async () => {
+    prisma.course.findFirst
+      .mockResolvedValueOnce({ id: courseId })
+      .mockResolvedValueOnce(null);
+    await expect(
+      repository.findPublishedCourseIdBySlug('basics'),
+    ).resolves.toBe(courseId);
+    expect(prisma.course.findFirst).toHaveBeenCalledWith({
+      where: {
+        slug: 'basics',
+        isActive: true,
+        deletedAt: null,
+        status: CourseStatus.PUBLISHED,
+      },
+      select: { id: true },
+    });
+    await expect(
+      repository.findPublishedCourseIdBySlug('hidden'),
+    ).resolves.toBeNull();
+  });
+
+  it('uses the same course-wide order and visibility filters for previews and media', async () => {
+    const query = {
+      where: {
+        isActive: true,
+        deletedAt: null,
+        section: {
+          courseId,
+          isActive: true,
+          deletedAt: null,
+          course: {
+            id: courseId,
+            status: CourseStatus.PUBLISHED,
+            isActive: true,
+            deletedAt: null,
+          },
+        },
+      },
+      orderBy: [{ section: { sectionIndex: 'asc' } }, { lessonIndex: 'asc' }],
+      take: 2,
+    };
+    prisma.lesson.findMany
+      .mockResolvedValueOnce([{ id: lessonId }])
+      .mockResolvedValueOnce([]);
+    await expect(repository.findFirstLessonIds(courseId, 2)).resolves.toEqual([
+      lessonId,
+    ]);
+    expect(prisma.lesson.findMany).toHaveBeenCalledWith({
+      ...query,
+      select: { id: true },
+    });
+    await expect(
+      repository.findFirstLessonDetails(courseId, 2),
+    ).resolves.toEqual([]);
+    expect(prisma.lesson.findMany).toHaveBeenCalledWith({
+      ...query,
+      include: {
+        files: { where: { deletedAt: null }, orderBy: { createdAt: 'asc' } },
+        skills: expect.objectContaining({
+          where: { isActive: true, deletedAt: null },
+        }),
+      },
+    });
   });
 
   it('reads only the names of published syllabus entries in course order', async () => {
@@ -255,6 +321,7 @@ describe('LearningCourseV2Repository', () => {
       skills: [],
       files: [
         {
+          localStorageKey: null,
           id: '55555555-5555-4555-8555-555555555555',
           url: 'https://example.com/intro.mp4',
           type: 'VIDEO',
@@ -272,6 +339,7 @@ describe('LearningCourseV2Repository', () => {
       skills: [],
       files: [
         {
+          isLocal: false,
           id: '55555555-5555-4555-8555-555555555555',
           url: 'https://example.com/intro.mp4',
           type: 'VIDEO',

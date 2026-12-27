@@ -32,6 +32,7 @@ import { LEARNING_COURSE_V2_REPOSITORY } from '../repositories/learning-course-v
 
 const DEFAULT_LEARNING_PAGE = 1;
 const DEFAULT_LEARNING_LIMIT = 20;
+const PUBLIC_PREVIEW_LIMIT = 2;
 
 @Injectable()
 export class LearningCoursesV2Service {
@@ -85,6 +86,7 @@ export class LearningCoursesV2Service {
     query: LearningPaginationQueryDto,
   ): Promise<PaginatedLearningSectionsResponseDto> {
     await this.assertCanLearn(learnerId, courseId);
+    await this.assertCourseExists(courseId);
     return this.findPublishedSections(
       courseId,
       query,
@@ -92,10 +94,11 @@ export class LearningCoursesV2Service {
     );
   }
 
-  getPublicCurriculumSections(
-    courseId: string,
+  async getPublicCurriculumSections(
+    slug: string,
     query: LearningPaginationQueryDto,
   ): Promise<PublicCurriculumSectionsDto> {
+    const courseId = await this.resolvePublishedCourseId(slug);
     return this.findPublishedSections(
       courseId,
       query,
@@ -108,8 +111,6 @@ export class LearningCoursesV2Service {
     query: LearningPaginationQueryDto,
     responseType: new () => TResponse,
   ): Promise<TResponse> {
-    await this.assertCourseExists(courseId);
-
     const pagination = this.normalizePagination(query);
     const result = await this.learningCourseRepository.findSections(
       courseId,
@@ -139,17 +140,63 @@ export class LearningCoursesV2Service {
     );
   }
 
-  getPublicCurriculumLessons(
-    courseId: string,
+  async getPublicCurriculumLessons(
+    slug: string,
     sectionId: string,
     query: LearningPaginationQueryDto,
   ): Promise<PublicCurriculumLessonsDto> {
-    return this.findPublishedLessons(
+    const courseId = await this.resolvePublishedCourseId(slug);
+    const outline = await this.findPublishedLessons(
       courseId,
       sectionId,
       query,
       PublicCurriculumLessonsDto,
     );
+
+    const { page, limit } = outline.meta;
+    if (!outline.data.length || (page - 1) * limit >= PUBLIC_PREVIEW_LIMIT) {
+      return outline;
+    }
+
+    const previews = await this.learningCourseRepository.findFirstLessonDetails(
+      courseId,
+      PUBLIC_PREVIEW_LIMIT,
+    );
+    outline.data = outline.data.map((summary) => {
+      const preview = previews.find((lesson) => lesson.id === summary.id);
+      if (!preview) return summary;
+
+      return plainToInstance(
+        LearningLessonDetailResponseDto,
+        {
+          ...preview,
+          files: preview.files.map((file) => ({
+            ...file,
+            url: file.isLocal ? `/lesson-media/${file.id}/preview` : file.url,
+          })),
+        },
+        { excludeExtraneousValues: true },
+      );
+    });
+    return outline;
+  }
+
+  async isPublicPreviewLesson(
+    courseId: string,
+    lessonId: string,
+  ): Promise<boolean> {
+    const ids = await this.learningCourseRepository.findFirstLessonIds(
+      courseId,
+      PUBLIC_PREVIEW_LIMIT,
+    );
+    return ids.includes(lessonId);
+  }
+
+  private async resolvePublishedCourseId(slug: string): Promise<string> {
+    const id =
+      await this.learningCourseRepository.findPublishedCourseIdBySlug(slug);
+    if (!id) throw new NotFoundException('COURSE NOT FOUND');
+    return id;
   }
 
   private async findPublishedLessons<TResponse>(

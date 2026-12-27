@@ -22,6 +22,7 @@ import {
   ApiBody,
   ApiConsumes,
   ApiCreatedResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiProperty,
@@ -180,6 +181,22 @@ export class LessonMediaContentController {
     private readonly media: LessonMediaService,
   ) {}
 
+  @Get(':id/preview')
+  @Throttle({ default: { ttl: 60_000, limit: 180 } })
+  @ApiOperation({
+    summary: 'Read media from the first two lessons of a published course',
+  })
+  @ApiOkResponse({ schema: { type: 'string', format: 'binary' } })
+  @ApiNotFoundResponse({ description: 'Media unavailable for preview' })
+  async preview(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res() response: Response,
+  ): Promise<void> {
+    response.setHeader('Cache-Control', 'private, no-store');
+    const content = await this.media.getPreview(id);
+    return this.sendContent(response, content);
+  }
+
   @Get(':id/content')
   @Throttle({ default: { ttl: 60_000, limit: 180 } })
   @ApiOperation({
@@ -195,6 +212,13 @@ export class LessonMediaContentController {
       request.cookies?.refreshToken,
     );
     const content = await this.media.getContent(id, principal);
+    return this.sendContent(response, content);
+  }
+
+  private sendContent(
+    response: Response,
+    content: Awaited<ReturnType<LessonMediaService['getContent']>>,
+  ): Promise<void> {
     response.setHeader('Cross-Origin-Resource-Policy', 'same-site');
     if (content.download) response.attachment(content.filename);
     response.setHeader('Content-Type', content.mimeType);

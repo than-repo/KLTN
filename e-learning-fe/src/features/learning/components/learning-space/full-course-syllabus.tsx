@@ -1,10 +1,4 @@
-import type { LearnerCourseAssessmentItem } from "@/features/assessments/types/assessment";
-
-import type {
-  AdaptivePathAssessment,
-  LearningSyllabus,
-} from "../../types/learning-course";
-import { getAssessmentLessonId } from "../../utils/learning-course";
+import type { FullSyllabusData } from "../../hooks/use-learning-syllabus";
 import styles from "../learning-workspace.module.css";
 import { SyllabusSections } from "./syllabus-sections";
 
@@ -15,9 +9,7 @@ type FullCourseSyllabusProps = {
   courseSlug: string;
   onNavigate?: () => void;
   onRetry: () => void;
-  syllabus?:
-    | (LearningSyllabus & { assessments: LearnerCourseAssessmentItem[] })
-    | null;
+  syllabus?: FullSyllabusData | null;
 };
 
 export function FullCourseSyllabus({
@@ -50,37 +42,7 @@ export function FullCourseSyllabus({
     );
   }
 
-  const lessonIds = new Set(
-    syllabus.sections.flatMap(({ lessons }) => lessons.map(({ id }) => id)),
-  );
-  const assessmentsByLesson = new Map<string, AdaptivePathAssessment[]>();
-  const courseAssessments: AdaptivePathAssessment[] = [];
-
-  for (const item of syllabus.assessments) {
-    const assessment = {
-      id: item.id,
-      title: item.title,
-      isCertificateQuiz: Boolean(item.isCertificateQuiz),
-    };
-    const lessonId = getAssessmentLessonId(item);
-    if (lessonId && lessonIds.has(lessonId)) {
-      const attached = assessmentsByLesson.get(lessonId);
-      if (attached) attached.push(assessment);
-      else assessmentsByLesson.set(lessonId, [assessment]);
-    } else {
-      courseAssessments.push(assessment);
-    }
-  }
-
-  const sections = syllabus.sections.map((section) => ({
-    ...section,
-    lessons: section.lessons.map((lesson) => ({
-      ...lesson,
-      assessments: assessmentsByLesson.get(lesson.id) ?? [],
-      reasons: [],
-      relatedLessons: [],
-    })),
-  }));
+  const { sections, courseAssessments } = syllabus;
 
   return (
     <SyllabusSections

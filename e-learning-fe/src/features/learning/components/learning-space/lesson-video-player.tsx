@@ -19,7 +19,7 @@ type PlaybackEvents = Pick<
 >;
 
 type LessonVideoPlayerProps = PlaybackEvents & {
-  crossOrigin?: "use-credentials";
+  crossOrigin?: "anonymous" | "use-credentials";
   src: string;
   title: string;
   videoRef: RefObject<HTMLVideoElement | null>;
@@ -64,6 +64,10 @@ export function LessonVideoPlayer({
 
     const syncFullscreen = () =>
       setFullscreen(document.fullscreenElement === frame.current);
+    const syncMetadata = () => {
+      setDuration(Number.isFinite(video.duration) ? video.duration : 0);
+      setResolution(video.videoHeight);
+    };
     const syncCaptions = () => {
       setCaptions(
         captionTracks(video).map((track, index) => ({
@@ -74,12 +78,18 @@ export function LessonVideoPlayer({
     };
 
     document.addEventListener("fullscreenchange", syncFullscreen);
+    video.addEventListener("durationchange", syncMetadata);
+    video.addEventListener("loadedmetadata", syncMetadata);
+    // A local video can load before a lazy preview dialog mounts.
+    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) syncMetadata();
     video.addEventListener("loadedmetadata", syncCaptions);
     video.textTracks.addEventListener("addtrack", syncCaptions);
     video.textTracks.addEventListener("removetrack", syncCaptions);
     video.textTracks.addEventListener("change", syncCaptions);
     return () => {
       document.removeEventListener("fullscreenchange", syncFullscreen);
+      video.removeEventListener("durationchange", syncMetadata);
+      video.removeEventListener("loadedmetadata", syncMetadata);
       video.removeEventListener("loadedmetadata", syncCaptions);
       video.textTracks.removeEventListener("addtrack", syncCaptions);
       video.textTracks.removeEventListener("removetrack", syncCaptions);
@@ -175,13 +185,6 @@ export function LessonVideoPlayer({
             aria-label={title}
             className={styles.media}
             crossOrigin={crossOrigin}
-            onDurationChange={({ currentTarget }) =>
-              setDuration(
-                Number.isFinite(currentTarget.duration)
-                  ? currentTarget.duration
-                  : 0,
-              )
-            }
             onEnded={(event) => {
               setPlaying(false);
               onEnded?.(event);
@@ -193,7 +196,6 @@ export function LessonVideoPlayer({
             }
             onLoadedMetadata={(event) => {
               onLoadedMetadata?.(event);
-              setResolution(event.currentTarget.videoHeight);
               setPosition(event.currentTarget.currentTime);
               setPlaybackError(undefined);
             }}

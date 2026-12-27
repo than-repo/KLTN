@@ -14,9 +14,11 @@ import {
   type StagedLessonFile,
 } from '../../../core/storage/lesson-media/lesson-media.storage';
 import { EnrollmentsService } from '../../enrollments/services/enrollments.service';
+import { LearningCoursesV2Service } from '../../learning/services/learning-courses-v2.service';
 import type {
   IFileMediaRepository,
   LessonMediaScope,
+  LocalLessonMedia,
 } from '../interfaces/file-media.repository.interface';
 import { FILE_MEDIA_REPOSITORY } from '../repositories/file-media.repository.token';
 import { CourseAccessService } from './course-access.service';
@@ -35,6 +37,7 @@ export class LessonMediaService {
     private readonly courses: CoursesService,
     private readonly enrollments: EnrollmentsService,
     private readonly fileMedia: FileMediaService,
+    private readonly learningCourses: LearningCoursesV2Service,
   ) {}
 
   async ensureCanAttach(scope: LessonMediaScope) {
@@ -91,6 +94,21 @@ export class LessonMediaService {
     }
   }
 
+  async getPreview(id: string) {
+    const file = await this.files.findLocal(id);
+    if (
+      !file?.mimeType ||
+      !file.visibleToLearners ||
+      !(await this.learningCourses.isPublicPreviewLesson(
+        file.courseId,
+        file.lessonId,
+      ))
+    ) {
+      throw new NotFoundException('Lesson media not found');
+    }
+    return this.openContent(file, file.mimeType);
+  }
+
   async getContent(id: string, principal: { id: string; role: UserRole }) {
     const file = await this.files.findLocal(id);
     if (!file || !file.mimeType)
@@ -113,11 +131,15 @@ export class LessonMediaService {
       );
     }
 
+    return this.openContent(file, file.mimeType);
+  }
+
+  private async openContent(file: LocalLessonMedia, mimeType: string) {
     const { path } = await this.storage.open(file.localStorageKey);
     return {
       path,
       filename: file.filename || 'lesson-document',
-      mimeType: file.mimeType,
+      mimeType,
       download: file.type === MediaTypeEnum.DOCUMENT,
     };
   }

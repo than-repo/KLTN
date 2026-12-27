@@ -87,20 +87,21 @@ export class PublicCoursesController {
     @Param() param: CourseSlugParamDto,
     @Query() query: LearningPaginationQueryDto,
   ): Promise<PublicCurriculumSectionsDto> {
-    const course = await this.coursesService.findCourseBySlug(param.slug);
-    return this.learningCourses.getPublicCurriculumSections(course.id, query);
+    return this.learningCourses.getPublicCurriculumSections(param.slug, query);
   }
 
   @Get(':slug/curriculum/sections/:sectionId/lessons')
-  @ApiOperation({ summary: 'List lesson titles in a published course section' })
+  @ApiOperation({
+    summary:
+      'List lessons with full previews for the first two in course order',
+  })
   @ApiOkResponse({ type: PublicCurriculumLessonsDto })
   async getCurriculumLessons(
     @Param() param: CourseCurriculumSectionParamDto,
     @Query() query: LearningPaginationQueryDto,
   ): Promise<PublicCurriculumLessonsDto> {
-    const course = await this.coursesService.findCourseBySlug(param.slug);
     return this.learningCourses.getPublicCurriculumLessons(
-      course.id,
+      param.slug,
       param.sectionId,
       query,
     );

@@ -148,6 +148,7 @@ function LessonOverview({ lesson }: { lesson: LearningLessonDetail }) {
             {skills.map((skill) => (
               <SkillDifficultyBadge
                 key={skill.id}
+                className="dark:text-foreground"
                 difficulty={skill.difficulty}
                 title={skill.description ?? undefined}
               >

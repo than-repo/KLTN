@@ -1,7 +1,9 @@
 "use client";
 
-import { BookOpenText, ChevronDown } from "lucide-react";
+import { ChevronDown, CirclePlay, LockKeyhole } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
+import type { LearningLessonDetail } from "@/features/learning/types/learning-course";
 import {
   getCurriculumLessons,
   getCurriculumSections,
@@ -9,6 +11,10 @@ import {
   type CurriculumSection,
 } from "../api/course-curriculum-api";
 import styles from "./course-curriculum-outline.module.css";
+
+const LessonPreviewDialog = dynamic(() => import("./lesson-preview-dialog"), {
+  loading: () => <p role="status">Loading lesson preview…</p>,
+});
 
 export function CourseCurriculumOutline({
   courseSlug,
@@ -21,6 +27,7 @@ export function CourseCurriculumOutline({
     [courseSlug],
   );
   const pages = useCurriculumPages(load);
+  const firstSection = pages.items.find((section) => section.lessonCount > 0);
   const lessonCount = pages.items.reduce(
     (total, section) => total + section.lessonCount,
     0,
@@ -52,6 +59,7 @@ export function CourseCurriculumOutline({
             <li key={section.id}>
               <CurriculumSectionRow
                 courseSlug={courseSlug}
+                initiallyOpen={section.id === firstSection?.id}
                 position={index + 1}
                 section={section}
               />
@@ -69,18 +77,21 @@ export function CourseCurriculumOutline({
 
 function CurriculumSectionRow({
   courseSlug,
+  initiallyOpen,
   position,
   section,
 }: {
   courseSlug: string;
+  initiallyOpen: boolean;
   position: number;
   section: CurriculumSection;
 }) {
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(initiallyOpen);
 
   return (
     <details
       className={styles.section}
+      open={initiallyOpen}
       onToggle={(event) => {
         if (event.currentTarget.open) setOpened(true);
       }}
@@ -118,6 +129,7 @@ function CurriculumLessonList({
     [courseSlug, sectionId],
   );
   const pages = useCurriculumPages(load);
+  const [preview, setPreview] = useState<LearningLessonDetail | null>(null);
 
   return (
     <div className={styles.lessonPanel}>
@@ -125,8 +137,24 @@ function CurriculumLessonList({
         <ol className={styles.lessons} role="list">
           {pages.items.map((lesson) => (
             <li key={lesson.id}>
-              <BookOpenText aria-hidden="true" size={16} strokeWidth={1.7} />
-              <span>{lesson.title}</span>
+              {"files" in lesson && Array.isArray(lesson.files) ? (
+                <button
+                  aria-haspopup="dialog"
+                  className={styles.preview}
+                  onClick={() => setPreview(lesson)}
+                  type="button"
+                >
+                  <CirclePlay aria-hidden="true" size={18} />
+                  <span>{lesson.title}</span>
+                  <span className={styles.previewLabel}>Free preview</span>
+                </button>
+              ) : (
+                <div className={styles.locked}>
+                  <LockKeyhole aria-hidden="true" size={16} />
+                  <span>{lesson.title}</span>
+                  <span className="sr-only">Enrollment required</span>
+                </div>
+              )}
             </li>
           ))}
         </ol>
@@ -134,6 +162,13 @@ function CurriculumLessonList({
       <PageControls {...pages.controls} moreLabel="Load more lessons" />
       {pages.empty && (
         <p className={styles.state}>This section has no lessons.</p>
+      )}
+      {preview && (
+        <LessonPreviewDialog
+          courseSlug={courseSlug}
+          lesson={preview}
+          onClose={() => setPreview(null)}
+        />
       )}
     </div>
   );

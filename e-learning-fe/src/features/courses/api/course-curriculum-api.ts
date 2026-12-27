@@ -1,3 +1,4 @@
+import type { LearningLessonDetail } from "@/features/learning/types/learning-course";
 import { apiRequest } from "@/lib/api/client";
 import type { PaginationMeta } from "../types/course";
 
@@ -8,11 +9,9 @@ export type CurriculumSection = {
   lessonCount: number;
 };
 
-export type CurriculumLesson = {
-  id: string;
-  title: string;
-  lessonIndex: number;
-};
+export type CurriculumLesson =
+  | Pick<LearningLessonDetail, "id" | "title" | "lessonIndex">
+  | LearningLessonDetail;
 
 export type CurriculumPage<T> = {
   data: T[];
