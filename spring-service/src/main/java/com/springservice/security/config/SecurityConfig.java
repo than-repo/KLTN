@@ -59,7 +59,7 @@ public class SecurityConfig {
                         // Public endpoints - no authentication required
                         .requestMatchers("/api/payments/sepay/return", "/api/payments/sepay/ipn").permitAll()
                         .requestMatchers("/api/payments/sepay/**").hasRole("LEARNER")
-                        .requestMatchers("/actuator/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/public/course-offers", "/api/public/course-offers/featured").permitAll()
                         .requestMatchers("/api/payments/admin").hasRole("ADMIN")

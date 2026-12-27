@@ -1,0 +1,58 @@
+name: Test and deploy e-learning
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test and build (${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [apis, frontend, python]
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test rollback paths
+        if: matrix.group == 'apis'
+        run: bash deploy/release/test-rollout.sh
+      - run: bash deploy/ci/build.sh "${{ matrix.group }}"
+        env:
+          SITE_ORIGIN: https://${{ vars.ELEARNING_HOST }}
+      - name: Send tested images privately to Azure
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.actor_id == '150826643' && github.repository_id == '1378075641'
+        env:
+          DEPLOY_HOST: ${{ vars.ELEARNING_HOST }}
+          DEPLOY_IP: ${{ vars.ELEARNING_IP }}
+        run: python3 deploy/ci/deliver.py "${{ matrix.group }}"
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && github.actor_id == '150826643' && github.repository_id == '1378075641'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    concurrency:
+      group: elearning-azure
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Activate all images and verify production
+        env:
+          DEPLOY_HOST: ${{ vars.ELEARNING_HOST }}
+          DEPLOY_IP: ${{ vars.ELEARNING_IP }}
+        run: python3 deploy/ci/deliver.py activate

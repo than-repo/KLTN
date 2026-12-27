@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from './core/database/prisma.module';
+import { HealthModule } from './core/health/health.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ResponseFormattingInterceptor } from './common/interceptors/response-formatting.interceptor';
@@ -30,12 +31,13 @@ import { FeedbackModule } from './features/feedback/feedback.module';
         },
       ],
     }),
-    //.deveplopment.env
     ConfigModule.forRoot({
+      ignoreEnvFile: process.env.NODE_ENV === 'production',
       envFilePath: '.development.env',
       isGlobal: true,
       load: [vnpayConfig],
     }),
+    HealthModule,
     UsersModule,
     PrismaModule,
     AuthModule,

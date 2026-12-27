@@ -1,0 +1,27 @@
+# Run beside compose.yml. Keep secrets on the VM outside version control.
+x-db-ca: &db-ca
+  type: bind
+  source: ./certs/mysql-ca.pem
+  target: /run/certs/mysql-ca.pem
+  read_only: true
+  bind: {create_host_path: false}
+
+services:
+  node-service:
+    env_file: ./secrets/node.env
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: [*db-ca]
+
+  spring-service:
+    env_file: ./secrets/spring.env
+    ports: ["127.0.0.1:8080:8080"]
+
+  py-service:
+    env_file: ./secrets/python.env
+
+  prisma:
+    env_file: ./secrets/prisma.env
+    volumes: [*db-ca]
+
+  flyway:
+    env_file: ./secrets/flyway.env

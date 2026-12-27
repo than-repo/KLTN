@@ -1,10 +1,13 @@
+import os
+
 from sentence_transformers import SentenceTransformer
 
 
 class EmbeddingService:
     def __init__(self):
         self.model = SentenceTransformer(
-            "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+            "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+            revision=os.getenv("EMBEDDING_MODEL_REVISION"),
         )
 
     def embed(self, text: str) -> list[float]:

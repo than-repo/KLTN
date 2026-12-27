@@ -1,16 +1,17 @@
+import os
+
 import cv2
 import numpy as np
 
-from insightface.app import FaceAnalysis
-
-
-REFERENCE_IMAGE = "images/reference/student.jpg"
+REFERENCE_IMAGE = os.getenv("FACE_REFERENCE_PATH", "images/reference/student.jpg")
 
 VERIFICATION_THRESHOLD = 0.65
 
 
 class FaceVerifier:
     def __init__(self):
+        from insightface.app import FaceAnalysis
+
         print("Loading Face Verifier...")
 
         self.app = FaceAnalysis(

@@ -21,10 +21,14 @@ The learner assessment API supports attempts, answer saving, grading, and result
 | [`e-learning-fe/`](e-learning-fe/) | Next.js App Router frontend built with React, TypeScript, and Tailwind CSS. |
 | [`node-service/`](node-service/) | NestJS API for authentication, courses, reviews, enrollment, learning, skills, and assessments. Uses Prisma with MySQL. |
 | [`spring-service/`](spring-service/) | Spring Boot API for checkout, course promotions, payment history, wishlist, and lesson progress. Validates NestJS access tokens and uses the shared MySQL database. |
-| [`py-test/`](py-test/) | FastAPI service for skill embeddings and the webcam prototype. |
+| [`py-service/`](py-service/) | FastAPI service for skill embeddings and the webcam prototype. |
 | [`nginx/`](nginx/) | Local reverse proxy configurations, including routing for SePay Sandbox callbacks. |
 
 The frontend calls NestJS for the catalog and lesson content, and Spring Boot for checkout, the wishlist, and lesson progress. Spring Boot reads published course prices directly from the shared MySQL database.
+
+## Containerized backends
+
+See the [Docker Compose guide](deploy/README.md) for the three backends, isolated MySQL tests and Azure configuration. The [Phase 2 report](deploy/PHASE-2.md) records the verified results and deployment limits.
 
 ## Run locally
 
