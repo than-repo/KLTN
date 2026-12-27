@@ -1,10 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { LessonMediaDisclosure } from "@/features/instructor/components/curriculum-builder/lesson-media-preview";
-import {
-  inferMediaTypeFromUrl,
-  isValidUrl,
-} from "@/features/instructor/utils/lesson-media";
-
+import { ReviewerFile } from "./reviewer-file";
 import type { ReviewerFileMedia } from "../types/reviewer";
 
 type CurriculumSection = {
@@ -66,42 +61,13 @@ export function ReviewerCurriculum({
                             {lesson.files.length === 1 ? "file" : "files"}
                           </p>
                         ) : null}
-                        {lesson.files?.map((file) => {
-                          if (
-                            typeof file.url !== "string" ||
-                            !isValidUrl(file.url) ||
-                            (file.type?.toUpperCase() !== "VIDEO" &&
-                              !file.mimeType
-                                ?.toLowerCase()
-                                .startsWith("video/") &&
-                              inferMediaTypeFromUrl(file.url) !== "VIDEO")
-                          ) {
-                            return null;
-                          }
-
-                          const label = file.filename || lesson.title;
-                          return (
-                            <div
-                              className="mt-2 rounded-md border border-border bg-card px-3 pb-2"
-                              key={file.id}
-                            >
-                              <LessonMediaDisclosure
-                                label={label}
-                                summaryLabel={`Watch ${label}`}
-                                type="VIDEO"
-                                url={file.url}
-                              />
-                              <a
-                                className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
-                                href={file.url}
-                                rel="noopener noreferrer"
-                                target="_blank"
-                              >
-                                Open original video
-                              </a>
-                            </div>
-                          );
-                        })}
+                        {lesson.files?.map((file) => (
+                          <ReviewerFile
+                            key={file.id}
+                            file={file}
+                            label={file.filename || lesson.title}
+                          />
+                        ))}
                       </li>
                     ))}
                   </ol>

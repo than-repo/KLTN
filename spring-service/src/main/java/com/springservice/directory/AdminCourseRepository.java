@@ -69,7 +69,7 @@ class AdminCourseRepository {
         long total = jdbc.sql("SELECT COUNT(*) " + FILTER).params(filters).query(Long.class).single();
         String order = " ORDER BY " + sort.column + " " + direction.name() + ", c.id LIMIT :size OFFSET :offset";
         var items = jdbc.sql(COLUMNS + FILTER + order).params(filters)
-                .param("size", query.size()).param("offset", query.offset()).query(this::course).list();
+                .param("size", query.size()).param("offset", query.offset()).query((rs, row) -> course(rs)).list();
         return new Page<>(items, total, query.page(), query.size());
     }
 
@@ -87,14 +87,14 @@ class AdminCourseRepository {
                     ORDER BY cr.reviewedAt DESC, cr.id DESC LIMIT 1)
                 WHERE c.id = ? AND c.deletedAt IS NULL
                 """).param(id).query((rs, row) -> new Details(
-                        course(rs, row),
+                        course(rs),
                         rs.getString("slug"), rs.getString("shortDescription"), rs.getString("description"),
                         rs.getString("level"), rs.getString("language"), rs.getObject("durationInMinutes", Integer.class),
                         DirectoryQuery.utc(rs, "publishedAt"), rs.getString("lastDecision"),
                         DirectoryQuery.utc(rs, "reviewedAt"))).optional();
     }
 
-    private Course course(java.sql.ResultSet rs, int row) throws java.sql.SQLException {
+    private Course course(java.sql.ResultSet rs) throws java.sql.SQLException {
         String categories = rs.getString("categories");
         List<String> names = categories == null ? List.of()
                 : Arrays.stream(json.readValue(categories, String[].class)).sorted(String.CASE_INSENSITIVE_ORDER).toList();

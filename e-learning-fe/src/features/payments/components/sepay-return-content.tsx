@@ -11,6 +11,7 @@ import { getPublicCoursesByIds } from "@/features/courses/api/course-api";
 import { getCourseEnrollmentStatus } from "@/features/enrollments/api/enrollment-api";
 
 import { verifySepayReturn } from "../api/payment-api";
+import { InvoiceDownload } from "./invoice-download";
 import type { SepayReturnResult } from "../types/payment";
 
 type ReturnState =
@@ -29,6 +30,7 @@ export function SepayReturnContent() {
   });
   const [accessState, setAccessState] = useState<EnrollmentAccessState>("idle");
   const [verificationRun, setVerificationRun] = useState(0);
+  const [pollFinished, setPollFinished] = useState(false);
   const [linkedCourse, setLinkedCourse] = useState<{
     id: string;
     slug: string;
@@ -68,6 +70,8 @@ export function SepayReturnContent() {
       }
       if (attempts < maxAttempts) {
         timer = window.setTimeout(pollPayment, 2000);
+      } else {
+        setPollFinished(true);
       }
     }
 
@@ -260,11 +264,15 @@ export function SepayReturnContent() {
     return (
       <ReturnShell eyebrow="Payment pending" title="Payment is being verified">
         <p className="leading-7 text-muted-foreground">
-          Your payment is not confirmed yet. Course access is granted only after
-          the backend verifies the transaction through SePay&apos;s IPN
-          callback. If you did not complete payment, return to checkout and
-          cancel the pending order before creating a replacement.
+          {pollFinished ? "We haven’t received confirmation from SePay yet." : "We’re checking your payment with SePay."}
+          {" "}If you already paid, keep your transaction reference and don’t pay again.
         </p>
+        {pollFinished && (
+          <button type="button" className="mt-3 min-h-11 font-semibold text-primary hover:underline"
+            onClick={() => { setPollFinished(false); setVerificationRun((run) => run + 1); }}>
+            Check payment again
+          </button>
+        )}
         {course ? (
           <p className="mt-3 text-sm font-semibold">{course.title}</p>
         ) : null}
@@ -292,8 +300,7 @@ export function SepayReturnContent() {
         }
       >
         <p className="leading-7 text-muted-foreground">
-          This course was already purchased. Course access is granted after the
-          backend receives and settles the SePay IPN callback.
+          You’ve already paid for this course. You won’t need to pay again.
         </p>
         {course ? (
           <p className="mt-3 text-sm font-semibold">{course.title}</p>
@@ -333,8 +340,7 @@ export function SepayReturnContent() {
       }
     >
       <p className="leading-7 text-muted-foreground">
-        SePay confirmed this payment. Course access is granted after the backend
-        receives and settles the SePay IPN callback.
+        SePay confirmed your payment. You can find the invoice in My Payments.
       </p>
       {course ? (
         <p className="mt-3 text-sm font-semibold">{course.title}</p>
@@ -383,6 +389,12 @@ function PaymentSummary({ result }: { result: SepayReturnResult }) {
         label="Method"
         value={formatPaymentMethod(result.payment.paymentMethod)}
       />
+      {result.payment.status === "PAID" && (
+        <div>
+          <dt className="sr-only">Invoice</dt>
+          <dd><InvoiceDownload paymentId={result.payment.id} /></dd>
+        </div>
+      )}
     </dl>
   );
 }

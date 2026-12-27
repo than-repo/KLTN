@@ -60,6 +60,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/payments/sepay/return", "/api/payments/sepay/ipn").permitAll()
                         .requestMatchers("/api/payments/sepay/**").hasRole("LEARNER")
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness",
+                                "/actuator/health/readiness").permitAll()
+                        .requestMatchers("/actuator/**").denyAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/public/course-offers", "/api/public/course-offers/featured").permitAll()
                         .requestMatchers("/api/payments/admin").hasRole("ADMIN")

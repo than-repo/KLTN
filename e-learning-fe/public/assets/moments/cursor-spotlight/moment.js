@@ -11,7 +11,7 @@
   opts: rest [x, y] 0-1 (where the light sits at rest; default [0.72, 0.28]), radius px (420),
         grid (true: the dot grid shows in the light; default true).
 */
-export default function (root, opts, lib) {
+export default function cursorSpotlight(root, opts, lib) {
   root.classList.add('mo-cs');
   if (opts.grid === false) root.classList.add('mo-cs--plain');
   const light = document.createElement('div');

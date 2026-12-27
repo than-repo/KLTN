@@ -21,6 +21,7 @@ import type { PaginationMeta } from "@/features/courses/types/course";
 import { ApiError } from "@/lib/api/client";
 
 import { getPaymentHistory } from "../api/payment-api";
+import { InvoiceDownload } from "./invoice-download";
 import type {
   GetPaymentsResponse,
   PaymentHistoryCourse,
@@ -703,6 +704,9 @@ export function PaymentHistoryContent({
                       <div className="mt-1 break-all text-xs text-gray-500 dark:text-muted-foreground">
                         #{payment.id}
                       </div>
+                      {!showPayer && payment.status === "PAID" && payment.paidAt && (
+                        <InvoiceDownload paymentId={payment.id} simulated={payment.paymentMethod === "SIMULATION"} />
+                      )}
                     </td>
                     {showPayer && (
                       <td className="min-w-36 break-all px-5 py-4 text-xs text-gray-700 dark:text-muted-foreground">
@@ -760,6 +764,9 @@ export function PaymentHistoryContent({
                     <p className="mt-1 break-all text-xs text-gray-500 dark:text-muted-foreground">
                       #{payment.id}
                     </p>
+                    {!showPayer && payment.status === "PAID" && payment.paidAt && (
+                      <InvoiceDownload paymentId={payment.id} simulated={payment.paymentMethod === "SIMULATION"} />
+                    )}
                   </div>
 
                   <PaymentStatusBadge status={payment.status} />

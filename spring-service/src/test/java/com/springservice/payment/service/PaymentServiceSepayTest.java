@@ -59,7 +59,8 @@ class PaymentServiceSepayTest {
                 sepayGatewayClient,
                 courseService,
                 enrollmentService,
-                new PaymentSettlementService(paymentRepository, emailOutbox));
+                new PaymentSettlementService(paymentRepository, emailOutbox,
+                        mock(com.springservice.payment.invoice.InvoiceRepository.class)));
 
         pendingPayment = new Payment(
                 USER_ID, COURSE_ID, 100000, PaymentMethod.SEPAY, "SEPAY", "PAY_OLD");

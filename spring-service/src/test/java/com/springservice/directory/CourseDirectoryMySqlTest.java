@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @EnabledIfEnvironmentVariable(named = "DIRECTORY_TEST_JDBC_URL", matches = "jdbc:mysql:.+")
 @SpringBootTest(properties = {
+        "app.learning.legacy-enabled=false",
         "spring.datasource.url=${DIRECTORY_TEST_JDBC_URL}",
         "spring.datasource.username=${DIRECTORY_TEST_DB_USER}",
         "spring.datasource.password=${DIRECTORY_TEST_DB_PASSWORD}",
@@ -36,6 +37,22 @@ class CourseDirectoryMySqlTest {
 
     @Autowired MockMvc mvc;
     @Autowired JdbcClient jdbc;
+
+    @Test
+    void legacyProgressCanBeDisabledIndependently() throws Exception {
+        mvc.perform(get("/api/learning/courses/free/progress").with(jwt().jwt(token -> token.subject("ada"))
+                        .authorities(new SimpleGrantedAuthority("ROLE_LEARNER"))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void exposesOnlyMinimalHealthProbes() throws Exception {
+        for (String path : new String[]{"/health", "/health/liveness", "/health/readiness"}) {
+            mvc.perform(get("/actuator" + path)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value("UP")).andExpect(jsonPath("$.components").doesNotExist());
+        }
+        mvc.perform(get("/actuator/env").with(jwt())).andExpect(status().isForbidden());
+    }
 
     @BeforeEach
     void seed() {

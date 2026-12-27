@@ -13,6 +13,7 @@ import com.springservice.payment.entity.EnrollmentStatus;
 import com.springservice.payment.entity.Payment;
 import com.springservice.payment.exception.EnrollmentNotFoundException;
 import com.springservice.payment.repository.EnrollmentRepository;
+import com.springservice.payment.repository.PaymentRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,9 +24,21 @@ import lombok.extern.slf4j.Slf4j;
 public class EnrollmentService {
 
     private final EnrollmentRepository enrollmentRepository;
+    private final PaymentRepository payments;
+
+    // A paid callback and its retries can arrive before the first enrollment commits.
+    // Lock the existing payment before looking for an enrollment that may not exist yet.
+    private void lockPayment(Payment payment) {
+        payments.lockForEnrollment(payment.getId()).orElseThrow();
+    }
 
     @Transactional
     public Enrollment activateEnrollmentForPayment(Payment payment, LocalDateTime enrolledAt) {
+        lockPayment(payment);
+        return activate(payment, enrolledAt);
+    }
+
+    private Enrollment activate(Payment payment, LocalDateTime enrolledAt) {
         // Check if enrollment already exists
         Optional<Enrollment> existingOpt = enrollmentRepository.findByUserIdAndCourseId(
                 payment.getUserId(), payment.getCourseId());
@@ -71,17 +84,19 @@ public class EnrollmentService {
 
     @Transactional
     public void ensureEnrollmentForPayment(Payment payment, LocalDateTime enrolledAt) {
+        lockPayment(payment);
         if (enrollmentRepository.findByPaymentId(payment.getId()).isPresent()) {
             return;
         }
-        activateEnrollmentForPayment(payment, enrolledAt);
+        activate(payment, enrolledAt);
     }
 
     @Transactional
     public void restoreMissingEnrollmentForPayment(Payment payment, LocalDateTime enrolledAt) {
+        lockPayment(payment);
         // An existing enrollment may have been deliberately cancelled.
         if (enrollmentRepository.findByUserIdAndCourseId(payment.getUserId(), payment.getCourseId()).isEmpty()) {
-            activateEnrollmentForPayment(payment, enrolledAt);
+            activate(payment, enrolledAt);
         }
     }
 

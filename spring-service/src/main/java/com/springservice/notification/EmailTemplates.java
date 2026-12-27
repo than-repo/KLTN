@@ -66,15 +66,15 @@ final class EmailTemplates {
     static EmailContent receipt(URI frontendUrl, ReceiptDetails receipt) {
         boolean simulated = "SIMULATION".equals(receipt.method());
         String url = UriComponentsBuilder.fromUri(frontendUrl).pathSegment("my-payments").build().toUriString();
-        String subject = simulated ? "[Test] Payment receipt" : "Payment receipt";
-        String headline = simulated ? "Simulated payment receipt" : "Payment receipt";
+        String subject = simulated ? "Payment receipt preview" : "Payment receipt";
+        String headline = simulated ? "Payment preview. No funds were transferred." : "Payment receipt";
         String amount = money(receipt.amount(), receipt.currency());
         String paidAt = receipt.paidAt().format(TIME) + " UTC";
         String text = """
                 %s
 
                 Course: %s
-                Amount paid: %s
+                Amount: %s
                 Payment method: %s
                 Transaction reference: %s
                 Paid at: %s
@@ -110,7 +110,7 @@ final class EmailTemplates {
                 </table>
                 <div style="margin-top:20px">%s</div>
                 """.formatted(rows, htmlEscape(receipt.title()), htmlEscape(amount),
-                        simulated ? "Simulated total" : "Total paid", htmlEscape(amount), button("View payment history", url));
+                        simulated ? "Total" : "Total paid", htmlEscape(amount), button("View payment history", url));
         return new EmailContent(receipt.email(), subject, text, layout(headline, "", body));
     }
 

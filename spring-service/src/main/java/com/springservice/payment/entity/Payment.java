@@ -68,6 +68,7 @@ public class Payment {
     @Column(name = "providerMetadata", columnDefinition = "JSON")
     private String providerMetadata;
 
+    @JdbcTypeCode(SqlTypes.LOCAL_DATE_TIME)
     @Column(name = "paidAt")
     private LocalDateTime paidAt;
 
