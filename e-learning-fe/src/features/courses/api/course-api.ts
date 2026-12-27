@@ -82,26 +82,27 @@ export function getPublicCoursesByIds(ids: string[], timeoutMs = 10000) {
   });
 }
 
-export async function getFeaturedCoursesOnSale(): Promise<PublicCourse[]> {
-  try {
-    const offers = await apiRequest<CourseOffer[]>(
-      `${getSpringApiBaseUrl()}/api/public/course-offers/featured`,
-      { cache: "no-store", timeoutMs: 2000 },
-    );
-    if (!Array.isArray(offers) || offers.length === 0) return [];
-
-    const courses = await getPublicCoursesByIds(
-      offers.map(({ courseId }) => courseId),
-      2000,
-    );
-    const coursesById = new Map(courses.map((course) => [course.id, course]));
-    return offers.flatMap((offer) => {
-      const course = coursesById.get(offer.courseId);
+export async function getFeaturedCoursesOnSale(offset: number, limit: number) {
+  // Fetch one extra offer to distinguish a full final batch from a middle batch.
+  const offers = await apiRequest<CourseOffer[]>(
+    `${getSpringApiBaseUrl()}/api/public/course-offers/featured?limit=${limit + 1}&offset=${offset}`,
+    { cache: "no-store", timeoutMs: 4000 },
+  );
+  const batch = offers.slice(0, limit);
+  const courses = batch.length
+    ? await getPublicCoursesByIds(
+        batch.map(({ courseId }) => courseId),
+        4000,
+      )
+    : [];
+  const byId = new Map(courses.map((course) => [course.id, course]));
+  return {
+    data: batch.flatMap((offer) => {
+      const course = byId.get(offer.courseId);
       return course ? [{ ...course, offer }] : [];
-    });
-  } catch {
-    return [];
-  }
+    }),
+    next: offers.length > limit ? offset + limit : null,
+  };
 }
 
 export function getPublicCategoryTree() {

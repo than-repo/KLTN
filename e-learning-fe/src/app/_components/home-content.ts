@@ -1,4 +1,5 @@
 import type { PublicNavLink } from "@/components/layout/public-navbar/nav-link";
+import { policyLinks } from "../policies/links";
 
 export type HomeAction = { href: string; label: string };
 export type HomeFooterGroup = { title: string; links: HomeAction[] };
@@ -25,8 +26,10 @@ export const footerContent = {
       links: [
         { href: "/auth", label: "Login" },
         { href: "/settings", label: "Settings" },
+        { href: "/my-payments", label: "My Payments" },
         { href: "/forgot-password", label: "Forgot password" },
       ],
     },
+    { title: "Policies", links: policyLinks },
   ],
 } satisfies { brand: string; groups: HomeFooterGroup[] };

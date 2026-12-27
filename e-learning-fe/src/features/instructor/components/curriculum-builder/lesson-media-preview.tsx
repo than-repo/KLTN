@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getYoutubeEmbedUrl } from "@/features/learning/utils/media-url";
 import { HlsQuality, isHlsSource } from "@/features/learning/components/learning-space/hls-quality";
+import { useLessonStream } from "@/features/learning/components/learning-space/use-lesson-stream";
 import { isValidUrl } from "../../utils/lesson-media";
 import type { MediaType } from "../../types/instructor-course";
 
@@ -35,7 +36,7 @@ export function LessonUploadPreview({ file }: { file: File }) {
 }
 
 export function LessonMediaPreview({
-  url,
+  url: original,
   type,
   label,
 }: {
@@ -44,10 +45,12 @@ export function LessonMediaPreview({
   label: string;
 }) {
   const [failedUrl, setFailedUrl] = useState<string>();
+  const stream = useLessonStream(type === "VIDEO" ? original : "");
+  const url = type === "VIDEO" ? stream.src : original;
   const previewVideo = useRef<HTMLVideoElement>(null);
   const [playingUrl, setPlayingUrl] = useState<string>();
   const validUrl = isValidUrl(url) || url.startsWith("blob:");
-  if (!validUrl) return null;
+  if (!validUrl || stream.pending) return null;
 
   const embed = type === "VIDEO" ? getYoutubeEmbedUrl(url) : null;
   const failed = failedUrl === url;
@@ -107,8 +110,10 @@ export function LessonMediaPreview({
             playsInline
             preload="metadata"
             ref={previewVideo}
+            poster={stream.poster}
+            crossOrigin={stream.privateMedia ? "use-credentials" : undefined}
           />
-          <HlsQuality key={url} src={url} videoRef={previewVideo} />
+          <HlsQuality key={url} src={url} videoRef={previewVideo} authenticated={stream.privateMedia} />
         </>
       );
     }
@@ -126,6 +131,7 @@ export function LessonMediaPreview({
         onError={() => setFailedUrl(url)}
         playsInline
         poster={poster}
+        crossOrigin={stream.privateMedia ? "use-credentials" : undefined}
         preload="metadata"
         src={url}
       />

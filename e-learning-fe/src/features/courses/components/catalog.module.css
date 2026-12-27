@@ -15,6 +15,25 @@
   min-height: 44px;
 }
 
+/* Give instructor shortcuts a separate row while the search field is visible. */
+@media (min-width: 768px) and (max-width: 1139px) {
+  .navbar:has(+ :is(:global(#instructor-dashboard-main), :global(#instructor-guide-main))) {
+    nav[aria-label="Main navigation"],
+    form:has(:global(#navbar-mobile-course-search)) {
+      display: none;
+    }
+
+    div:has(> nav[aria-label="Mobile navigation"]) {
+      display: grid;
+      padding-bottom: 0;
+    }
+
+    nav[aria-label="Mobile navigation"] a {
+      display: inline-flex;
+    }
+  }
+}
+
 .navbar :global(.nav-search__field) {
   position: relative;
 }

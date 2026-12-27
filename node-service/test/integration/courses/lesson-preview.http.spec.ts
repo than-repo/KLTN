@@ -44,6 +44,7 @@ describe('Public lesson previews', () => {
   };
   const findLocal = jest.fn();
   const open = jest.fn();
+  const openVideoAsset = jest.fn();
   const getSessionPrincipal = jest.fn();
   const lessons = {
     findPublishedCourseIdBySlug: jest.fn(),
@@ -64,7 +65,7 @@ describe('Public lesson previews', () => {
         LessonMediaService,
         { provide: LEARNING_COURSE_V2_REPOSITORY, useValue: lessons },
         { provide: FILE_MEDIA_REPOSITORY, useValue: { findLocal } },
-        { provide: LessonMediaStorage, useValue: { open } },
+        { provide: LessonMediaStorage, useValue: { open, openVideoAsset } },
         { provide: AuthService, useValue: { getSessionPrincipal } },
       ],
     })
@@ -155,6 +156,28 @@ describe('Public lesson previews', () => {
     lessons.findFirstLessonIds.mockResolvedValue(['first', 'third']);
     await http.get(preview).set('Range', 'bytes=6-9').expect(404);
     expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('checks preview access on the playlist and each segment and protects private thumbnails', async () => {
+    const http = request(app.getHttpServer());
+    const base = '/api/v1' + fileUrl;
+    openVideoAsset.mockResolvedValue({
+      path,
+      mimeType: 'application/vnd.apple.mpegurl',
+    });
+    await http
+      .head(base + '/preview/hls/master.m3u8')
+      .expect(200)
+      .expect('Content-Type', /mpegurl/);
+    expect(openVideoAsset).toHaveBeenCalledWith(
+      media.localStorageKey,
+      'master.m3u8',
+    );
+    lessons.findFirstLessonIds.mockResolvedValue(['first', 'third']);
+    await http.get(base + '/preview/hls/360-000000.ts').expect(404);
+    getSessionPrincipal.mockRejectedValue(new UnauthorizedException());
+    await http.get(base + '/content/hls/thumbnail.jpg').expect(401);
+    expect(openVideoAsset).toHaveBeenCalledTimes(1);
   });
 
   it('serves preview documents as downloads', async () => {

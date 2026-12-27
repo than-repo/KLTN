@@ -31,10 +31,14 @@ public class PublicCourseOfferController {
     }
 
     @GetMapping("/api/public/course-offers/featured")
-    ResponseEntity<List<CourseOffer>> featured(@RequestParam(defaultValue = "6") int limit) {
+    ResponseEntity<List<CourseOffer>> featured(@RequestParam(defaultValue = "6") int limit,
+                                               @RequestParam(defaultValue = "0") int offset) {
+        if (offset < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Offset must be non-negative.");
+        }
         if (limit < 1 || limit > 24) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Limit must be between 1 and 24.");
         }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(courseService.getFeaturedOffers(limit));
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(courseService.getFeaturedOffers(limit, offset));
     }
 }

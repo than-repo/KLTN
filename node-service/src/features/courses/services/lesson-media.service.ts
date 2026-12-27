@@ -76,7 +76,15 @@ export class LessonMediaService {
     try {
       const asset = await this.storage.store(file, id, type);
       try {
-        return await this.attach(scope, id, asset);
+        const result = await this.attach(scope, id, asset);
+        if (asset.mimeType === 'video/mp4') {
+          await this.storage.queueVideo(asset.key).catch(() => {
+            this.logger.warn(
+              `Could not queue video ${id}, keeping original MP4`,
+            );
+          });
+        }
+        return result;
       } catch (error) {
         try {
           if (!(await this.files.findById(id))) {
@@ -94,7 +102,7 @@ export class LessonMediaService {
     }
   }
 
-  async getPreview(id: string) {
+  async getPreview(id: string, asset?: string) {
     const file = await this.files.findLocal(id);
     if (
       !file?.mimeType ||
@@ -106,10 +114,14 @@ export class LessonMediaService {
     ) {
       throw new NotFoundException('Lesson media not found');
     }
-    return this.openContent(file, file.mimeType);
+    return this.openContent(file, file.mimeType, asset);
   }
 
-  async getContent(id: string, principal: { id: string; role: UserRole }) {
+  async getContent(
+    id: string,
+    principal: { id: string; role: UserRole },
+    asset?: string,
+  ) {
     const file = await this.files.findLocal(id);
     if (!file || !file.mimeType)
       throw new NotFoundException('Lesson media not found');
@@ -131,11 +143,17 @@ export class LessonMediaService {
       );
     }
 
-    return this.openContent(file, file.mimeType);
+    return this.openContent(file, file.mimeType, asset);
   }
 
-  private async openContent(file: LocalLessonMedia, mimeType: string) {
+  private async openContent(
+    file: LocalLessonMedia,
+    mimeType: string,
+    asset?: string,
+  ) {
     const { path } = await this.storage.open(file.localStorageKey);
+    if (asset !== undefined)
+      return this.storage.openVideoAsset(file.localStorageKey, asset);
     return {
       path,
       filename: file.filename || 'lesson-document',

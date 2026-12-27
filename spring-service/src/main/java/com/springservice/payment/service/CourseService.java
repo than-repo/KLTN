@@ -52,8 +52,8 @@ public class CourseService {
                 .toList();
     }
 
-    public List<CourseOffer> getFeaturedOffers(int limit) {
-        return checkoutCourseRepository.findActiveOffers(limit).stream()
+    public List<CourseOffer> getFeaturedOffers(int limit, int offset) {
+        return checkoutCourseRepository.findActiveOffers(limit, offset).stream()
                 .filter(CourseService::hasDiscount)
                 .map(CourseService::toOffer)
                 .toList();

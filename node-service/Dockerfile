@@ -21,6 +21,8 @@ RUN DATABASE_URL=mysql://build@localhost:3306/build ./node_modules/.bin/prisma g
     && npm run build && node --check dist/src/main.js
 
 FROM build AS test
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+ENV TEST_FFMPEG=/usr/bin/ffmpeg
 COPY test/ ./test/
 CMD ["npm", "test", "--", "--runInBand"]
 
@@ -30,6 +32,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --omit=optional --no-
     && test ! -d node_modules/prisma
 
 FROM base AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production PORT=3000 LESSON_MEDIA_DIR=/app/storage/lesson-media
 COPY --from=production-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist

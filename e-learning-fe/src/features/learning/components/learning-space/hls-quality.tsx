@@ -11,9 +11,11 @@ export function isHlsSource(src: string) {
 export function HlsQuality({
   src,
   videoRef,
+  authenticated = false,
 }: {
   src: string;
   videoRef: RefObject<HTMLVideoElement | null>;
+  authenticated?: boolean;
 }) {
   const player = useRef<Hls | null>(null);
   const [levels, setLevels] = useState<string[]>([]);
@@ -36,7 +38,11 @@ export function HlsQuality({
         }
         return;
       }
-      const hls = new Hls();
+      const hls = new Hls({
+        xhrSetup(xhr) {
+          xhr.withCredentials = authenticated;
+        },
+      });
       player.current = hls;
       hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
         setLevels(
@@ -69,7 +75,7 @@ export function HlsQuality({
         video.load();
       }
     };
-  }, [src, videoRef]);
+  }, [src, videoRef, authenticated]);
 
   if (failed)
     return (
