@@ -25,7 +25,9 @@ COPY test/ ./test/
 CMD ["npm", "test", "--", "--runInBand"]
 
 FROM base AS production-deps
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --no-audit --no-fund
+# The Prisma client lists the migration CLI as an optional peer.
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --omit=optional --no-audit --no-fund \
+    && test ! -d node_modules/prisma
 
 FROM base AS runtime
 ENV NODE_ENV=production PORT=3000 LESSON_MEDIA_DIR=/app/storage/lesson-media
