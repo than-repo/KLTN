@@ -10,17 +10,28 @@ build() {
     -t "elearning-$service:ci" "$@" "$context"
 }
 
+wait_healthy() {
+  for _ in {1..75}; do
+    case "$(docker inspect -f '{{.State.Health.Status}}' "$1")" in
+      healthy) return 0 ;;
+      unhealthy) break ;;
+    esac
+    sleep 2
+  done
+  docker logs --tail 30 "$1"
+  return 1
+}
+
 case "$1" in
   frontend)
     build frontend e-learning-fe --build-arg "SITE_ORIGIN=${SITE_ORIGIN:?}"
     docker run -d --name web --memory 448m elearning-frontend:ci
     trap 'docker rm -f web >/dev/null' EXIT
+    wait_healthy web
     docker exec web node -e '
-      const probe = async () => {
-        const res = await fetch("http://127.0.0.1:3001/auth");
+      fetch("http://127.0.0.1:3001/auth").then(async res => {
         if (!res.ok || !(await res.text()).includes("/_next/static/")) throw Error("Auth page");
-      };
-      require("timers/promises").setTimeout(2000).then(probe)'
+      })'
     ;;
   python)
     build python py-service
@@ -28,7 +39,7 @@ case "$1" in
     docker run -d --name py-service --network-alias py-service --network ci-ai \
       -e AI_SERVICE_API_KEY="$(openssl rand -hex 32)" -e PRELOAD_EMBEDDINGS=false elearning-python:ci
     trap 'docker rm -f py-service >/dev/null' EXIT
-    timeout 150 bash -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" py-service)" = healthy ]; do sleep 3; done'
+    wait_healthy py-service
     docker exec -i py-service python - <deploy/local/ws-smoke.py
     ;;
   apis)
