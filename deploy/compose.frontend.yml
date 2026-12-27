@@ -1,0 +1,20 @@
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=256"
+    mem_limit: 448m
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt:
+      - "no-new-privileges:true"
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
