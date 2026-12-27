@@ -13,7 +13,7 @@ x-runtime: &runtime
 services:
   node-service:
     <<: *runtime
-    image: ${NODE_IMAGE:-elearning-node:phase2}
+    image: ${NODE_IMAGE:-elearning-node:local}
     mem_limit: 512m
     environment:
       NODE_ENV: production
@@ -26,7 +26,7 @@ services:
 
   spring-service:
     <<: *runtime
-    image: ${SPRING_IMAGE:-elearning-spring:phase2}
+    image: ${SPRING_IMAGE:-elearning-spring:local}
     mem_limit: 768m
     environment:
       SERVER_PORT: "8080"
@@ -35,7 +35,7 @@ services:
 
   py-service:
     <<: *runtime
-    image: ${PYTHON_IMAGE:-elearning-python:phase2}
+    image: ${PYTHON_IMAGE:-elearning-python:local}
     mem_limit: 1536m
     environment:
       PRELOAD_EMBEDDINGS: "true"
@@ -44,14 +44,14 @@ services:
 
   prisma:
     profiles: [migrate]
-    image: ${PRISMA_IMAGE:-elearning-migrate:phase2}
+    image: ${PRISMA_IMAGE:-elearning-migrate:local}
     mem_limit: 512m
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
 
   flyway:
     profiles: [migrate]
-    image: ${SPRING_IMAGE:-elearning-spring:phase2}
+    image: ${SPRING_IMAGE:-elearning-spring:local}
     mem_limit: 512m
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]

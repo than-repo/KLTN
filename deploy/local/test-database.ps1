@@ -1,5 +1,5 @@
 # Run only against a fresh local Compose project, before starting the APIs.
-param([Parameter(Mandatory)][ValidatePattern('^kltn-phase2-[a-z0-9]+$')][string]$Project)
+param([Parameter(Mandatory)][ValidatePattern('^kltn-test-[a-z0-9]+$')][string]$Project)
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
@@ -14,17 +14,17 @@ try {
     # The MySQL suites require loopback and a database name ending in _test.
     $network = "--network=container:$mysql"
     $url = 'mysql://migration:disposable-migration@127.0.0.1:3306/elearning_test'
-    docker build --target test -t elearning-node-test:phase2 ../node-service
+    docker build --target test -t elearning-node-test:local ../node-service
     if ($LASTEXITCODE -ne 0) { throw 'NestJS test build failed.' }
     $nodeOptions = @(
         '-e', "FEEDBACK_TEST_DATABASE_URL=$url",
         '-e', "ASSESSMENT_EXPIRY_TEST_DATABASE_URL=$url",
         '-e', "ENROLLMENT_PROGRESS_TEST_DATABASE_URL=$url"
     )
-    docker run --rm $network @nodeOptions elearning-node-test:phase2 node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --silent
+    docker run --rm $network @nodeOptions elearning-node-test:local node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --silent
     if ($LASTEXITCODE -ne 0) { throw 'NestJS tests failed.' }
 
-    docker build --target test -t elearning-spring-test:phase2 ../spring-service
+    docker build --target test -t elearning-spring-test:local ../spring-service
     if ($LASTEXITCODE -ne 0) { throw 'Spring test build failed.' }
     $javaOptions = @()
     foreach ($suite in 'CHECKOUT', 'LEARNING', 'DIRECTORY') {
@@ -34,7 +34,7 @@ try {
             '-e', "${suite}_TEST_DB_PASSWORD=disposable-migration"
         )
     }
-    docker run --rm $network @javaOptions elearning-spring-test:phase2 mvn -B -ntp test
+    docker run --rm $network @javaOptions elearning-spring-test:local
     if ($LASTEXITCODE -ne 0) { throw 'Spring tests failed.' }
 } finally {
     Pop-Location

@@ -1,4 +1,4 @@
-# Disposable demo only. Never use this file for Azure.
+# Disposable MySQL and test credentials for local development and CI only.
 x-java-build: &java-build
   context: ../spring-service
 
@@ -6,7 +6,7 @@ x-jdbc: &jdbc
   SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/elearning_test?sslMode=REQUIRED&connectionTimeZone=UTC
 
 x-auth: &auth
-  JWT_SECRET: ${PHASE2_TEST_KEY:?Set a disposable test key}
+  JWT_SECRET: ${TEST_JWT_SECRET:?Set a disposable test key}
   JWT_ISSUER: local
   JWT_AUDIENCE: local
   JWT_ACCESS_EXPIRES_IN: 15m
@@ -57,7 +57,7 @@ services:
     environment:
       <<: *auth
       DATABASE_URL: mysql://runtime:disposable-runtime@mysql:3306/elearning_test
-      AI_SERVICE_API_KEY: ${PHASE2_AI_KEY:?Set a disposable AI key}
+      AI_SERVICE_API_KEY: ${TEST_AI_SERVICE_API_KEY:?Set a disposable AI key}
       THROTTLE_TTL: "60000"
       THROTTLE_LIMIT: "100"
       PASSWORD_SALT_ROUNDS: "10"
@@ -101,7 +101,7 @@ services:
   py-service:
     build: ../py-service
     environment:
-      AI_SERVICE_API_KEY: ${PHASE2_AI_KEY:?Set a disposable AI key}
+      AI_SERVICE_API_KEY: ${TEST_AI_SERVICE_API_KEY:?Set a disposable AI key}
 
 volumes:
   test-db:

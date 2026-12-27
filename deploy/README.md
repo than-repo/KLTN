@@ -1,34 +1,64 @@
 # E-learning deployment
 
-## Production releases
+## Ship a change
 
-`master` is the production branch. Start features from the latest `master`, push the feature branch and open a pull request targeting `master`. Pull requests run the build and test jobs only. Have the repository owner merge after the checks pass. Owner pushes to `master`, including direct pushes, automatically deploy to Azure. Other actors can run CI but cannot deploy.
+1. Start a branch from the latest `master`. Test the change locally, push the branch and open a pull request targeting `master`. Describe any migration, configuration or VM changes for the reviewer.
+2. Wait for the three [GitHub Actions checks](../.github/workflows/elearning.yml). Pull requests only build and test. Resolve failures on the same branch.
+3. Have the **repository owner** merge the approved PR. Only pushes to `master` by the owner trigger production delivery, including direct pushes. A teammate's merge can update `master` without updating the site.
+4. Follow the [Actions run](https://github.com/than-repo/KLTN/actions/workflows/elearning.yml) through the deploy job. Verify the changed feature on [the production site](https://elearning.homeip.vn/) after deployment succeeds.
 
-The [workflow](../.github/workflows/elearning.yml) and the VM [receiver](release/receiver.py) both enforce this policy. The receiver is installed separately on the VM. It verifies the signed GitHub identity, archive digests, current branch head and migration trees. Deployment scripts and Compose definitions on the VM require separate operator updates. Production database migrations remain manual.
+### What runs in CI
 
-Follow the [Actions run](https://github.com/than-repo/KLTN/actions/workflows/elearning.yml) through the deploy job. For a transient failure, re-run **all jobs** on the current master commit so all three image groups share the same run attempt. Check the VM's active tags if the external probe fails. The rollback script retains the previous images and attempts recovery on a failed container start or internal health check.
+| Job group | Workflow checks and [build script](ci/build.sh) |
+| --- | --- |
+| `apis` | Rollback tests in the workflow, isolated MySQL 8.4, Prisma then Flyway, NestJS and Spring test suites, API container health |
+| `frontend` | Next.js image build, container health and rendered sign-in page |
+| `python` | FastAPI image build, container health and WebSocket smoke test with embedding preload disabled |
 
-## Phase 2 – Running the backends
+On an eligible push each job [transfers its images](ci/deliver.py) directly to Azure over HTTPS. The [VM receiver](release/receiver.py) verifies the GitHub identity, archive digest and image revision. Activation requires all three groups from the same run attempt, the current `master` commit and approved migration trees. A successful upload alone does not change the running site.
 
-Run commands from the repository root. Use Docker Desktop with Linux AMD64 containers and Compose v2. The three services use different build contexts. Never build the parent KLTN directory.
+The [rollout script](release/rollout.sh) starts the backends and frontend from locally loaded images and probes the site through Nginx. GitHub Actions then checks public routes. No registry login or VM SSH key is needed for this workflow.
 
-| Service | Runtime | Local host | VM host | Container |
-| --- | --- | --- | --- | --- |
-| node-service | Node 24, NestJS, Prisma | 127.0.0.1:13100 | 127.0.0.1:3000 | 3000 |
-| spring-service | Java 21, Spring Boot | 127.0.0.1:18080 | 127.0.0.1:8080 | 8080 |
-| py-service | Python 3.11, CPU PyTorch, FastAPI | private | private | 8000 |
-| mysql | local MySQL 8.4 | private | Azure MySQL over the private network | 3306 |
+## Operator guide
 
-The host Nginx proxy and public DNS are Phase 3 work. Existing npm development commands, Maven, and the local development database in node-service/docker-compose.yml remain independent.
+The rootless deployment account runs Compose in `/srv/elearning`. GitHub Actions delivers application images. Changes to the VM's Compose files, [systemd service](release/elearning-release.service), [receiver](release/receiver.py), rollout script, [Nginx release route](release/nginx-location.conf) or secrets require a separate operator update. Coordinate these changes before merging a dependent release.
+
+| Service | Local Compose host | VM host | Container port |
+| --- | --- | --- | --- |
+| Next.js | Run separately with npm | 127.0.0.1:3001 | 3001 |
+| NestJS | 127.0.0.1:13100 | 127.0.0.1:3000 | 3000 |
+| Spring Boot | 127.0.0.1:18080 | 127.0.0.1:8080 | 8080 |
+| FastAPI | Private | Private | 8000 |
+| MySQL | Private test database | Private database connection | 3306 |
+
+- The backend project `elearning` uses [compose.yml](compose.yml) and [compose.production.yml](compose.production.yml). The separate `elearning-web` project uses [compose.frontend.yml](compose.frontend.yml). Keep explicit image references for all five images in `images.env`. The `:local` fallback tags are for development only.
+- Set the GitHub repository variable `ELEARNING_HOST` to the public hostname without a scheme. The optional `ELEARNING_IP` overrides DNS for the delivery client. Keep the VM's `SITE_HOST` consistent with the public hostname. Nginx routes `/` to Next.js and strips `/node` and `/spring` for the APIs. Keep the release receiver on loopback and the database and Python service private.
+- Use the [environment templates](env/) for the five files under `secrets/` on the VM. Remove the `.example` suffix, replace placeholders and restrict directory and file modes to `0700` and `0600`. Keep secrets outside Git. Use `docker compose config -q` to validate without printing credentials.
+- NestJS and Spring share a random `JWT_SECRET` of at least 32 bytes. NestJS and Python share a separate `AI_SERVICE_API_KEY`. Keep the AI key out of client code. Use the HTTPS frontend origin and registered Google and payment callback URLs. Keep payments in sandbox and Spring mail disabled until configured.
+- Use separate application and migration accounts. URL-encode Prisma credentials, mount the CA bundle at `certs/mysql-ca.pem` for NestJS and Prisma, and verify the JDBC server identity with the JVM trust store. Back up MySQL and the lesson-media volume separately.
+
+### Database changes
+
+Production migrations are manual. If either migration directory changes, the receiver blocks activation until the operator approves the new migration trees. Re-running a blocked deployment without review will fail again.
+
+1. Review both sets of migrations, compatibility with the current release and rollback options. Back up the database, pause conflicting writes and verify the staged migration images match the reviewed commit.
+2. Use the reviewed image references for the Prisma and Spring images. Run the `prisma` job first, then `flyway`, under the `migrate` profile. Stop on any failure. Never run both concurrently or use `migrate dev`, `reset` or `db push` on production.
+3. Verify migration histories and data before updating `release/approved-schema` with the reviewed Git tree IDs in [delivery order](ci/deliver.py). Re-run all jobs for the current `master` release.
+
+### Recovery
+
+- For a transient failure, re-run **all jobs** on the current eligible `master` commit. Mixing artifacts from different attempts prevents activation.
+- If container startup or the internal HTTPS checks fail, the rollout script attempts to restore the previous images. Check the job result and the release service journal to confirm recovery.
+- If only the external checks fail, the new release may already be live. Check `images.env`, the running containers and public routes before retrying. Preserve `release/previous.env` for rollback. Restoring images does not restore database rows, secrets or volumes.
 
 ## Local verification from PowerShell
 
-Use a new project name for each disposable test database. Run the commands in one shell, stopping on any non-zero exit. Keep the same keys for the duration of that shell. Local mail, payments, Cloudinary and OAuth use dummy values. Never substitute live secrets or a real database in this test stack.
+Run from the repository root with Docker Desktop in Linux container mode and Compose v2. Use a new project name for each disposable test database. Run the commands in one shell, stopping on any non-zero exit. Keep the same keys for the duration of that shell. Local mail, payments, Cloudinary and OAuth use dummy values. Never substitute live secrets or a real database in this test stack.
 
 ```powershell
-$project = 'kltn-phase2-' + [guid]::NewGuid().ToString('N').Substring(0,8)
-$env:PHASE2_TEST_KEY = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
-$env:PHASE2_AI_KEY = [guid]::NewGuid().ToString('N')
+$project = 'kltn-test-' + [guid]::NewGuid().ToString('N').Substring(0,8)
+$env:TEST_JWT_SECRET = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+$env:TEST_AI_SERVICE_API_KEY = [guid]::NewGuid().ToString('N')
 $dc = @('compose','-p',$project,'-f','deploy/compose.yml','-f','deploy/compose.local.yml')
 docker @dc --profile migrate config -q
 docker @dc build node-service spring-service py-service prisma
@@ -39,7 +69,7 @@ docker @dc run --rm --no-deps flyway
 
 The Flyway job uses the Spring image. Repeat the last two commands to verify there are no pending migrations. The supplied MySQL initialization SQL runs only on first creation of the local database volume. The local runtime account has SELECT, INSERT, UPDATE and DELETE. A different local account runs migrations.
 
-For the full Node and Java suites run the following before starting the APIs. This script writes test fixtures into the disposable database. It shares the database container's network namespace for tests that require loopback. Java may need Maven Central access. The Node suites require the VM modules flag with real MySQL.
+Run the full Node and Java suites before starting the APIs. The [test script](local/test-database.ps1) writes fixtures into the disposable database and shares its network namespace for tests that require loopback. It sets the Jest VM modules flag and supplies the database credentials to the Spring test container. Maven runs the tests once when that container starts and may need Maven Central access.
 
 ```powershell
 ./deploy/local/test-database.ps1 -Project $project
@@ -57,35 +87,9 @@ docker @dc stats --no-stream
 
 If anything fails, use `docker @dc logs --tail 60 SERVICE` for the affected service. Protect log output. Remove only this disposable stack with `docker @dc down`. Named volumes remain available. Add `--volumes` only if you intend to discard this project's test database, lesson media and model cache.
 
-## VM preparation for Phase 3
+## Runtime notes
 
-Use the rootless deploy account. Supply tested Linux AMD64 images via a registry or image transfer. Put compose.yml and compose.production.yml together in /srv/elearning. The production override has no builds and no MySQL container. Use explicit immutable image references in a private image environment file. The variables are NODE_IMAGE, SPRING_IMAGE, PYTHON_IMAGE and PRISMA_IMAGE. The Flyway job shares SPRING_IMAGE. Local fallback tags are for testing only.
-
-1. Prepare secrets/ with directory permissions 0700. Copy the five env templates into that directory without the .example suffix. Set mode 0600, replace placeholders, and keep them outside Git. Never run Compose config without -q when using real secrets. Compose injects variables into containers and users with Docker control can inspect them.
-2. Give the two APIs a matching, newly generated JWT_SECRET of at least 32 bytes. Give NestJS and Python a different shared random AI_SERVICE_API_KEY. Use the real frontend origin without a trailing slash. The current token validators do not enforce issuer and audience. Existing cookies require same-site HTTPS routing.
-3. Use the Azure MySQL FQDN and a restricted application account for both APIs. Keep migration credentials separate. Use a URL-encoded username and password for Prisma. Quote literal special characters appropriately in env files. Supply a readable CA bundle at certs/mysql-ca.pem and verify both Node and Prisma CLI TLS from the VM. The JDBC URL requires identity verification against the JVM trust store. The existing mysql-app.cnf is separate from these settings.
-4. Configure Google OAuth, Cloudinary, SMTP and sandbox payment settings. The examples assume the reverse proxy strips /node and /spring. Register the final Google and VNPay return URLs and the VNPay IPN path /node/api/v1/payments/vnpay/ipn with their providers. Configure the SePay IPN in its dashboard. Keep Spring mail disabled until configured. Do not expose database or AI ports. Configure trusted client IP handling at the proxy before public use.
-5. Verify routing, database backups and migration permissions before running the following on the VM. These commands are for Phase 3. Stop on failure. Take a database backup before any upgrade. Do not use migrate dev, reset or db push against a deployed database.
-
-```bash
-set -e
-cd /srv/elearning
-dc() { docker compose --env-file images.env -p elearning -f compose.yml -f compose.production.yml "$@"; }
-dc --profile migrate config -q
-dc --profile migrate pull
-dc run --rm --no-deps prisma
-dc run --rm --no-deps flyway
-dc up -d --no-build --wait --wait-timeout 360
-dc ps
-```
-
-Prisma creates the initial tables, including the Flyway history table and wishlist constraints. Flyway B1 checks those constraints and requires permission to create temporary tables. V2–V4 add payment methods and checkout idempotency. Never start both migration jobs concurrently. The Spring runtime disables automatic Flyway and Hibernate schema changes. The migration launcher starts no HTTP server or scheduler.
-
-## Operations
-
-- Keep one replica of each service. Use the VM's existing Docker network configuration and private Azure database routing. No new Azure inbound rules are required.
-- NestJS and Spring expose GET /api/health. FastAPI requires a bearer key even on GET /health. These probes check application liveness. Docker restart policies act on exited containers. An unhealthy status alone needs investigation.
-- The lesson-media volume includes .staging, library and uploads. Back it up independently of MySQL. Existing media must be transferred separately. The model-cache volume stores AI artifacts. Pin the model revision and allow outbound access to Hugging Face on the first start. After verifying the full cache, offline operation can be tested with HF_HUB_OFFLINE=1.
-- FastAPI loads the embedding model before accepting traffic. Face detection uses the tracked YuNet ONNX file. Face verification remains a single-reference demo. It requires an authorized photo mounted read-only at FACE_REFERENCE_PATH and compatible InsightFace model weights. Without the photo, verify_face returns a configuration error. No reference photo or private key belongs in a build context. Browser access still requires a separately authenticated gateway or ticket design. Never place the AI key in frontend JavaScript.
-- The NestJS runtime runs compiled JavaScript directly. Development retains Swagger. Production Swagger defaults off. Keep SWAGGER_ENABLED unset on the VM. Allow for large media uploads and appropriate timeouts when configuring the proxy.
-- To roll back a release, restore the previous compatible image references and recreate services. Git history cannot restore database rows, volumes or secrets. Check schema compatibility before a rollback and use tested backups when needed.
+- Keep one replica of each service until background job coordination and resource use have been verified. An unhealthy container needs investigation even with a restart policy.
+- Preserve the lesson-media volume, including staging, library and uploads. The model-cache volume stores downloaded models. Initial model downloads require outbound access.
+- FastAPI health checks require a bearer key. Face verification supports one authorized reference photo and requires InsightFace weights. Keep the reference file outside the build context. Browser access to the private WebSocket service still requires an authenticated gateway or short-lived tickets.
+- Keep production Swagger disabled. Check proxy upload limits and timeouts for large lesson media.

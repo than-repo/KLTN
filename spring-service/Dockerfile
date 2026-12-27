@@ -5,7 +5,7 @@ COPY src/ src/
 RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp package -DskipTests
 
 FROM build AS test
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp test
+CMD ["mvn", "-B", "-ntp", "test"]
 
 FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app

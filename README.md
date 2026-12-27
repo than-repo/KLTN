@@ -26,9 +26,9 @@ The learner assessment API supports attempts, answer saving, grading, and result
 
 The frontend calls NestJS for the catalog and lesson content, and Spring Boot for checkout, the wishlist, and lesson progress. Spring Boot reads published course prices directly from the shared MySQL database.
 
-## Containerized backends
+## CI/CD and deployment
 
-See the [Docker Compose guide](deploy/README.md) for the three backends, isolated MySQL tests and Azure configuration. The [Phase 2 report](deploy/PHASE-2.md) records the verified results and deployment limits.
+Open a pull request into `master` for each change. The repository owner merges after checks pass to trigger production deployment. See the [deployment guide](deploy/README.md) for the GitHub Actions workflow, local Docker tests, manual database migrations and recovery.
 
 ## Run locally
 
@@ -101,3 +101,13 @@ The learning page loads course content from NestJS through `NEXT_PUBLIC_API_BASE
 To run `LearningMySqlTest`, use a disposable MySQL database with the Prisma migrations applied. Set `LEARNING_TEST_JDBC_URL`, `LEARNING_TEST_DB_USER`, and `LEARNING_TEST_DB_PASSWORD`, then run `./mvnw -Dtest=LearningMySqlTest test` from `spring-service/`. On Windows use `.\mvnw.cmd`.
 
 To test base-price checkout against MySQL, set `CHECKOUT_TEST_JDBC_URL`, `CHECKOUT_TEST_DB_USER`, and `CHECKOUT_TEST_DB_PASSWORD` for a disposable database with the Prisma migrations applied. Run `./mvnw -Dtest=CheckoutMySqlTest test` from `spring-service/`. The test starts Spring Boot and exercises the payment endpoints without a running NestJS process.
+
+### Optional local Nginx proxy
+
+With NestJS and Spring running on host ports 3000 and 8080, run this in PowerShell from the repository root with Docker Desktop. Leave the terminal open and press Ctrl+C to stop the proxy.
+
+```powershell
+docker run --rm --name nginx-gateway -p 127.0.0.1:80:80 --mount "type=bind,source=$PWD/nginx/nginx.conf,target=/etc/nginx/nginx.conf,readonly" nginx:alpine
+```
+
+The [local proxy](nginx/nginx.conf) strips the service prefix. Check [NestJS health](http://localhost/node/api/health) and [Spring health](http://localhost/spring/api/health). The [SePay sandbox configuration](nginx/sepay-local.conf) also routes `/` to the frontend on port 3001. A loopback proxy alone cannot receive external callbacks.
