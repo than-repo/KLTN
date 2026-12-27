@@ -1,0 +1,19 @@
+[Unit]
+Description=E-learning release receiver
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/elearning
+Environment=DOCKER_HOST=unix://%t/docker.sock
+EnvironmentFile=/srv/elearning/release/site.env
+ExecStart=/usr/bin/python3 -B -u /srv/elearning/release/receiver.py
+UMask=0077
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=5
+LimitCORE=0
+
+[Install]
+WantedBy=default.target

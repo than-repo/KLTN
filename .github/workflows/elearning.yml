@@ -1,29 +1,58 @@
-name: Retire cancelled build 5118e7df
+name: Test and deploy e-learning
 on:
+  pull_request:
   push:
-    branches: [feature/docker-containerization]
+    branches: [feature/docker-containerization, master]
+
 permissions:
-  packages: write
   contents: read
+
 jobs:
-  cleanup:
-    if: github.actor_id == '150826643' && github.repository_id == '1378075641'
+  verify:
+    name: Test and build (${{ matrix.group }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [apis, frontend, python]
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - name: Withdraw only the two original test packages
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test rollback paths
+        if: matrix.group == 'apis'
+        run: bash deploy/release/test-rollout.sh
+      - run: bash deploy/ci/build.sh "${{ matrix.group }}"
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          withdraw() {
-            local path="users/than-repo/packages/container/$1"
-            gh api "$path" | jq -e '.repository.id == 1378075641 and .version_count == 1 and .owner.id == 150826643'
-            gh api "$path/versions" | jq -e --argjson id "$2" '
-              length == 1 and .[0].id == $id and
-              .[0].metadata.container.tags == ["5118e7df1bc3ce9313d34e3fdff5dc4dab2e3d1d"]'
-            gh api --method DELETE "$path" --silent
-            echo "Removed $1"
-          }
-          withdraw kltn-frontend 1851745022
-          withdraw kltn-python 1851747046
+          SITE_ORIGIN: https://${{ vars.ELEARNING_HOST }}
+      - name: Send tested images privately to Azure
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/docker-containerization' && github.actor_id == '150826643' && github.repository_id == '1378075641'
+        env:
+          DEPLOY_HOST: ${{ vars.ELEARNING_HOST }}
+          DEPLOY_IP: ${{ vars.ELEARNING_IP }}
+        run: python3 deploy/ci/deliver.py "${{ matrix.group }}"
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/docker-containerization' && github.actor_id == '150826643' && github.repository_id == '1378075641'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    concurrency:
+      group: elearning-azure
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Activate all images and verify production
+        env:
+          DEPLOY_HOST: ${{ vars.ELEARNING_HOST }}
+          DEPLOY_IP: ${{ vars.ELEARNING_IP }}
+        run: python3 deploy/ci/deliver.py activate

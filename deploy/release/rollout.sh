@@ -28,9 +28,8 @@ activate() {
 api "$candidate" --profile migrate config -q
 web "$candidate" config -q
 if [[ "$revision" != rollback ]]; then
-  # Fetch everything before touching any live container. Do not run migrations.
+  # Verify the staged images before touching live containers. Never run migrations.
   while IFS='=' read -r name image; do
-    timeout 300 docker pull -q "$image"
     actual=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")
     [[ "$actual" == "$revision" ]] || exit 1
   done < "$candidate"
