@@ -24,7 +24,11 @@ public class CourseService {
     private final PaymentRepository paymentRepository;
     private final CheckoutCourseRepository checkoutCourseRepository;
 
-    public record CoursePrice(String id, BigDecimal price, String currency) {}
+    public record CoursePrice(String id, BigDecimal price, String currency, BigDecimal originalPrice) {
+        public CoursePrice(String id, BigDecimal price, String currency) {
+            this(id, price, currency, price);
+        }
+    }
     public record CourseOffer(String courseId, BigDecimal originalPrice, BigDecimal salePrice, int discountPercent) {}
 
     public CoursePrice getCoursePrice(String courseId) {
@@ -37,7 +41,7 @@ public class CourseService {
             throw new CourseUnavailableException(courseId, "Invalid course price");
         }
 
-        return new CoursePrice(course.id(), effectivePrice(course), "VND");
+        return new CoursePrice(course.id(), effectivePrice(course), "VND", course.price());
     }
 
     public List<CourseOffer> getPublishedOffers(List<String> courseIds) {

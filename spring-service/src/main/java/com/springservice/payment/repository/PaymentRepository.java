@@ -17,6 +17,9 @@ import com.springservice.payment.entity.PaymentStatus;
 
 public interface PaymentRepository extends JpaRepository<Payment, String> {
 
+    @Query(value = "SELECT id FROM payments WHERE id = :id FOR UPDATE", nativeQuery = true)
+    Optional<String> lockForEnrollment(@Param("id") String id);
+
     Optional<Payment> findByTxnRef(String txnRef);
 
     Optional<Payment> findByIdAndUserIdAndPaymentMethodAndProvider(String id, String userId, PaymentMethod paymentMethod, String provider);

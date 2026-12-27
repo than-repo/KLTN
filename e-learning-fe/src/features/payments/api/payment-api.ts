@@ -20,6 +20,32 @@ function springPaymentUrl(path: string) {
   return `${getSpringApiBaseUrl()}/api/payments${normalizedPath}`;
 }
 
+export async function getInvoicePdf(
+  paymentId: string,
+  token: string,
+  signal: AbortSignal,
+) {
+  const response = await fetch(
+    springPaymentUrl(`/${encodeURIComponent(paymentId)}/invoice`),
+    {
+      headers: { ...paymentDevHeaders, Authorization: `Bearer ${token}` },
+      cache: "no-store",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+    },
+  ).catch(() => {
+    throw new Error("Could not reach the payment service. Try again.");
+  });
+  if (response.status === 401) throw new Error("Sign in again to download your invoice.");
+  if (response.status === 403 || response.status === 404)
+    throw new Error("This invoice is unavailable for your account.");
+  if (!response.ok || !response.headers.get("content-type")?.startsWith("application/pdf"))
+    throw new Error("Could not download the invoice. Try again.");
+  const blob = await response.blob();
+  if ((await blob.slice(0, 5).text()) !== "%PDF-")
+    throw new Error("Invalid PDF. Please retry the download.");
+  return blob;
+}
+
 type CheckoutAttempt = { key: string; target: string };
 type SepayRetry = { operation: "create" | "replace"; target: string };
 

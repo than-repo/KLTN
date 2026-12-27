@@ -11,6 +11,7 @@ import {
 
 import { formatVideoTime, LessonVideoControls } from "./lesson-video-controls";
 import { LessonVideoHeader } from "./lesson-video-frame";
+import { HlsQuality, isHlsSource } from "./hls-quality";
 import styles from "./lesson-video.module.css";
 
 type PlaybackEvents = Pick<
@@ -221,7 +222,8 @@ export function LessonVideoPlayer({
             playsInline
             preload="metadata"
             ref={videoRef}
-            src={src}
+            src={isHlsSource(src) ? undefined : src}
+            onResize={(event) => setResolution(event.currentTarget.videoHeight)}
           >
             Your browser does not support the video element.
           </video>
@@ -271,6 +273,7 @@ export function LessonVideoPlayer({
           volume={sound.volume}
         />
       </div>
+      {isHlsSource(src) && <HlsQuality key={src} src={src} videoRef={videoRef} />}
       {playbackError && (
         <p className={styles.message} role="alert">
           {playbackError}

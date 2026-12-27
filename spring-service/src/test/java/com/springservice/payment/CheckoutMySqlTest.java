@@ -18,6 +18,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.text.PDFTextStripper;
 import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -84,6 +88,7 @@ class CheckoutMySqlTest {
     @Autowired private JdbcClient jdbc;
     @Autowired private CourseService courseService;
     @Autowired private EmailOutboxRepository outbox;
+    @Autowired private com.springservice.payment.invoice.InvoiceRepository invoices;
 
     private final String learnerId = UUID.randomUUID().toString();
     private final String courseId = UUID.randomUUID().toString();
@@ -118,11 +123,70 @@ class CheckoutMySqlTest {
 
     @AfterEach
     void deleteFixtures() {
+        jdbc.sql("DELETE FROM email_outbox WHERE recipient_id = ?").param(learnerId).update();
         jdbc.sql("DELETE FROM enrollments WHERE userId = ?").param(learnerId).update();
         jdbc.sql("DELETE FROM payments WHERE userId = ?").param(learnerId).update();
         jdbc.sql("DELETE FROM promotion_campaigns WHERE created_by_id IN (?, ?)").params(instructorId, otherInstructorId).update();
         jdbc.sql("DELETE FROM courses WHERE id IN (?, ?)").params(courseId, secondCourseId).update();
         jdbc.sql("DELETE FROM users WHERE id IN (?, ?, ?)").params(learnerId, instructorId, otherInstructorId).update();
+    }
+
+    private String pendingSepayPayment() {
+        String id = UUID.randomUUID().toString();
+        jdbc.sql("""
+                INSERT INTO payments (id,userId,courseId,amount,paymentMethod,provider,txnRef,updatedAt)
+                VALUES (?,?,?,?,'SEPAY','SEPAY',?,UTC_TIMESTAMP(3))
+                """).params(id, learnerId, courseId, BASE_PRICE, id).update();
+        return id;
+    }
+
+    private ResultActions notifyPayment(String id, int amount) throws Exception {
+        return mvc.perform(post("/api/payments/sepay/ipn").header("X-Secret-Key", "test")
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                {"notification_type":"ORDER_PAID",
+                 "order":{"order_invoice_number":"%s","order_status":"CAPTURED","order_amount":%d,"order_currency":"VND"},
+                 "transaction":{"transaction_id":"%s","transaction_status":"APPROVED","transaction_type":"PAYMENT",
+                 "transaction_amount":%d,"transaction_currency":"VND","payment_method":"BANK_TRANSFER"}}
+                """.formatted(id, amount, id, amount)));
+    }
+
+    @Test
+    void concurrentCallbacksGrantOneEnrollmentAndQueueOneReceipt() throws Exception {
+        String id = pendingSepayPayment();
+        var start = new java.util.concurrent.CyclicBarrier(8);
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            var requests = new java.util.ArrayList<java.util.concurrent.Future<String>>();
+            for (int i = 0; i < 8; i++) {
+                requests.add(pool.submit(() -> {
+                    start.await(10, TimeUnit.SECONDS);
+                    return notifyPayment(id, BASE_PRICE).andExpect(status().isOk())
+                            .andExpect(jsonPath("$.success").value(true))
+                            .andReturn().getResponse().getContentAsString();
+                }));
+            }
+            int first = 0;
+            for (var request : requests) {
+                String body = request.get(20, TimeUnit.SECONDS);
+                if (body.contains("\"SUCCESS\"")) first++;
+                else assertTrue(body.contains("\"ALREADY_PROCESSED\""), body);
+            }
+            assertEquals(1, first);
+        }
+        assertEquals(1, jdbc.sql("SELECT COUNT(*) FROM enrollments WHERE paymentId=? AND status='ACTIVE'")
+                .param(id).query(Integer.class).single());
+        assertEquals(1, jdbc.sql("SELECT COUNT(*) FROM email_outbox WHERE source_id=? AND type='PAYMENT_RECEIPT'")
+                .param(id).query(Integer.class).single());
+        assertTrue(invoices.findPaid(id, learnerId).isPresent());
+    }
+
+    @Test
+    void wrongIpnAmountDoesNotGrantAccessOrQueueReceipt() throws Exception {
+        String id = pendingSepayPayment();
+        notifyPayment(id, BASE_PRICE - 1).andExpect(jsonPath("$.code").value("AMOUNT_MISMATCH"));
+        assertEquals("PENDING", jdbc.sql("SELECT status FROM payments WHERE id=?").param(id).query(String.class).single());
+        assertEquals(0, jdbc.sql("SELECT COUNT(*) FROM enrollments WHERE userId=?").param(learnerId).query(Integer.class).single());
+        assertEquals(0, jdbc.sql("SELECT COUNT(*) FROM email_outbox WHERE source_id=?").param(id).query(Integer.class).single());
+        assertTrue(invoices.findPaid(id, learnerId).isEmpty());
     }
 
     @Test
@@ -217,12 +281,19 @@ class CheckoutMySqlTest {
         worker.deliver();
         ArgumentCaptor<MimeMessage> receipt = ArgumentCaptor.forClass(MimeMessage.class);
         verify(sender).send(receipt.capture());
-        assertEquals("[Test] Payment receipt", receipt.getValue().getSubject());
+        assertEquals("Payment receipt preview", receipt.getValue().getSubject());
         assertEquals(learnerId + "@example.test", receipt.getValue().getAllRecipients()[0].toString());
         receipt.getValue().saveChanges();
-        assertTrue(mimeText(receipt.getValue(), "text/plain").contains("Amount paid: 350,000 VND"));
+        Multipart parts = (Multipart) receipt.getValue().getContent();
+        Part attachment = parts.getBodyPart(parts.getCount()-1);
+        assertTrue(attachment.isMimeType("application/pdf"));
+        assertEquals(invoices.findPaid(paymentId, learnerId).orElseThrow().filename(), attachment.getFileName());
+        try (var pdf = Loader.loadPDF(attachment.getInputStream().readAllBytes())) {
+            assertTrue(new PDFTextStripper().getText(pdf).contains("No funds were transferred."));
+        }
+        assertTrue(mimeText(receipt.getValue(), "text/plain").contains("Amount: 350,000 VND"));
         String receiptHtml = mimeText(receipt.getValue(), "text/html");
-        assertTrue(receiptHtml.contains("Simulated payment receipt"));
+        assertTrue(receiptHtml.contains("No funds were transferred."));
         assertTrue(receiptHtml.contains("350,000 VND"));
         assertTrue(receiptHtml.contains("https://learning.example.test/my-payments"));
         assertEquals("SENT", mailStatus("PAYMENT_RECEIPT", paymentId));
@@ -248,6 +319,80 @@ class CheckoutMySqlTest {
         jdbc.sql("UPDATE courses SET price = 350000.50 WHERE id = ?").param(courseId).update();
         createPayment(courseId).andExpect(status().isBadRequest());
         assertNoPayments();
+    }
+
+    @Test
+    void invoiceRequiresPaidOrderAndMatchingLearner() throws Exception {
+        String id = pendingSepayPayment();
+        String path = "/api/payments/" + id + "/invoice";
+        mvc.perform(get(path).with(learner())).andExpect(status().isNotFound());
+        notifyPayment(id, BASE_PRICE).andExpect(jsonPath("$.code").value("SUCCESS"));
+        String number = invoices.findPaid(id,learnerId).orElseThrow().id();
+        notifyPayment(id, BASE_PRICE).andExpect(jsonPath("$.code").value("ALREADY_PROCESSED"));
+        assertEquals(number, invoices.findPaid(id,learnerId).orElseThrow().id());
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        mvc.perform(get(path).with(instructor(instructorId))).andExpect(status().isForbidden());
+        mvc.perform(get(path).with(jwt().jwt(token -> token.subject("other"))
+                .authorities(new SimpleGrantedAuthority("ROLE_LEARNER")))).andExpect(status().isNotFound());
+        var response = mvc.perform(get(path).with(learner())).andExpect(status().isOk()).andReturn().getResponse();
+        assertEquals("no-store",response.getHeader("Cache-Control"));
+        assertEquals("application/pdf",response.getContentType());
+        assertTrue(response.getHeader("Content-Disposition").contains(number));
+        try (var pdf = Loader.loadPDF(response.getContentAsByteArray())) {
+            String text = new PDFTextStripper().getText(pdf);
+            assertTrue(text.contains(number) && text.contains("350,000 VND") && text.contains("SePay"));
+            assertTrue(text.contains("Total paid") && !text.contains("PREVIEW") && !text.contains("TEST ONLY"));
+            assertTrue(!text.contains("Discount"));
+        }
+        jdbc.sql("UPDATE payments SET deletedAt=NOW() WHERE id=?").param(id).update();
+        mvc.perform(get(path).with(learner())).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void paymentRetryUsesSameInvoiceAfterMailFailure() throws Exception {
+        String id = pendingSepayPayment();
+        notifyPayment(id, BASE_PRICE).andExpect(jsonPath("$.code").value("SUCCESS"));
+        var bill = invoices.findPaid(id, learnerId).orElseThrow();
+        LocalDateTime stored = jdbc.sql("SELECT paidAt FROM payments WHERE id=?").param(id)
+                .query((rs, row) -> rs.getObject(1, LocalDateTime.class)).single();
+        assertTrue(java.time.Duration.between(stored,bill.issuedAt()).abs().toMillis() < 2);
+        JavaMailSender failing = mimeSender();
+        doThrow(new MailSendException("Simulated SMTP outage")).when(failing).send(any(MimeMessage.class));
+        mailWorker(failing).deliver();
+        assertEquals("PENDING", mailStatus("PAYMENT_RECEIPT", id));
+        jdbc.sql("UPDATE email_outbox SET available_at=UTC_TIMESTAMP(3) WHERE source_id=?").param(id).update();
+        var sender = mimeSender();
+        var worker = mailWorker(sender);
+        worker.deliver();
+        worker.deliver();
+        var sent = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(sender).send(sent.capture());
+        Multipart body = (Multipart) sent.getValue().getContent();
+        assertEquals(bill.filename(), body.getBodyPart(body.getCount()-1).getFileName());
+        assertEquals("SENT", mailStatus("PAYMENT_RECEIPT", id));
+    }
+
+    @Test
+    void pdfKeepsOriginalVietnameseTitleAndDiscountAfterCatalogChanges() throws Exception {
+        String title = "Lập trình ứng dụng với Spring Boot";
+        jdbc.sql("UPDATE courses SET title=? WHERE id=?").params(title,courseId).update();
+        jdbc.sql("UPDATE users SET fullName='Nguyễn Thị Ánh' WHERE id=?").param(learnerId).update();
+        createPromotion(25,null,Instant.now().plusSeconds(3600),courseId).andExpect(status().isCreated());
+        createPayment(courseId).andExpect(status().isOk());
+        String id = jdbc.sql("SELECT id FROM payments WHERE userId=?").param(learnerId).query(String.class).single();
+        jdbc.sql("UPDATE courses SET title='New title', price=800000 WHERE id=?").param(courseId).update();
+        mvc.perform(post(SIMULATION + "/{paymentId}/confirm", id).with(learner())).andExpect(status().isOk());
+        byte[] bytes = mvc.perform(get("/api/payments/" + id + "/invoice").with(learner()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        try (var pdf = Loader.loadPDF(bytes)) {
+            assertEquals(1,pdf.getNumberOfPages());
+            String text = new PDFTextStripper().getText(pdf);
+            assertTrue(!text.contains("TEST ONLY") && !text.contains("Simulated invoice"));
+            for (String expected : java.util.List.of(title,"Nguyễn Thị Ánh","350,000 VND","87,500 VND","262,500 VND","PREVIEW")) {
+                assertTrue(text.contains(expected),text);
+            }
+        }
+        Files.write(Path.of("target/invoice-sample.pdf"),bytes);
     }
 
     @Test
@@ -490,7 +635,7 @@ class CheckoutMySqlTest {
     }
 
     private EmailOutboxWorker mailWorker(JavaMailSender sender) {
-        return new EmailOutboxWorker(outbox, sender, "learning@example.test", URI.create("https://learning.example.test"));
+        return new EmailOutboxWorker(outbox, invoices, sender, "learning@example.test", URI.create("https://learning.example.test"));
     }
 
     private String mailStatus(String type, String eventId) {

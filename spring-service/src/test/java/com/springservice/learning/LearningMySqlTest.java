@@ -34,6 +34,7 @@ import com.springservice.SpringServiceApplication;
 
 @EnabledIfEnvironmentVariable(named = "LEARNING_TEST_JDBC_URL", matches = "jdbc:mysql:.+")
 @SpringBootTest(classes = SpringServiceApplication.class, properties = {
+        "app.learning.legacy-enabled=true",
         "spring.datasource.url=${LEARNING_TEST_JDBC_URL}",
         "spring.datasource.username=${LEARNING_TEST_DB_USER}",
         "spring.datasource.password=${LEARNING_TEST_DB_PASSWORD}",

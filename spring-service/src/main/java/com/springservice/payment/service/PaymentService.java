@@ -97,6 +97,7 @@ public class PaymentService {
         Payment payment = new Payment(userId, request.getCourseId(), amountInt, PaymentMethod.SEPAY, "SEPAY", txnRef);
         SepayCheckoutForm checkoutForm = sepayService.createCheckoutForm(payment);
         payment = paymentRepository.save(payment);
+        settlementService.captureQuote(payment.getId(), course.originalPrice());
 
         return new CreateSepayPaymentResponse(payment.getId(), payment.getTxnRef(), amount, checkoutForm);
     }
@@ -154,6 +155,7 @@ public class PaymentService {
         }
 
         replacement = paymentRepository.save(replacement);
+        settlementService.captureQuote(replacement.getId(), course.originalPrice());
 
         return new CreateSepayPaymentResponse(
                 replacement.getId(), replacement.getTxnRef(), amount, checkoutForm);
@@ -178,6 +180,7 @@ public class PaymentService {
         String txnRef = generateTxnRef("SIM");
         Payment payment = new Payment(userId, request.getCourseId(), amountInt, PaymentMethod.SIMULATION, "SIMULATION", txnRef);
         payment = paymentRepository.save(payment);
+        settlementService.captureQuote(payment.getId(), course.originalPrice());
 
         return toSimulationPaymentResponse("pending", payment);
     }

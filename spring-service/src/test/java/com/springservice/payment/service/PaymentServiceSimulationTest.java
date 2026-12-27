@@ -50,7 +50,8 @@ class PaymentServiceSimulationTest {
                 mock(SepayGatewayClient.class),
                 courseService,
                 enrollmentService,
-                new PaymentSettlementService(paymentRepository, mock(EmailOutboxRepository.class)));
+                new PaymentSettlementService(paymentRepository, mock(EmailOutboxRepository.class),
+                        mock(com.springservice.payment.invoice.InvoiceRepository.class)));
     }
 
     @Test

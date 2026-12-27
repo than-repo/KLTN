@@ -2,6 +2,8 @@ package com.springservice.wishlist.entity;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,6 +35,8 @@ public class Wishlist {
     @Column(name = "course_id", nullable = false, length = 191)
     private String courseId;
 
+    // Bind UTC wall time directly to DATETIME without a JVM-zone Timestamp conversion.
+    @JdbcTypeCode(SqlTypes.LOCAL_DATE_TIME)
     @Column(name = "created_at", nullable = false, updatable = false, columnDefinition = "DATETIME(6)")
     private LocalDateTime createdAt;
 
@@ -45,6 +49,7 @@ public class Wishlist {
     }
 
     @PrePersist
+    @SuppressWarnings("PMD.UnusedPrivateMethod") // Invoked by JPA before insert.
     private void assignCreatedAt() {
         createdAt = LocalDateTime.now(ZoneOffset.UTC);
     }

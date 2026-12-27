@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getYoutubeEmbedUrl } from "@/features/learning/utils/media-url";
+import { HlsQuality, isHlsSource } from "@/features/learning/components/learning-space/hls-quality";
 import { isValidUrl } from "../../utils/lesson-media";
 import type { MediaType } from "../../types/instructor-course";
 
@@ -43,6 +44,7 @@ export function LessonMediaPreview({
   label: string;
 }) {
   const [failedUrl, setFailedUrl] = useState<string>();
+  const previewVideo = useRef<HTMLVideoElement>(null);
   const [playingUrl, setPlayingUrl] = useState<string>();
   const validUrl = isValidUrl(url) || url.startsWith("blob:");
   if (!validUrl) return null;
@@ -94,6 +96,22 @@ export function LessonMediaPreview({
       </p>
     );
   if (type === "VIDEO") {
+    if (isHlsSource(url)) {
+      return (
+        <>
+          <video
+            aria-label={label}
+            className="aspect-video w-full max-w-md rounded-md bg-black"
+            controls
+            onError={() => setFailedUrl(url)}
+            playsInline
+            preload="metadata"
+            ref={previewVideo}
+          />
+          <HlsQuality key={url} src={url} videoRef={previewVideo} />
+        </>
+      );
+    }
     const cloudinaryPoster = url.match(
       /^(https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/)([^?#]+)\.[a-z0-9]+/i,
     );
@@ -150,7 +168,7 @@ function PdfPreview({
   authenticated?: boolean;
 }) {
   const [source, setSource] = useState<string>();
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string>();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -164,6 +182,18 @@ function PdfPreview({
             : undefined,
           signal: controller.signal,
         });
+        if (authenticated && [401, 403, 404].includes(response.status)) {
+          if (!controller.signal.aborted) {
+            setFailure(
+              response.status === 401
+                ? "Your session has expired. Sign in again."
+                : response.status === 403
+                  ? "You do not have permission to view this file."
+                  : "This file is no longer available.",
+            );
+          }
+          return;
+        }
         if (!response.ok) throw new Error("PDF request failed.");
         const body = await response.blob();
         if (!(await body.slice(0, 5).text()).startsWith("%PDF-")) {
@@ -175,7 +205,10 @@ function PdfPreview({
         );
         setSource(objectUrl);
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
+        if (!controller.signal.aborted)
+          setFailure(
+            "Could not display the PDF. Open the original file to view it.",
+          );
       }
     }
     void loadPdf();
@@ -185,12 +218,7 @@ function PdfPreview({
     };
   }, [authenticated, url]);
 
-  if (failed)
-    return (
-      <p role="alert">
-        Could not display the PDF. Open the original file to view it.
-      </p>
-    );
+  if (failure) return <p role="alert">{failure}</p>;
   if (!source) return <p role="status">Loading PDF…</p>;
   return (
     <iframe

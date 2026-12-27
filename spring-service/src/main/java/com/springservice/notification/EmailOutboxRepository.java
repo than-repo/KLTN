@@ -120,11 +120,12 @@ public class EmailOutboxRepository {
 
     Optional<ReceiptDetails> receiptDetails(WorkItem item) {
         return jdbc.sql("""
-                SELECT u.email, c.title, p.amount, p.currency, p.paymentMethod, p.txnRef, p.paidAt
+                SELECT u.email, i.course_title AS title, i.amount, i.currency, i.method AS paymentMethod,
+                       i.reference_no AS txnRef, i.issued_at AS paidAt
                 FROM payments p
-                JOIN courses c ON c.id = p.courseId
+                JOIN payment_invoices i ON i.payment_id=p.id AND i.invoice_id IS NOT NULL
                 JOIN users u ON u.id = p.userId
-                WHERE p.id = :sourceId AND p.userId = :recipientId AND p.status = 'PAID' AND p.paidAt IS NOT NULL
+                WHERE p.id = :sourceId AND p.userId = :recipientId AND p.status = 'PAID' AND p.deletedAt IS NULL
                 """).param("sourceId", item.sourceId()).param("recipientId", item.recipientId())
                 .query((rs, row) -> new ReceiptDetails(rs.getString("email"), rs.getString("title"),
                         rs.getInt("amount"), rs.getString("currency"), rs.getString("paymentMethod"),
