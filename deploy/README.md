@@ -1,4 +1,14 @@
-# Phase 2 – Running the backends
+# E-learning deployment
+
+## Production releases
+
+`master` is the production branch. Start features from the latest `master`, push the feature branch and open a pull request targeting `master`. Pull requests run the build and test jobs only. Have the repository owner merge after the checks pass. Owner pushes to `master`, including direct pushes, automatically deploy to Azure. Other actors can run CI but cannot deploy.
+
+The [workflow](../.github/workflows/elearning.yml) and the VM [receiver](release/receiver.py) both enforce this policy. The receiver is installed separately on the VM. It verifies the signed GitHub identity, archive digests, current branch head and migration trees. Deployment scripts and Compose definitions on the VM require separate operator updates. Production database migrations remain manual.
+
+Follow the [Actions run](https://github.com/than-repo/KLTN/actions/workflows/elearning.yml) through the deploy job. For a transient failure, re-run **all jobs** on the current master commit so all three image groups share the same run attempt. Check the VM's active tags if the external probe fails. The rollback script retains the previous images and attempts recovery on a failed container start or internal health check.
+
+## Phase 2 – Running the backends
 
 Run commands from the repository root. Use Docker Desktop with Linux AMD64 containers and Compose v2. The three services use different build contexts. Never build the parent KLTN directory.
 

@@ -14,7 +14,7 @@ import jwt
 ISSUER = "https://token.actions.githubusercontent.com"
 KEYS = jwt.PyJWKClient(ISSUER + "/.well-known/jwks", timeout=10)
 REPO = "than-repo/KLTN"
-BRANCH = "feature/docker-containerization"
+BRANCH = "master"
 REF = "refs/heads/" + BRANCH
 HOST = os.environ["SITE_HOST"]
 STATE = Path("release")
