@@ -1,5 +1,8 @@
-target
-.git
-.idea
-.vscode
-*.log
+**
+!pom.xml
+!src/
+!src/**
+**/.env*
+**/*.env
+**/*.key
+**/*.pem
