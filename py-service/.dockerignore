@@ -1,0 +1,8 @@
+**
+!requirements.txt
+!app/
+!app/main.py
+!app/services/
+!app/services/*.py
+!models/
+!models/face_detection_yunet_2023mar.onnx

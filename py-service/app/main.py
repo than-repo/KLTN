@@ -1,19 +1,11 @@
 import json
+import os
+import secrets
+from contextlib import asynccontextmanager
+from pathlib import Path
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, WebSocket
-
-from pydantic import BaseModel, Field, field_validator, model_validator
-
-
-from app.services.face_monitor import FaceMonitor
-from app.services.verifier import FaceVerifier
-from app.services.embedding import EmbeddingService
-
-import os
-import secrets
-
 from dotenv import load_dotenv
 from fastapi import (
     Depends,
@@ -22,7 +14,13 @@ from fastapi import (
     WebSocket,
     WebSocketException,
 )
+from pydantic import BaseModel, Field, field_validator, model_validator
 from starlette.requests import HTTPConnection
+
+from app.services.embedding import EmbeddingService
+from app.services.face_monitor import FaceMonitor
+from app.services.verifier import FaceVerifier, REFERENCE_IMAGE
+
 load_dotenv()
 
 AI_SERVICE_API_KEY = os.getenv("AI_SERVICE_API_KEY")
@@ -50,9 +48,15 @@ async def require_service_key(connection: HTTPConnection) -> None:
     )
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if os.getenv("PRELOAD_EMBEDDINGS", "").lower() == "true":
+        get_embedding_service().embed("warmup")
+    yield
 
 
 app = FastAPI(
+    lifespan=lifespan,
     title="E-Learning AI Server",
     version="0.1.0",
     dependencies=[Depends(require_service_key)],
@@ -117,8 +121,6 @@ async def proctoring_websocket(websocket: WebSocket):
 
                     continue
 
-                print("Received JSON:", data)
-
                 message_type = data.get("type")
 
                 if message_type == "start_face_monitor":
@@ -146,6 +148,12 @@ async def proctoring_websocket(websocket: WebSocket):
                     continue
 
                 if message_type == "verify_face":
+                    if not Path(REFERENCE_IMAGE).is_file():
+                        await websocket.send_json({
+                            "type": "error",
+                            "message": "Face verification is not configured",
+                        })
+                        continue
                     if face_verifier is None:
                         print("Initializing Face Verifier...")
                         face_verifier = FaceVerifier()
@@ -214,11 +222,6 @@ async def proctoring_websocket(websocket: WebSocket):
                     print("Verifying face...")
 
                     result = face_verifier.verify_frame(frame)
-
-                    print(
-                        "Face verification result:",
-                        result,
-                    )
 
                     await websocket.send_json({
                         "type": "face_verification_result",
