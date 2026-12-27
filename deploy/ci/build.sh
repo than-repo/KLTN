@@ -43,10 +43,10 @@ case "$1" in
     docker exec -i py-service python - <deploy/local/ws-smoke.py
     ;;
   apis)
-    export PHASE2_TEST_KEY PHASE2_AI_KEY
-    PHASE2_TEST_KEY=$(openssl rand -hex 32)
-    PHASE2_AI_KEY=$(openssl rand -hex 32)
-    project="kltn-phase2-${GITHUB_RUN_ID:?}"
+    export TEST_JWT_SECRET TEST_AI_SERVICE_API_KEY
+    TEST_JWT_SECRET=$(openssl rand -hex 32)
+    TEST_AI_SERVICE_API_KEY=$(openssl rand -hex 32)
+    project="kltn-test-${GITHUB_RUN_ID:?}"
     dc() { docker compose -p "$project" -f deploy/compose.yml -f deploy/compose.local.yml "$@"; }
     trap 'dc down --volumes' EXIT
     dc up -d --wait mysql
