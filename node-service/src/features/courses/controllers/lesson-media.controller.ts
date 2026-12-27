@@ -181,7 +181,7 @@ export class LessonMediaContentController {
     private readonly media: LessonMediaService,
   ) {}
 
-  @Get(':id/preview')
+  @Get([':id/preview', ':id/preview/hls/:asset'])
   @Throttle({ default: { ttl: 60_000, limit: 180 } })
   @ApiOperation({
     summary: 'Read media from the first two lessons of a published course',
@@ -191,13 +191,14 @@ export class LessonMediaContentController {
   async preview(
     @Param('id', ParseUUIDPipe) id: string,
     @Res() response: Response,
+    @Param('asset') asset?: string,
   ): Promise<void> {
     response.setHeader('Cache-Control', 'private, no-store');
-    const content = await this.media.getPreview(id);
+    const content = await this.media.getPreview(id, asset);
     return this.sendContent(response, content);
   }
 
-  @Get(':id/content')
+  @Get([':id/content', ':id/content/hls/:asset'])
   @Throttle({ default: { ttl: 60_000, limit: 180 } })
   @ApiOperation({
     summary: 'Read authorized lesson media with HTTP byte ranges',
@@ -206,12 +207,13 @@ export class LessonMediaContentController {
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: Request,
     @Res() response: Response,
+    @Param('asset') asset?: string,
   ): Promise<void> {
     response.setHeader('Cache-Control', 'private, no-store');
     const principal = await this.auth.getSessionPrincipal(
       request.cookies?.refreshToken,
     );
-    const content = await this.media.getContent(id, principal);
+    const content = await this.media.getContent(id, principal, asset);
     return this.sendContent(response, content);
   }
 

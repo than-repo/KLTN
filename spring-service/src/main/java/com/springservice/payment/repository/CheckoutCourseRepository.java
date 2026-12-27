@@ -44,13 +44,14 @@ public class CheckoutCourseRepository {
                 .param("courseIds", courseIds).query((rs, row) -> mapPrice(rs)).list();
     }
 
-    public List<CoursePriceRow> findActiveOffers(int limit) {
+    public List<CoursePriceRow> findActiveOffers(int limit, int offset) {
         return jdbc.sql(PUBLISHED_PRICES + """
                  AND c.price >= 2 AND c.price = FLOOR(c.price)
                 HAVING discount_percent IS NOT NULL
                 ORDER BY discount_percent DESC, c.publishedAt DESC, c.id
-                LIMIT :limit
-                """).param("limit", limit).query((rs, row) -> mapPrice(rs)).list();
+                LIMIT :limit OFFSET :offset
+                """).param("limit", limit).param("offset", offset)
+                .query((rs, row) -> mapPrice(rs)).list();
     }
 
     private static CoursePriceRow mapPrice(ResultSet rs) throws SQLException {

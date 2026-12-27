@@ -12,6 +12,7 @@ import {
 import { formatVideoTime, LessonVideoControls } from "./lesson-video-controls";
 import { LessonVideoHeader } from "./lesson-video-frame";
 import { HlsQuality, isHlsSource } from "./hls-quality";
+import { useLessonStream } from "./use-lesson-stream";
 import styles from "./lesson-video.module.css";
 
 type PlaybackEvents = Pick<
@@ -39,11 +40,12 @@ export function LessonVideoPlayer({
   onPause,
   onSeeked,
   onTimeUpdate,
-  src,
+  src: original,
   title,
   videoRef,
 }: LessonVideoPlayerProps) {
   const frame = useRef<HTMLDivElement>(null);
+  const { src, pending, poster, privateMedia } = useLessonStream(original);
   const [duration, setDuration] = useState(0);
   const [position, setPosition] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -222,7 +224,8 @@ export function LessonVideoPlayer({
             playsInline
             preload="metadata"
             ref={videoRef}
-            src={isHlsSource(src) ? undefined : src}
+            poster={poster}
+            src={pending || isHlsSource(src) ? undefined : src}
             onResize={(event) => setResolution(event.currentTarget.videoHeight)}
           >
             Your browser does not support the video element.
@@ -273,7 +276,9 @@ export function LessonVideoPlayer({
           volume={sound.volume}
         />
       </div>
-      {isHlsSource(src) && <HlsQuality key={src} src={src} videoRef={videoRef} />}
+      {isHlsSource(src) && (
+        <HlsQuality key={src} src={src} videoRef={videoRef} authenticated={privateMedia} />
+      )}
       {playbackError && (
         <p className={styles.message} role="alert">
           {playbackError}

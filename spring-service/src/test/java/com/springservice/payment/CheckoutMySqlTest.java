@@ -454,6 +454,13 @@ class CheckoutMySqlTest {
                 .andExpect(jsonPath("$[0].courseId").value(secondCourseId))
                 .andExpect(jsonPath("$[0].salePrice").value(150000));
 
+        mvc.perform(get(OFFERS + "/featured").param("limit", "1").param("offset", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].courseId").value(courseId));
+        mvc.perform(get(OFFERS + "/featured").param("offset", "2"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get(OFFERS + "/featured").param("offset", "-1")).andExpect(status().isBadRequest());
+
         jdbc.sql("UPDATE courses SET isActive = FALSE WHERE id = ?").param(secondCourseId).update();
         mvc.perform(get(OFFERS + "/featured"))
                 .andExpect(status().isOk())

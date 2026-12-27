@@ -4,6 +4,7 @@ import {
   PayloadTooLargeException,
   UnsupportedMediaTypeException,
 } from '@nestjs/common';
+import { VideoQueue } from './video-queue';
 import { ConfigService } from '@nestjs/config';
 import {
   lstat,
@@ -49,9 +50,23 @@ export interface StagedLessonFile {
 @Injectable()
 export class LessonMediaStorage {
   private readonly root: string;
+  private readonly videos: VideoQueue;
 
   constructor(config: ConfigService) {
     this.root = lessonMediaRoot(config);
+    this.videos = new VideoQueue(this.root, config);
+  }
+
+  async onModuleInit() {
+    await this.videos.resume();
+  }
+
+  queueVideo(key: string) {
+    return this.videos.enqueue(key);
+  }
+
+  openVideoAsset(original: string, name: string) {
+    return this.videos.open(original, name);
   }
 
   async listLibraryVideos(): Promise<string[]> {
@@ -127,6 +142,7 @@ export class LessonMediaStorage {
     try {
       const { path } = await this.open(key);
       await this.removeStagedFile(path);
+      await this.videos.remove(key);
     } catch (error) {
       if (!(error instanceof NotFoundException)) throw error;
     }

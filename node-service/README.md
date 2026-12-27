@@ -1,3 +1,13 @@
+## Lesson video processing
+
+New MP4 uploads are processed after the lesson attachment succeeds. Docker includes FFmpeg and FFprobe. For local development, install both on PATH, put the binaries in `.tools/` inside `node-service`, or configure `FFMPEG_PATH` and `FFPROBE_PATH` with absolute executable paths. The build needs libx264 and AAC. No database migration is required.
+
+The API runs one conversion at a time. Use one API process per writable `LESSON_MEDIA_DIR` volume. Keep enough disk space for the original and all renditions. The worker writes to `hls/<id>.working`, then publishes `hls/<id>` by rename. Pending markers are retried at startup. Check the VideoQueue logs if only the original is available. Removing the upload also removes its HLS output. Existing MP4s, library links and WebM files are unchanged.
+
+Open the lesson again after processing to see the thumbnail and quality selector. The player checks `<original URL>/hls/master.m3u8` with HEAD. The playlist, relative segments and `thumbnail.jpg` use the same access checks as the original content or public preview. Keep this volume private and serve it through NestJS.
+
+To run the FFmpeg integration test, set `TEST_FFMPEG` to the absolute path to FFmpeg and run `node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand lesson-hls.spec lesson-preview.http.spec` from this directory.
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
