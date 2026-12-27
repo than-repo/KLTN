@@ -1,0 +1,67 @@
+x-runtime: &runtime
+  init: true
+  restart: unless-stopped
+  stop_grace_period: 30s
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  logging:
+    driver: local
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  node-service:
+    <<: *runtime
+    image: ${NODE_IMAGE:-elearning-node:phase2}
+    mem_limit: 512m
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      LESSON_MEDIA_DIR: /app/storage/lesson-media
+      PYTHON_EMBEDDING_URL: http://py-service:8000/embedding
+      PYTHON_BATCH_EMBEDDING_URL: http://py-service:8000/embeddings
+    volumes:
+      - lesson-media:/app/storage/lesson-media
+
+  spring-service:
+    <<: *runtime
+    image: ${SPRING_IMAGE:-elearning-spring:phase2}
+    mem_limit: 768m
+    environment:
+      SERVER_PORT: "8080"
+      SPRING_FLYWAY_ENABLED: "false"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none
+
+  py-service:
+    <<: *runtime
+    image: ${PYTHON_IMAGE:-elearning-python:phase2}
+    mem_limit: 1536m
+    environment:
+      PRELOAD_EMBEDDINGS: "true"
+    volumes:
+      - model-cache:/app/cache
+
+  prisma:
+    profiles: [migrate]
+    image: ${PRISMA_IMAGE:-elearning-migrate:phase2}
+    mem_limit: 512m
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  flyway:
+    profiles: [migrate]
+    image: ${SPRING_IMAGE:-elearning-spring:phase2}
+    mem_limit: 512m
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    entrypoint:
+      - java
+      - -Dloader.main=com.springservice.DatabaseMigration
+      - -cp
+      - app.jar
+      - org.springframework.boot.loader.launch.PropertiesLauncher
+
+volumes:
+  lesson-media:
+  model-cache:

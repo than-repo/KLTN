@@ -1,0 +1,107 @@
+# Disposable demo only. Never use this file for Azure.
+x-java-build: &java-build
+  context: ../spring-service
+
+x-jdbc: &jdbc
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/elearning_test?sslMode=REQUIRED&connectionTimeZone=UTC
+
+x-auth: &auth
+  JWT_SECRET: ${PHASE2_TEST_KEY:?Set a disposable test key}
+  JWT_ISSUER: local
+  JWT_AUDIENCE: local
+  JWT_ACCESS_EXPIRES_IN: 15m
+  REFRESH_TOKEN_EXPIRES_IN: 7d
+  REFRESH_TOKEN_MAX_AGE_MS: "604800000"
+  FRONTEND_URL: http://localhost:3001
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: elearning_test
+      MYSQL_USER: migration
+      MYSQL_PASSWORD: disposable-migration
+    volumes:
+      - test-db:/var/lib/mysql
+      - ./local/init.sql:/docker-entrypoint-initdb.d/10-app.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -u migration elearning_test -e 'SELECT 1'"]
+      interval: 4s
+      timeout: 5s
+      retries: 30
+
+  prisma:
+    build:
+      context: ../node-service
+      target: migrate
+    environment:
+      DATABASE_URL: mysql://migration:disposable-migration@mysql:3306/elearning_test
+    depends_on:
+      mysql: {condition: service_healthy}
+
+  flyway:
+    build: *java-build
+    environment:
+      <<: *jdbc
+      SPRING_DATASOURCE_USERNAME: migration
+      SPRING_DATASOURCE_PASSWORD: disposable-migration
+    depends_on:
+      mysql: {condition: service_healthy}
+
+  node-service:
+    build: ../node-service
+    ports: ["127.0.0.1:13100:3000"]
+    depends_on:
+      mysql: {condition: service_healthy}
+    environment:
+      <<: *auth
+      DATABASE_URL: mysql://runtime:disposable-runtime@mysql:3306/elearning_test
+      AI_SERVICE_API_KEY: ${PHASE2_AI_KEY:?Set a disposable AI key}
+      THROTTLE_TTL: "60000"
+      THROTTLE_LIMIT: "100"
+      PASSWORD_SALT_ROUNDS: "10"
+      GOOGLE_CLIENT_ID: local
+      GOOGLE_CLIENT_SECRET: local
+      GOOGLE_CALLBACK_URL: http://localhost:13100/api/v1/auth/google/callback
+      CLOUDINARY_CLOUD_NAME: local
+      CLOUDINARY_API_KEY: local
+      CLOUDINARY_API_SECRET: local
+      MAIL_HOST: mail.invalid
+      MAIL_PORT: "587"
+      MAIL_SECURE: "false"
+      MAIL_USER: local
+      MAIL_PASSWORD: local
+      MAIL_FROM_NAME: Local
+      MAIL_FROM_EMAIL: noreply@example.invalid
+      VNPAY_TMN_CODE: local
+      VNPAY_HASH_SECRET: local
+      VNPAY_PAYMENT_URL: https://payment.invalid
+      VNPAY_RETURN_URL: http://localhost:13100/api/v1/payments/vnpay/return
+
+  spring-service:
+    build: *java-build
+    ports: ["127.0.0.1:18080:8080"]
+    depends_on:
+      mysql: {condition: service_healthy}
+    environment:
+      <<: [*auth, *jdbc]
+      SPRING_DATASOURCE_USERNAME: runtime
+      SPRING_DATASOURCE_PASSWORD: disposable-runtime
+      SEPAY_MERCHANT_ID: local
+      SEPAY_MERCHANT_SECRET_KEY: local
+      SEPAY_IPN_SECRET_KEY: local
+      SEPAY_SUCCESS_URL: http://localhost:3001/success
+      SEPAY_ERROR_URL: http://localhost:3001/error
+      SEPAY_CANCEL_URL: http://localhost:3001/cancel
+      SEPAY_IPN_URL: http://localhost:18080/api/payments/sepay/ipn
+      SEPAY_CHECKOUT_URL: https://payment.invalid
+      SEPAY_API_BASE_URL: https://payment.invalid
+
+  py-service:
+    build: ../py-service
+    environment:
+      AI_SERVICE_API_KEY: ${PHASE2_AI_KEY:?Set a disposable AI key}
+
+volumes:
+  test-db:
