@@ -1,28 +1,29 @@
-name: Test and deploy e-learning
+name: Retire cancelled build 5118e7df
 on:
-  pull_request:
   push:
-    branches: [feature/docker-containerization, master]
-
+    branches: [feature/docker-containerization]
 permissions:
+  packages: write
   contents: read
-
 jobs:
-  verify:
-    name: Test and build (${{ matrix.group }})
+  cleanup:
+    if: github.actor_id == '150826643' && github.repository_id == '1378075641'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [apis, frontend, python]
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Test rollback paths
-        if: matrix.group == 'apis'
-        run: bash deploy/release/test-rollout.sh
-      - run: bash deploy/ci/build.sh "${{ matrix.group }}"
+      - name: Withdraw only the two original test packages
         env:
-          SITE_ORIGIN: https://${{ vars.ELEARNING_HOST }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          withdraw() {
+            local path="users/than-repo/packages/container/$1"
+            gh api "$path" | jq -e '.repository.id == 1378075641 and .version_count == 1 and .owner.id == 150826643'
+            gh api "$path/versions" | jq -e --argjson id "$2" '
+              length == 1 and .[0].id == $id and
+              .[0].metadata.container.tags == ["5118e7df1bc3ce9313d34e3fdff5dc4dab2e3d1d"]'
+            gh api --method DELETE "$path" --silent
+            echo "Removed $1"
+          }
+          withdraw kltn-frontend 1851745022
+          withdraw kltn-python 1851747046
