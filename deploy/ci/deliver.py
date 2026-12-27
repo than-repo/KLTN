@@ -40,7 +40,7 @@ def package(group, file):
 
 def deliver(group):
     path = Path(env["RUNNER_TEMP"]) / (group + ".bin")
-    if group == "activate":
+    if group in ("plan", "activate"):
         schema = [tree("node-service/prisma/migrations"), tree("spring-service/src/main/resources/db/migration")]
         path.write_text(json.dumps(schema))
     else:
@@ -56,9 +56,24 @@ def deliver(group):
         oidc = json.load(response)["value"]
     # Read the bearer header over stdin. Keep it out of command lines, logs and files.
     headers = f"Authorization: Bearer {oidc}\nX-Archive-SHA256: {digest}\n"
-    subprocess.run(curl + ["--max-time", "1100", "-H", "@-", "-X", "POST",
-                           "--upload-file", str(path), base + "/_release/" + group],
-                   input=headers.encode(), check=True)
+    response = subprocess.run(curl + ["--max-time", "1100", "-H", "@-", "-X", "POST",
+                                      "--upload-file", str(path), base + "/_release/" + group],
+                              input=headers.encode(), stdout=subprocess.PIPE)
+    message = response.stdout.decode().strip()
+    if response.returncode:
+        raise SystemExit(f"Release request failed ({response.returncode}): {message[:300]}")
+    print(message)
+    if group == "plan":
+        if message not in ("production", "production-migrations"):
+            raise SystemExit("Invalid release plan")
+        with open(env["GITHUB_OUTPUT"], "a") as output:
+            print(f"target={message}", file=output)
+        with open(env["GITHUB_STEP_SUMMARY"], "a") as summary:
+            print(f"### Release to {message}\nCommit `{env['GITHUB_SHA']}`\n", file=summary)
+            for name, revision in zip(("Prisma", "Flyway"), schema):
+                print(f"- {name} tree `{revision}`", file=summary)
+            if message == "production-migrations":
+                print("\nReview pending SQL and compatibility with the running app before approving.", file=summary)
     if group == "activate":
         for route in ["/auth", "/node/api/health", "/spring/api/health", "/node/api/v1/courses/public"]:
             subprocess.run(curl + ["--max-time", "20", "-o", "/dev/null", base + route], check=True)

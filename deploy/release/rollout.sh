@@ -28,11 +28,16 @@ activate() {
 api "$candidate" --profile migrate config -q
 web "$candidate" config -q
 if [[ "$revision" != rollback ]]; then
-  # Verify the staged images before touching live containers. Never run migrations.
+  # Verify every staged image before granting migration access.
   while IFS='=' read -r name image; do
     actual=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")
     [[ "$actual" == "$revision" ]] || exit 1
   done < "$candidate"
+fi
+
+if [[ $# != 2 ]]; then
+  [[ $# == 4 && $revision != rollback ]] || exit 1
+  bash release/migrate.sh "$@" || exit 4
 fi
 
 cp "$candidate" release/next.env

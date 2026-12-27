@@ -5,7 +5,7 @@
 1. Start a branch from the latest `master`. Test the change locally, push the branch and open a pull request targeting `master`. Describe any migration, configuration or VM changes for the reviewer.
 2. Wait for the three [GitHub Actions checks](../.github/workflows/elearning.yml). Pull requests only build and test. Resolve failures on the same branch.
 3. Have the **repository owner** merge the approved PR. Only pushes to `master` by the owner trigger production delivery, including direct pushes. A teammate's merge can update `master` without updating the site.
-4. Follow the [Actions run](https://github.com/than-repo/KLTN/actions/workflows/elearning.yml) through the deploy job. Verify the changed feature on [the production site](https://elearning.homeip.vn/) after deployment succeeds.
+4. Follow the [Actions run](https://github.com/than-repo/KLTN/actions/workflows/elearning.yml). If the deploy job waits for `production-migrations`, follow [Database changes](#database-changes). Verify the changed feature on [the production site](https://elearning.homeip.vn/) after deployment succeeds.
 
 ### What runs in CI
 
@@ -39,14 +39,25 @@ The rootless deployment account runs Compose in `/srv/elearning`. GitHub Actions
 
 ### Database changes
 
-Production migrations are manual. If either migration directory changes, the receiver blocks activation until the operator approves the new migration trees. Re-running a blocked deployment without review will fail again.
+After all images arrive, the `plan` job compares the Prisma and Flyway directory IDs with the last approved pair on the VM. This detects pending changes across multiple merges. The comparison covers versioned files only. It cannot detect manual edits to the live database.
 
-1. Review both sets of migrations, compatibility with the current release and rollback options. Back up the database, pause conflicting writes and verify the staged migration images match the reviewed commit.
-2. Use the reviewed image references for the Prisma and Spring images. Run the `prisma` job first, then `flyway`, under the `migrate` profile. Stop on any failure. Never run both concurrently or use `migrate dev`, `reset` or `db push` on production.
-3. Verify migration histories and data before updating `release/approved-schema` with the reviewed Git tree IDs in [delivery order](ci/deliver.py). Re-run all jobs for the current `master` release.
+- **Unchanged** releases use the `production` environment and deploy automatically.
+- **Changed** releases wait for the owner in `production-migrations`. Open the run summary, check the commit and review all pending SQL in [Prisma](../node-service/prisma/migrations) and [Flyway](../spring-service/src/main/resources/db/migration). Use **Review deployments**, select **production-migrations**, then **Approve and deploy** or reject the release.
+
+Use new migration files for changes. Only approve migrations compatible with both the running and previous application versions. The site can still receive writes during the backup and migration. Schedule maintenance separately for incompatible changes or backfills requiring a write pause.
+
+The receiver checks the signed GitHub environment, reviewer policy, current branch head, migration trees and staged image revisions. Under the rollout lock, [migrate.sh](release/migrate.sh) checks the database targets, takes a private InnoDB snapshot with `mysqldump`, verifies its compression, table count, migration histories and checksum, then runs only changed jobs from the staged images. Prisma runs first when both change. On success it checks migration histories and atomically replaces `release/approved-schema` before starting the new containers.
+
+#### Operator prerequisites
+
+- Restrict both environments to the `master` branch. Configure `production-migrations` with the repository owner as the only required reviewer. Allow the owner to review their own pushes and disable administrator bypass. The VM must be able to read the public repository's Git trees and environment rules through the GitHub API.
+- Install `receiver.py`, `rollout.sh` and `migrate.sh` together in `/srv/elearning/release` before enabling the new workflow. Restart the deployment user's `elearning-release.service`. Keep `images.env`, `release/approved-schema`, the deployment state and secrets intact.
+- The deploy user needs the MySQL 8 client, gzip, Python, Docker Compose and private access to `secrets/mysql-app.cnf`. Keep `backups/` owner-only. Backups and private migration logs remain on the VM in timestamped directories. Monitor free space and retain separate off-VM recovery copies. The logical backup covers application tables, including both migration histories. It does not back up media or server accounts.
 
 ### Recovery
 
+- A failed backup blocks migrations. Verify disk space and the database client settings before retrying. A backup ending in `.partial` is incomplete.
+- If `release/migration-incomplete` exists, deployment stops. Its contents point to the backup directory. Check the private job logs, both migration histories and actual tables before retrying. MySQL can partially commit DDL. Have the operator resolve the partial migration and verify data before clearing the marker. Never edit the approved IDs just to unblock a release.
 - For a transient failure, re-run **all jobs** on the current eligible `master` commit. Mixing artifacts from different attempts prevents activation.
 - If container startup or the internal HTTPS checks fail, the rollout script attempts to restore the previous images. Check the job result and the release service journal to confirm recovery.
 - If only the external checks fail, the new release may already be live. Check `images.env`, the running containers and public routes before retrying. Preserve `release/previous.env` for rollback. Restoring images does not restore database rows, secrets or volumes.
