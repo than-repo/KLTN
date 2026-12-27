@@ -6,9 +6,9 @@ import path from 'path';
 // Load to specific .development.env file
 const envFilePath = path.resolve(process.cwd(), '.development.env');
 
-config({
-  path: envFilePath,
-});
+if (process.env.NODE_ENV !== 'production') {
+  config({ path: envFilePath });
+}
 
 export default defineConfig({
   // schema: 'prisma/schema.prisma',

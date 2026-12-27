@@ -15,7 +15,7 @@ export class PrismaService
   constructor(private readonly ConfigService: ConfigService) {
     const databaseUrl = ConfigService.get<string>('DATABASE_URL');
     if (!databaseUrl) {
-      throw new Error('DATABASE_URL is missing in .development.env');
+      throw new Error('DATABASE_URL is required');
     }
 
     const url = new URL(databaseUrl);
@@ -31,8 +31,8 @@ export class PrismaService
     const adapter = new PrismaMariaDb({
       host: url.hostname,
       port: url.port ? parseInt(url.port, 10) : 3306,
-      user: url.username,
-      password: url.password,
+      user: decodeURIComponent(url.username),
+      password: decodeURIComponent(url.password),
       database: url.pathname.slice(1),
       connectionLimit: 10,
       ssl,
