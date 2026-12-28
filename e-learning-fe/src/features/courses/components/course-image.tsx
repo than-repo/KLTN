@@ -5,13 +5,13 @@ import { useState } from "react";
 import { BookOpen } from "lucide-react";
 
 import type { PublicCourse } from "../types/course";
-import { canUseNextImage, getCourseImageSource } from "../utils/course-data";
+import {
+  canUseNextImage,
+  DEFAULT_COURSE_THUMBNAIL,
+} from "../utils/course-data";
 
 type CourseImageProps = {
-  course: Pick<
-    PublicCourse,
-    "categories" | "shortDescription" | "thumbnailUrl" | "title"
-  >;
+  course: Pick<PublicCourse, "shortDescription" | "thumbnailUrl" | "title">;
   compact?: boolean;
   uploadedOnly?: boolean;
 };
@@ -24,7 +24,10 @@ const bundledIllustrations = new Set([
   "nextjs.png",
 ]);
 
-function getUploadedThumbnail(value?: string | null) {
+function getThumbnailSource(
+  value: string | null | undefined,
+  uploadedOnly: boolean,
+) {
   const source = value?.trim();
   if (!source) return null;
 
@@ -35,7 +38,8 @@ function getUploadedThumbnail(value?: string | null) {
       .split("/")
       .at(-1)
       ?.toLowerCase();
-    if (filename && bundledIllustrations.has(filename)) return null;
+    if (uploadedOnly && filename && bundledIllustrations.has(filename))
+      return null;
     if (source.startsWith("/") && !source.startsWith("//")) {
       return url.pathname + url.search;
     }
@@ -50,11 +54,7 @@ export function CourseImage({
   compact = false,
   uploadedOnly = false,
 }: CourseImageProps) {
-  const imageSource = uploadedOnly
-    ? getUploadedThumbnail(course.thumbnailUrl)
-    : compact
-      ? course.thumbnailUrl?.trim() || null
-      : getCourseImageSource(course);
+  const imageSource = getThumbnailSource(course.thumbnailUrl, uploadedOnly);
 
   return (
     <CourseThumbnail
@@ -81,11 +81,7 @@ function CourseThumbnail({
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">(
     "loading",
   );
-  const optimized =
-    source &&
-    canUseNextImage(source) &&
-    !(uploadedOnly && source.startsWith("/") && source.includes("?"));
-  const showPlaceholder = !source || status !== "loaded";
+  const useDefault = !source || status === "failed";
   const imageSizing = uploadedOnly
     ? { width: 800, height: 480 }
     : {
@@ -96,11 +92,8 @@ function CourseThumbnail({
   return (
     <div
       className={`course-card__cover relative w-full overflow-hidden bg-muted ${compact ? "h-28 sm:h-36" : "aspect-video"}`}
-      data-cover-fallback={
-        uploadedOnly && (!source || status === "failed") ? "" : undefined
-      }
     >
-      {showPlaceholder ? (
+      {!useDefault && status === "loading" ? (
         <div
           aria-hidden="true"
           className="course-card__cover-fallback absolute inset-0 grid place-items-center text-muted-foreground"
@@ -108,7 +101,15 @@ function CourseThumbnail({
           <BookOpen size={32} strokeWidth={1.5} />
         </div>
       ) : null}
-      {!source || status === "failed" ? null : optimized ? (
+      {useDefault ? (
+        <Image
+          alt=""
+          className="object-cover"
+          fill
+          src={DEFAULT_COURSE_THUMBNAIL}
+          unoptimized
+        />
+      ) : canUseNextImage(source) ? (
         <Image
           {...imageSizing}
           alt={title}

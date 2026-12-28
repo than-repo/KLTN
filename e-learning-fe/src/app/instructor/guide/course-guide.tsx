@@ -13,7 +13,7 @@ const steps = [
       "Select Create course. Give your course a title that names the project and the technology. In Short description, tell students what they’ll be able to build by the end.",
       "Use Description to explain who the course is for, what software to install and what students should already know. For this project, list Node.js, a code editor and basic JavaScript.",
       "Choose a level and language, then select a category inside a parent group. Enter a price in VND or leave the price blank for a free course.",
-      "Choose a thumbnail and adjust the crop so the title stays readable. Select Create draft course. In Settings, check the saved details before moving on to Curriculum.",
+      "Keep the default thumbnail or upload and crop your own. Select Create draft course. In Settings, check the saved details before moving on to Curriculum.",
     ],
     example:
       "Name your course “Build a REST API with Node.js”. Tell students they’ll build a task manager with Express, validate JSON and return HTTP status codes.",

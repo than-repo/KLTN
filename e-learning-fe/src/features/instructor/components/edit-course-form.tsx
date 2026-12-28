@@ -8,6 +8,7 @@ import { ImageCropDialog } from "@/components/shared/image-crop-dialog";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getPublicCategoryTree } from "@/features/courses/api/course-api";
+import { CourseImage } from "@/features/courses/components/course-image";
 
 import {
   deleteInstructorDraftCourse,
@@ -200,10 +201,6 @@ export function EditCourseForm() {
 
     if (!language) {
       return "Please choose a language.";
-    }
-
-    if (!cover && !course?.thumbnailUrl?.trim()) {
-      return "Choose a course cover image before saving course settings.";
     }
 
     if (priceNumber !== undefined && priceNumber < 0) {
@@ -617,20 +614,16 @@ export function EditCourseForm() {
             Course card preview
           </h2>
           <div className="mt-3 overflow-hidden rounded-lg border border-border">
-            <div className="grid aspect-video place-items-center overflow-hidden bg-muted text-sm text-muted-foreground">
-              {cover || course.thumbnailUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  alt={
-                    cover ? "Unsaved course thumbnail" : `${course.title} cover`
-                  }
-                  className="h-full w-full object-cover"
-                  src={cover?.previewUrl ?? course.thumbnailUrl ?? undefined}
-                />
-              ) : (
-                "No cover uploaded"
-              )}
-            </div>
+            {cover ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                alt="Unsaved course thumbnail"
+                className="aspect-video w-full object-cover"
+                src={cover.previewUrl}
+              />
+            ) : (
+              <CourseImage course={course} uploadedOnly />
+            )}
 
             <div className="p-4">
               <div className="mb-2 flex flex-wrap gap-2">
@@ -665,7 +658,9 @@ export function EditCourseForm() {
             onClick={() => coverInputRef.current?.click()}
             type="button"
           >
-            {cover || course.thumbnailUrl ? "Replace cover" : "Choose cover"}
+            {cover || course.thumbnailUrl?.trim()
+              ? "Replace cover"
+              : "Choose cover"}
           </button>
           <input
             accept="image/*"
@@ -691,10 +686,10 @@ export function EditCourseForm() {
                 Discard new cover
               </button>
             </div>
-          ) : !course.thumbnailUrl ? (
+          ) : !course.thumbnailUrl?.trim() ? (
             <p className="mt-2 text-sm text-muted-foreground">
-              Choose a cover before saving. Use a 16:9 image for the course
-              card.
+              This course uses the default cover. You can upload a 16:9 image to
+              replace it.
             </p>
           ) : null}
         </section>

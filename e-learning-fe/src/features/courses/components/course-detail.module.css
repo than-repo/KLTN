@@ -241,10 +241,6 @@
   background: #dceee5;
 }
 
-.enrollment [data-cover-fallback] {
-  display: none;
-}
-
 .enrollmentBody {
   display: grid;
   gap: 12px;

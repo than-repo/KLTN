@@ -3,7 +3,6 @@ import type {
   CategoryTreeNode,
   CourseLevel,
   CourseSortField,
-  PublicCourse,
   PublicCourseQuery,
   SortDirection,
 } from "../types/course";
@@ -147,49 +146,17 @@ export function flattenCategoryGroups(
   return groups.flatMap((group) => group.options);
 }
 
-export function getCourseImageSource(
-  course: Pick<PublicCourse, "categories" | "shortDescription" | "thumbnailUrl" | "title">,
-) {
-  if (course.thumbnailUrl?.trim()) {
-    return course.thumbnailUrl.trim();
-  }
-
-  const searchableText = [
-    course.title,
-    course.shortDescription,
-    ...(course.categories?.map((category) => category.name) ?? []),
-  ]
-    .join(" ")
-    .toLowerCase();
-
-  if (
-    searchableText.includes("nestjs") ||
-    searchableText.includes("backend") ||
-    searchableText.includes("api")
-  ) {
-    return "/images/nestjs.png";
-  }
-
-  if (
-    searchableText.includes("nextjs") ||
-    searchableText.includes("frontend") ||
-    searchableText.includes("react")
-  ) {
-    return "/images/nextjs.png";
-  }
-
-  return "/images/AI.png";
-}
+export const DEFAULT_COURSE_THUMBNAIL = "/images/course-default.webp";
 
 export function canUseNextImage(source: string) {
   if (source.startsWith("/")) {
-    return true;
+    return !source.includes("?");
   }
 
   try {
     const url = new URL(source);
 
-    return url.hostname === "res.cloudinary.com";
+    return url.protocol === "https:" && url.hostname === "res.cloudinary.com";
   } catch {
     return false;
   }

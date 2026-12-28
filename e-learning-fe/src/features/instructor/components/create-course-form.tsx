@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ImageCropDialog } from "@/components/shared/image-crop-dialog";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { getPublicCategoryTree } from "@/features/courses/api/course-api";
+import { DEFAULT_COURSE_THUMBNAIL } from "@/features/courses/utils/course-data";
 
 import {
   createInstructorCourse,
@@ -64,7 +65,8 @@ export function CreateCourseForm() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [imageToCrop, setImageToCrop] = useState<File | null>(null);
-  const { cover, selectCover, resolveCoverUrl } = useCourseCoverDraft();
+  const { cover, selectCover, clearCover, resolveCoverUrl } =
+    useCourseCoverDraft();
   const thumbnailInput = useRef<HTMLInputElement>(null);
   const draftId = useRef<string | null>(null);
   const submitting = useRef(false);
@@ -116,13 +118,6 @@ export function CreateCourseForm() {
 
     if (submitting.current) return;
 
-    if (!cover) {
-      setErrorMessage(
-        "Choose and crop a course thumbnail before creating the draft.",
-      );
-      return;
-    }
-
     if (!categoryId) {
       setErrorMessage("Please choose a category.");
       return;
@@ -164,6 +159,7 @@ export function CreateCourseForm() {
         shortDescription: shortDescription.trim(),
         title: title.trim(),
       };
+      const retryingDraft = Boolean(draftId.current);
       if (!draftId.current) {
         const createdCourse = await createInstructorCourse(
           payload,
@@ -172,12 +168,14 @@ export function CreateCourseForm() {
         draftId.current = createdCourse.id;
       }
       const id = draftId.current;
-      const thumbnailUrl = await resolveCoverUrl(id, accessToken);
-      await updateInstructorCourse(
-        id,
-        { ...payload, thumbnailUrl },
-        accessToken,
-      );
+      if (cover || retryingDraft) {
+        const thumbnailUrl = await resolveCoverUrl(id, accessToken);
+        await updateInstructorCourse(
+          id,
+          { ...payload, thumbnailUrl },
+          accessToken,
+        );
+      }
 
       router.push(`/instructor/courses/${id}/edit`);
       completed = true;
@@ -330,7 +328,7 @@ export function CreateCourseForm() {
 
         <div className="grid justify-items-start gap-2">
           <p className="text-sm font-medium" id="create-thumbnail-label">
-            Course thumbnail (required)
+            Course thumbnail (optional)
           </p>
           <input
             accept="image/jpeg,image/png,image/webp"
@@ -355,19 +353,33 @@ export function CreateCourseForm() {
             {cover ? "Replace thumbnail" : "Choose thumbnail"}
           </button>
         </div>
-        {cover && (
-          <figure className="w-full max-w-sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              alt="Unsaved course thumbnail"
-              className="aspect-video w-full rounded-md object-cover"
-              src={cover.previewUrl}
-            />
-            <figcaption className="mt-1 text-sm text-muted-foreground">
-              The image will upload when you create the draft.
-            </figcaption>
-          </figure>
-        )}
+        <figure className="w-full max-w-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            alt={
+              cover ? "Unsaved course thumbnail" : "Default course thumbnail"
+            }
+            className="aspect-video w-full rounded-md object-cover"
+            src={cover?.previewUrl ?? DEFAULT_COURSE_THUMBNAIL}
+          />
+          <figcaption className="mt-1 text-sm text-muted-foreground">
+            {cover ? (
+              <>
+                The image will upload when you create the draft.{" "}
+                <button
+                  className="text-primary underline"
+                  disabled={loading}
+                  onClick={clearCover}
+                  type="button"
+                >
+                  Use default thumbnail
+                </button>
+              </>
+            ) : (
+              "Your course will use this default thumbnail unless you upload one."
+            )}
+          </figcaption>
+        </figure>
         <div className={`${styles.actions} border-t border-border pt-4`}>
           <button
             className={styles.secondary}
