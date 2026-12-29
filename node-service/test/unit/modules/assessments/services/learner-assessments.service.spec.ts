@@ -338,9 +338,9 @@ describe('LearnerAssessmentsService', () => {
         findAllQuestions: jest.fn(),
         createAttempt: jest
           .fn()
-          .mockImplementation(async (_data, assertCanInsert) => {
+          .mockImplementation((_data: unknown, assertCanInsert: () => void) => {
             assertCanInsert();
-            return makeSummary({ startedAt: now });
+            return Promise.resolve(makeSummary({ startedAt: now }));
           }),
       };
       attemptRepo.withCreateOrResumeSession.mockImplementation(
@@ -586,20 +586,20 @@ describe('LearnerAssessmentsService', () => {
       const ctx = makeSaveContext();
       attemptRepo.findSaveAnswerContext.mockResolvedValue(ctx);
       attemptRepo.upsertAttemptAnswer.mockImplementation(
-        async (params, assertAllowed) => {
+        (params, assertAllowed) => {
           const writeCtx: AttemptWriteContext = {
             startedAt: ctx.startedAt,
             assessment: ctx.assessment,
           };
           assertAllowed(writeCtx, prevSavedAt);
-          return {
-            kind: 'SAVED',
+          return Promise.resolve({
+            kind: 'SAVED' as const,
             answer: {
               ...params,
               createdAt: prevSavedAt,
               updatedAt: now,
             },
-          };
+          });
         },
       );
 
@@ -629,12 +629,12 @@ describe('LearnerAssessmentsService', () => {
       const ctx = makeSaveContext();
       attemptRepo.findSaveAnswerContext.mockResolvedValue(ctx);
       attemptRepo.upsertAttemptAnswer.mockImplementation(
-        async (_params, assertAllowed) => {
+        (_params, assertAllowed) => {
           assertAllowed(
             { startedAt: ctx.startedAt, assessment: ctx.assessment },
             prevSavedAt,
           );
-          return { kind: 'ATTEMPT_NOT_IN_PROGRESS' };
+          return Promise.resolve({ kind: 'ATTEMPT_NOT_IN_PROGRESS' as const });
         },
       );
 
@@ -764,6 +764,7 @@ describe('LearnerAssessmentsService', () => {
     it('submits quiz and returns FULL_REVIEW answers and canRetake=true', async () => {
       attemptRepo.countLearnerAttempts.mockResolvedValue(1);
       finalizationService.submitQuiz.mockResolvedValue({
+        certificateAwarded: false,
         snapshot: {
           id: attemptId,
           assessmentId,
@@ -777,6 +778,7 @@ describe('LearnerAssessmentsService', () => {
           submittedAt: null,
           projectSubmission: null,
           assessment: {
+            isCertificateQuiz: false,
             id: assessmentId,
             courseId,
             title: 'Module 1 Quiz',
@@ -999,12 +1001,12 @@ describe('LearnerAssessmentsService', () => {
       const attempt = makeProjectAttempt();
       attemptRepo.findProjectAttemptForSubmit.mockResolvedValue(attempt);
       attemptRepo.submitProjectTransaction.mockImplementation(
-        async (data, assertAllowed) => {
+        (data, assertAllowed) => {
           assertAllowed({
             startedAt: attempt.startedAt,
             assessment: attempt.assessment,
           });
-          return {
+          return Promise.resolve({
             id: 'sub-1',
             attemptId: data.attemptId,
             status: ProjectSubmissionStatus.SUBMITTED,
@@ -1016,7 +1018,7 @@ describe('LearnerAssessmentsService', () => {
             feedback: null,
             submittedAt: data.submittedAt,
             gradedAt: null,
-          };
+          });
         },
       );
 

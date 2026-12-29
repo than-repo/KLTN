@@ -114,6 +114,7 @@ describe('AssessmentQuestionsService', () => {
 
   beforeEach(() => {
     assessmentRepo = {
+      updateBlueprint: jest.fn(),
       createDraftAssessment: jest.fn(),
       getNextOrder: jest.fn(),
       findAssessmentById: jest.fn().mockResolvedValue(baseAssessment),
@@ -126,20 +127,14 @@ describe('AssessmentQuestionsService', () => {
     };
 
     questionRepo = {
-      createQuestion: jest
-        .fn()
-        .mockResolvedValue(baseQuestion),
+      createQuestion: jest.fn().mockResolvedValue(baseQuestion),
       getNextOrder: jest.fn().mockResolvedValue(0),
       findQuestionById: jest.fn().mockResolvedValue(baseQuestion),
       findMany: jest.fn().mockResolvedValue([baseQuestion]),
       count: jest.fn(),
-      updateQuestion: jest
-        .fn()
-        .mockResolvedValue(baseQuestion),
+      updateQuestion: jest.fn().mockResolvedValue(baseQuestion),
       softDeleteQuestion: jest.fn().mockResolvedValue(true),
       countActiveQuestions: jest.fn().mockResolvedValue(0),
-      sumActiveQuestionPoints: jest.fn(),
-      syncAssessmentTotalPointsTx: jest.fn(),
       countSkill: jest.fn().mockResolvedValue(1),
     };
 
@@ -180,9 +175,7 @@ describe('AssessmentQuestionsService', () => {
       expect(
         accessService.ensureInstructorCanManageAssessment,
       ).toHaveBeenCalledWith(instructorId, courseId, assessmentId);
-      expect(
-        questionRepo.createQuestion,
-      ).toHaveBeenCalledWith({
+      expect(questionRepo.createQuestion).toHaveBeenCalledWith({
         assessmentId,
         questionText: 'What is unknown in TypeScript?',
         type: AssessmentQuestionType.MULTIPLE_CHOICE,
@@ -216,9 +209,7 @@ describe('AssessmentQuestionsService', () => {
       expect(questionRepo.countActiveQuestions).toHaveBeenCalledWith(
         assessmentId,
       );
-      expect(
-        questionRepo.createQuestion,
-      ).toHaveBeenCalledWith(
+      expect(questionRepo.createQuestion).toHaveBeenCalledWith(
         expect.objectContaining({
           type: AssessmentQuestionType.PROJECT,
           points: 100,
@@ -235,9 +226,7 @@ describe('AssessmentQuestionsService', () => {
           skillIds: ['foreign-skill-id'],
         }),
       ).rejects.toThrow(new BadRequestException('Invalid skill ids'));
-      expect(
-        questionRepo.createQuestion,
-      ).not.toHaveBeenCalled();
+      expect(questionRepo.createQuestion).not.toHaveBeenCalled();
     });
 
     it('throws NotFoundException when assessment does not exist', async () => {
@@ -347,14 +336,16 @@ describe('AssessmentQuestionsService', () => {
       expect(
         accessService.ensureInstructorCanManageQuestion,
       ).toHaveBeenCalledWith(instructorId, courseId, assessmentId, questionId);
-      expect(
-        questionRepo.updateQuestion,
-      ).toHaveBeenCalledWith(questionId, assessmentId, {
-        questionText: 'Updated question',
-        explanation: 'Updated explanation',
-        points: 10,
-        skillIds: [skillId],
-      });
+      expect(questionRepo.updateQuestion).toHaveBeenCalledWith(
+        questionId,
+        assessmentId,
+        {
+          questionText: 'Updated question',
+          explanation: 'Updated explanation',
+          points: 10,
+          skillIds: [skillId],
+        },
+      );
       expect(result.id).toBe(questionId);
     });
 
@@ -367,9 +358,7 @@ describe('AssessmentQuestionsService', () => {
         { points: 8 },
       );
 
-      expect(
-        questionRepo.updateQuestion,
-      ).toHaveBeenCalledWith(
+      expect(questionRepo.updateQuestion).toHaveBeenCalledWith(
         questionId,
         assessmentId,
         expect.objectContaining({ skillIds: undefined }),
@@ -480,9 +469,10 @@ describe('AssessmentQuestionsService', () => {
         ),
       ).resolves.toEqual({ deleted: true });
 
-      expect(
-        questionRepo.softDeleteQuestion,
-      ).toHaveBeenCalledWith(assessmentId, questionId);
+      expect(questionRepo.softDeleteQuestion).toHaveBeenCalledWith(
+        assessmentId,
+        questionId,
+      );
     });
 
     it('throws NotFoundException when question, assessment, or delete result is missing', async () => {
@@ -506,9 +496,7 @@ describe('AssessmentQuestionsService', () => {
         ),
       ).rejects.toThrow(new NotFoundException('Assessment not found'));
 
-      questionRepo.softDeleteQuestion.mockResolvedValueOnce(
-        false,
-      );
+      questionRepo.softDeleteQuestion.mockResolvedValueOnce(false);
       await expect(
         service.softDeleteQuestion(
           instructorId,

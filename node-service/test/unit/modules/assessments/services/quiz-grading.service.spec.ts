@@ -39,6 +39,7 @@ describe('AttemptFinalizationService quiz grading', () => {
       submittedAt: null,
       projectSubmission: null,
       assessment: {
+        isCertificateQuiz: false,
         id: 'assessment-1',
         courseId: 'course-1',
         title: 'Comprehensive Quiz',

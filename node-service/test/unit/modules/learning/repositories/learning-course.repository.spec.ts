@@ -82,8 +82,8 @@ describe('LearningCourseRepository', () => {
             isActive: true,
             deletedAt: null,
           },
-        }),
-      }),
+        }) as unknown,
+      }) as unknown,
     });
   });
 });

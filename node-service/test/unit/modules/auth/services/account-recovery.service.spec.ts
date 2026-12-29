@@ -1,3 +1,4 @@
+import { JwtService } from '@nestjs/jwt';
 jest.mock(
   'generated/prisma/enums',
   () => ({
@@ -53,7 +54,10 @@ type AuthRepositoryMock = jest.Mocked<
   >
 >;
 
-type ConfigServiceMock = jest.Mocked<Pick<ConfigService, 'get' | 'getOrThrow'>>;
+type ConfigServiceMock = {
+  get(key: string): string | undefined;
+  getOrThrow(key: string): string;
+};
 type MailerServiceMock = jest.Mocked<
   Pick<MailerService, 'sendPasswordResetEmail'>
 >;
@@ -103,6 +107,7 @@ describe('AccountRecoveryService', () => {
       authRepository as unknown as AuthRepository,
       configService as unknown as ConfigService,
       mailerService as unknown as MailerService,
+      new JwtService(),
     );
   });
 

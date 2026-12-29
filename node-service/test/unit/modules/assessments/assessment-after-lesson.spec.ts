@@ -68,6 +68,9 @@ const courseId = '70fa49c0-c4c3-4a35-9ce2-4bfc33a35976';
 const assessmentId = 'cd47f6ae-b53f-47f1-9d44-e9c8107bf307';
 const now = new Date('2026-11-13T00:00:00Z');
 const storedAssessment: Prisma.AssessmentModel = {
+  easyQuestionCount: null,
+  mediumQuestionCount: null,
+  hardQuestionCount: null,
   id: assessmentId,
   courseId,
   afterLessonId: lessonId,
@@ -109,7 +112,7 @@ describe('Certificate quiz request validation', () => {
     '%p',
     (metatype) => {
       it.each([undefined, true, false])('accepts %p', async (flag) => {
-        const dto = await pipe.transform(
+        const dto: unknown = await pipe.transform(
           {
             title: 'Assessment',
             type: AssessmentType.QUIZ,
@@ -190,6 +193,7 @@ function createServiceRepositories(assessment: Assessment) {
       withPublishSession: jest.fn() as jest.MockedFunction<
         IAssessmentRepository['withPublishSession']
       >,
+      updateBlueprint: jest.fn(),
       createDraftAssessment: jest.fn().mockResolvedValue(assessment),
       getNextOrder: jest.fn().mockResolvedValue(0),
       findAssessmentById: jest.fn().mockResolvedValue(assessment),
@@ -507,8 +511,8 @@ describe('Assessment lesson placement services', () => {
           ...publishRecord,
           afterLessonId: otherLessonId,
         });
-        accessRepository.existsActiveLessonInCourse.mockImplementation(
-          async (id) => id !== otherLessonId,
+        accessRepository.existsActiveLessonInCourse.mockImplementation((id) =>
+          Promise.resolve(id !== otherLessonId),
         );
       }
       const write =
@@ -748,7 +752,10 @@ describe('Assessment lesson persistence', () => {
         typeof DetailedAssessmentRepository
       >[0],
     );
-    const detail = await repository.findDetailedAssessment(assessmentId);
+    const detail = await repository.findDetailedAssessment(
+      assessmentId,
+      courseId,
+    );
     const response = plainToInstance(DetailedAssessmentDto, detail, {
       excludeExtraneousValues: true,
     });

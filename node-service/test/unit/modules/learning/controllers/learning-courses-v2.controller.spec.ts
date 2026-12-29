@@ -172,6 +172,7 @@ describe('LearnerCoursesV2Controller', () => {
       description: null,
       lessonIndex: 0,
       files: [],
+      skills: [],
     };
     learningCoursesV2Service.getLessonDetail.mockResolvedValue(response);
 

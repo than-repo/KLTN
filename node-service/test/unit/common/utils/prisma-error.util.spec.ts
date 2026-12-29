@@ -1,35 +1,3 @@
-jest.mock(
-  'generated/prisma/client',
-  () => {
-    class PrismaClientKnownRequestError extends Error {
-      code: string;
-      clientVersion: string;
-      meta?: Record<string, unknown>;
-
-      constructor(
-        message: string,
-        options: {
-          code: string;
-          clientVersion: string;
-          meta?: Record<string, unknown>;
-        },
-      ) {
-        super(message);
-        this.code = options.code;
-        this.clientVersion = options.clientVersion;
-        this.meta = options.meta;
-      }
-    }
-
-    return {
-      Prisma: {
-        PrismaClientKnownRequestError,
-      },
-    };
-  },
-  { virtual: true },
-);
-
 import {
   BadRequestException,
   ConflictException,
