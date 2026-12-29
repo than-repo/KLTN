@@ -1,4 +1,5 @@
 // @ts-check
+import jest from 'eslint-plugin-jest';
 import eslint from '@eslint/js';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import globals from 'globals';
@@ -52,6 +53,15 @@ export default tseslint.config(
       ],
 
       'prettier/prettier': ['error', { endOfLine: 'auto' }],
+    },
+  },
+  {
+    files: ['test/**/*.ts'],
+    plugins: { jest },
+    rules: {
+      // The Jest-aware rule allows method references in expect(mock.method).
+      '@typescript-eslint/unbound-method': 'off',
+      'jest/unbound-method': 'error',
     },
   },
 );

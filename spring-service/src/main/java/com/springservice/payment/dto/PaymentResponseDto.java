@@ -2,9 +2,7 @@ package com.springservice.payment.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDateTime;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.springservice.payment.entity.PaymentMethod;
@@ -55,10 +53,8 @@ public class PaymentResponseDto {
     private Instant paidAt;
 
     @JsonProperty("createdAt")
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
     @JsonProperty("updatedAt")
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
 }

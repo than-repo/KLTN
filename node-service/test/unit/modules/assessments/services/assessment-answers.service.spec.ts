@@ -100,6 +100,7 @@ describe('AssessmentAnswersService', () => {
 
   beforeEach(() => {
     assessmentRepo = {
+      updateBlueprint: jest.fn(),
       createDraftAssessment: jest.fn(),
       getNextOrder: jest.fn(),
       findAssessmentById: jest.fn().mockResolvedValue(baseAssessment),
@@ -112,16 +113,14 @@ describe('AssessmentAnswersService', () => {
     };
 
     questionRepo = {
-      createQuestionAndSyncTotalPoints: jest.fn(),
+      createQuestion: jest.fn(),
       getNextOrder: jest.fn(),
       findQuestionById: jest.fn().mockResolvedValue(baseQuestion),
       findMany: jest.fn(),
       count: jest.fn(),
-      updateQuestionAndSyncTotalPoints: jest.fn(),
-      softDeleteQuestionAndSyncTotalPoints: jest.fn(),
+      updateQuestion: jest.fn(),
+      softDeleteQuestion: jest.fn(),
       countActiveQuestions: jest.fn(),
-      sumActiveQuestionPoints: jest.fn(),
-      syncAssessmentTotalPointsTx: jest.fn(),
       countSkill: jest.fn(),
     };
 

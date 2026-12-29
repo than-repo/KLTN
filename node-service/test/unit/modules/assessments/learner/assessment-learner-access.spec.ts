@@ -1,6 +1,9 @@
 jest.mock(
   'generated/prisma/enums',
-  () => jest.requireActual('../../../../../generated/prisma/enums'),
+  () =>
+    jest.requireActual<typeof import('../../../../../generated/prisma/enums')>(
+      '../../../../../generated/prisma/enums',
+    ),
   { virtual: true },
 );
 jest.mock('../../../../../src/core/database/prisma.service', () => ({
@@ -238,7 +241,7 @@ describe('Learner assessment access policy', () => {
     { name: 'submitAttempt', run: (service) => service.submitAttempt(input) },
     {
       name: 'getAttemptHistory',
-      run: (service) => service.getAttemptHistory(input),
+      run: (service) => service.getAttemptHistory({ ...input, page: 1 }),
     },
     {
       name: 'getAttemptResult',
@@ -421,7 +424,7 @@ describe('Learner access repository scoping', () => {
         },
         select: expect.objectContaining({
           course: { select: { isActive: true, deletedAt: true, status: true } },
-        }),
+        }) as unknown,
       }),
     );
   });

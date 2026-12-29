@@ -30,7 +30,9 @@ export class QueryLessonsDto {
     example: 'html',
     description: 'Search lessons by title.',
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsString()
   @MaxLength(100)
@@ -40,7 +42,7 @@ export class QueryLessonsDto {
     example: true,
     description: 'Filter lessons by active status.',
   })
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === 'true' || value === true) return true;
     if (value === 'false' || value === false) return false;
     return value;

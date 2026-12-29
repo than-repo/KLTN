@@ -10,7 +10,9 @@ export enum CreateAttemptAction {
 }
 
 export class CreateAttemptParamsDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsString({ message: 'assessmentId must be a string.' })
   @IsNotEmpty({ message: 'assessmentId is required.' })
   @IsUUID('4', { message: 'assessmentId must be a valid UUID.' })

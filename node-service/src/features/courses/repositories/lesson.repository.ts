@@ -506,7 +506,7 @@ export class LessonRepository implements ILessonRepository {
       });
 
       for (const lessonToShift of lessonsToShift) {
-        const result = await tx.lesson.updateMany({
+        await tx.lesson.updateMany({
           where: {
             id: lessonToShift.id,
             sectionId,

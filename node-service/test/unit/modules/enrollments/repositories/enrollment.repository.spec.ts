@@ -12,7 +12,10 @@ jest.mock(
 
 jest.mock(
   'generated/prisma/enums',
-  () => jest.requireActual('../../../../../generated/prisma/enums'),
+  () =>
+    jest.requireActual<typeof import('../../../../../generated/prisma/enums')>(
+      '../../../../../generated/prisma/enums',
+    ),
   { virtual: true },
 );
 

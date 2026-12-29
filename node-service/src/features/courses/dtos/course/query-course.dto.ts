@@ -18,7 +18,7 @@ import {
 import { CourseLevel, CourseStatus } from 'generated/prisma/enums';
 
 const ToBoolean = () =>
-  Transform(({ value }) => {
+  Transform(({ value }: { value: unknown }) => {
     if (value === undefined || value === null || value === '') {
       return undefined;
     }
@@ -28,7 +28,7 @@ const ToBoolean = () =>
   });
 
 const TrimToUndefined = () =>
-  Transform(({ value }) => {
+  Transform(({ value }: { value: unknown }) => {
     if (typeof value !== 'string') {
       return value;
     }
@@ -176,7 +176,7 @@ export class PublicCourseIdsQueryDto {
     example:
       '11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222',
   })
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.split(',').map((id) => id.trim()) : value,
   )
   @IsArray()

@@ -224,11 +224,11 @@ describe('Finalization decisions', () => {
     const finalizeAttemptTransaction = jest.fn<
       Promise<FinalizedAttemptRecord | null>,
       [string, AttemptFinalizationCallback]
-    >(async (_id, decide) => {
+    >((_id, decide) => {
       const write = decide(record);
-      if (!write) return null;
+      if (!write) return Promise.resolve(null);
       const { gradedAnswers, ...grading } = write;
-      return {
+      return Promise.resolve({
         snapshot: record,
         attempt: {
           id: record.id,
@@ -240,7 +240,7 @@ describe('Finalization decisions', () => {
         },
         gradedAnswers,
         certificateAwarded: false,
-      };
+      });
     });
     const assign = jest.fn().mockResolvedValue(undefined);
     const service = new AttemptFinalizationService(
@@ -682,6 +682,7 @@ describe('Active attempt lifecycle contract', () => {
     const record = snapshot();
     const attempt: ActiveAttemptDetailRecord = {
       ...record,
+      assessment: { ...record.assessment, description: null },
       savedAnswers: record.savedAnswers.map((answer) => ({
         ...answer,
         createdAt: now,

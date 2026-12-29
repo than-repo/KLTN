@@ -115,10 +115,10 @@ describe('AttemptFinalizationService', () => {
 
   function mockTransactionWith(snapshot: SubmitQuizAttemptRecord) {
     repository.finalizeAttemptTransaction.mockImplementation(
-      async (_id: string, decide: AttemptFinalizationCallback) => {
+      (_id: string, decide: AttemptFinalizationCallback) => {
         const write = decide(snapshot);
-        if (!write) return null;
-        return {
+        if (!write) return Promise.resolve(null);
+        return Promise.resolve({
           snapshot,
           attempt: {
             id: snapshot.id,
@@ -134,7 +134,7 @@ describe('AttemptFinalizationService', () => {
           },
           gradedAnswers: write.gradedAnswers,
           certificateAwarded: false,
-        } satisfies FinalizedAttemptRecord;
+        } satisfies FinalizedAttemptRecord);
       },
     );
   }

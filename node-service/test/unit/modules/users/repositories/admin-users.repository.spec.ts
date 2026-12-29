@@ -45,7 +45,7 @@ describe('UsersRepository admin user search', () => {
       skip: 10,
       take: 5,
       orderBy: { lastLoginAt: 'asc' },
-      select: expect.objectContaining({ id: true }),
+      select: expect.objectContaining({ id: true }) as unknown,
     });
     expect(user.count).toHaveBeenCalledWith({ where });
     expect(result).toEqual({ users: [], total: 12 });

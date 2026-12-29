@@ -26,11 +26,9 @@ import { AssessmentType } from 'generated/prisma/enums';
 
 const TITLE_MAX_LENGTH = 255;
 const DESCRIPTION_MAX_LENGTH = 10_000;
-const MAX_ORDER_VALUE = 10_000;
 const MAX_PASSING_SCORE = 100;
 const MAX_ATTEMPTS = 101;
 const MAX_TIME_LIMIT_MINUTES = 180;
-const Max_TOTAL_SCORE = 100;
 
 function trim(value: unknown): unknown {
   return typeof value === 'string' ? value.trim() : value;
@@ -64,8 +62,13 @@ class IsAfterDateConstraint implements ValidatorConstraintInterface {
 
     if (!value || !relatedValue) return true;
 
-    const currentDate = new Date(String(value));
-    const relatedDate = new Date(String(relatedValue));
+    if (
+      !(typeof value === 'string' || value instanceof Date) ||
+      !(typeof relatedValue === 'string' || relatedValue instanceof Date)
+    )
+      return false;
+    const currentDate = new Date(value);
+    const relatedDate = new Date(relatedValue);
 
     if (
       Number.isNaN(currentDate.getTime()) ||
@@ -118,7 +121,7 @@ export class CreateAssessmentDto {
     example: 'JavaScript Fundamentals Quiz',
     maxLength: TITLE_MAX_LENGTH,
   })
-  @Transform(({ value }) => trim(value))
+  @Transform(({ value }: { value: unknown }) => trim(value))
   @IsString()
   @IsNotEmpty()
   @MinLength(1)
@@ -131,7 +134,7 @@ export class CreateAssessmentDto {
     maxLength: DESCRIPTION_MAX_LENGTH,
   })
   @IsOptional()
-  @Transform(({ value }) => trimOptional(value))
+  @Transform(({ value }: { value: unknown }) => trimOptional(value))
   @IsString()
   @MinLength(1)
   @MaxLength(DESCRIPTION_MAX_LENGTH)

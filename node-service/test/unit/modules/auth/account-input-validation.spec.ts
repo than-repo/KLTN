@@ -48,7 +48,10 @@ describe('Account request validation', () => {
     );
 
     it('normalizes valid strings', async () => {
-      const result = await pipe.transform(body, { type: 'body', metatype });
+      const result: unknown = await pipe.transform(body, {
+        type: 'body',
+        metatype,
+      });
 
       expect(result).toBeInstanceOf(metatype);
       expect(result).toMatchObject({

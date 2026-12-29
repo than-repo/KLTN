@@ -18,7 +18,7 @@ export class CreateFileMediaDto {
     example: 'elearning/lessons/lesson-123/videos/intro',
     nullable: true,
   })
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (typeof value !== 'string') return value;
 
     const trimmed = value.trim();
@@ -34,7 +34,9 @@ export class CreateFileMediaDto {
     example:
       'https://res.cloudinary.com/demo/video/upload/v123/elearning/lessons/intro.mp4',
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsUrl({ require_tld: false })
   @IsNotEmpty()
   @MaxLength(2048)
@@ -51,7 +53,7 @@ export class CreateFileMediaDto {
     example: 'intro.mp4',
     nullable: true,
   })
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (typeof value !== 'string') return value;
 
     const trimmed = value.trim();
@@ -67,7 +69,7 @@ export class CreateFileMediaDto {
     example: 'video/mp4',
     nullable: true,
   })
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (typeof value !== 'string') return value;
 
     const trimmed = value.trim();
@@ -85,7 +87,7 @@ export class CreateFileMediaDto {
     maximum: 2147483647,
     nullable: true,
   })
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === undefined || value === null || value === '') return undefined;
 
     return Number(value);

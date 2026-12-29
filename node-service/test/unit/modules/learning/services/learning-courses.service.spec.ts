@@ -153,7 +153,6 @@ function makeCourseForLearning(): CourseForLearningModel {
                 id: '55555555-5555-4555-8555-555555555555',
                 url: 'https://example.com/intro.mp4',
                 type: 'VIDEO',
-                filename: 'intro.mp4',
               },
             ],
           },

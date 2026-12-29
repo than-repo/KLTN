@@ -246,7 +246,9 @@ export class CourseRepository implements ICourseRepository {
 
   private buildOrderBy(
     orderBy?: CourseOrderByInput,
-  ): Prisma.CourseOrderByWithRelationInput | Prisma.CourseOrderByWithRelationInput[] {
+  ):
+    | Prisma.CourseOrderByWithRelationInput
+    | Prisma.CourseOrderByWithRelationInput[] {
     if (orderBy?.field === 'publishedAt') {
       return [{ publishedAt: orderBy.direction }, { id: 'asc' }];
     }

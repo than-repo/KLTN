@@ -84,7 +84,7 @@ export class AuthRepository {
     const refreshToken = crypto.randomBytes(64).toString('hex'); // plain token sent to client
     const tokenHash = createHash('sha256').update(refreshToken).digest('hex');
 
-    const refresh = await this.prisma.refreshToken.create({
+    const refresh = await db.refreshToken.create({
       data: {
         userId: data.userId,
         tokenHash,

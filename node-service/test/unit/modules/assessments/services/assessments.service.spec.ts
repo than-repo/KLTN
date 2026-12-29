@@ -139,6 +139,7 @@ describe('AssessmentsService', () => {
 
   beforeEach(() => {
     assessmentRepo = {
+      updateBlueprint: jest.fn(),
       createDraftAssessment: jest.fn().mockResolvedValue(baseAssessment),
       getNextOrder: jest.fn().mockResolvedValue(1),
       findAssessmentById: jest.fn().mockResolvedValue(baseAssessment),
@@ -162,8 +163,6 @@ describe('AssessmentsService', () => {
       updateQuestion: jest.fn(),
       softDeleteQuestion: jest.fn(),
       countActiveQuestions: jest.fn().mockResolvedValue(0),
-      sumActiveQuestionPoints: jest.fn(),
-      syncAssessmentTotalPointsTx: jest.fn(),
       countSkill: jest.fn(),
     };
 
@@ -839,6 +838,9 @@ describe('AssessmentsService', () => {
     it('returns transformed DetailedAssessmentDto', async () => {
       const detailed: DetailedAssessment = {
         ...baseAssessment,
+        easyQuestionCount: null,
+        mediumQuestionCount: null,
+        hardQuestionCount: null,
         reviewTiming: AssessmentReviewTiming.AFTER_GRADED,
         reviewContent: AssessmentReviewContent.SCORE_ONLY,
         questions: [],

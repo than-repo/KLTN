@@ -11,11 +11,11 @@ import { UserRole } from 'generated/prisma/enums';
 
 export class FindAllUsersQuery {
   @IsOptional()
-  @Transform(({ value }) => parseInt(value))
+  @Transform(({ value }: { value: unknown }) => parseInt(String(value)))
   page?: number = 1;
 
   @IsOptional()
-  @Transform(({ value }) => parseInt(value))
+  @Transform(({ value }: { value: unknown }) => parseInt(String(value)))
   limit?: number = 20;
 
   @IsOptional()
@@ -27,7 +27,7 @@ export class FindAllUsersQuery {
   role?: UserRole;
 
   @IsOptional()
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === 'true') return true;
     if (value === 'false') return false;
     return undefined;
@@ -36,7 +36,7 @@ export class FindAllUsersQuery {
   isActive?: boolean;
 
   @IsOptional()
-  @Transform(({ value }) => value === 'true')
+  @Transform(({ value }: { value: unknown }) => value === 'true')
   @IsBoolean()
   emailVerified?: boolean;
 

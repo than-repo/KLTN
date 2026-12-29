@@ -168,7 +168,6 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
         'cancelAnimationFrame',
         'requestIdleCallback',
         'cancelIdleCallback',
-        'Temporal',
       ],
     });
 
@@ -583,12 +582,12 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
       'UNASSESSED',
     ]);
     expect(initialPath.nextLessons).toEqual(
-      [lesson.id, alternate.id, nextLesson.id].map((lessonId) =>
+      [lesson.id, alternate.id, nextLesson.id].map((lessonId): unknown =>
         expect.objectContaining({ lessonId, relatedLessons: [] }),
       ),
     );
 
-    const relatedSkillLinks = expect.arrayContaining([
+    const relatedSkillLinks: unknown = expect.arrayContaining([
       {
         nextSkillId: child.id,
         relatedSkillId: skill.id,
@@ -600,7 +599,7 @@ describe('Adaptive learning across five days (HTTP and MySQL)', () => {
         relationship: 'CHILD',
       },
     ]);
-    const relatedLesson = (lessonId: string) =>
+    const relatedLesson = (lessonId: string): unknown =>
       expect.objectContaining({
         lessonId,
         skillLinks: relatedSkillLinks,

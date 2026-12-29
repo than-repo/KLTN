@@ -183,11 +183,9 @@ describe('Question skill persistence', () => {
   });
 
   it('preserves assignments when an update omits skillIds', async () => {
-    await repository.updateQuestion(
-      question.id,
-      question.assessmentId,
-      { questionText: 'Updated question' },
-    );
+    await repository.updateQuestion(question.id, question.assessmentId, {
+      questionText: 'Updated question',
+    });
 
     expect(tx.assessmentQuestion.update.mock.calls[0][0]).toMatchObject({
       data: { skills: undefined },
@@ -198,11 +196,9 @@ describe('Question skill persistence', () => {
     tx.assessmentQuestion.findFirst.mockResolvedValue(null);
 
     await expect(
-      repository.updateQuestion(
-        question.id,
-        question.assessmentId,
-        { skillIds: [skill.id] },
-      ),
+      repository.updateQuestion(question.id, question.assessmentId, {
+        skillIds: [skill.id],
+      }),
     ).resolves.toBeNull();
     expect(tx.assessmentQuestion.update).not.toHaveBeenCalled();
     expect(tx.assessment.update).not.toHaveBeenCalled();
@@ -332,6 +328,7 @@ describe('Assessment detail skill serialization', () => {
     );
     const detail = await repository.findDetailedAssessment(
       question.assessmentId,
+      skill.courseId,
     );
     const response = plainToInstance(DetailedAssessmentDto, detail, {
       excludeExtraneousValues: true,

@@ -28,7 +28,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   async validate(
     accessToken: string,
     refreshToken: string,
-    profile: any, //gg sent, so it can be reliable
+    profile: Parameters<AuthService['validateGoogleUser']>[0],
   ): Promise<JwtPayload> {
     try {
       const user = await this.authService.validateGoogleUser(
@@ -42,7 +42,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         email: user.email,
         role: user.role,
       };
-    } catch (error) {
+    } catch {
       throw new UnauthorizedException('Google authentication failed');
     }
   }

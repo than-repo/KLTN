@@ -32,7 +32,9 @@ function trimStringArrayOptional(value: unknown): unknown {
     return value;
   }
 
-  return value.map((item) => (typeof item === 'string' ? item.trim() : item));
+  return value.map((item: unknown) =>
+    typeof item === 'string' ? item.trim() : item,
+  );
 }
 
 export class CreateAssessmentAnswerDto {
@@ -43,7 +45,7 @@ export class CreateAssessmentAnswerDto {
       'Correct option answer. Used for MULTIPLE_CHOICE and TRUE_FALSE questions.',
   })
   @IsOptional()
-  @Transform(({ value }) => trimOptional(value))
+  @Transform(({ value }: { value: unknown }) => trimOptional(value))
   @IsString()
   @MinLength(1)
   @MaxLength(ANSWER_MAX_LENGTH)
@@ -55,7 +57,7 @@ export class CreateAssessmentAnswerDto {
     description: 'Correct text answer. Used for FILL_IN_THE_BLANK questions.',
   })
   @IsOptional()
-  @Transform(({ value }) => trimOptional(value))
+  @Transform(({ value }: { value: unknown }) => trimOptional(value))
   @IsString()
   @MinLength(1)
   @MaxLength(ANSWER_MAX_LENGTH)
@@ -69,7 +71,7 @@ export class CreateAssessmentAnswerDto {
       'Wrong answer options. Usually used for MULTIPLE_CHOICE questions.',
   })
   @IsOptional()
-  @Transform(({ value }) => trimStringArrayOptional(value))
+  @Transform(({ value }: { value: unknown }) => trimStringArrayOptional(value))
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(MAX_WRONG_ANSWERS)

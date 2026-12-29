@@ -30,7 +30,9 @@ export class CreateCourseDto {
   @IsNotEmpty()
   @MinLength(3)
   @MaxLength(255)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   title!: string;
 
   @ApiProperty({
@@ -42,7 +44,9 @@ export class CreateCourseDto {
   @IsNotEmpty()
   @MinLength(10)
   @MaxLength(500)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   shortDescription!: string;
 
   @ApiPropertyOptional({
@@ -53,7 +57,9 @@ export class CreateCourseDto {
   @IsString()
   @IsOptional()
   @MaxLength(10000)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   description?: string;
 
   @ApiPropertyOptional({
@@ -72,9 +78,11 @@ export class CreateCourseDto {
   @IsString({ each: true })
   @MaxLength(300, { each: true })
   @MinLength(2, { each: true })
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     Array.isArray(value)
-      ? value.map((item) => (typeof item === 'string' ? item.trim() : item))
+      ? value.map((item: unknown) =>
+          typeof item === 'string' ? item.trim() : item,
+        )
       : value,
   )
   whatYouWillLearn?: string[];
@@ -91,9 +99,11 @@ export class CreateCourseDto {
   @IsString({ each: true })
   @MaxLength(300, { each: true })
   @MinLength(2, { each: true })
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     Array.isArray(value)
-      ? value.map((item) => (typeof item === 'string' ? item.trim() : item))
+      ? value.map((item: unknown) =>
+          typeof item === 'string' ? item.trim() : item,
+        )
       : value,
   )
   requirements?: string[];
@@ -112,7 +122,7 @@ export class CreateCourseDto {
   @IsOptional()
   @IsNumber()
   @Min(0)
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === undefined || value === null || value === '') return undefined;
     return Number(value);
   })
@@ -125,7 +135,9 @@ export class CreateCourseDto {
   @IsString()
   @IsOptional()
   @MaxLength(50)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   language?: string;
 
   @ApiPropertyOptional({
@@ -133,7 +145,7 @@ export class CreateCourseDto {
   })
   @IsBoolean()
   @IsOptional()
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === true || value === 'true') return true;
     if (value === false || value === 'false') return false;
 

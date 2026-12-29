@@ -23,16 +23,15 @@ export class AssessmentBlueprintService {
     assessmentId: string,
     input: UpdateAssessmentBlueprintDto,
   ): Promise<AssessmentBlueprintResponseDto> {
-    const [_, total] = await Promise.all([
-      await this.assessmentAccessService.ensureInstructorCanManageAssessment(
-        instructorId,
-        courseId,
-        assessmentId,
-      ),
+    await this.assessmentAccessService.ensureInstructorCanManageAssessment(
+      instructorId,
+      courseId,
+      assessmentId,
+    );
+    const total =
       input.easyQuestionCount +
-        input.mediumQuestionCount +
-        input.hardQuestionCount,
-    ]);
+      input.mediumQuestionCount +
+      input.hardQuestionCount;
 
     if (total === 0) {
       throw new BadRequestException(

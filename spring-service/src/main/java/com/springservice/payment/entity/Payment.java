@@ -1,9 +1,8 @@
 package com.springservice.payment.entity;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 import org.hibernate.annotations.JdbcTypeCode;
 
@@ -14,6 +13,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
@@ -75,11 +75,11 @@ public class Payment {
     @Column(name = "isActive", nullable = false)
     private Boolean isActive = true;
 
-    @CreationTimestamp
+    @JdbcTypeCode(SqlTypes.LOCAL_DATE_TIME)
     @Column(name = "createdAt", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
+    @JdbcTypeCode(SqlTypes.LOCAL_DATE_TIME)
     @Column(name = "updatedAt", nullable = false)
     private LocalDateTime updatedAt;
 
@@ -89,8 +89,15 @@ public class Payment {
     protected Payment() {
     }
 
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now(ZoneOffset.UTC);
+    }
+
     @PrePersist
     protected void onCreate() {
+        createdAt = LocalDateTime.now(ZoneOffset.UTC);
+        updatedAt = createdAt;
         if (id == null) {
             id = java.util.UUID.randomUUID().toString();
         }
