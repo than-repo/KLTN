@@ -1,7 +1,6 @@
 package com.springservice.payment.service;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.HashMap;
@@ -228,7 +227,7 @@ public class PaymentService {
 
         paymentRepository.markPendingPaymentFailed(
                 paymentId, PaymentStatus.FAILED, "SIM-" + payment.getTxnRef(),
-                "{\"provider\":\"SIMULATION\",\"action\":\"fail\",\"failedAt\":\"" + LocalDateTime.now() + "\"}",
+                "{\"provider\":\"SIMULATION\",\"action\":\"fail\",\"failedAt\":\"" + LocalDateTime.now(ZoneOffset.UTC) + "\"}",
                 PaymentStatus.PENDING);
         Payment current = findOwnedSimulationPayment(userId, paymentId);
         if (current.getStatus() != PaymentStatus.FAILED) {
@@ -518,6 +517,7 @@ public class PaymentService {
     }
 
     private PaymentResponseDto toPaymentResponseDto(Payment payment) {
+        var times = PaymentTimes.from(payment);
         return PaymentResponseDto.builder()
                 .id(payment.getId())
                 .userId(payment.getUserId())
@@ -529,13 +529,14 @@ public class PaymentService {
                 .provider(payment.getProvider())
                 .txnRef(payment.getTxnRef())
                 .providerPaymentId(payment.getProviderPaymentId())
-                .paidAt(paidAtInstant(payment))
-                .createdAt(payment.getCreatedAt())
-                .updatedAt(payment.getUpdatedAt())
+                .paidAt(times.paidAt())
+                .createdAt(times.createdAt())
+                .updatedAt(times.updatedAt())
                 .build();
     }
 
     private LearnerPaymentItem toPaymentHistoryItem(Payment payment, boolean includeUserId, String payerName) {
+        var times = PaymentTimes.from(payment);
         return LearnerPaymentItem.builder()
                 .id(payment.getId())
                 .userId(includeUserId ? payment.getUserId() : null)
@@ -544,8 +545,8 @@ public class PaymentService {
                 .currency(payment.getCurrency())
                 .paymentMethod(payment.getPaymentMethod())
                 .status(payment.getStatus())
-                .paidAt(paidAtInstant(payment))
-                .createdAt(payment.getCreatedAt())
+                .paidAt(times.paidAt())
+                .createdAt(times.createdAt())
                 .course(new LearnerPaymentItem.CourseSummary(
                         payment.getCourseId(),
                         "", // title
@@ -553,9 +554,5 @@ public class PaymentService {
                         null // thumbnailUrl
                 ))
                 .build();
-    }
-
-    private static Instant paidAtInstant(Payment payment) {
-        return payment.getPaidAt() == null ? null : payment.getPaidAt().toInstant(ZoneOffset.UTC);
     }
 }

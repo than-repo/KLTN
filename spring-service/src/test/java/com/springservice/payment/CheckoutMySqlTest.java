@@ -65,6 +65,7 @@ import com.springservice.payment.service.CourseService;
         "spring.datasource.password=${CHECKOUT_TEST_DB_PASSWORD}",
         "spring.jpa.hibernate.ddl-auto=none",
         "spring.flyway.enabled=false",
+        "app.mail.enabled=false", // Only the mock mail worker may claim test receipts.
         "JWT_SECRET=checkout-mysql-integration-test-secret",
         "jwt.issuer=checkout-test",
         "jwt.audience=checkout-test",
@@ -123,6 +124,7 @@ class CheckoutMySqlTest {
 
     @AfterEach
     void deleteFixtures() {
+        jdbc.sql("DELETE FROM checkout_idempotency WHERE learner_id = ?").param(learnerId).update();
         jdbc.sql("DELETE FROM email_outbox WHERE recipient_id = ?").param(learnerId).update();
         jdbc.sql("DELETE FROM enrollments WHERE userId = ?").param(learnerId).update();
         jdbc.sql("DELETE FROM payments WHERE userId = ?").param(learnerId).update();
@@ -177,6 +179,33 @@ class CheckoutMySqlTest {
         assertEquals(1, jdbc.sql("SELECT COUNT(*) FROM email_outbox WHERE source_id=? AND type='PAYMENT_RECEIPT'")
                 .param(id).query(Integer.class).single());
         assertTrue(invoices.findPaid(id, learnerId).isPresent());
+    }
+
+    @Test
+    void historicalSepayOrderAndCachedSimulationUseUtc() throws Exception {
+        String id = pendingSepayPayment();
+        long epoch = Instant.parse("2026-12-14T07:58:59Z").toEpochMilli();
+        jdbc.sql("""
+                UPDATE payments SET txnRef=?, status='PAID', createdAt='2026-12-14 14:58:59.249',
+                updatedAt='2026-12-14 14:58:59.249', paidAt='2026-12-14 07:59:17.431' WHERE id=?
+                """).params("PAY" + epoch + "ABCD1234", id).update();
+        mvc.perform(get("/api/payments/me").with(learner()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].createdAt").value("2026-12-14T07:58:59.249Z"))
+                .andExpect(jsonPath("$.data[0].paidAt").value("2026-12-14T07:59:17.431Z"));
+
+        String snapshot = """
+                {"status":"success","payment":{"txnRef":"SIM_%d_%s","createdAt":"2026-12-14T14:58:59",
+                "updatedAt":"2026-12-14T14:58:59","paidAt":"2026-12-14T07:59:17.431Z"}}
+                """.formatted(epoch, UUID.randomUUID());
+        jdbc.sql("""
+                INSERT INTO checkout_idempotency (learner_id, operation, idempotency_key, request_target, response_json)
+                VALUES (?, 'simulation-confirm', 'old-request', 'old-payment', ?)
+                """).params(learnerId, snapshot).update();
+        mvc.perform(post(SIMULATION + "/old-payment/confirm").header("Idempotency-Key", "old-request").with(learner()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payment.createdAt").value("2026-12-14T07:58:59Z"))
+                .andExpect(jsonPath("$.payment.paidAt").value("2026-12-14T07:59:17.431Z"));
     }
 
     @Test
@@ -256,6 +285,7 @@ class CheckoutMySqlTest {
 
     @Test
     void chargesTheMysqlBasePriceAndKeepsItWhenConfirmingAnExistingPayment() throws Exception {
+        Instant before = Instant.now().minusSeconds(1);
         createPayment(courseId).andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.amount").value(BASE_PRICE))
                 .andExpect(jsonPath("$.payment.currency").value("VND"))
@@ -266,9 +296,22 @@ class CheckoutMySqlTest {
         jdbc.sql("UPDATE courses SET price = 400000.00 WHERE id = ?").param(courseId).update();
         mvc.perform(post(SIMULATION + "/{paymentId}/confirm", paymentId).with(learner()))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payment.createdAt").value(endsWith("Z")))
+                .andExpect(jsonPath("$.payment.updatedAt").value(endsWith("Z")))
                 .andExpect(jsonPath("$.payment.paidAt").value(endsWith("Z")))
                 .andExpect(jsonPath("$.payment.amount").value(BASE_PRICE))
                 .andExpect(jsonPath("$.payment.status").value("PAID"));
+        var timestamps = jdbc.sql("SELECT createdAt, paidAt FROM payments WHERE id = ?")
+                .param(paymentId).query((rs, i) -> new Instant[] {
+                        rs.getObject("createdAt", LocalDateTime.class).toInstant(ZoneOffset.UTC),
+                        rs.getObject("paidAt", LocalDateTime.class).toInstant(ZoneOffset.UTC)
+                }).single();
+        assertTrue(!timestamps[0].isBefore(before) && !timestamps[0].isAfter(timestamps[1]));
+        assertTrue(timestamps[1].isBefore(Instant.now().plusSeconds(1)));
+        mvc.perform(get("/api/payments/me").with(learner()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].createdAt").value(timestamps[0].toString()))
+                .andExpect(jsonPath("$.data[0].paidAt").value(timestamps[1].toString()));
         assertEquals(BASE_PRICE, jdbc.sql("SELECT amount FROM payments WHERE id = ?")
                 .param(paymentId).query(Integer.class).single());
         assertEquals("ACTIVE", jdbc.sql("SELECT status FROM enrollments WHERE paymentId = ?")

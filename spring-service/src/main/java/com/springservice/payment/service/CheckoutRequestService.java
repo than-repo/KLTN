@@ -11,8 +11,10 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.springservice.payment.dto.SimulationPaymentResponse;
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 @Service
 @RequiredArgsConstructor
@@ -55,6 +57,13 @@ public class CheckoutRequestService {
             if (!saved.target().equals(target)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "Idempotency-Key was already used for a different payment request");
+            }
+            if (responseType == SimulationPaymentResponse.class) {
+                var snapshot = jsonMapper.readTree(saved.json());
+                if (snapshot.get("payment") instanceof ObjectNode payment) {
+                    PaymentTimes.upgradeSnapshot(payment);
+                }
+                return jsonMapper.treeToValue(snapshot, responseType);
             }
             return jsonMapper.readValue(saved.json(), responseType);
         }

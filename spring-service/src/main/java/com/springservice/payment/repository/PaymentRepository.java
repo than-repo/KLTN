@@ -62,7 +62,7 @@ public interface PaymentRepository extends JpaRepository<Payment, String> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Transactional
     @Query("UPDATE Payment p SET p.status = :status, p.providerPaymentId = :providerPaymentId, " +
-           "p.providerMetadata = :providerMetadata, p.paidAt = :paidAt, p.isActive = :isActive " +
+           "p.providerMetadata = :providerMetadata, p.paidAt = :paidAt, p.updatedAt = :paidAt, p.isActive = :isActive " +
            "WHERE p.id = :paymentId AND p.status = :expectedStatus")
     int settlePaymentIfPending(
             @Param("paymentId") String paymentId,
