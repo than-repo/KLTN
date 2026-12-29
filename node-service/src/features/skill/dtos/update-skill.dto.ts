@@ -13,7 +13,9 @@ import {
 import { Difficulty } from 'generated/prisma/enums';
 
 export class UpdateSkillDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @ValidateIf((_object, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
@@ -21,14 +23,16 @@ export class UpdateSkillDto {
   @MaxLength(50)
   canonicalName?: string;
 
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsString()
   @MinLength(3)
   @MaxLength(700)
   description?: string | null;
 
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     Array.isArray(value)
       ? value.map((item: unknown) =>
           typeof item === 'string' ? item.trim() : item,
@@ -43,7 +47,9 @@ export class UpdateSkillDto {
   @MaxLength(50, { each: true })
   aliases?: string[] | null;
 
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsString()
   @IsNotEmpty()

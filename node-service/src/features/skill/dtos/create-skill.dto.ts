@@ -23,14 +23,18 @@ export class CreateSkillDto {
   @IsNotEmpty()
   @MinLength(1)
   @MaxLength(50)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   canonicalName!: string;
 
   @IsOptional()
   @IsString()
   @MinLength(3)
   @MaxLength(700)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   description?: string | null;
 
   @IsOptional()
@@ -39,9 +43,11 @@ export class CreateSkillDto {
   @IsString({ each: true })
   @MinLength(3, { each: true })
   @MaxLength(50, { each: true })
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     Array.isArray(value)
-      ? value.map((item) => (typeof item === 'string' ? item.trim() : item))
+      ? value.map((item: unknown) =>
+          typeof item === 'string' ? item.trim() : item,
+        )
       : value,
   )
   aliases?: string[] | null;

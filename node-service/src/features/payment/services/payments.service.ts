@@ -335,7 +335,7 @@ export class PaymentsService {
       }
 
       return this.toVnpayIpnResponseDto('00', 'Success');
-    } catch (error) {
+    } catch {
       return this.toVnpayIpnResponseDto('99', 'Unknown error');
     }
   }

@@ -46,8 +46,13 @@ class IsAfterDateConstraint implements ValidatorConstraintInterface {
 
     if (!value || !relatedValue) return true;
 
-    const currentDate = new Date(String(value));
-    const relatedDate = new Date(String(relatedValue));
+    if (
+      !(typeof value === 'string' || value instanceof Date) ||
+      !(typeof relatedValue === 'string' || relatedValue instanceof Date)
+    )
+      return false;
+    const currentDate = new Date(value);
+    const relatedDate = new Date(relatedValue);
 
     if (
       Number.isNaN(currentDate.getTime()) ||

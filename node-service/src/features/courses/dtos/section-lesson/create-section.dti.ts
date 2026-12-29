@@ -11,7 +11,9 @@ export class CreateSectionDto {
     minLength: 3,
     maxLength: 255,
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsString()
   @IsNotEmpty()
   @MaxLength(255)
@@ -25,7 +27,7 @@ export class CreateSectionDto {
     maxLength: 1000,
     nullable: true,
   })
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (typeof value !== 'string') return value;
 
     const trimmed = value.trim();

@@ -49,7 +49,7 @@ export class AssessmentRepository
   findForUpdate(): Promise<AssessmentPublishValidationRecord | null> {
     throw new Error('Method not implemented.');
   }
-  publish(totalPoints: number): Promise<boolean> {
+  publish(_totalPoints: number): Promise<boolean> {
     throw new Error('Method not implemented.');
   }
   findAssessment(): Promise<Assessment | null> {

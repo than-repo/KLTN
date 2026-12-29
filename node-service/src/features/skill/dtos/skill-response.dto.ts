@@ -27,19 +27,19 @@ export class SkillResponseDto {
   isActive!: boolean;
 
   @Expose()
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     value instanceof Date ? value.toISOString() : value,
   )
   createdAt!: string;
 
   @Expose()
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     value instanceof Date ? value.toISOString() : value,
   )
   updatedAt!: string;
 
   @Expose()
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     value instanceof Date ? value.toISOString() : value,
   )
   deletedAt!: string | null;

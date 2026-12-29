@@ -45,7 +45,9 @@ export class ReviewerCourseQueryDto {
   @IsOptional()
   @IsString()
   @MaxLength(100)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   search?: string;
 
   @ApiPropertyOptional({
@@ -82,7 +84,9 @@ export class ReviewerCourseQueryDto {
   @IsOptional()
   @IsUUID('4')
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   categoryId?: string;
 
   @ApiPropertyOptional({
@@ -136,7 +140,9 @@ export class AvailableReviewerCourseQueryDto {
   @IsOptional()
   @IsString()
   @MaxLength(100)
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   search?: string;
 
   @ApiPropertyOptional({
@@ -155,7 +161,9 @@ export class AvailableReviewerCourseQueryDto {
   @IsOptional()
   @IsUUID('4')
   @IsString()
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   categoryId?: string;
 
   @ApiPropertyOptional({

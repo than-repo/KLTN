@@ -10,7 +10,9 @@ export class UpdateSectionDto {
     example: 'React Fundamentals and Project Setup',
     maxLength: 255,
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsString()
   @MaxLength(255)
@@ -23,7 +25,7 @@ export class UpdateSectionDto {
     maxLength: 1000,
     nullable: true,
   })
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === null) return null;
     if (typeof value !== 'string') return value;
 

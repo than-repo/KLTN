@@ -16,7 +16,9 @@ import { ProjectSubmissionStatus } from 'generated/prisma/enums';
  * POST /attempts/:attemptId/project-submission
  */
 export class SubmitProjectParamsDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsString({ message: 'attemptId must be a string.' })
   @IsNotEmpty({ message: 'attemptId is required.' })
   @IsUUID('4', { message: 'attemptId must be a valid UUID.' })
@@ -36,7 +38,9 @@ export class SubmitProjectParamsDto {
  * - graderId
  */
 export class SubmitProjectDto {
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsUrl(
     { require_protocol: true },
@@ -45,7 +49,9 @@ export class SubmitProjectDto {
   @MaxLength(1000, { message: 'githubUrl is too long.' })
   readonly githubUrl?: string;
 
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsUrl(
     { require_protocol: true },
@@ -54,7 +60,9 @@ export class SubmitProjectDto {
   @MaxLength(1000, { message: 'deployUrl is too long.' })
   readonly deployUrl?: string;
 
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsUrl(
     { require_protocol: true },
@@ -63,7 +71,9 @@ export class SubmitProjectDto {
   @MaxLength(1000, { message: 'documentUrl is too long.' })
   readonly documentUrl?: string;
 
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsString({ message: 'note must be a string.' })
   @MaxLength(5000, { message: 'note is too long.' })

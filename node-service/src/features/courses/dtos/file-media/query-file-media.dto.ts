@@ -29,7 +29,9 @@ export class QueryFileMediaDto {
     example: 'intro',
     description: 'Search file media by filename.',
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsString()
   @MaxLength(100)
@@ -46,7 +48,9 @@ export class QueryFileMediaDto {
   @ApiPropertyOptional({
     example: 'video/mp4',
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsString()
   @MaxLength(100)

@@ -30,7 +30,7 @@ function getRequiredUrlEnv(name: string): string {
     }
 
     return value;
-  } catch (error) {
+  } catch {
     throw new Error(`Invalid URL environment variable: ${name}`);
   }
 }

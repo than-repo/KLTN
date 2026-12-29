@@ -163,14 +163,14 @@ export class BktService {
     let skippedMissingCorrect = 0;
     let convertedFractionalScores = 0;
 
-    for await (const row of parser) {
+    for await (const row of parser as AsyncIterable<Record<string, string>>) {
       recordNumber++;
 
       const userId = row.user_id?.trim();
       const skillName = row.list_skills?.trim();
       const orderText = row.order_id?.trim();
       const correctText = row.correct?.trim();
-      const listSkill = row.list_skill_ids.toString().trim();
+      const listSkill = row.list_skill_ids?.trim();
 
       if (!skillName || listSkill !== '50') {
         skippedWithoutSkill++;
@@ -498,7 +498,7 @@ export class BktService {
       throw new Error('Answers and scales must have the same non-zero length.');
     }
 
-    const beta: [number, number][] = new Array(n);
+    const beta: [number, number][] = new Array<[number, number]>(n);
 
     // Last answer: β₀(n) = β₁(n) = 1
     beta[n - 1] = [1, 1];

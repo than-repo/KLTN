@@ -20,7 +20,9 @@ export class UpdateLessonDto {
     minLength: 3,
     maxLength: 255,
   })
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @IsOptional()
   @IsString()
   @MinLength(3)
@@ -33,7 +35,7 @@ export class UpdateLessonDto {
     maxLength: 2000,
     nullable: true,
   })
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (typeof value !== 'string') return value;
 
     const trimmed = value.trim();
@@ -49,7 +51,7 @@ export class UpdateLessonDto {
     description: 'Whether this lesson is active.',
     example: true,
   })
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === 'true' || value === true) return true;
     if (value === 'false' || value === false) return false;
     return value;

@@ -35,8 +35,8 @@ export class CategoryQueryDto {
     description: 'Filter by isActive',
     example: true,
   })
-  @Transform(({ obj, key }) => {
-    const value = obj[key];
+  @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) => {
+    const value: unknown = obj[key];
 
     if (value === undefined || value === null || value === '') return undefined;
 
@@ -60,8 +60,8 @@ export class CategoryQueryDto {
     example: false,
   })
   @IsOptional()
-  @Transform(({ obj, key }) => {
-    const value = obj[key];
+  @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) => {
+    const value: unknown = obj[key];
 
     if (value === undefined || value === null || value === '') return undefined;
 

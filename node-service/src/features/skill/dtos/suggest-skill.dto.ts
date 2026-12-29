@@ -14,7 +14,7 @@ import {
 } from 'class-validator';
 
 export class SuggestSkillDto {
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     Array.isArray(value)
       ? value.map((item: unknown) =>
           typeof item === 'string' ? item.trim() : item,
@@ -30,7 +30,9 @@ export class SuggestSkillDto {
   @MaxLength(100, { each: true })
   keywords!: string[];
 
-  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
   @ValidateIf((_object, value) => value !== undefined)
   @IsString()
   @MinLength(1)
